@@ -106,6 +106,7 @@ Run every feature through these before calling it specified:
 **Open questions**
 
 - **O5** "Newest" by the date it was set, or by when it was entered? They differ for a backdated session (see **P6**), and two entries can share a date.
+- **O6** An estimate can go above 400 kg (400 × 10 → 533), which would put % rows above the 400 kg max. Cap the 1RM at 400, or can't happen in practice? For now `calculatePercentLoad` throws above 400.
 
 ## 3. % table (`src/domain/percentTable.ts`)
 
