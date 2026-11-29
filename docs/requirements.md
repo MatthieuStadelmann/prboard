@@ -133,26 +133,30 @@ Run every feature through these before calling it specified:
 
 - Logged after class, from memory: see the product principles in `CLAUDE.md`.
 - **The app stores only what was done**: per set, weight and reps. The plan (%, % ranges, RPE targets, the 12-week cycle) lives on the box's website; the app uses it only to pre-fill weights, then forgets it.
-- Schemes: "Sets × reps @ %" (pre-fills every set with the computed weight) and "Build to heavy" (reps 1 / 2 / 3 / 5).
+- One scheme in v0: **"Sets × reps @ %"** (pre-fills every set with the computed weight). "Build to heavy" is **not in v0** (later). Design gap: the canvas `MinLogSession` still has the Build to heavy toggle.
+- **One lift per log.** Opened from that lift's detail screen; a class with a main lift and pull-ups is two quick logs.
+- A lift with **no 1RM**: the % scheme is greyed out and weights are set by hand with the stepper, starting at the bar (0 for pull-ups). That log can become the first 1RM (**P8**).
+- **Each set's weight and reps can be changed** on its own. A missed rep is just fewer reps (planned 5, got 4 → log 4); no "miss" marker, since the plan isn't stored. Design gap: editing reps per set needs work on the canvas.
 - Fields: scheme, sets, note, date (default today).
+- The date defaults to **today**, even after midnight (logging Monday's class at 00:30 shows Tuesday); the user fixes it with the date button. No time-of-day magic. Past dates are allowed; **future dates are not** (the date picker stops at today).
+- Two logs of the same lift on the same day are **allowed**, no warning.
+- A saved log can be **edited and deleted** (that's how a duplicate or a typo gets fixed). Editing or deleting a log that set a PR: see **P5**.
+- Leaving with unsaved changes (back gesture, back button) **asks first**: "Discard this log?" Discard / Keep editing. No question if nothing was changed. No drafts in v0: if the app is killed, the unsaved log is lost.
+- The **% stepper moves in 1 % steps** (the design's 5 % steps can't reach 81). A board range ("81–83 %") is not entered: the user picks one number. **RPE alone** (no %) pre-fills nothing: the user sets the weight by hand. Design gap: the canvas stepper uses 5 % steps.
+- **No AMRAP marker** on a set: an AMRAP is stored as weight × reps like any other set (113.5 × 9). A set not taken to failure estimates below the real 1RM, so it can't fake a PR.
+- **No felt RPE** per set in v0: "felt like a 9" goes in the note. Canvas option B (`MinLogSessionRpeFelt`) is parked for later.
+- **Every set is filled with the same weight.** Changing the **%** refills every set's weight, including ones edited by hand; reps stay as they are. Changing **one set** changes only that set (113.5 → 115 on set 1 leaves sets 2 and 3 at 113.5). Pull-ups "weighted, then AMRAP bodyweight": set the %, then put the last set to +0.
 - Real board (week 10 of 12, CYML: choose your main lift):
   `Set 1: 5 reps (RPE 8, 81–83 % of 1RM) · Set 2: 5 reps · Set 3: AMRAP`. Targets mix RPE and a % range; the last set is often AMRAP.
 
-**Open questions**
+**Cases** (pre-fill)
 
-- **S1** One lift per session, or several (a class that does back squat then a clean complex)?
-- **S2** "Sets × reps @ %" on a lift with no 1RM: disabled, or enter weights by hand?
-- **S3** "Build to heavy": how many sets pre-filled, with what weights? Or does the user add sets one by one?
-- **S4** A missed rep (planned 3, got 2): just edit reps, or record it as a miss?
-- **S5** Class at 19:00, logging at 00:30: is the default date "today" (wrong day) or the class day?
-- **S6** Past dates: allowed. Future dates: allowed?
-- **S7** Two sessions for the same lift on the same day: allowed, merged, or warned?
-- **S8** Edit or delete a saved session in v0? If yes, see **P5**.
-- **S9** Back gesture with unsaved sets: discard silently, keep a draft, or ask? (Sheets have no Cancel button.)
-- **S10** Pre-filling from the board: "81–83 %" of 140 is 113.4–116.2 kg. Pre-fill the low end, middle, high end, or show the range? And from "RPE 8" alone (no %)? Design options A/B are on the canvas (`MinLogSessionRpePlan`, `MinLogSessionRpeFelt`), still drawn with one target per session.
-- **S11** AMRAP: store a flag on the set (`isAmrap`) so PR detection knows it went to failure? See **O2** (AMRAP 5 planned, 14 done).
-- **S12** Store the RPE the set _felt_ like (optional, per set)? It's what was done, not the plan, so it fits the rule above. Feeds **P1**.
-- **S13** Are all sets at the same weight (pre-fill once), or do people go up between sets?
+| 1RM         | Scheme               | Bar  | Sets filled with      |
+| ----------- | -------------------- | ---- | --------------------- |
+| 140         | 3 × 5 @ 81 %         | 20   | 113.5, 113.5, 113.5   |
+| 140         | % changed 81 → 82    | 20   | 115, 115, 115 (114.8) |
+| 140         | set 1 changed to 115 | 20   | 115, 113.5, 113.5     |
+| +20 pull-up | 2 × 3 @ 80 %         | none | +16, +16              |
 
 ## 5. PR detection
 
