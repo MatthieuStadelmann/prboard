@@ -86,6 +86,7 @@ Run every feature through these before calling it specified:
 - An estimate rounds **down** to 0.5 kg (`117.83` → `117.5`): an estimate is a guess, and rounding it up would flatter you and make every % row too heavy. No setting: the estimate is shown in a stepper, so the user taps + if they disagree.
 - 1 rep = **tested**, the weight itself. More reps = **estimated**.
 - Reps above 10 count as **10** (Epley, like every formula, falls apart past ~10 reps: 100 × 15 would claim 150). Mostly AMRAP sets. Epley stays: no formula is clearly better below 10, and the cap is what fixes high reps.
+- A 1RM is **capped at 400 kg**, tested or estimated (400 × 10 would claim 533). So no % row can go above the 400 kg max.
 - A lift can exist without a 1RM; its empty state prompts to set one.
 - A lift keeps a **history** of 1RMs (value, tested/estimated, date); the current 1RM is the newest entry. A new PR adds an entry, never overwrites. Enables undo (**P5**) and, later, progress charts and share cards.
 - Steppers make bad input impossible: reps start at **1**, weight at **15** (the lightest bar), or **0** for pull-ups (bodyweight). The estimate function throws on anything else, with a clear message (`weight below the lightest bar: 12`); that's a bug in our code, never shown to the user. Logging a missed lift (0 reps) is **S4**.
@@ -99,6 +100,7 @@ Run every feature through these before calling it specified:
 | 101 kg × 5          | `{ kg: 117.5, source: 'estimated' }` (117.83, down, not 118)    |
 | 100 kg × 10         | `{ kg: 133, source: 'estimated' }` (133.33, down)               |
 | 100 kg × 15         | `{ kg: 133, source: 'estimated' }` (capped at 10 reps, not 150) |
+| 400 kg × 10         | `{ kg: 400, source: 'estimated' }` (533, capped at 400)         |
 | pull-up +0 × 8      | `{ kg: 0, source: 'estimated' }` (bodyweight)                   |
 | 12 kg × 5 (barbell) | error: below the lightest bar                                   |
 | 100 kg × 0          | error: reps below 1                                             |
@@ -106,7 +108,6 @@ Run every feature through these before calling it specified:
 **Open questions**
 
 - **O5** "Newest" by the date it was set, or by when it was entered? They differ for a backdated session (see **P6**), and two entries can share a date.
-- **O6** An estimate can go above 400 kg (400 × 10 → 533), which would put % rows above the 400 kg max. Cap the 1RM at 400, or can't happen in practice? For now `calculatePercentLoad` throws above 400.
 
 ## 3. % table (`src/domain/percentTable.ts`)
 
