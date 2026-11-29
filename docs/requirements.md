@@ -88,7 +88,7 @@ Run every feature through these before calling it specified:
 - Reps above 10 count as **10** (Epley, like every formula, falls apart past ~10 reps: 100 × 15 would claim 150). Mostly AMRAP sets. Epley stays: no formula is clearly better below 10, and the cap is what fixes high reps.
 - A 1RM is **capped at 400 kg**, tested or estimated (400 × 10 would claim 533). So no % row can go above the 400 kg max.
 - A lift can exist without a 1RM; its empty state prompts to set one.
-- A lift keeps a **history** of 1RMs (value, tested/estimated, date); the current 1RM is the newest entry. A new PR adds an entry, never overwrites. Enables undo (**P5**) and, later, progress charts and share cards.
+- A lift keeps a **history** of 1RMs (value, tested/estimated, date); the current 1RM is the **last entry saved** (not the latest date: a backdated PR, **P6**, is dated in the past but still current; two entries on the same date are no problem). A new PR adds an entry, never overwrites. Enables undo (**P5**) and, later, progress charts and share cards.
 - Steppers make bad input impossible: reps start at **1**, weight at **15** (the lightest bar), or **0** for pull-ups (bodyweight). The estimate function throws on anything else, with a clear message (`weight below the lightest bar: 12`); that's a bug in our code, never shown to the user. Logging a missed lift (0 reps) is **S4**.
 
 **Cases**
@@ -104,10 +104,6 @@ Run every feature through these before calling it specified:
 | pull-up +0 × 8      | `{ kg: 0, source: 'estimated' }` (bodyweight)                   |
 | 12 kg × 5 (barbell) | error: below the lightest bar                                   |
 | 100 kg × 0          | error: reps below 1                                             |
-
-**Open questions**
-
-- **O5** "Newest" by the date it was set, or by when it was entered? They differ for a backdated session (see **P6**), and two entries can share a date.
 
 ## 3. % table (`src/domain/percentTable.ts`)
 
@@ -143,7 +139,7 @@ Run every feature through these before calling it specified:
 - A saved log can be **edited and deleted** (that's how a duplicate or a typo gets fixed). Editing or deleting a log that set a PR: see **P5**.
 - Leaving with unsaved changes (back gesture, back button) **asks first**: "Discard this log?" Discard / Keep editing. No question if nothing was changed. No drafts in v0: if the app is killed, the unsaved log is lost.
 - The **% stepper moves in 1 % steps** (the design's 5 % steps can't reach 81). A board range ("81–83 %") is not entered: the user picks one number. **RPE alone** (no %) pre-fills nothing: the user sets the weight by hand. Design gap: the canvas stepper uses 5 % steps.
-- **No AMRAP marker** on a set: an AMRAP is stored as weight × reps like any other set (113.5 × 9). A set not taken to failure estimates below the real 1RM, so it can't fake a PR.
+- **No AMRAP marker** on a set: an AMRAP is stored as weight × reps like any other set (113.5 × 9). Only singles can be a PR (**P1**), so the marker would change nothing.
 - **No felt RPE** per set in v0: "felt like a 9" goes in the note. Canvas option B (`MinLogSessionRpeFelt`) is parked for later.
 - **Every set is filled with the same weight.** Changing the **%** refills every set's weight, including ones edited by hand; reps stay as they are. Changing **one set** changes only that set (113.5 → 115 on set 1 leaves sets 2 and 3 at 113.5). Pull-ups "weighted, then AMRAP bodyweight": set the %, then put the last set to +0.
 - Real board (week 10 of 12, CYML: choose your main lift):
@@ -162,18 +158,35 @@ Run every feature through these before calling it specified:
 
 **Decided**
 
-- On save: if a set beats the current 1RM (tested or estimated), offer to update it.
+- On save: if a single beats the current 1RM (tested or estimated), the PR sheet offers to update it.
+- **Only singles can be a PR.** A 1-rep set heavier than the current 1RM beats it (142 × 1 beats 140). A multi-rep set never does, whatever its Epley estimate (113.5 × 9 → est. 147.5 is not a PR). A single is a tested 1RM, so an estimate never replaces anything through PR detection.
+- **Equal is not a PR** (140 × 1 vs a tested 140: nothing). Except when the current 1RM is **estimated**: the sheet offers "Mark 140 as tested?", same kilos, label goes from Estimated to Tested.
+- **Several singles beat it: offer only the heaviest** (142 then 145 → "New 1RM: 145"). The lighter ones stay in the log as normal sets and don't enter the 1RM history. The same weight twice is one offer.
+- **Deleting a log that set a 1RM deletes that 1RM entry too**: the 1RM goes back to the previous entry (145 deleted → 140 again), and the % table follows. If it was the only entry, the lift goes back to having no 1RM. The delete confirmation says so: "This log set your 1RM (145). Deleting it brings back 140."
+- **Saving a log, new or edited, always runs PR detection.** Editing a PR log removes the entry it set, then checks again: 145 edited to 142 → offers "New 1RM: 142" (still beats 140); edited to 138 → no sheet, 1RM back to 140. Editing an old 138 × 1 up to 142 × 1 offers the PR.
+- **A backdated log is compared with today's 1RM**, not the one on its date. Current 145 (29 Nov), log dated 15 Nov with 143 × 1 → not a PR. With 148 × 1 → PR: it becomes current, dated 15 Nov. No PRs are slotted into the past.
+- **Declining the offer is not remembered.** The 1RM stays as it was, and any later save with a single above it offers again (including editing that same log).
+- **A lift with no 1RM is the one exception to singles only**: there's nothing to beat, so the first log offers a first 1RM. It offers the **higher** of the heaviest single (tested) and the best Epley estimate (estimated): 90 × 1 and 90 × 5 → 105 estimated. On a tie, tested wins (99 × 1 and 90 × 3 → 99 tested). Same as onboarding's "estimate from a set".
 
-**Open questions**
+**Cases**
 
-- **P1** "Beats" by what? A single's weight only, or also a multi-rep set's Epley estimate (3 × 100 kg → est. 110)?
-- **P2** Equal to the current 1RM: PR or not?
-- **P3** Several sets beat it: offer only the best one?
-- **P4** Can an _estimated_ value replace a _tested_ 1RM? (Est. 142 vs tested 140.)
-- **P5** Deleting the session that set the PR: does the 1RM go back to the previous one?
-- **P6** Backdated session that beats a 1RM set _later_: PR or not?
-- **P7** User declines the offer: asked again next time a set beats it?
-- **P8** First session on a lift with no 1RM: offer it as the first 1RM?
+| Current 1RM          | Log                    | Offer                                   |
+| -------------------- | ---------------------- | --------------------------------------- |
+| 140 tested           | 142 × 1                | New 1RM: 142 (tested)                   |
+| 140 tested           | 113.5 × 9              | nothing (est. 147.5, but not a single)  |
+| 140 tested           | 140 × 1                | nothing (equal)                         |
+| 140 estimated        | 140 × 1                | Mark 140 as tested                      |
+| 140 tested           | 142 × 1, 145 × 1       | New 1RM: 145 (only the heaviest)        |
+| 140 tested           | 145 × 1, 145 × 1       | New 1RM: 145 (one offer)                |
+| 145 tested, 29 Nov   | 143 × 1, dated 15 Nov  | nothing (compared with today's 145)     |
+| 145 tested, 29 Nov   | 148 × 1, dated 15 Nov  | New 1RM: 148, dated 15 Nov              |
+| none                 | 80 × 5, 80 × 5, 80 × 5 | First 1RM: 93 (estimated, 93.33 down)   |
+| none                 | 90 × 1, 90 × 5         | First 1RM: 105 (estimated, the higher)  |
+| none                 | 100 × 1, 90 × 3        | First 1RM: 100 (tested, est. 99 lower)  |
+| none                 | 99 × 1, 90 × 3         | First 1RM: 99 (tested, tie)             |
+| 140, then 145 by log | that log deleted       | 1RM back to 140, confirmation says so   |
+| 140, then 145 by log | that log edited to 142 | entry removed, offers New 1RM: 142      |
+| 140, then 145 by log | that log edited to 138 | entry removed, 1RM back to 140, nothing |
 
 ## 6. Onboarding
 
