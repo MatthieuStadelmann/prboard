@@ -90,6 +90,7 @@ Run every feature through these before calling it specified:
 - A lift can exist without a 1RM; its empty state prompts to set one.
 - A lift keeps a **history** of 1RMs (value, tested/estimated, date); the current 1RM is the **last entry saved** (not the latest date: a backdated PR, **P6**, is dated in the past but still current; two entries on the same date are no problem). A new PR adds an entry, never overwrites. Enables undo (**P5**) and, later, progress charts and share cards.
 - Steppers make bad input impossible: reps start at **1**, weight at **15** (the lightest bar), or **0** for pull-ups (bodyweight). The estimate function throws on anything else, with a clear message (`weight below the lightest bar: 12`); that's a bug in our code, never shown to the user. Logging a missed lift (0 reps) is **S4**.
+- **Typing a weight** (a 1RM, or the set weight for "estimate from a set"): a **number pad**, since a 0.5 stepper is 280 taps to 140. On leaving the field it's rounded to 0.5 like a load (132.7 → 132.5), then checked: above 400 shows "Max 400 kg", below 15 on a barbell shows "The lightest bar is 15 kg", and the value isn't kept. 0 is fine on pull-ups (bodyweight). Empty = no 1RM. Steppers stay for nudging: per-set weight and reps, reps for an estimate, and the estimate itself.
 
 **Cases**
 
@@ -104,6 +105,12 @@ Run every feature through these before calling it specified:
 | pull-up +0 × 8      | `{ kg: 0, source: 'estimated' }` (bodyweight)                   |
 | 12 kg × 5 (barbell) | error: below the lightest bar                                   |
 | 100 kg × 0          | error: reps below 1                                             |
+| typed 132.7         | 132.5                                                           |
+| typed 132.75        | 132.5 (half-step goes down, like a load)                        |
+| typed 14.8 barbell  | 15 (rounded first, then checked)                                |
+| typed 500           | "Max 400 kg", not kept                                          |
+| typed 10 barbell    | "The lightest bar is 15 kg", not kept                           |
+| typed 0 pull-up     | 0 (bodyweight)                                                  |
 
 ## 3. % table (`src/domain/percentTable.ts`)
 
@@ -193,29 +200,35 @@ Run every feature through these before calling it specified:
 **Decided**
 
 - Welcome → pick lifts → set 1RMs (with "estimate from a set").
-
-**Open questions**
-
-- **B1** Which lifts are offered? Fixed list, and can users add their own in v0?
-- **B2** Picking zero lifts: allowed?
-- **B3** Skip setting a 1RM for some lifts: allowed (a lift can exist without one), but where is the skip?
-- **B4** App killed halfway through: resume, or start over?
-- **B5** Shown once ever? What if the user later removes every lift?
+- **v0 offers six lifts**, the box's CYML list: Back Squat, Front Squat, Strict Press, Bench Press, Deadlift (barbell) and Strict Pull-Up (bodyweight: weight on the belt, no bar). Design gap: the canvas `MinOnboardLifts` shows 13 lifts in three groups (Olympic lifts, push press… come later) and no pull-up.
+- **No custom lifts in v0**: the six only. The canvas "+ Custom lift" button is hidden. First thing to add when other boxes use the app (name + barbell/bodyweight).
+- **Pick lifts opens with all six ticked**; the user unticks what they don't do. At least one lift: with none ticked the button reads "Pick at least one lift" and is disabled.
+- **Skipping a 1RM = leaving its field empty** ("Best guess is fine. Leave it empty if you don't know."). "Start using PR Board" works even with every field empty: those lifts have no 1RM (section 5, **P8**). 1RMs are typed on a number pad (section 2). Design gap: the canvas estimate rounds to 2.5.
+- **Nothing is saved until "Start using PR Board".** If the app is killed halfway, onboarding starts over from Welcome (no drafts, like Log session).
+- **Onboarding is shown once**: after "Start using PR Board" it never comes back (until a reinstall). Changing lifts afterwards: **Edit lifts**, section 7.
 
 ## 7. Lifts list and lift detail
 
 **Decided**
 
 - List shows each lift's 1RM and tested/estimated, most recently used first.
+- **"Recently used" = logged**, by the log's date (a log backdated to 15 Nov ranks as 15 Nov); same date → the one saved last first. Opening a lift doesn't move it. Never-logged lifts come after, in the fixed order: Back Squat, Front Squat, Strict Press, Bench Press, Deadlift, Strict Pull-Up.
 - Detail: % table, bar 20/15 toggle, last 3 sessions.
+- **Edit lifts** on the Lifts list opens the same six-tick screen as onboarding. Ticking brings a lift back, unticking **hides** it: nothing is deleted, its 1RMs and logs come back when it's ticked again. At least one lift stays ticked, so the list is never empty. No renaming in v0 (no custom lifts, section 6).
+- **A hidden lift's data is still exported**: its logs and 1RMs appear in the CSV like any other lift's. A hidden lift with nothing logged has nothing to export.
+- **Last sessions shows what exists**: 1 or 2 logs → 1 or 2 rows, no empty rows. 0 logs → one grey line "No sessions yet" (the Log session button stays). A log that set a 1RM gets the **PR** badge.
+- **Each Last sessions row: date, the note, the heaviest set.** The note is cut to one line with "…" (full note when the log is opened); no note → just the date. The heaviest set is the highest weight, more reps on a tie (113.5 × 5, 113.5 × 5, 113.5 × 9 → 113.5 × 9). Pull-ups: "+16 × 3", bodyweight only: "Bodyweight × 12". Design gap: the canvas shows "5×3 @ 80%" and scheme names ("Heavy single"), which aren't stored.
 
-**Open questions**
+**Cases** (Last sessions row)
 
-- **D1** "Recently used" means logged, or also just opened? Never-used lifts: in what order?
-- **D2** Add, rename or remove lifts after onboarding: in v0?
-- **D3** Removing a lift with sessions: soft delete, and do its sessions vanish from export?
-- **D4** Last sessions with fewer than 3: show what's there, or show an empty row?
-- **D5** Each session line shows one set (design: "112.5 × 3"). Which one: the heaviest? The last?
+| Log                               | Note             | Row                                 |
+| --------------------------------- | ---------------- | ----------------------------------- |
+| 113.5 × 5, 113.5 × 5, 113.5 × 9   | felt heavy, belt | 29 Nov · felt heavy, belt 113.5 × 9 |
+| 112.5 × 5 × 3 sets                | (none)           | 26 Nov 112.5 × 5                    |
+| 140 × 1, set the 1RM              | new PR!          | 12 Nov · new PR! PR 140 × 1         |
+| 110 × 3, 115 × 2, 115 × 1         | (none)           | 115 × 2 (more reps wins the tie)    |
+| pull-ups +16 × 3, +16 × 3, +0 × 9 | (none)           | +16 × 3                             |
+| pull-ups +0 × 12                  | (none)           | Bodyweight × 12                     |
 
 ## 8. Data and export
 
