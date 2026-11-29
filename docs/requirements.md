@@ -54,6 +54,10 @@ Run every feature through these before calling it specified:
 | 27 × 80 %, bar 20        | `21` (`21.5` can't be loaded, go down)                 |
 | pull-up 81 % of +20      | `+16`                                                  |
 | pull-up 1RM +0, any %    | "Bodyweight" (rounds to 0)                             |
+| never toggled, 1RM 18    | bar 15                                                 |
+| never toggled, 1RM 20    | bar 20                                                 |
+| user chose 20, 1RM 18    | bar 20 (choice wins)                                   |
+| user chose 15, 1RM 140   | bar 15 (choice wins)                                   |
 | pull-up 60 % of +0.5     | `+0.5` (0.3 rounds up)                                 |
 | plates for 20, bar 20    | per side `[]` (empty bar)                              |
 | plates for 21, bar 20    | per side `[0.5]`                                       |
@@ -78,35 +82,48 @@ Run every feature through these before calling it specified:
 
 **Decided**
 
-- Epley: `weight × (1 + reps / 30)`, rounded to 2.5 kg for now (**O1** asks whether to switch to 1 kg).
+- Epley: `weight × (1 + reps / 30)`.
+- An estimate rounds **down** to 0.5 kg (`117.83` → `117.5`): an estimate is a guess, and rounding it up would flatter you and make every % row too heavy. No setting: the estimate is shown in a stepper, so the user taps + if they disagree.
 - 1 rep = **tested**, the weight itself. More reps = **estimated**.
+- Reps above 10 count as **10** (Epley, like every formula, falls apart past ~10 reps: 100 × 15 would claim 150). Mostly AMRAP sets. Epley stays: no formula is clearly better below 10, and the cap is what fixes high reps.
 - A lift can exist without a 1RM; its empty state prompts to set one.
+- A lift keeps a **history** of 1RMs (value, tested/estimated, date); the current 1RM is the newest entry. A new PR adds an entry, never overwrites. Enables undo (**P5**) and, later, progress charts and share cards.
+- Steppers make bad input impossible: reps start at **1**, weight at **15** (the lightest bar), or **0** for pull-ups (bodyweight). The estimate function throws on anything else, with a clear message (`weight below the lightest bar: 12`); that's a bug in our code, never shown to the user. Logging a missed lift (0 reps) is **S4**.
 
 **Cases**
 
-| Input      | Expected                          |
-| ---------- | --------------------------------- |
-| 140 kg × 1 | `{ kg: 140, source: 'tested' }`   |
-| 100 kg × 5 | Epley 116.67 → rounded per **O1** |
+| Input               | Expected                                                        |
+| ------------------- | --------------------------------------------------------------- |
+| 140 kg × 1          | `{ kg: 140, source: 'tested' }`                                 |
+| 100 kg × 5          | `{ kg: 116.5, source: 'estimated' }` (116.67, down)             |
+| 101 kg × 5          | `{ kg: 117.5, source: 'estimated' }` (117.83, down, not 118)    |
+| 100 kg × 10         | `{ kg: 133, source: 'estimated' }` (133.33, down)               |
+| 100 kg × 15         | `{ kg: 133, source: 'estimated' }` (capped at 10 reps, not 150) |
+| pull-up +0 × 8      | `{ kg: 0, source: 'estimated' }` (bodyweight)                   |
+| 12 kg × 5 (barbell) | error: below the lightest bar                                   |
+| 100 kg × 0          | error: reps below 1                                             |
 
 **Open questions**
 
-- **O1** Estimate rounds to 1 kg (like loads) or 2.5 kg (current `CLAUDE.md`)? Nearest or down? An estimate rounded _up_ flatters you.
-- **O2** Epley is unreliable above ~10 reps. Allow any reps, cap, or refuse to estimate past 10?
-- **O3** `reps = 0` or weight below the bar: can the UI even produce that? If yes, what happens?
-- **O4** Does a lift keep one current 1RM, or a history (needed for "Tested 12 Nov" and for undoing a PR)?
+- **O5** "Newest" by the date it was set, or by when it was entered? They differ for a backdated session (see **P6**), and two entries can share a date.
 
 ## 3. % table (`src/domain/percentTable.ts`)
 
 **Decided**
 
 - Rows 60, 65, … 95 % (8 rows), each with kg and plates per side.
+- Based on the **current** 1RM (the newest, tested or estimated). The header says which: "Tested 12 Nov" / "Estimated 29 Nov". No other styling for estimates.
+- Rows that land on the same weight are **all shown**, for now (no merging). Happens with a light 1RM on the 20 kg bar, and small pull-up weights.
+- Bar toggle is **remembered per lift**. A lift the user has never toggled defaults to the **15 kg bar when its 1RM is below 20**, else 20. Once the user toggles it, **their choice wins** for that lift, whatever the 1RM does later. Pull-ups have no toggle.
 
-**Open questions**
+**Cases**
 
-- **T1** Based on whichever 1RM is current, tested or estimated? Does the screen say which?
-- **T2** Two rows can round to the same kg with a small 1RM (e.g. 30 kg × 60 % and × 65 %). Show both, or merge?
-- **T3** Bar toggle: remembered per lift, globally, or reset every time the screen opens?
+| Input                    | Expected rows 60 → 95 %                              |
+| ------------------------ | ---------------------------------------------------- |
+| 1RM 25, bar 20           | 20, 20, 20, 20, 20 (all "Empty bar"), 21, 22.5, 23.5 |
+| 1RM 25, bar 20, 95 % row | 23.5, per side `[1.25, 0.5]`                         |
+| pull-up 1RM +5           | +3, +3, +3.5, +3.5, +4, +4, +4.5, +4.5               |
+| pull-up 1RM +0           | "Bodyweight" on every row                            |
 
 ## 4. Log session
 

@@ -4,19 +4,10 @@ PR Board is a free, ad-free, local-first mobile app (iOS + Android) for the stre
 
 ## How we work (most important)
 
-Matthieu writes the product code. Claude is a pair programmer and React Native mentor, not the author.
-
-- **Claude may do boring setup on its own:** project scaffolding, config (tsconfig, ESLint, Prettier, Jest), installing agreed dependencies, folder structure, CI.
-- **Claude must not write product code unless explicitly asked for that specific piece:** maths modules, data layer, hooks, components, screens.
-- **Instead, Claude:**
-  1. explains the React Native / mobile concept needed (skip web and React basics),
-  2. points to the right API or library and its docs,
-  3. proposes the shape: types, file names, function signatures, test cases,
-  4. lets Matthieu write it,
-  5. reviews the result directly and honestly (bugs, edge cases, RN pitfalls, naming).
-- When Matthieu asks Claude to write something, write only that piece and say what was written.
+- Matthieu decides scope, order and the product rules in `docs/requirements.md`. Don't re-judge the product idea until v0 has been used at the box for two weeks.
+- Before writing code, show the shape (files, types, signatures, test cases) in a few lines, then write it.
+- Explain a React Native / mobile decision in plain words when it affects the product (skip web and React basics).
 - Keep steps small. Always ask before adding a dependency.
-- Matthieu decides scope and order. Don't re-judge the product idea until v0 has been used at the box for two weeks.
 
 ## Product principles (don't relitigate)
 
