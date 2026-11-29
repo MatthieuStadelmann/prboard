@@ -18,17 +18,13 @@ Matthieu writes the product code. Claude is a pair programmer and React Native m
 - Keep steps small. Always ask before adding a dependency.
 - Matthieu decides scope and order. Don't re-judge the product idea until v0 has been used at the box for two weeks.
 
-## Product decisions (don't relitigate)
+## Product principles (don't relitigate)
+
+These apply to every task. Feature rules (units, plates, rounding, 1RM, schemes, PR detection) live in `docs/requirements.md`, one section per feature, together with their edge cases and open questions. Before building a feature, read its section, push Matthieu on its open questions (he wants to be challenged on edge cases) and record his answers there. Each rule lives in one place only.
 
 - **Local-first.** Data lives on the phone in SQLite. No account, no backend, no ads. CSV export.
 - **Sync-ready schema:** UUID primary keys, `createdAt` / `updatedAt` on every row, soft deletes (`deletedAt`). SQLite access only through a thin repository layer, so sync can be added later.
 - **Logging happens after class**, not between sets: a fast recap from memory. Choosing a scheme pre-fills the sets; the user fixes the exceptions.
-- **Units:** kg. Bar 20 kg (15 kg option). Smallest plate assumed 1.25 kg, so loads round to the **nearest** 2.5 kg total (not down). Plates: 25, 20, 15, 10, 5, 2.5, 1.25.
-- **1RM estimate:** Epley, rounded to 2.5 kg. A single (1 rep) counts as tested, not estimated.
-- **A lift can exist without a 1RM** (empty state prompts to set one).
-- **Schemes:** "Sets × reps @ %" (pre-fills every set with the computed weight) and "Build to heavy" (with a reps choice: 1 / 2 / 3 / 5).
-- **PR detection** on save: if a set beats the current 1RM (tested or estimated), offer to update it.
-- **Strings stay out of components** (a simple `strings.ts` for now; real i18n with German later).
 
 ## v0 scope
 
@@ -49,6 +45,7 @@ Later, not v0: share cards for PRs (no backend), then an opt-in friends PR board
 
 ## Code style
 
+- Strings stay out of components (a simple `strings.ts` for now; real i18n with German later).
 - Arrow functions everywhere: `export const LiftRow = (...) => {}`.
 - Names describe the domain, not the layout (`SetEntry`, not `SetRow`; `PlateBreakdown`, not `PlateCircles`).
 - Screens read as layout: state, effects and orchestration live in feature hooks (`useLogSession`, `usePrDetection`). Hooks return objects, never tuples.
