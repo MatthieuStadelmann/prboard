@@ -24,30 +24,55 @@ Run every feature through these before calling it specified:
 **Decided**
 
 - kg only. Bar 20 kg, 15 kg option.
-- Plates: 25, 20, 15, 10, 5, 2.5, 1.25, 1, 0.5 kg, treated as unlimited.
-- Loads round to the **nearest** 1 kg total (smallest plate 0.5 × 2).
-- Breakdown is per side, heaviest first, using the **fewest plates** (not "biggest first": 1.5 per side is 1 + 0.5).
+- **Any weight you can load is valid**: that works out to every 0.5 kg (`131`, `131.5`, `132.5`), never `132.6`. Two exceptions next to the bar can't be loaded (they'd need 0.25 per side): bar + 0.5 and bar + 1.5 (`20.5`, `21.5` on the 20 kg bar; `15.5`, `16.5` on the 15).
+- Heaviest load: **400 kg** total. Weight steppers stop there.
+- Plates: 20, 15, 10, 5, 2.5, 1.25, 1, 0.5 kg, treated as unlimited. **No 25s** for now: the box has them but few people use them (too heavy to handle), so the app never suggests them.
+- Collars weigh nothing: the box uses light clips, so the breakdown ignores them.
+- The % table rounds to the **nearest 0.5 kg**. An exact half-step goes **down** (`113.25` → `113`, `113.75` → `113.5`): never heavier than the plan when it's a coin toss. Most calculators send halves up; this is a deliberate choice.
+- Float noise must not change the result: `75 × 81 %` is exactly `60.75` but computes as `60.75000000000001`; it still goes down to `60.5`.
+- If rounding lands on a weight that can't be loaded (bar + 0.5 or bar + 1.5), go **down** to the next loadable one: 1RM 27 × 80 % = 21.6 → `21.5` → `21`.
+- **Round first, then plates.** The caller (the % table) rounds the load and raises it to the bar; the plate breakdown only accepts a clean load (a loadable 0.5 kg step, ≥ bar) and fails loudly on anything else, because that's a bug in our code.
 - A load below the bar shows the bar and "Empty bar" (from the Lift detail design).
+- Breakdown is per side, using the **fewest plates**. "Biggest plate first" is not enough: for 1.5 per side it takes 1.25 and gets stuck on 0.25; the answer is 1 + 0.5.
+- Ties (same number of plates): the **heaviest plates win**, compared from the top. 30 per side is 20 + 10, not 15 + 15; 45 per side is 20 + 20 + 5, not 20 + 15 + 10.
+- Only the % table shows plates. Logged weights (`112.5 × 3`) never get a breakdown, for now.
+- **Strict pull-ups are in v0.** Their weight is **only what's added on the belt** (that's how the box counts it); the app never needs bodyweight. `0` kg = bodyweight only (e.g. the AMRAP set). No bar, so no bar toggle and no per-side breakdown. Its % table rounds to 0.5 kg like the bar (81 % of +20 = +16.2 → `+16`), and a row that rounds to `0` reads **"Bodyweight"**.
+- Design gap: the canvas's `MinLiftDetail` still rounds to 2.5 kg and uses 25s. Update it to these rules.
 
 **Cases**
 
-| Input                 | Expected                   |
-| --------------------- | -------------------------- |
-| round `60`            | `60`                       |
-| round `61.4`          | `61`                       |
-| round `61.6`          | `62`                       |
-| round `100 * 0.65`    | `65` (float noise ignored) |
-| plates for 60, bar 20 | per side `[20]`            |
-| plates for 23, bar 20 | per side `[1, 0.5]`        |
-| plates for 20, bar 20 | per side `[]` (empty bar)  |
-
-**Open questions**
-
-- **L1** Halfway: `61.5` → `62` (heavier) or `61`?
-- **L2** Who rounds and clamps? Does `buildPlateBreakdown` accept any number, or only a rounded load ≥ bar (and the % table does the work)?
-- **L3** Collars: ignore them, or count a weight (CrossFit competition collars are 2.5 kg each)?
-- **L4** Two breakdowns with the same plate count: which one wins? Is there even such a case with this plate set? Find one or prove there isn't.
-- **L5** Biggest load the app must handle? (Sets a sane stepper max and a test.)
+| Input                    | Expected                                               |
+| ------------------------ | ------------------------------------------------------ |
+| round `60`               | `60`                                                   |
+| round `113.4`            | `113.5`                                                |
+| round `113.6`            | `113.5`                                                |
+| round `113.8`            | `114`                                                  |
+| round `113.25`           | `113` (half-step goes down)                            |
+| round `113.75`           | `113.5` (half-step goes down)                          |
+| 75 × 81 %                | `60.5` (float gives `60.75000000000001`)               |
+| round `100 * 0.65`       | `65` (float noise ignored)                             |
+| 27 × 80 %, bar 20        | `21` (`21.5` can't be loaded, go down)                 |
+| pull-up 81 % of +20      | `+16`                                                  |
+| pull-up 1RM +0, any %    | "Bodyweight" (rounds to 0)                             |
+| pull-up 60 % of +0.5     | `+0.5` (0.3 rounds up)                                 |
+| plates for 20, bar 20    | per side `[]` (empty bar)                              |
+| plates for 21, bar 20    | per side `[0.5]`                                       |
+| plates for 22.5, bar 20  | per side `[1.25]`                                      |
+| plates for 23, bar 20    | per side `[1, 0.5]` (biggest-first gets stuck)         |
+| plates for 24, bar 20    | per side `[1, 1]`                                      |
+| plates for 24.5, bar 20  | per side `[1.25, 1]`                                   |
+| plates for 30, bar 15    | per side `[5, 2.5]`                                    |
+| plates for 60, bar 20    | per side `[20]`                                        |
+| plates for 70, bar 20    | per side `[20, 5]` (tie with 15 + 10)                  |
+| plates for 80, bar 20    | per side `[20, 10]` (tie with 15 + 15)                 |
+| plates for 110, bar 20   | per side `[20, 20, 5]` (no 25s; tie with 20 + 15 + 10) |
+| plates for 113.5, bar 20 | per side `[20, 20, 5, 1.25, 0.5]`                      |
+| plates for 131, bar 20   | per side `[20, 20, 15, 0.5]`                           |
+| plates for 132.5, bar 20 | per side `[20, 20, 15, 1.25]`                          |
+| plates for 400, bar 20   | per side nine 20s + one 10 (the maximum)               |
+| plates for 20.5, bar 20  | error: can't be loaded                                 |
+| plates for 113.4, bar 20 | error: not a 0.5 kg step (round first)                 |
+| plates for 15, bar 20    | error: below the bar                                   |
 
 ## 2. 1RM (`src/domain/oneRepMax.ts`)
 
@@ -88,8 +113,11 @@ Run every feature through these before calling it specified:
 **Decided**
 
 - Logged after class, from memory: see the product principles in `CLAUDE.md`.
+- **The app stores only what was done**: per set, weight and reps. The plan (%, % ranges, RPE targets, the 12-week cycle) lives on the box's website; the app uses it only to pre-fill weights, then forgets it.
 - Schemes: "Sets × reps @ %" (pre-fills every set with the computed weight) and "Build to heavy" (reps 1 / 2 / 3 / 5).
 - Fields: scheme, sets, note, date (default today).
+- Real board (week 10 of 12, CYML: choose your main lift):
+  `Set 1: 5 reps (RPE 8, 81–83 % of 1RM) · Set 2: 5 reps · Set 3: AMRAP`. Targets mix RPE and a % range; the last set is often AMRAP.
 
 **Open questions**
 
@@ -102,6 +130,10 @@ Run every feature through these before calling it specified:
 - **S7** Two sessions for the same lift on the same day: allowed, merged, or warned?
 - **S8** Edit or delete a saved session in v0? If yes, see **P5**.
 - **S9** Back gesture with unsaved sets: discard silently, keep a draft, or ask? (Sheets have no Cancel button.)
+- **S10** Pre-filling from the board: "81–83 %" of 140 is 113.4–116.2 kg. Pre-fill the low end, middle, high end, or show the range? And from "RPE 8" alone (no %)? Design options A/B are on the canvas (`MinLogSessionRpePlan`, `MinLogSessionRpeFelt`), still drawn with one target per session.
+- **S11** AMRAP: store a flag on the set (`isAmrap`) so PR detection knows it went to failure? See **O2** (AMRAP 5 planned, 14 done).
+- **S12** Store the RPE the set _felt_ like (optional, per set)? It's what was done, not the plan, so it fits the rule above. Feeds **P1**.
+- **S13** Are all sets at the same weight (pre-fill once), or do people go up between sets?
 
 ## 5. PR detection
 
