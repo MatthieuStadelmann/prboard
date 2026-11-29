@@ -1,14 +1,6 @@
 // Rules: docs/requirements.md, sections 1 and 3.
+import { removeFloatNoise } from './numbers';
 import { BarKg, isLoadable, MAX_LOAD_KG } from './plates';
-
-/**
- * Drops float noise by keeping 6 decimals: 121.50000000000003 → 121.5.
- * Noise sits around the 15th decimal and real weights have at most 2, so 6 is safe.
- *
- * @param value - A number that may carry float noise.
- * @returns The same number with the noise gone.
- */
-const removeFloatNoise = (value: number): number => Math.round(value * 1e6) / 1e6;
 
 /**
  * Rounds a weight to the nearest 0.5 kg. An exact half-step goes down
@@ -38,13 +30,14 @@ export const roundLoad = (kg: number): number => {
  *
  * The result is always safe to pass to `buildPlateBreakdown`.
  *
- * @param oneRepMaxKg - The current 1RM, 0 or more. For pull-ups, the weight added on the belt.
+ * @param oneRepMaxKg - The current 1RM, 0 to `MAX_LOAD_KG`. For pull-ups, the weight added on the belt.
  * @param percent - The percentage as a whole number: `81`, not `0.81`.
  * @param barKg - The bar, or `null` for pull-ups (no bar: the load is only rounded,
  *   and `0` means bodyweight).
  * @returns The load in kg.
- * @throws If `oneRepMaxKg` is negative or not a number, if `percent` is 0 or less or
- *   not a number, or if a barbell load lands above `MAX_LOAD_KG` (open question O6).
+ * @throws If `oneRepMaxKg` is outside 0 to `MAX_LOAD_KG` or not a number, if `percent`
+ *   is 0 or less or not a number, or if a barbell load lands above `MAX_LOAD_KG`
+ *   (only possible above 100 %).
  * @example
  * calculatePercentLoad(140, 81, 20)  // 113.5
  * calculatePercentLoad(27, 80, 20)   // 21 (21.5 can't be loaded)
@@ -56,8 +49,8 @@ export const calculatePercentLoad = (
   percent: number,
   barKg: BarKg | null,
 ): number => {
-  if (!Number.isFinite(oneRepMaxKg) || oneRepMaxKg < 0) {
-    throw new Error(`1RM must be a weight of 0 kg or more: ${oneRepMaxKg}`);
+  if (!Number.isFinite(oneRepMaxKg) || oneRepMaxKg < 0 || oneRepMaxKg > MAX_LOAD_KG) {
+    throw new Error(`1RM must be between 0 and ${MAX_LOAD_KG} kg: ${oneRepMaxKg}`);
   }
   if (!Number.isFinite(percent) || percent <= 0) {
     throw new Error(`Percent must be above 0: ${percent}`);

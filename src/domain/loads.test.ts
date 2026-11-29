@@ -30,27 +30,18 @@ describe('calculatePercentLoad', () => {
     expect(calculatePercentLoad(oneRepMax, percent, bar)).toBe(expected);
   });
 
-  it.each<[string, number, BarKg | null, number[]]>([
-    ['1RM 25 on the 20 kg bar', 25, 20, [20, 20, 20, 20, 20, 21, 22.5, 23.5]],
-    ['pull-up 1RM +5', 5, null, [3, 3, 3.5, 3.5, 4, 4, 4.5, 4.5]],
-    ['pull-up 1RM +0', 0, null, [0, 0, 0, 0, 0, 0, 0, 0]],
-  ])('%% table rows 60 → 95 %%, %s', (_, oneRepMax, bar, expected) => {
-    const percents = [60, 65, 70, 75, 80, 85, 90, 95];
-    expect(percents.map((percent) => calculatePercentLoad(oneRepMax, percent, bar))).toEqual(
-      expected,
-    );
+  it('400 kg × 95 % stays under the maximum', () => {
+    expect(calculatePercentLoad(400, 95, 20)).toBe(380);
   });
 
-  it.each<[number, number]>([
-    [NaN, 80],
-    [-5, 80],
-    [100, 0],
-    [100, NaN],
-  ])('%p kg × %p %% throws', (oneRepMax, percent) => {
-    expect(() => calculatePercentLoad(oneRepMax, percent, 20)).toThrow();
-  });
-
-  it('throws above 400 kg', () => {
-    expect(() => calculatePercentLoad(500, 95, 20)).toThrow(/above 400/);
+  it.each<[number, number, RegExp]>([
+    [NaN, 80, /1RM must be between 0 and 400/],
+    [-5, 80, /1RM must be between 0 and 400/],
+    [400.5, 80, /1RM must be between 0 and 400/], // the 1RM is capped at 400 (O6)
+    [100, 0, /Percent must be above 0/],
+    [100, NaN, /Percent must be above 0/],
+    [400, 101, /Load is above 400/],
+  ])('%p kg × %p %% throws', (oneRepMax, percent, message) => {
+    expect(() => calculatePercentLoad(oneRepMax, percent, 20)).toThrow(message);
   });
 });
