@@ -89,7 +89,7 @@ Run every feature through these before calling it specified:
 - A 1RM is **capped at 400 kg**, tested or estimated (400 × 10 would claim 533). So no % row can go above the 400 kg max.
 - A lift can exist without a 1RM; its empty state prompts to set one.
 - A lift keeps a **history** of 1RMs (value, tested/estimated, date); the current 1RM is the **last entry saved** (not the latest date: a backdated PR, **P6**, is dated in the past but still current; two entries on the same date are no problem). A new PR adds an entry, never overwrites. Enables undo (**P5**) and, later, progress charts and share cards.
-- Steppers make bad input impossible: reps start at **1**, weight at **15** (the lightest bar), or **0** for pull-ups (bodyweight). The estimate function throws on anything else, with a clear message (`weight below the lightest bar: 12`); that's a bug in our code, never shown to the user. Logging a missed lift (0 reps) is **S4**.
+- Steppers make bad input impossible: reps start at **1**, weight at **15** (the lightest bar), or **0** for pull-ups (bodyweight). The estimate function throws on anything else, with a clear message (`weight below the lightest bar: 12`); that's a bug in our code, never shown to the user. A **failed attempt** (150 × 0) is not logged: the app stores only what was done; "missed 150" goes in the note.
 - **Typing a weight** (a 1RM, or the set weight for "estimate from a set"): a **number pad**, since a 0.5 stepper is 280 taps to 140. On leaving the field it's rounded to 0.5 like a load (132.7 → 132.5), then checked: above 400 shows "Max 400 kg", below 15 on a barbell shows "The lightest bar is 15 kg", and the value isn't kept. 0 is fine on pull-ups (bodyweight). Empty = no 1RM. Steppers stay for nudging: per-set weight and reps, reps for an estimate, and the estimate itself.
 
 **Cases**
@@ -215,7 +215,7 @@ Run every feature through these before calling it specified:
 - **"Recently used" = logged**, by the log's date (a log backdated to 15 Nov ranks as 15 Nov); same date → the one saved last first. Opening a lift doesn't move it. Never-logged lifts come after, in the fixed order: Back Squat, Front Squat, Strict Press, Bench Press, Deadlift, Strict Pull-Up.
 - Detail: % table, bar 20/15 toggle, last 3 sessions.
 - **Edit lifts** on the Lifts list opens the same six-tick screen as onboarding. Ticking brings a lift back, unticking **hides** it: nothing is deleted, its 1RMs and logs come back when it's ticked again. At least one lift stays ticked, so the list is never empty. No renaming in v0 (no custom lifts, section 6).
-- **A hidden lift's data is still exported**: its logs and 1RMs appear in the CSV like any other lift's. A hidden lift with nothing logged has nothing to export.
+- **A hidden lift's data is still exported** (once export exists, section 8): its logs and 1RMs appear in the CSV like any other lift's. A hidden lift with nothing logged has nothing to export.
 - **Last sessions shows what exists**: 1 or 2 logs → 1 or 2 rows, no empty rows. 0 logs → one grey line "No sessions yet" (the Log session button stays). A log that set a 1RM gets the **PR** badge.
 - **Each Last sessions row: date, the note, the heaviest set.** The note is cut to one line with "…" (full note when the log is opened); no note → just the date. The heaviest set is the highest weight, more reps on a tie (113.5 × 5, 113.5 × 5, 113.5 × 9 → 113.5 × 9). Pull-ups: "+16 × 3", bodyweight only: "Bodyweight × 12". Design gap: the canvas shows "5×3 @ 80%" and scheme names ("Heavy single"), which aren't stored.
 
@@ -235,10 +235,6 @@ Run every feature through these before calling it specified:
 **Decided**
 
 - Local-first storage and the sync-ready schema: see the product principles in `CLAUDE.md`.
-- CSV export.
-
-**Open questions**
-
-- **E1** CSV: one row per set or per session? Which columns? Soft-deleted rows left out?
-- **E2** Session date stored as a calendar date (`2026-11-29`) or a timestamp? (Matters for **S5** and time zones when travelling.)
-- **E3** Losing the phone loses the data. Is the iOS/Android device backup enough for v0, or is export the backup?
+- **CSV export is not in v0** (later, with custom lifts, when other boxes use the app). Few people use export; it's a trust signal ("your data is yours"), not a backup, since the app can't import a CSV. Starting idea for later: one row per set (`date, lift, set, weight_kg, reps, note`), the note repeated per set, deleted logs left out; the 1RM history still to decide.
+- **Backup in v0 = the phone's own backup** (iCloud Backup on iPhone, Google auto backup on Android, 25 MB per app). Not covered: backups turned off, or switching between iPhone and Android. Before release: one real test (log, back up, restore on another phone, logs are there). Real backup/sync comes later with accounts (friends PR board).
+- **A log's date is a calendar day** (`2026-11-30`), not a moment in time: Monday's class stays Monday wherever the phone is (logged in New York, read back in Germany). "Today" is the phone's local date. Exact moments live in `createdAt` / `updatedAt` (sync later).
