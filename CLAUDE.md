@@ -13,7 +13,7 @@ PR Board is a free, ad-free, local-first mobile app (iOS + Android) for the stre
 
 These apply to every task. Feature rules (units, plates, rounding, 1RM, schemes, PR detection) live in `docs/requirements.md`, one section per feature, together with their edge cases and open questions. Before building a feature, read its section, push Matthieu on its open questions (he wants to be challenged on edge cases) and record his answers there. Each rule lives in one place only.
 
-- **Local-first.** Data lives on the phone in SQLite. No account, no backend, no ads. CSV export.
+- **Local-first.** Data lives on the phone in SQLite. No account, no backend, no ads. CSV export after v0.
 - **Sync-ready schema:** UUID primary keys, `createdAt` / `updatedAt` on every row, soft deletes (`deletedAt`). SQLite access only through a thin repository layer, so sync can be added later.
 - **Logging happens after class**, not between sets: a fast recap from memory. Choosing a scheme pre-fills the sets; the user fixes the exceptions.
 
@@ -24,7 +24,7 @@ These apply to every task. Feature rules (units, plates, rounding, 1RM, schemes,
 3. Lift detail: % table 60–95% with plates per side, bar 20/15 toggle, last 3 sessions.
 4. Log session: scheme, sets, note, date (default today), PR sheet.
 
-Later, not v0: share cards for PRs (no backend), then an opt-in friends PR board (accounts + sync), local-notification reminders, WOD timer.
+Later, not v0: CSV export, custom lifts, share cards for PRs (no backend), then an opt-in friends PR board (accounts + sync), local-notification reminders, WOD timer.
 
 ## Stack
 
