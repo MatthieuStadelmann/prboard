@@ -41,7 +41,8 @@ export const estimateFromSet = (draft: EstimateDraft, equipment: Equipment): One
 /**
  * The 1RM a draft saves, or `null` for none (an empty field skips the lift's 1RM).
  * A typed 1RM counts as tested. A nudged estimate stays within the lightest load and
- * 400 kg.
+ * 400 kg, and is always estimated: 100 × 1 nudged to 101 was never lifted, so it
+ * isn't tested (section 2: tested is the weight itself).
  */
 export const readDraftOneRepMax = (
   draft: OneRepMaxDraft,
@@ -54,8 +55,6 @@ export const readDraftOneRepMax = (
   const estimate = estimateFromSet(draft, equipment);
   if (!estimate) return null;
   const nudgedKg = estimate.kg + draft.nudgeKg;
-  return {
-    ...estimate,
-    kg: Math.min(Math.max(nudgedKg, lightestLoadKg(equipment)), MAX_LOAD_KG),
-  };
+  const kg = Math.min(Math.max(nudgedKg, lightestLoadKg(equipment)), MAX_LOAD_KG);
+  return { kg, source: kg === estimate.kg ? estimate.source : 'estimated' };
 };

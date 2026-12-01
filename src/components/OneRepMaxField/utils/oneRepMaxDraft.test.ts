@@ -46,6 +46,13 @@ describe('readDraftOneRepMax', () => {
     expect(readDraftOneRepMax(estimate('', 5), 'barbell')).toBeNull();
   });
 
+  it('makes a nudged single estimated: 100 × 1 nudged to 101 was never lifted', () => {
+    expect(readDraftOneRepMax(estimate('100', 1, 1), 'barbell')).toEqual({
+      kg: 101,
+      source: 'estimated',
+    });
+  });
+
   it('adds the nudge to the estimate', () => {
     expect(readDraftOneRepMax(estimate('101', 5, 1), 'barbell')?.kg).toBe(118.5);
   });
