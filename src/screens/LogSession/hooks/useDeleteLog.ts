@@ -5,6 +5,7 @@ import { useDatabase } from '@/db/useDatabase';
 import { deleteLog, previewLogDeletion } from '@/services/logService';
 import { formatLoadWithUnit } from '@/format';
 import { strings } from '@/strings';
+import { showWriteFailure } from '@/utils/showWriteFailure';
 
 const copy = strings.logSession.deleteConfirm;
 
@@ -42,8 +43,12 @@ export const useDeleteLog = ({
         text: copy.delete,
         style: 'destructive',
         onPress: async () => {
-          await deleteLog(db, logId);
-          leave(() => navigation.goBack());
+          try {
+            await deleteLog(db, logId);
+            leave(() => navigation.goBack());
+          } catch {
+            showWriteFailure();
+          }
         },
       },
     ]);

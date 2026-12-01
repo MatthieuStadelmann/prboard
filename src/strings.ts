@@ -18,6 +18,10 @@ export const strings = {
       body: 'Something went wrong on this phone. Your data is still there: try again.',
       retry: 'Try again',
     },
+    writeFailure: {
+      title: "Couldn't save",
+      body: 'Something went wrong on this phone. Try again.',
+    },
   },
   lifts: {
     names: {

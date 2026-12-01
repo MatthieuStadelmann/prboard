@@ -3,6 +3,7 @@ import { useState } from 'react';
 import type { LiftKey } from '@/domain/lifts';
 import { useDatabase } from '@/db/useDatabase';
 import { updateVisibleLifts } from '@/services/liftService';
+import { showWriteFailure } from '@/utils/showWriteFailure';
 
 /** Saves the ticks: unticked lifts are hidden, never deleted (section 7). */
 export const useSaveVisibleLifts = () => {
@@ -14,6 +15,8 @@ export const useSaveVisibleLifts = () => {
     try {
       await updateVisibleLifts(db, visibleKeys);
       navigation.goBack();
+    } catch {
+      showWriteFailure();
     } finally {
       setIsSaving(false);
     }

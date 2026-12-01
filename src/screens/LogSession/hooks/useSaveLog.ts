@@ -4,6 +4,7 @@ import type { Equipment } from '@/domain/lifts';
 import { useDatabase } from '@/db/useDatabase';
 import { saveEditedLog, saveNewLog } from '@/services/logService';
 import type { LogDraft } from '../utils/logDraft';
+import { showWriteFailure } from '@/utils/showWriteFailure';
 
 /**
  * "Save session": saves the new log or the edit, then shows the PR sheet when the log
@@ -43,6 +44,8 @@ export const useSaveLog = ({
           }),
         );
       });
+    } catch {
+      showWriteFailure();
     } finally {
       setIsSaving(false);
     }
