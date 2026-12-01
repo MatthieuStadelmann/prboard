@@ -2,6 +2,7 @@ import { useNavigation } from '@react-navigation/native';
 import { ScrollView, StyleSheet, Text, View } from 'react-native';
 import { SafeAreaView } from 'react-native-safe-area-context';
 import { OutlineButton } from '@/components/OutlineButton';
+import { ReadFailure } from '@/components/ReadFailure';
 import { strings } from '@/strings';
 import { colors, layout, textStyles } from '@/theme';
 import { useLiftOverviews } from './hooks/useLiftOverviews';
@@ -13,7 +14,8 @@ const copy = strings.lifts.list;
 // (outlined card, hairline rows, mono labels).
 export const LiftsScreen = () => {
   const navigation = useNavigation();
-  const { overviews } = useLiftOverviews();
+  const { overviews, hasFailed, retry } = useLiftOverviews();
+  if (hasFailed) return <ReadFailure onRetry={retry} />;
   if (!overviews) return <SafeAreaView style={styles.screen} />;
 
   return (

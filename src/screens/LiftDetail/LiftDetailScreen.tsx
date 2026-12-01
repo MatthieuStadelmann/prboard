@@ -4,6 +4,7 @@ import { SafeAreaView } from 'react-native-safe-area-context';
 import { BackButton } from '@/components/BackButton';
 import { OutlineButton } from '@/components/OutlineButton';
 import { PrimaryButton } from '@/components/PrimaryButton';
+import { ReadFailure } from '@/components/ReadFailure';
 import { buildPercentTable, resolveBarKg } from '@/domain/percentTable';
 import { formatLoad, formatLoadUnit, formatOneRepMaxSource } from '@/format';
 import { strings } from '@/strings';
@@ -20,8 +21,17 @@ const copy = strings.liftDetail;
 export const LiftDetailScreen = ({ route }: StaticScreenProps<{ liftId: string }>) => {
   const { liftId } = route.params;
   const navigation = useNavigation();
-  const { lift, pickBar } = useLiftDetails(liftId);
-  const { logs } = useLastSessions(liftId);
+  const liftRead = useLiftDetails(liftId);
+  const logsRead = useLastSessions(liftId);
+  if (liftRead.hasFailed || logsRead.hasFailed) {
+    const retry = () => {
+      liftRead.retry();
+      logsRead.retry();
+    };
+    return <ReadFailure onRetry={retry} />;
+  }
+  const { lift, pickBar } = liftRead;
+  const { logs } = logsRead;
   if (!lift || !logs) return <SafeAreaView style={styles.screen} />;
 
   const { currentOneRepMax: oneRepMax, equipment, key } = lift;

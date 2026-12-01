@@ -11,7 +11,12 @@ import { chooseBar, getLiftDetails } from '@/services/liftService';
  */
 export const useLiftDetails = (liftId: string) => {
   const db = useDatabase();
-  const { value: lift, setValue: setLift } = useReadOnFocus(
+  const {
+    value: lift,
+    setValue: setLift,
+    hasFailed,
+    retry,
+  } = useReadOnFocus(
     useCallback((database: Database) => getLiftDetails(database, liftId), [liftId]),
   );
 
@@ -20,5 +25,5 @@ export const useLiftDetails = (liftId: string) => {
     await chooseBar(db, liftId, barKg);
   };
 
-  return { lift, pickBar };
+  return { lift, pickBar, hasFailed, retry };
 };

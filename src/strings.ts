@@ -13,6 +13,11 @@ export const strings = {
     estimated: (day: string) => `Estimated ${day}`,
     decrease: (label: string) => `Less ${label}`,
     increase: (label: string) => `More ${label}`,
+    readFailure: {
+      title: "Couldn't read your data",
+      body: 'Something went wrong on this phone. Your data is still there: try again.',
+      retry: 'Try again',
+    },
   },
   lifts: {
     names: {
