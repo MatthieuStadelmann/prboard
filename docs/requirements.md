@@ -85,32 +85,32 @@ Run every feature through these before calling it specified:
 - Epley: `weight × (1 + reps / 30)`.
 - An estimate rounds **down** to 0.5 kg (`117.83` → `117.5`): an estimate is a guess, and rounding it up would flatter you and make every % row too heavy. No setting: the estimate is shown in a stepper, so the user taps + if they disagree.
 - 1 rep = **tested**, the weight itself. More reps = **estimated**.
-- Reps above 10 count as **10** (Epley, like every formula, falls apart past ~10 reps: 100 × 15 would claim 150). Mostly AMRAP sets. Epley stays: no formula is clearly better below 10, and the cap is what fixes high reps.
+- **No estimate above 10 reps.** Epley, like every formula, falls apart past ~10 reps (100 × 15 would claim 150), so a set of 11+ reps (mostly AMRAPs) gives no estimate at all: it's still logged, it just never becomes a 1RM. Epley stays: no formula is clearly better below 10. In "estimate from a set" the reps stepper goes from 1 to 10.
 - A 1RM is **capped at 400 kg**, tested or estimated (400 × 10 would claim 533). So no % row can go above the 400 kg max.
 - A lift can exist without a 1RM; its empty state prompts to set one.
 - A lift keeps a **history** of 1RMs (value, tested/estimated, date); the current 1RM is the **last entry saved** (not the latest date: a backdated PR, **P6**, is dated in the past but still current; two entries on the same date are no problem). A new PR adds an entry, never overwrites. Enables undo (**P5**) and, later, progress charts and share cards.
 - Steppers make bad input impossible: reps start at **1**, weight at **15** (the lightest bar), or **0** for pull-ups (bodyweight). The estimate function throws on anything else, with a clear message (`weight below the lightest bar: 12`); that's a bug in our code, never shown to the user. A **failed attempt** (150 × 0) is not logged: the app stores only what was done; "missed 150" goes in the note.
-- **Typing a weight** (a 1RM, or the set weight for "estimate from a set"): a **number pad**, since a 0.5 stepper is 280 taps to 140. On leaving the field it's rounded to 0.5 like a load (132.7 → 132.5), then checked: above 400 shows "Max 400 kg", below 15 on a barbell shows "The lightest bar is 15 kg", and the value isn't kept. 0 is fine on pull-ups (bodyweight). Empty = no 1RM. Steppers stay for nudging: per-set weight and reps, reps for an estimate, and the estimate itself.
+- **Typing a weight** (a 1RM, or the set weight for "estimate from a set"): a **number pad**, since a 0.5 stepper is 280 taps to 140. On leaving the field it's rounded to 0.5 like a load (132.7 → 132.5), then checked: above 400 shows "Max 400 kg", below 15 on a barbell shows "The lightest bar is 15 kg", and the value isn't kept. 0 is fine on pull-ups (bodyweight). Empty = no 1RM. Steppers stay for nudging: per-set weight and reps, reps for an estimate (1 to 10), and the estimate itself.
 
 **Cases**
 
-| Input               | Expected                                                        |
-| ------------------- | --------------------------------------------------------------- |
-| 140 kg × 1          | `{ kg: 140, source: 'tested' }`                                 |
-| 100 kg × 5          | `{ kg: 116.5, source: 'estimated' }` (116.67, down)             |
-| 101 kg × 5          | `{ kg: 117.5, source: 'estimated' }` (117.83, down, not 118)    |
-| 100 kg × 10         | `{ kg: 133, source: 'estimated' }` (133.33, down)               |
-| 100 kg × 15         | `{ kg: 133, source: 'estimated' }` (capped at 10 reps, not 150) |
-| 400 kg × 10         | `{ kg: 400, source: 'estimated' }` (533, capped at 400)         |
-| pull-up +0 × 8      | `{ kg: 0, source: 'estimated' }` (bodyweight)                   |
-| 12 kg × 5 (barbell) | error: below the lightest bar                                   |
-| 100 kg × 0          | error: reps below 1                                             |
-| typed 132.7         | 132.5                                                           |
-| typed 132.75        | 132.5 (half-step goes down, like a load)                        |
-| typed 14.8 barbell  | 15 (rounded first, then checked)                                |
-| typed 500           | "Max 400 kg", not kept                                          |
-| typed 10 barbell    | "The lightest bar is 15 kg", not kept                           |
-| typed 0 pull-up     | 0 (bodyweight)                                                  |
+| Input               | Expected                                                     |
+| ------------------- | ------------------------------------------------------------ |
+| 140 kg × 1          | `{ kg: 140, source: 'tested' }`                              |
+| 100 kg × 5          | `{ kg: 116.5, source: 'estimated' }` (116.67, down)          |
+| 101 kg × 5          | `{ kg: 117.5, source: 'estimated' }` (117.83, down, not 118) |
+| 100 kg × 10         | `{ kg: 133, source: 'estimated' }` (133.33, down)            |
+| 100 kg × 15         | no estimate (`null`): above 10 reps                          |
+| 400 kg × 10         | `{ kg: 400, source: 'estimated' }` (533, capped at 400)      |
+| pull-up +0 × 8      | `{ kg: 0, source: 'estimated' }` (bodyweight)                |
+| 12 kg × 5 (barbell) | error: below the lightest bar                                |
+| 100 kg × 0          | error: reps below 1                                          |
+| typed 132.7         | 132.5                                                        |
+| typed 132.75        | 132.5 (half-step goes down, like a load)                     |
+| typed 14.8 barbell  | 15 (rounded first, then checked)                             |
+| typed 500           | "Max 400 kg", not kept                                       |
+| typed 10 barbell    | "The lightest bar is 15 kg", not kept                        |
+| typed 0 pull-up     | 0 (bodyweight)                                               |
 
 ## 3. % table (`src/domain/percentTable.ts`)
 
@@ -173,27 +173,29 @@ Run every feature through these before calling it specified:
 - **Saving a log, new or edited, always runs PR detection.** Editing a PR log removes the entry it set, then checks again: 145 edited to 142 → offers "New 1RM: 142" (still beats 140); edited to 138 → no sheet, 1RM back to 140. Editing an old 138 × 1 up to 142 × 1 offers the PR.
 - **A backdated log is compared with today's 1RM**, not the one on its date. Current 145 (29 Nov), log dated 15 Nov with 143 × 1 → not a PR. With 148 × 1 → PR: it becomes current, dated 15 Nov. No PRs are slotted into the past.
 - **Declining the offer is not remembered.** The 1RM stays as it was, and any later save with a single above it offers again (including editing that same log).
-- **A lift with no 1RM is the one exception to singles only**: there's nothing to beat, so the first log offers a first 1RM. It offers the **higher** of the heaviest single (tested) and the best Epley estimate (estimated): 90 × 1 and 90 × 5 → 105 estimated. On a tie, tested wins (99 × 1 and 90 × 3 → 99 tested). Same as onboarding's "estimate from a set".
+- **A lift with no 1RM is the one exception to singles only**: there's nothing to beat, so the first log offers a first 1RM. It offers the **higher** of the heaviest single (tested) and the best Epley estimate (estimated): 90 × 1 and 90 × 5 → 105 estimated. On a tie, tested wins (99 × 1 and 90 × 3 → 99 tested). Sets above 10 reps give no estimate (section 2): a first log of only 100 × 15 offers nothing. Same as onboarding's "estimate from a set".
 
 **Cases**
 
-| Current 1RM          | Log                    | Offer                                   |
-| -------------------- | ---------------------- | --------------------------------------- |
-| 140 tested           | 142 × 1                | New 1RM: 142 (tested)                   |
-| 140 tested           | 113.5 × 9              | nothing (est. 147.5, but not a single)  |
-| 140 tested           | 140 × 1                | nothing (equal)                         |
-| 140 estimated        | 140 × 1                | Mark 140 as tested                      |
-| 140 tested           | 142 × 1, 145 × 1       | New 1RM: 145 (only the heaviest)        |
-| 140 tested           | 145 × 1, 145 × 1       | New 1RM: 145 (one offer)                |
-| 145 tested, 29 Nov   | 143 × 1, dated 15 Nov  | nothing (compared with today's 145)     |
-| 145 tested, 29 Nov   | 148 × 1, dated 15 Nov  | New 1RM: 148, dated 15 Nov              |
-| none                 | 80 × 5, 80 × 5, 80 × 5 | First 1RM: 93 (estimated, 93.33 down)   |
-| none                 | 90 × 1, 90 × 5         | First 1RM: 105 (estimated, the higher)  |
-| none                 | 100 × 1, 90 × 3        | First 1RM: 100 (tested, est. 99 lower)  |
-| none                 | 99 × 1, 90 × 3         | First 1RM: 99 (tested, tie)             |
-| 140, then 145 by log | that log deleted       | 1RM back to 140, confirmation says so   |
-| 140, then 145 by log | that log edited to 142 | entry removed, offers New 1RM: 142      |
-| 140, then 145 by log | that log edited to 138 | entry removed, 1RM back to 140, nothing |
+| Current 1RM          | Log                    | Offer                                      |
+| -------------------- | ---------------------- | ------------------------------------------ |
+| 140 tested           | 142 × 1                | New 1RM: 142 (tested)                      |
+| 140 tested           | 113.5 × 9              | nothing (est. 147.5, but not a single)     |
+| 140 tested           | 140 × 1                | nothing (equal)                            |
+| 140 estimated        | 140 × 1                | Mark 140 as tested                         |
+| 140 tested           | 142 × 1, 145 × 1       | New 1RM: 145 (only the heaviest)           |
+| 140 tested           | 145 × 1, 145 × 1       | New 1RM: 145 (one offer)                   |
+| 145 tested, 29 Nov   | 143 × 1, dated 15 Nov  | nothing (compared with today's 145)        |
+| 145 tested, 29 Nov   | 148 × 1, dated 15 Nov  | New 1RM: 148, dated 15 Nov                 |
+| none                 | 80 × 5, 80 × 5, 80 × 5 | First 1RM: 93 (estimated, 93.33 down)      |
+| none                 | 90 × 1, 90 × 5         | First 1RM: 105 (estimated, the higher)     |
+| none                 | 100 × 1, 90 × 3        | First 1RM: 100 (tested, est. 99 lower)     |
+| none                 | 99 × 1, 90 × 3         | First 1RM: 99 (tested, tie)                |
+| none                 | 100 × 15               | nothing (no estimate above 10 reps)        |
+| none                 | 80 × 5, 70 × 12        | First 1RM: 93 (estimated; 12 reps skipped) |
+| 140, then 145 by log | that log deleted       | 1RM back to 140, confirmation says so      |
+| 140, then 145 by log | that log edited to 142 | entry removed, offers New 1RM: 142         |
+| 140, then 145 by log | that log edited to 138 | entry removed, 1RM back to 140, nothing    |
 
 ## 6. Onboarding
 

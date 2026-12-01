@@ -1,5 +1,5 @@
 // Rules: docs/requirements.md, section 2.
-import { removeFloatNoise } from './numbers';
+import { roundDownToHalfKilo } from './numbers';
 import { MAX_LOAD_KG } from './plates';
 
 /** A lift's 1RM: tested (1 rep, the weight itself) or estimated (Epley). */
@@ -12,10 +12,10 @@ const LIGHTEST_BAR_KG = 15;
 const EPLEY_MAX_REPS = 10;
 
 /**
- * Turns a set into a 1RM. One rep is a **tested** 1RM: the weight itself. More reps
- * give an **estimated** 1RM with Epley (`weight × (1 + reps / 30)`), where reps above
- * 10 count as 10 (every formula falls apart past ~10), rounded **down** to 0.5 kg so
- * the guess never flatters. Both are capped at `MAX_LOAD_KG`.
+ * Turns a set into a 1RM. One rep is a **tested** 1RM: the weight itself. 2 to 10 reps
+ * give an **estimated** 1RM with Epley (`weight × (1 + reps / 30)`), rounded **down**
+ * to 0.5 kg so the guess never flatters. Above 10 reps there is **no estimate**
+ * (`null`): every formula falls apart past ~10. Both are capped at `MAX_LOAD_KG`.
  *
  * The steppers make bad input impossible, so anything else is a bug in our code and
  * throws.
@@ -24,19 +24,19 @@ const EPLEY_MAX_REPS = 10;
  *   0 or more for a bodyweight lift (the weight added on the belt, `0` = bodyweight).
  * @param reps - A whole number, 1 or more.
  * @param liftKind - `'barbell'` or `'bodyweight'` (strict pull-ups).
- * @returns The 1RM and whether it was tested or estimated.
+ * @returns The 1RM and whether it was tested or estimated, or `null` above 10 reps.
  * @throws If `reps` is not a whole number of 1 or more, or `weightKg` is not a number,
  *   below the lightest bar (barbell) or below 0 (bodyweight), or above `MAX_LOAD_KG`.
  * @example
  * calculateOneRepMax(140, 1, 'barbell')  // { kg: 140, source: 'tested' }
  * calculateOneRepMax(101, 5, 'barbell')  // { kg: 117.5, source: 'estimated' } (117.83, down)
- * calculateOneRepMax(100, 15, 'barbell') // { kg: 133, source: 'estimated' } (counted as 10 reps)
+ * calculateOneRepMax(100, 15, 'barbell') // null (above 10 reps)
  */
 export const calculateOneRepMax = (
   weightKg: number,
   reps: number,
   liftKind: 'barbell' | 'bodyweight',
-): OneRepMax => {
+): OneRepMax | null => {
   if (!Number.isInteger(reps) || reps < 1) {
     throw new Error(`Reps must be a whole number of 1 or more: ${reps}`);
   }
@@ -53,9 +53,10 @@ export const calculateOneRepMax = (
 
   if (reps === 1) return { kg: weightKg, source: 'tested' };
 
-  // Multiply first, divide last: weight × (30 + reps) / 30 is Epley without 1 / 30.
-  const countedReps = Math.min(reps, EPLEY_MAX_REPS);
-  const epleyKg = (weightKg * (30 + countedReps)) / 30;
-  const roundedDownKg = Math.floor(removeFloatNoise(epleyKg * 2)) / 2;
-  return { kg: Math.min(roundedDownKg, MAX_LOAD_KG), source: 'estimated' };
+  if (reps > EPLEY_MAX_REPS) return null;
+
+  // Epley rearranged: 1 + reps / 30 is (30 + reps) / 30. Multiplying first keeps the
+  // maths exact (101 × 35 = 3535); only the last step divides.
+  const epleyKg = (weightKg * (30 + reps)) / 30;
+  return { kg: Math.min(roundDownToHalfKilo(epleyKg), MAX_LOAD_KG), source: 'estimated' };
 };
