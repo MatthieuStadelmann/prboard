@@ -3,10 +3,6 @@ import { createLifts, listLifts, updateChosenBarKg, updateLiftVisibility } from 
 import { DATABASE_VERSION, migrateDatabase } from './migrations';
 import { createTestDatabase } from './testing/createTestDatabase';
 
-// expo-crypto needs the phone; any unique id will do here.
-let mockNextId = 0;
-jest.mock('expo-crypto', () => ({ randomUUID: () => `id-${++mockNextId}` }));
-
 let db: Database;
 
 beforeEach(async () => {

@@ -1,0 +1,185 @@
+// Rules: docs/requirements.md, sections 4, 5 and 7.
+// The log service: one function per thing the user does with a log. It combines the
+// repositories (SQL only, src/db) with the rules in src/domain, and owns the
+// transactions. Screens reach the logs through here, never through the repositories.
+import { randomUUID } from 'expo-crypto';
+import type { Database } from '@/db/database';
+import { getLift } from '@/db/liftsRepository';
+import {
+  getLogDetails,
+  insertLog,
+  listRecentLogDetails,
+  softDeleteLog,
+  updateLogDetails,
+} from '@/db/logsRepository';
+import {
+  addOneRepMax,
+  findOneRepMaxSetByLog,
+  getCurrentOneRepMax,
+  getCurrentOneRepMaxWithout,
+  OneRepMaxEntry,
+  softDeleteOneRepMaxSetByLog,
+  updateOneRepMaxDateForLog,
+} from '@/db/oneRepMaxesRepository';
+import { getSets, insertSets, softDeleteSets } from '@/db/setsRepository';
+import { findHeaviestSet, haveSameSets, Log, LoggedSet } from '@/domain/logs';
+import { OneRepMax } from '@/domain/oneRepMax';
+import { findPrOffer, PrOffer } from '@/domain/prDetection';
+
+// ── Read ──
+
+/** A row of Last sessions on the lift detail. */
+export type LogSummary = Pick<Log, 'id' | 'date' | 'note'> & {
+  heaviestSet: LoggedSet;
+  /** The log set a 1RM that still exists: the row gets the PR badge. */
+  setOneRepMax: boolean;
+};
+
+/** A log with its sets, for the edit screen. `null` if it doesn't exist or was deleted. */
+export const getLog = async (db: Database, logId: string): Promise<Log | null> => {
+  const details = await getLogDetails(db, logId);
+  return details ? { ...details, sets: await getSets(db, logId) } : null;
+};
+
+/**
+ * Last sessions: a lift's newest logs (by date, and on the same date the one saved
+ * last first), each with its heaviest set and whether it set a 1RM.
+ */
+export const listRecentLogs = async (
+  db: Database,
+  liftId: string,
+  limit: number,
+): Promise<LogSummary[]> => {
+  const summaries: LogSummary[] = [];
+  for (const log of await listRecentLogDetails(db, liftId, limit)) {
+    summaries.push({
+      id: log.id,
+      date: log.date,
+      note: log.note,
+      heaviestSet: findHeaviestSet(await getSets(db, log.id)),
+      setOneRepMax: (await findOneRepMaxSetByLog(db, log.id)) !== null,
+    });
+  }
+  return summaries;
+};
+
+// ── Save ──
+
+/** A saved log and what the PR sheet should offer (`null` = no sheet). */
+export type SavedLog = {
+  log: Log;
+  prOffer: PrOffer | null;
+};
+
+const assertHasSets = (sets: LoggedSet[]) => {
+  if (sets.length === 0) throw new Error('A log has at least one set');
+};
+
+/** Runs PR detection for a saved log against the lift's current 1RM. */
+const detectPrOffer = async (db: Database, log: Log): Promise<PrOffer | null> => {
+  const lift = await getLift(db, log.liftId);
+  if (!lift) throw new Error(`Unknown lift: ${log.liftId}`);
+  return findPrOffer(log.sets, await getCurrentOneRepMax(db, log.liftId), lift.equipment);
+};
+
+/**
+ * Saves a new log and runs PR detection. Nothing is added to the 1RM history here:
+ * that waits for the sheet's "yes" (`acceptPrOffer`), so closing the sheet changes
+ * nothing.
+ *
+ * @throws If `sets` is empty (Save is disabled without a set).
+ */
+export const saveNewLog = async (db: Database, input: Omit<Log, 'id'>): Promise<SavedLog> => {
+  assertHasSets(input.sets);
+  const log: Log = { id: randomUUID(), ...input };
+  const now = new Date().toISOString();
+  await db.withTransactionAsync(async () => {
+    await insertLog(db, log, now);
+    await insertSets(db, log.id, log.sets, now);
+  });
+  return { log, prOffer: await detectPrOffer(db, log) };
+};
+
+/**
+ * Saves an edited log. When the **sets** change, the 1RM the log set is removed and
+ * PR detection runs again (145 → 142 offers 142; → 138 brings back 140). When only the
+ * note or date change, the 1RM stays (its date follows the log) and there is no sheet:
+ * fixing a typo never loses a PR.
+ *
+ * @throws If `sets` is empty, or the log doesn't exist.
+ */
+export const saveEditedLog = async (
+  db: Database,
+  logId: string,
+  changes: Pick<Log, 'date' | 'note' | 'sets'>,
+): Promise<SavedLog> => {
+  assertHasSets(changes.sets);
+  const before = await getLog(db, logId);
+  if (!before) throw new Error(`Unknown log: ${logId}`);
+  const log: Log = { ...before, ...changes };
+  const setsChanged = !haveSameSets(before.sets, log.sets);
+  const now = new Date().toISOString();
+
+  await db.withTransactionAsync(async () => {
+    await updateLogDetails(db, logId, log, now);
+    if (setsChanged) {
+      await softDeleteSets(db, logId, now);
+      await insertSets(db, logId, log.sets, now);
+      await softDeleteOneRepMaxSetByLog(db, logId, now);
+    } else {
+      await updateOneRepMaxDateForLog(db, logId, log.date, now);
+    }
+  });
+
+  return { log, prOffer: setsChanged ? await detectPrOffer(db, log) : null };
+};
+
+/**
+ * The PR sheet's "yes": adds the offered 1RM to the history, dated and linked to the
+ * log, so deleting the log brings the previous 1RM back. "Mark 140 as tested" adds a
+ * new tested row too, so it can be undone the same way.
+ */
+export const acceptPrOffer = (
+  db: Database,
+  log: Pick<Log, 'id' | 'liftId' | 'date'>,
+  offer: PrOffer,
+): Promise<OneRepMaxEntry> => {
+  const oneRepMax: OneRepMax =
+    offer.kind === 'markTested' ? { kg: offer.kg, source: 'tested' } : offer.oneRepMax;
+  return addOneRepMax(db, { ...oneRepMax, liftId: log.liftId, date: log.date, logId: log.id });
+};
+
+// ── Delete ──
+
+/** For the delete confirmation: "This log set your 1RM (145). Deleting it brings back 140." */
+export type LogDeletionPreview = {
+  removedKg: number;
+  /** `null` = the lift goes back to having no 1RM. */
+  restoredKg: number | null;
+};
+
+/**
+ * What deleting a log does to the 1RM, for the confirmation. `null` when the 1RM
+ * doesn't change: the log set none, or a later 1RM replaced it.
+ */
+export const previewLogDeletion = async (
+  db: Database,
+  logId: string,
+): Promise<LogDeletionPreview | null> => {
+  const setByLog = await findOneRepMaxSetByLog(db, logId);
+  if (!setByLog) return null;
+  const current = await getCurrentOneRepMax(db, setByLog.liftId);
+  if (current?.id !== setByLog.id) return null;
+  const restored = await getCurrentOneRepMaxWithout(db, setByLog);
+  return { removedKg: setByLog.kg, restoredKg: restored?.kg ?? null };
+};
+
+/** Deletes a log with its sets and the 1RM it set: the previous 1RM comes back. */
+export const deleteLog = async (db: Database, logId: string): Promise<void> => {
+  const now = new Date().toISOString();
+  await db.withTransactionAsync(async () => {
+    await softDeleteLog(db, logId, now);
+    await softDeleteSets(db, logId, now);
+    await softDeleteOneRepMaxSetByLog(db, logId, now);
+  });
+};

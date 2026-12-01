@@ -21,6 +21,15 @@ type LiftRow = {
   chosenBarKg: BarKg | null;
 };
 
+const SELECT_LIFTS = 'SELECT id, key, isHidden, chosenBarKg FROM lifts';
+
+/** A row as SQLite returns it → a `Lift`: `isHidden` 0 / 1 → boolean, equipment from `LIFTS`. */
+const toLift = (row: LiftRow): Lift => {
+  const lift = LIFTS.find((candidate) => candidate.key === row.key);
+  if (!lift) throw new Error(`Unknown lift key: ${row.key}`);
+  return { ...row, equipment: lift.equipment, isHidden: row.isHidden === 1 };
+};
+
 const assertAtLeastOneVisible = (visibleKeys: LiftKey[]) => {
   if (visibleKeys.length === 0) throw new Error('At least one lift must stay visible');
 };
@@ -50,14 +59,20 @@ export const createLifts = async (db: Database, visibleKeys: LiftKey[]): Promise
  * last log comes with the logs.
  */
 export const listLifts = async (db: Database): Promise<Lift[]> => {
-  const rows = await db.getAllAsync<LiftRow>(
-    'SELECT id, key, isHidden, chosenBarKg FROM lifts WHERE deletedAt IS NULL',
-    [],
-  );
+  const rows = await db.getAllAsync<LiftRow>(`${SELECT_LIFTS} WHERE deletedAt IS NULL`, []);
   return LIFTS.flatMap((lift) => {
     const row = rows.find((candidate) => candidate.key === lift.key);
-    return row ? [{ ...row, equipment: lift.equipment, isHidden: row.isHidden === 1 }] : [];
+    return row ? [toLift(row)] : [];
   });
+};
+
+/** One lift, hidden or not, or `null` if there is no such lift. */
+export const getLift = async (db: Database, liftId: string): Promise<Lift | null> => {
+  const row = await db.getFirstAsync<LiftRow>(
+    `${SELECT_LIFTS} WHERE id = ? AND deletedAt IS NULL`,
+    [liftId],
+  );
+  return row ? toLift(row) : null;
 };
 
 /**
