@@ -1,0 +1,6 @@
+# Kills and reopens the app, keeping its data.
+appId: app.prboard
+---
+- launchApp:
+    stopApp: true
+- openLink: prboard://?__expo_url=http%3A%2F%2Flocalhost%3A8081&__expo_disable_onboarding=1&__expo_disable_fab=1

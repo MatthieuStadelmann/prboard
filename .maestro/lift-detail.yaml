@@ -1,0 +1,56 @@
+# Requirements section 3 (% table, bar) and section 7 (lift detail, last sessions).
+appId: app.prboard
+name: Lift detail
+---
+- runFlow: shared/onboard-squat-140.yaml
+- tapOn: { id: lift-row-backSquat }
+
+# % table of the current 1RM, 60 to 95 %, with plates per side.
+- assertVisible: { id: one-rep-max-kg, text: '140' }
+- assertVisible: { id: one-rep-max-source, text: 'Tested .*' }
+- assertVisible: { id: percent-row-60-kg, text: '84' }
+- assertVisible: { id: percent-row-95-kg, text: '133' }
+- assertVisible: 'No sessions yet'
+
+# Bar toggle, remembered per lift.
+- tapOn: { id: bar-15 }
+- assertVisible: { id: percent-row-60-kg, text: '84' }
+- tapOn: { id: back }
+- tapOn: { id: lift-row-backSquat }
+- assertVisible: { id: bar-15, selected: true }
+
+# A lift with no 1RM: the empty state prompts to set one.
+- tapOn: { id: back }
+- tapOn: { id: lift-row-frontSquat }
+- assertVisible: { id: no-one-rep-max }
+- assertNotVisible: { id: bar-20 }
+- tapOn: { id: set-one-rep-max }
+- tapOn: { id: one-rep-max-frontSquat }
+- inputText: '100'
+- tapOn: 'Your 1RM'
+- tapOn: { id: save-one-rep-max }
+- assertVisible: { id: one-rep-max-kg, text: '100' }
+- assertVisible: { id: percent-row-60-kg, text: '60' }
+
+# Changing the 1RM: the table follows.
+- tapOn: { id: change-one-rep-max }
+- tapOn: { id: estimate-toggle-frontSquat }
+- tapOn: { id: set-weight-frontSquat }
+- inputText: '100'
+- tapOn: 'Your 1RM'
+- tapOn: { id: set-reps-frontSquat-increase }
+- tapOn: { id: set-reps-frontSquat-increase }
+- tapOn: { id: save-one-rep-max }
+- assertVisible: { id: one-rep-max-kg, text: '116.5' }
+- assertVisible: { id: one-rep-max-source, text: 'Estimated .*' }
+
+# Pull-ups: no bar toggle, the load is on the belt.
+- tapOn: { id: back }
+- tapOn: { id: lift-row-strictPullUp }
+- tapOn: { id: set-one-rep-max }
+- tapOn: { id: one-rep-max-strictPullUp }
+- inputText: '20'
+- tapOn: 'Your 1RM'
+- tapOn: { id: save-one-rep-max }
+- assertNotVisible: { id: bar-20 }
+- assertVisible: { id: percent-row-80-kg, text: "\\+16" }

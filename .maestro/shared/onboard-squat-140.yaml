@@ -1,0 +1,14 @@
+# Fresh install, all six lifts, Back Squat 140 (typed = tested), the others empty.
+# Ends on the Lifts list.
+appId: app.prboard
+---
+- runFlow: launch-fresh.yaml
+- tapOn: { id: welcome-start }
+- tapOn: { id: pick-lifts-continue }
+- tapOn: { id: one-rep-max-backSquat }
+- inputText: '140'
+- tapOn: 'Your 1RMs'
+- tapOn: { id: one-rep-maxes-finish }
+- extendedWaitUntil:
+    visible: { id: edit-lifts }
+    timeout: 10000

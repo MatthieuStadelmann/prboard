@@ -1,0 +1,64 @@
+# Requirements section 4 (log session) and section 7 (last sessions rows).
+appId: app.prboard
+name: Log session
+---
+- runFlow: shared/onboard-squat-140.yaml
+- tapOn: { id: lift-row-backSquat }
+- tapOn: { id: log-session }
+
+# 3 × 5 @ 81 % of 140 → 113.5 on every set; the % moves in 1 % steps.
+- assertVisible: 'Today'
+- repeat:
+    times: 6
+    commands:
+      - tapOn: { id: scheme-percent-increase }
+- assertVisible: { id: scheme-percent-value, text: '81' }
+- assertVisible: { id: set-0-weight-value, text: '113.5' }
+- assertVisible: { id: set-2-weight-value, text: '113.5' }
+
+# Changing one set changes only that set.
+- tapOn: { id: set-0-weight-increase }
+- tapOn: { id: set-0-weight-increase }
+- tapOn: { id: set-0-weight-increase }
+- assertVisible: { id: set-0-weight-value, text: '115' }
+- assertVisible: { id: set-1-weight-value, text: '113.5' }
+# A new % refills every set, even ones changed by hand; reps stay.
+- tapOn: { id: set-2-reps-increase }
+- tapOn: { id: scheme-percent-increase }
+- assertVisible: { id: set-0-weight-value, text: '115' }
+- assertVisible: { id: set-1-weight-value, text: '115' }
+- assertVisible: { id: set-2-reps-value, text: '6' }
+
+# Leaving with changes asks first.
+- tapOn: { id: back }
+- assertVisible: 'Discard this log?'
+- tapOn: '(?i)keep editing'
+- assertVisible: { id: save-log }
+
+# Save: the row shows date · note and the heaviest set (more reps win a tie).
+- tapOn: { id: log-note }
+- inputText: 'felt heavy, belt'
+- hideKeyboard
+- tapOn: { id: save-log }
+- assertVisible: { id: session-0-set, text: '115 × 6' }
+- assertVisible: '.*felt heavy, belt'
+- assertNotVisible: { id: session-0-pr }
+
+# Leaving without changes doesn't ask.
+- tapOn: { id: log-session }
+- tapOn: { id: back }
+- assertNotVisible: 'Discard this log?'
+
+# A saved log can be edited.
+- tapOn: { id: session-0 }
+- assertVisible: 'Edit log'
+- tapOn: { id: scheme-sets-decrease }
+- tapOn: { id: save-log }
+- assertVisible: { id: session-0-set, text: '115 × 5' }
+
+# …and deleted.
+- tapOn: { id: session-0 }
+- tapOn: { id: delete-log }
+- assertVisible: 'Delete this log?'
+- tapOn: '(?i)^delete$'
+- assertVisible: 'No sessions yet'

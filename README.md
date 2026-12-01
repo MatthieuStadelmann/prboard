@@ -12,8 +12,20 @@ PR Board: a free, local-first app for the strength part of CrossFit classes (1RM
 
    Fragment Mono (SIL Open Font License, `assets/fonts/FragmentMono-OFL.txt`) is already there.
 
-3. `npm start`
+3. Build the dev client once (and again after adding a native dependency): `npm run ios` or `npm run android`. iOS needs the iOS platform installed in Xcode › Settings › Components.
+4. `npm start`
 
 ## Checks
 
 `npm run typecheck`, `npm run lint`, `npm test`
+
+## End-to-end tests
+
+[Maestro](https://maestro.mobile.dev) flows in `.maestro/`, one per requirements section (onboarding, Lifts list, Lift detail, Log session, PR detection). Each starts from a fresh install and opens the dev build on the local Metro.
+
+1. Install Maestro: `brew install mobile-dev-inc/tap/maestro`
+2. Start a simulator or emulator with the dev build installed, and `npm start`.
+3. Android only: `adb reverse tcp:8081 tcp:8081`
+4. `npm run e2e` (all flows) or `maestro test .maestro/log-session.yaml` (one).
+
+The flows wipe the app's data. Don't edit `src/` while they run: Fast Refresh reloads the app mid-flow.

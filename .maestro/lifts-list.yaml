@@ -1,0 +1,40 @@
+# Requirements section 7: the Lifts list and Edit lifts.
+appId: app.prboard
+name: Lifts list and Edit lifts
+---
+- runFlow: shared/onboard-squat-140.yaml
+- assertVisible: { id: lift-row-backSquat-kg, text: '140' }
+- assertVisible: { id: lift-row-frontSquat-source, text: 'No 1RM yet' }
+
+# Unticking hides a lift; nothing is deleted.
+- tapOn: { id: edit-lifts }
+- tapOn: { id: lift-chip-backSquat }
+- tapOn: { id: edit-lifts-save }
+- assertNotVisible: { id: lift-row-backSquat }
+# Ticking it again brings it back with its 1RM.
+- tapOn: { id: edit-lifts }
+- tapOn: { id: lift-chip-backSquat }
+- tapOn: { id: edit-lifts-save }
+- assertVisible: { id: lift-row-backSquat-kg, text: '140' }
+
+# At least one lift stays ticked.
+- tapOn: { id: edit-lifts }
+- tapOn: { id: lift-chip-backSquat }
+- tapOn: { id: lift-chip-frontSquat }
+- tapOn: { id: lift-chip-strictPress }
+- tapOn: { id: lift-chip-benchPress }
+- tapOn: { id: lift-chip-deadlift }
+- tapOn: { id: lift-chip-strictPullUp }
+- assertVisible: { text: 'Pick at least one lift', enabled: false }
+- tapOn: { id: back }
+
+# Most recently logged first: logging a Deadlift moves it to the top.
+- tapOn: { id: lift-row-deadlift }
+- tapOn: { id: log-session }
+- tapOn: { id: save-log }
+# Deadlift had no 1RM, so its first log offers one.
+- tapOn: { id: pr-offer-accept }
+- tapOn: { id: back }
+- assertVisible:
+    id: lift-row-deadlift
+    above: { id: lift-row-backSquat }

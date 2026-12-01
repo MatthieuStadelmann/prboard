@@ -1,0 +1,81 @@
+# Requirements section 5 (PR detection), and P5 (deleting a PR log).
+appId: app.prboard
+name: PR detection
+---
+- runFlow: shared/onboard-squat-140.yaml
+- tapOn: { id: lift-row-backSquat }
+
+# A multi-rep set never is a PR, whatever its estimate: 100 % × 5 → no sheet.
+- tapOn: { id: log-session }
+- repeat:
+    times: 25
+    commands:
+      - tapOn: { id: scheme-percent-increase }
+- assertVisible: { id: set-0-weight-value, text: '140' }
+- tapOn: { id: save-log }
+- assertNotVisible: { id: pr-offer }
+- assertVisible: { id: one-rep-max-kg, text: '140' }
+
+# Equal is not a PR: 140 × 1 against a tested 140.
+- tapOn: { id: log-session }
+- repeat:
+    times: 25
+    commands:
+      - tapOn: { id: scheme-percent-increase }
+- repeat:
+    times: 4
+    commands:
+      - tapOn: { id: scheme-reps-decrease }
+- tapOn: { id: save-log }
+- assertNotVisible: { id: pr-offer }
+
+# A heavier single: offer only the heaviest (142 and 145 → 145).
+- tapOn: { id: log-session }
+- repeat:
+    times: 25
+    commands:
+      - tapOn: { id: scheme-percent-increase }
+- repeat:
+    times: 4
+    commands:
+      - tapOn: { id: scheme-reps-decrease }
+- repeat:
+    times: 4
+    commands:
+      - tapOn: { id: set-0-weight-increase }
+- repeat:
+    times: 10
+    commands:
+      - tapOn: { id: set-1-weight-increase }
+- tapOn: { id: save-log }
+- assertVisible: { id: pr-offer }
+- assertVisible: 'New PR'
+- assertVisible: { id: pr-offer-kg, text: '145' }
+- assertVisible: 'Your 1RM was 140 kg.'
+- tapOn: { id: pr-offer-accept }
+- assertVisible: { id: one-rep-max-kg, text: '145' }
+- assertVisible: { id: session-0-pr }
+
+# Deleting the PR log brings back 140, and the confirmation says so.
+- tapOn: { id: session-0 }
+- tapOn: { id: delete-log }
+- assertVisible: "This log set your 1RM \\(145 kg\\). Deleting it brings back 140 kg."
+- tapOn: '(?i)^delete$'
+- assertVisible: { id: one-rep-max-kg, text: '140' }
+
+# No 1RM: the first log offers a first 1RM, the higher of single and estimate.
+- tapOn: { id: back }
+- tapOn: { id: lift-row-frontSquat }
+- tapOn: { id: log-session }
+- assertVisible: 'No 1RM yet: type the weight, then change any set below.'
+- tapOn: { id: scheme-kg }
+- inputText: '80'
+# Leaving the field applies the weight to every set.
+- tapOn: { id: log-summary }
+- assertVisible: { id: set-0-weight-value, text: '80' }
+- tapOn: { id: save-log }
+- assertVisible: 'First 1RM'
+- assertVisible: { id: pr-offer-kg, text: '93' }
+- tapOn: { id: pr-offer-accept }
+- assertVisible: { id: one-rep-max-kg, text: '93' }
+- assertVisible: { id: one-rep-max-source, text: 'Estimated .*' }
