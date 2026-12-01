@@ -2,11 +2,20 @@ import type { Equipment } from '@/domain/lifts';
 import {
   formatDay,
   formatLoad,
+  formatLoadShort,
   formatLoadUnit,
   formatLoadWithUnit,
   formatOneRepMaxSource,
   formatSet,
 } from './format';
+
+describe('formatLoadShort', () => {
+  it('writes the belt weight with a plus, +0 included', () => {
+    expect(formatLoadShort(113.5, 'barbell')).toBe('113.5');
+    expect(formatLoadShort(16, 'bodyweight')).toBe('+16');
+    expect(formatLoadShort(0, 'bodyweight')).toBe('+0');
+  });
+});
 
 describe('formatLoad', () => {
   it.each<[number, Equipment, string]>([

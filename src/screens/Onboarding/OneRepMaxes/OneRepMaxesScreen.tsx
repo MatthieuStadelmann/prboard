@@ -19,11 +19,13 @@ export const OneRepMaxesScreen = ({ route }: StaticScreenProps<{ visibleKeys: Li
   const drafts = useOneRepMaxDrafts(visibleKeys);
   const { finish, isSaving } = useFinishOnboarding();
 
-  const onFinish = () =>
+  const onFinish = () => {
+    if (!drafts.settleAll()) return;
     finish(
       visibleKeys,
       drafts.rows.flatMap(({ key, oneRepMax }) => (oneRepMax ? [{ key, oneRepMax }] : [])),
     );
+  };
 
   return (
     <SafeAreaView style={styles.screen}>

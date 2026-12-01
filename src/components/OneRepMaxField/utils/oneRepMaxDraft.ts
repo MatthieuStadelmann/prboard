@@ -3,6 +3,7 @@ import type { Equipment } from '@/domain/lifts';
 import { calculateOneRepMax, OneRepMax } from '@/domain/oneRepMax';
 import { lightestLoadKg, MAX_LOAD_KG } from '@/domain/plates';
 import { readTypedWeight } from '@/domain/typedWeight';
+import { settleTypedText, TypedWeightError } from '@/utils/typedWeightText';
 
 /**
  * What the user has filled for one lift on "Your 1RMs". Nothing is saved until
@@ -57,4 +58,21 @@ export const readDraftOneRepMax = (
   const nudgedKg = estimate.kg + draft.nudgeKg;
   const kg = Math.min(Math.max(nudgedKg, lightestLoadKg(equipment)), MAX_LOAD_KG);
   return { kg, source: kg === estimate.kg ? estimate.source : 'estimated' };
+};
+
+/**
+ * The draft once its number-pad text is left: rounded to 0.5, or emptied with the
+ * reason it was refused (section 2). The 1RM in typed mode, the set weight in estimate
+ * mode.
+ */
+export const settleDraftText = (
+  draft: OneRepMaxDraft,
+  equipment: Equipment,
+): { draft: OneRepMaxDraft; error: TypedWeightError | null } => {
+  if (draft.mode === 'typed') {
+    const { text, error } = settleTypedText(draft.text, equipment);
+    return { draft: { ...draft, text }, error };
+  }
+  const { text, error } = settleTypedText(draft.weightText, equipment);
+  return { draft: { ...draft, weightText: text }, error };
 };
