@@ -14,7 +14,7 @@ import type { TypedWeightError } from '@/utils/typedWeightText';
 type LiftDraft = { draft: OneRepMaxDraft; error: TypedWeightError | null };
 
 /** One row of "Your 1RMs", ready to draw. */
-export type OneRepMaxRow = LiftDraft & {
+export type OneRepMaxDraftEntry = LiftDraft & {
   key: LiftKey;
   equipment: Equipment;
   /** In estimate mode: Epley before the nudge, `null` until the set weight is usable. */
@@ -89,7 +89,7 @@ export const useOneRepMaxDrafts = (visibleKeys: LiftKey[]) => {
       return { ...current, draft: { ...current.draft, nudgeKg: kg - estimate.kg } };
     });
 
-  const rows: OneRepMaxRow[] = visibleKeys.map((key) => {
+  const rows: OneRepMaxDraftEntry[] = visibleKeys.map((key) => {
     const equipment = findEquipment(key);
     const current = drafts[key] ?? EMPTY_LIFT_DRAFT;
     return {

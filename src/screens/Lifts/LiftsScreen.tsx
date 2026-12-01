@@ -6,7 +6,7 @@ import { ReadFailure } from '@/components/ReadFailure';
 import { strings } from '@/strings';
 import { colors, layout, textStyles } from '@/theme';
 import { useLiftOverviews } from './hooks/useLiftOverviews';
-import { LiftOverviewRow } from './LiftOverviewRow';
+import { LiftSummary } from './LiftSummary';
 
 const copy = strings.lifts.list;
 
@@ -34,7 +34,7 @@ export const LiftsScreen = () => {
       <ScrollView contentContainerStyle={styles.content}>
         <View style={styles.card}>
           {overviews.map((lift, index) => (
-            <LiftOverviewRow
+            <LiftSummary
               key={lift.id}
               lift={lift}
               isLast={index === overviews.length - 1}

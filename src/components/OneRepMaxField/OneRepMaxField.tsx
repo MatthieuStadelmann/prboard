@@ -4,7 +4,7 @@ import { lightestLoadKg, MAX_LOAD_KG } from '@/domain/plates';
 import { formatLoadShort } from '@/format';
 import { strings } from '@/strings';
 import { colors, fonts, layout, textStyles } from '@/theme';
-import type { OneRepMaxRow } from './hooks/useOneRepMaxDrafts';
+import type { OneRepMaxDraftEntry } from './hooks/useOneRepMaxDrafts';
 
 const copy = strings.oneRepMaxField;
 const NUDGE_STEP_KG = 0.5;
@@ -24,7 +24,7 @@ export const OneRepMaxField = ({
   onChangeReps,
   onNudgeEstimate,
 }: {
-  row: OneRepMaxRow;
+  row: OneRepMaxDraftEntry;
   name: string;
   isLast: boolean;
   onChangeText: (text: string) => void;
