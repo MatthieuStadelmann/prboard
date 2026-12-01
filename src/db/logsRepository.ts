@@ -48,3 +48,25 @@ export const updateLogDetails = async (
 export const softDeleteLog = async (db: Database, logId: string, now: string): Promise<void> => {
   await db.runAsync('UPDATE logs SET deletedAt = ?, updatedAt = ? WHERE id = ?', [now, now, logId]);
 };
+
+/** When a lift was last logged: the log's date, and when that log was saved. */
+export type LastLog = {
+  liftId: string;
+  date: string;
+  savedAt: string;
+};
+
+/**
+ * Each lift's newest log (by date, then the one saved last). Lifts never logged are
+ * left out.
+ */
+export const listLastLogPerLift = (db: Database): Promise<LastLog[]> =>
+  db.getAllAsync<LastLog>(
+    `SELECT liftId, date, createdAt AS savedAt FROM (
+       SELECT liftId, date, createdAt, ROW_NUMBER() OVER (
+         PARTITION BY liftId ORDER BY date DESC, createdAt DESC, rowid DESC
+       ) AS newest
+       FROM logs WHERE deletedAt IS NULL
+     ) WHERE newest = 1`,
+    [],
+  );
