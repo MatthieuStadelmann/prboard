@@ -5,6 +5,7 @@
 import type { Database } from '@/db/database';
 import {
   Lift,
+  getLift,
   insertLift,
   listLifts,
   updateChosenBarKg,
@@ -107,6 +108,19 @@ export const listLiftOverviews = async (db: Database): Promise<LiftOverview[]> =
     });
   }
   return sortByRecentUse(overviews);
+};
+
+/** Lift detail: the lift with its current 1RM. */
+export type LiftDetails = Lift & {
+  /** `null` = no 1RM yet: the detail shows the empty state instead of the % table. */
+  currentOneRepMax: OneRepMaxEntry | null;
+};
+
+/** Lift detail's header and % table. `null` if the lift doesn't exist. */
+export const getLiftDetails = async (db: Database, liftId: string): Promise<LiftDetails | null> => {
+  const lift = await getLift(db, liftId);
+  if (!lift) return null;
+  return { ...lift, currentOneRepMax: await getCurrentOneRepMax(db, liftId) };
 };
 
 /**

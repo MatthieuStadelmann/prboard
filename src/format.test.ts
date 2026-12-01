@@ -1,5 +1,5 @@
 import type { Equipment } from '@/domain/lifts';
-import { formatDay, formatLoad, formatOneRepMaxSource, formatSet } from './format';
+import { formatDay, formatLoad, formatLoadUnit, formatOneRepMaxSource, formatSet } from './format';
 
 describe('formatLoad', () => {
   it.each<[number, Equipment, string]>([
@@ -10,6 +10,16 @@ describe('formatLoad', () => {
     [0, 'bodyweight', 'Bodyweight'], // section 1: 0 is written "Bodyweight"
   ])('%p (%s) → %p', (kg, equipment, expected) => {
     expect(formatLoad(kg, equipment)).toBe(expected);
+  });
+});
+
+describe('formatLoadUnit', () => {
+  it.each<[number, Equipment, string]>([
+    [140, 'barbell', 'kg'],
+    [16, 'bodyweight', 'kg'],
+    [0, 'bodyweight', ''], // "Bodyweight" is a word: no unit after it
+  ])('%p (%s) → %p', (kg, equipment, expected) => {
+    expect(formatLoadUnit(kg, equipment)).toBe(expected);
   });
 });
 

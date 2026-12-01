@@ -1,14 +1,13 @@
 import type { StaticScreenProps } from '@react-navigation/native';
 import { KeyboardAvoidingView, Platform, ScrollView, StyleSheet, Text, View } from 'react-native';
 import { SafeAreaView } from 'react-native-safe-area-context';
+import { OneRepMaxField, useOneRepMaxDrafts } from '@/components/OneRepMaxField';
 import { PrimaryButton } from '@/components/PrimaryButton';
 import type { LiftKey } from '@/domain/lifts';
 import { strings } from '@/strings';
 import { colors, layout, textStyles } from '@/theme';
 import { OnboardingHeader } from '../OnboardingHeader';
 import { useFinishOnboarding } from './hooks/useFinishOnboarding';
-import { useOneRepMaxDrafts } from './hooks/useOneRepMaxDrafts';
-import { OneRepMaxField } from './OneRepMaxField';
 
 const copy = strings.onboarding.oneRepMaxes;
 

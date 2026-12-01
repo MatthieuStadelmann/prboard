@@ -1,8 +1,9 @@
 import { useNavigation } from '@react-navigation/native';
-import { Pressable, ScrollView, StyleSheet, Text, View } from 'react-native';
+import { ScrollView, StyleSheet, Text, View } from 'react-native';
 import { SafeAreaView } from 'react-native-safe-area-context';
+import { OutlineButton } from '@/components/OutlineButton';
 import { strings } from '@/strings';
-import { colors, fonts, layout, textStyles } from '@/theme';
+import { colors, layout, textStyles } from '@/theme';
 import { useLiftOverviews } from './hooks/useLiftOverviews';
 import { LiftOverviewRow } from './LiftOverviewRow';
 
@@ -19,24 +20,24 @@ export const LiftsScreen = () => {
     <SafeAreaView style={styles.screen} edges={['top', 'left', 'right']}>
       <View style={styles.header}>
         <Text style={textStyles.title}>{copy.title}</Text>
-        <Pressable
-          accessibilityRole="button"
+        <OutlineButton
+          label={copy.edit}
           testID="edit-lifts"
           onPress={() =>
-            navigation.navigate('EditLifts', {
-              visibleKeys: overviews.map((lift) => lift.key),
-            })
+            navigation.navigate('EditLifts', { visibleKeys: overviews.map((lift) => lift.key) })
           }
-          style={({ pressed }) => [styles.editButton, pressed && styles.pressed]}
-        >
-          <Text style={styles.editLabel}>{copy.edit}</Text>
-        </Pressable>
+        />
       </View>
       {/* Six lifts fit most phones, but not a small one with a large text size. */}
       <ScrollView contentContainerStyle={styles.content}>
         <View style={styles.card}>
           {overviews.map((lift, index) => (
-            <LiftOverviewRow key={lift.id} lift={lift} isLast={index === overviews.length - 1} />
+            <LiftOverviewRow
+              key={lift.id}
+              lift={lift}
+              isLast={index === overviews.length - 1}
+              onPress={() => navigation.navigate('LiftDetail', { liftId: lift.id })}
+            />
           ))}
         </View>
       </ScrollView>
@@ -54,16 +55,6 @@ const styles = StyleSheet.create({
     paddingBottom: 16,
     paddingHorizontal: layout.screenPadding,
   },
-  editButton: {
-    height: layout.tapTarget,
-    paddingHorizontal: 18,
-    borderRadius: layout.tapTarget / 2,
-    borderWidth: 1.5,
-    borderColor: colors.line,
-    justifyContent: 'center',
-  },
-  pressed: { backgroundColor: colors.surface },
-  editLabel: { fontFamily: fonts.semibold, fontSize: 15, color: colors.ink },
   content: { paddingHorizontal: layout.screenPadding, paddingBottom: 20 },
   card: {
     borderWidth: 1.5,

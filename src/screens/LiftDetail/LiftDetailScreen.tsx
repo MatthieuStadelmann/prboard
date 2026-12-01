@@ -1,0 +1,125 @@
+import { StaticScreenProps, useNavigation } from '@react-navigation/native';
+import { Pressable, ScrollView, StyleSheet, Text, View } from 'react-native';
+import { SafeAreaView } from 'react-native-safe-area-context';
+import { BackButton } from '@/components/BackButton';
+import { OutlineButton } from '@/components/OutlineButton';
+import { buildPercentTable, resolveBarKg } from '@/domain/percentTable';
+import { formatLoad, formatLoadUnit, formatOneRepMaxSource } from '@/format';
+import { strings } from '@/strings';
+import { colors, fonts, layout, textStyles } from '@/theme';
+import { BarToggle } from './BarToggle';
+import { useLastSessions } from './hooks/useLastSessions';
+import { useLiftDetails } from './hooks/useLiftDetails';
+import { LastSessions } from './LastSessions';
+import { PercentTable } from './PercentTable';
+
+const copy = strings.liftDetail;
+
+/** % table with plates, bar toggle and last sessions (sections 3 and 7). */
+export const LiftDetailScreen = ({ route }: StaticScreenProps<{ liftId: string }>) => {
+  const { liftId } = route.params;
+  const navigation = useNavigation();
+  const { lift, pickBar } = useLiftDetails(liftId);
+  const { logs } = useLastSessions(liftId);
+  if (!lift || !logs) return <SafeAreaView style={styles.screen} />;
+
+  const { currentOneRepMax: oneRepMax, equipment, key } = lift;
+  // Pull-ups have no bar; without a 1RM there's no table to switch.
+  const barKg =
+    oneRepMax && equipment === 'barbell' ? resolveBarKg(oneRepMax.kg, lift.chosenBarKg) : null;
+  const openSetOneRepMax = () => navigation.navigate('SetOneRepMax', { liftId, liftKey: key });
+
+  return (
+    <SafeAreaView style={styles.screen} edges={['top', 'left', 'right']}>
+      <View style={styles.header}>
+        <BackButton />
+        {barKg !== null && <BarToggle barKg={barKg} onPick={pickBar} />}
+      </View>
+
+      {/* The table and three sessions overflow small phones. */}
+      <ScrollView contentContainerStyle={styles.content}>
+        <View style={styles.titleBlock}>
+          <View style={styles.nameColumn}>
+            {oneRepMax && (
+              <View style={styles.sourceLine}>
+                <Text style={styles.source} testID="one-rep-max-source">
+                  {formatOneRepMaxSource(oneRepMax)}
+                </Text>
+                <Pressable
+                  accessibilityRole="button"
+                  accessibilityLabel={copy.changeOneRepMax}
+                  testID="change-one-rep-max"
+                  hitSlop={10}
+                  onPress={openSetOneRepMax}
+                >
+                  <Text style={styles.change}>{copy.change}</Text>
+                </Pressable>
+              </View>
+            )}
+            <Text style={textStyles.title}>{strings.lifts.names[key]}</Text>
+          </View>
+          {oneRepMax && (
+            <View style={styles.oneRepMax}>
+              <Text style={textStyles.bigNumber} testID="one-rep-max-kg">
+                {formatLoad(oneRepMax.kg, equipment)}
+              </Text>
+              <Text style={styles.unit}>{formatLoadUnit(oneRepMax.kg, equipment)}</Text>
+            </View>
+          )}
+        </View>
+
+        {oneRepMax ? (
+          <PercentTable rows={buildPercentTable(oneRepMax.kg, barKg)} equipment={equipment} />
+        ) : (
+          <View style={styles.emptyCard} testID="no-one-rep-max">
+            <Text style={textStyles.strong}>{copy.noOneRepMax.title}</Text>
+            <Text style={textStyles.body}>{copy.noOneRepMax.body}</Text>
+            <View style={styles.emptyAction}>
+              <OutlineButton
+                label={copy.noOneRepMax.cta}
+                testID="set-one-rep-max"
+                onPress={openSetOneRepMax}
+              />
+            </View>
+          </View>
+        )}
+
+        <LastSessions logs={logs} equipment={equipment} />
+      </ScrollView>
+    </SafeAreaView>
+  );
+};
+
+const styles = StyleSheet.create({
+  screen: { flex: 1, backgroundColor: colors.paper },
+  header: {
+    flexDirection: 'row',
+    alignItems: 'center',
+    justifyContent: 'space-between',
+    paddingTop: 16,
+    paddingHorizontal: layout.screenPadding,
+    height: 68,
+  },
+  content: { gap: 16, paddingHorizontal: layout.screenPadding, paddingBottom: 20 },
+  titleBlock: {
+    flexDirection: 'row',
+    alignItems: 'flex-end',
+    justifyContent: 'space-between',
+    gap: 12,
+    paddingTop: 12,
+  },
+  nameColumn: { flexShrink: 1, gap: 10 },
+  sourceLine: { flexDirection: 'row', alignItems: 'center', gap: 10 },
+  source: { ...textStyles.label, fontSize: 13 },
+  change: { ...textStyles.label, fontSize: 13, color: colors.ink, textDecorationLine: 'underline' },
+  oneRepMax: { flexDirection: 'row', alignItems: 'baseline', gap: 4 },
+  unit: { fontFamily: fonts.medium, fontSize: 16, color: colors.muted },
+  emptyCard: {
+    gap: 6,
+    borderWidth: 1.5,
+    borderColor: colors.line,
+    borderRadius: 24,
+    padding: 18,
+  },
+  emptyAction: { paddingTop: 8, alignItems: 'flex-start' },
+});

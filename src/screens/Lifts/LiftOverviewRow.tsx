@@ -1,5 +1,5 @@
 import { Pressable, StyleSheet, Text, View } from 'react-native';
-import { formatLoad, formatOneRepMaxSource } from '@/format';
+import { formatLoad, formatLoadUnit, formatOneRepMaxSource } from '@/format';
 import type { LiftOverview } from '@/services/liftService';
 import { strings } from '@/strings';
 import { colors, fonts, textStyles } from '@/theme';
@@ -16,8 +16,6 @@ export const LiftOverviewRow = ({
 }) => {
   const { currentOneRepMax: oneRepMax, equipment, key } = lift;
   const load = oneRepMax && formatLoad(oneRepMax.kg, equipment);
-  // A pull-up 1RM of +0 reads "Bodyweight": a word, so no unit after it.
-  const showsUnit = oneRepMax !== null && !(equipment === 'bodyweight' && oneRepMax.kg === 0);
   return (
     <Pressable
       accessibilityRole="button"
@@ -35,7 +33,7 @@ export const LiftOverviewRow = ({
         <Text style={[styles.kg, !load && styles.kgMissing]} testID={`lift-row-${key}-kg`}>
           {load ?? '—'}
         </Text>
-        {showsUnit && <Text style={styles.unit}>{strings.common.kg}</Text>}
+        {oneRepMax && <Text style={styles.unit}>{formatLoadUnit(oneRepMax.kg, equipment)}</Text>}
       </View>
     </Pressable>
   );
