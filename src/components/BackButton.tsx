@@ -15,7 +15,7 @@ export const BackButton = ({ label = strings.common.back }: { label?: string }) 
       onPress={() => navigation.goBack()}
       style={({ pressed }) => [styles.button, pressed && styles.pressed]}
     >
-      <ChevronLeftIcon />
+      <ChevronLeftIcon size={20} />
     </Pressable>
   );
 };
