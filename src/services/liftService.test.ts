@@ -4,6 +4,7 @@ import { getCurrentOneRepMax } from '@/db/oneRepMaxesRepository';
 import { createTestDatabase } from '@/db/testing/createTestDatabase';
 import {
   chooseBar,
+  getLiftDetails,
   hasSetUpLifts,
   listLiftOverviews,
   saveTypedOneRepMax,
@@ -174,5 +175,25 @@ describe('saveTypedOneRepMax and chooseBar', () => {
     const id = await liftId('frontSquat');
     await chooseBar(db, id, 15);
     expect((await listLiftOverviews(db))[0].chosenBarKg).toBe(15);
+  });
+});
+
+describe('getLiftDetails', () => {
+  it('gives the lift with its current 1RM, or null for none', async () => {
+    await setUpLifts(db, {
+      visibleKeys: ['backSquat', 'deadlift'],
+      oneRepMaxes: [{ key: 'backSquat', oneRepMax: { kg: 140, source: 'tested' } }],
+      today: '2026-11-12',
+    });
+    const squat = await getLiftDetails(db, await liftId('backSquat'));
+    expect(squat).toMatchObject({
+      key: 'backSquat',
+      currentOneRepMax: { kg: 140, source: 'tested', date: '2026-11-12' },
+    });
+    expect((await getLiftDetails(db, await liftId('deadlift')))?.currentOneRepMax).toBeNull();
+  });
+
+  it('is null for a lift that does not exist', async () => {
+    expect(await getLiftDetails(db, 'missing')).toBeNull();
   });
 });

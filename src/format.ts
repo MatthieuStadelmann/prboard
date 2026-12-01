@@ -16,6 +16,10 @@ export const formatLoad = (kg: number, equipment: Equipment): string => {
   return kg === 0 ? strings.common.bodyweight : `+${formatKg(kg)}`;
 };
 
+/** The unit after a load: 'kg', or nothing after the word 'Bodyweight' (a pull-up's +0). */
+export const formatLoadUnit = (kg: number, equipment: Equipment): string =>
+  equipment === 'bodyweight' && kg === 0 ? '' : strings.common.kg;
+
 /** '113.5 × 9', '+16 × 3', 'Bodyweight × 12'. */
 export const formatSet = (set: LoggedSet, equipment: Equipment): string =>
   `${formatLoad(set.weightKg, equipment)} × ${set.reps}`;

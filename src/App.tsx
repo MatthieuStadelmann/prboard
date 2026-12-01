@@ -6,9 +6,11 @@ import { SafeAreaProvider } from 'react-native-safe-area-context';
 import { DATABASE_FILE, prepareDatabase } from '@/db/database';
 import { OnboardingStatusProvider, useIsNotOnboarded, useIsOnboarded } from '@/onboardingStatus';
 import { EditLiftsScreen } from '@/screens/EditLifts/EditLiftsScreen';
+import { LiftDetailScreen } from '@/screens/LiftDetail/LiftDetailScreen';
 import { LiftsScreen } from '@/screens/Lifts/LiftsScreen';
 import { OneRepMaxesScreen } from '@/screens/Onboarding/OneRepMaxes/OneRepMaxesScreen';
 import { PickLiftsScreen } from '@/screens/Onboarding/PickLifts/PickLiftsScreen';
+import { SetOneRepMaxScreen } from '@/screens/SetOneRepMax/SetOneRepMaxScreen';
 import { WelcomeScreen } from '@/screens/Onboarding/Welcome/WelcomeScreen';
 import { colors, FONT_FILES } from '@/theme';
 
@@ -34,6 +36,18 @@ const RootStack = createNativeStackNavigator({
       screens: {
         Lifts: LiftsScreen,
         EditLifts: EditLiftsScreen,
+        LiftDetail: LiftDetailScreen,
+        SetOneRepMax: {
+          screen: SetOneRepMaxScreen,
+          // A native bottom sheet sized to its content, with a scrim: tapping outside
+          // or swiping down closes it (no Cancel button).
+          options: {
+            presentation: 'formSheet',
+            sheetAllowedDetents: 'fitToContents',
+            sheetGrabberVisible: true,
+            sheetCornerRadius: 24,
+          },
+        },
       },
     },
   },

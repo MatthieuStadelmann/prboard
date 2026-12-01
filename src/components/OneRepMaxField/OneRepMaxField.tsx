@@ -6,12 +6,12 @@ import { strings } from '@/strings';
 import { colors, fonts, layout, textStyles } from '@/theme';
 import type { OneRepMaxRow } from './hooks/useOneRepMaxDrafts';
 
-const copy = strings.onboarding.oneRepMaxes;
+const copy = strings.oneRepMaxField;
 const NUDGE_STEP_KG = 0.5;
 const ESTIMATE_MAX_REPS = 10;
 
 /**
- * One lift on "Your 1RMs": the 1RM on the number pad, or "Estimate from a set" (the
+ * One lift's 1RM, on "Your 1RMs" (onboarding) and the Set 1RM sheet: the 1RM on the number pad, or "Estimate from a set" (the
  * set's weight on the number pad × a reps stepper, the estimate in a stepper to nudge).
  */
 export const OneRepMaxField = ({
@@ -52,7 +52,7 @@ export const OneRepMaxField = ({
               onChangeText={onChangeText}
               onBlur={onSettleText}
               keyboardType="decimal-pad"
-              placeholder={copy.noEstimate}
+              placeholder={copy.empty}
               placeholderTextColor={colors.muted}
               accessibilityLabel={name}
               testID={`one-rep-max-${key}`}
@@ -75,7 +75,7 @@ export const OneRepMaxField = ({
               />
             ) : (
               <Text style={styles.boxValue} testID={`estimate-${key}-value`}>
-                {copy.noEstimate}
+                {copy.empty}
               </Text>
             )}
           </View>

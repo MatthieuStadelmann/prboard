@@ -1,0 +1,93 @@
+import { Pressable, StyleSheet, Text, View } from 'react-native';
+import type { Equipment } from '@/domain/lifts';
+import { formatDay, formatSet } from '@/format';
+import type { LogSummary } from '@/services/logService';
+import { strings } from '@/strings';
+import { colors, fonts, textStyles } from '@/theme';
+
+const copy = strings.liftDetail;
+
+/**
+ * The lift's newest logs: date · note (one line), PR badge, heaviest set. Only the
+ * rows that exist; none → "No sessions yet" (section 7).
+ */
+export const LastSessions = ({
+  logs,
+  equipment,
+  onOpenLog,
+}: {
+  logs: LogSummary[];
+  equipment: Equipment;
+  onOpenLog?: (logId: string) => void;
+}) => (
+  <View style={styles.section}>
+    <Text style={styles.title}>{copy.lastSessions}</Text>
+    {logs.length === 0 ? (
+      <Text style={styles.empty} testID="no-sessions">
+        {copy.noSessions}
+      </Text>
+    ) : (
+      <View style={styles.card}>
+        {logs.map((log, index) => (
+          <Pressable
+            key={log.id}
+            accessibilityRole="button"
+            testID={`session-${index}`}
+            onPress={onOpenLog && (() => onOpenLog(log.id))}
+            style={({ pressed }) => [
+              styles.row,
+              index < logs.length - 1 && styles.divider,
+              pressed && styles.pressed,
+            ]}
+          >
+            <Text style={styles.dayAndNote} numberOfLines={1}>
+              {formatDay(log.date)}
+              {log.note !== '' && <Text style={styles.note}>{` · ${log.note}`}</Text>}
+            </Text>
+            <View style={styles.result}>
+              {log.setOneRepMax && (
+                <Text style={styles.badge} testID={`session-${index}-pr`}>
+                  {copy.pr}
+                </Text>
+              )}
+              <Text style={styles.set} testID={`session-${index}-set`}>
+                {formatSet(log.heaviestSet, equipment)}
+              </Text>
+            </View>
+          </Pressable>
+        ))}
+      </View>
+    )}
+  </View>
+);
+
+const styles = StyleSheet.create({
+  section: { gap: 8 },
+  title: { ...textStyles.label, fontSize: 13 },
+  empty: { fontFamily: fonts.regular, fontSize: 15, color: colors.muted },
+  card: {
+    borderWidth: 1.5,
+    borderColor: colors.line,
+    borderRadius: 24,
+    paddingVertical: 2,
+    paddingHorizontal: 18,
+  },
+  row: { flexDirection: 'row', alignItems: 'center', gap: 12, height: 38 },
+  divider: { borderBottomWidth: 1, borderBottomColor: colors.hairline },
+  pressed: { opacity: 0.6 },
+  dayAndNote: { flex: 1, fontFamily: fonts.regular, fontSize: 15, color: colors.ink },
+  note: { color: colors.muted },
+  result: { flexDirection: 'row', alignItems: 'center', gap: 8 },
+  badge: {
+    fontFamily: fonts.mono,
+    fontSize: 11,
+    color: colors.ink,
+    borderWidth: 1.5,
+    borderColor: colors.ink,
+    borderRadius: 10,
+    paddingHorizontal: 7,
+    paddingVertical: 1,
+    overflow: 'hidden',
+  },
+  set: { fontFamily: fonts.semibold, fontSize: 15, color: colors.ink },
+});
