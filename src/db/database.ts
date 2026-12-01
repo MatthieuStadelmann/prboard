@@ -1,4 +1,3 @@
-import { openDatabaseAsync } from 'expo-sqlite';
 import { migrateDatabase } from './migrations';
 
 /** A value SQLite can store. Booleans are written as 0 / 1. */
@@ -16,16 +15,15 @@ export type Database = {
   withTransactionAsync: (task: () => Promise<void>) => Promise<void>;
 };
 
-const DATABASE_FILE = 'prboard.db';
+/** The database file on the phone. */
+export const DATABASE_FILE = 'prboard.db';
 
 /**
- * Opens the app's database file on the phone and brings its tables up to date.
- * Call once at start-up and pass the result to the repositories.
+ * Runs once when the app opens the database (`SQLiteProvider`'s `onInit`), before any
+ * screen renders: turns on WAL and foreign keys, then brings the tables up to date.
  */
-export const openDatabase = async (): Promise<Database> => {
-  const db = await openDatabaseAsync(DATABASE_FILE);
+export const prepareDatabase = async (db: Database): Promise<void> => {
   // WAL: faster writes. foreign_keys: SQLite leaves them off unless asked, per connection.
   await db.execAsync('PRAGMA journal_mode = WAL; PRAGMA foreign_keys = ON;');
   await migrateDatabase(db);
-  return db;
 };

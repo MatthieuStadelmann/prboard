@@ -42,3 +42,7 @@ yarn-error.*
 
 # Claude Code personal settings
 .claude/settings.local.json
+
+# General Sans: its licence (ITF FFL) forbids sharing the files in a public repo.
+# Download it from https://www.fontshare.com/fonts/general-sans (see README).
+assets/fonts/GeneralSans-*

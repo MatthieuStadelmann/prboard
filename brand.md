@@ -20,8 +20,8 @@ No accent colour yet. If one is added, it gets one job only (e.g. marking PRs).
 
 ## Type
 
-- UI: Instrument Sans 400–600 for now; planned swap to General Sans (Fontshare, ITF Free Font License; check the licence file allows app embedding).
-- Labels: JetBrains Mono 400/500 (small monospace labels, % column).
+- UI: General Sans 400 / 500 / 600 (Fontshare, ITF Free Font License v2.0: embedding in the app is allowed; the files may not go in the public repo, so they're gitignored, see the README).
+- Labels: Fragment Mono 400 (small monospace labels, % column, dates). It only comes in one weight (SIL OFL, committed).
 - Wordmark: custom heavy geometric sans from Recraft, used sparingly (icon, splash, onboarding, store).
 
 ## Logo

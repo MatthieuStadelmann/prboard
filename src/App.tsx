@@ -1,7 +1,10 @@
 import { createStaticNavigation } from '@react-navigation/native';
 import { createNativeStackNavigator } from '@react-navigation/native-stack';
+import { useFonts } from 'expo-font';
+import { SQLiteProvider } from 'expo-sqlite';
+import { DATABASE_FILE, prepareDatabase } from '@/db/database';
 import { LiftsScreen } from '@/screens/Lifts/LiftsScreen';
-import { colors } from '@/theme';
+import { colors, FONT_FILES } from '@/theme';
 
 const RootStack = createNativeStackNavigator({
   screenOptions: {
@@ -20,4 +23,17 @@ declare module '@react-navigation/core' {
 
 const Navigation = createStaticNavigation(RootStack);
 
-export const App = () => <Navigation />;
+// The fonts load from the app's own files (a few milliseconds) before anything is
+// drawn, so text never flashes in the system font first. If they fail, the app still
+// opens with the system font. Then the database opens and migrates before the first
+// screen renders, so every screen can read from it straight away.
+export const App = () => {
+  const [fontsLoaded, fontError] = useFonts(FONT_FILES);
+  if (!fontsLoaded && !fontError) return null;
+
+  return (
+    <SQLiteProvider databaseName={DATABASE_FILE} onInit={prepareDatabase}>
+      <Navigation />
+    </SQLiteProvider>
+  );
+};
