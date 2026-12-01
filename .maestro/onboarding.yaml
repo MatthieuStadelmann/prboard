@@ -1,0 +1,91 @@
+# Requirements section 6 (onboarding) and section 2 (typing a weight, estimate).
+appId: app.prboard
+name: Onboarding
+---
+- runFlow: shared/launch-fresh.yaml
+- assertVisible: 'Free. No account, no ads, no tracking.'
+- tapOn: { id: welcome-start }
+
+# All six lifts start ticked.
+- assertVisible: 'Continue · 6 lifts'
+- assertVisible: 'Strict Pull-Up'
+- assertNotVisible: 'Custom lift'
+# At least one lift: none ticked disables the button.
+- tapOn: { id: lift-chip-backSquat }
+- tapOn: { id: lift-chip-frontSquat }
+- tapOn: { id: lift-chip-strictPress }
+- tapOn: { id: lift-chip-benchPress }
+- tapOn: { id: lift-chip-deadlift }
+- tapOn: { id: lift-chip-strictPullUp }
+- assertVisible: { text: 'Pick at least one lift', enabled: false }
+- tapOn: { id: lift-chip-backSquat }
+- tapOn: { id: lift-chip-deadlift }
+- tapOn: { id: lift-chip-strictPullUp }
+- assertVisible: 'Continue · 3 lifts'
+- tapOn: { id: pick-lifts-continue }
+
+# Your 1RMs: only the ticked lifts.
+- assertVisible: 'Your 1RMs'
+- assertNotVisible: 'Front Squat'
+# Typed weights are rounded to 0.5 on leaving the field (132.7 → 132.5).
+- tapOn: { id: one-rep-max-backSquat }
+- inputText: '132.7'
+- tapOn: 'Your 1RMs'
+- assertVisible: { id: one-rep-max-backSquat, text: '132.5' }
+# Above 400 and below the 15 kg bar are refused, with the reason.
+- tapOn: { id: one-rep-max-backSquat }
+- inputText: '500'
+- tapOn: 'Your 1RMs'
+- assertVisible: 'Max 400 kg'
+- tapOn: { id: one-rep-max-backSquat }
+- inputText: '10'
+- tapOn: 'Your 1RMs'
+- assertVisible: 'The lightest bar is 15 kg'
+- tapOn: { id: one-rep-max-backSquat }
+- inputText: '140'
+- tapOn: 'Your 1RMs'
+# 0 is fine on pull-ups (bodyweight).
+- tapOn: { id: one-rep-max-strictPullUp }
+- inputText: '0'
+- tapOn: 'Your 1RMs'
+- assertVisible: { id: one-rep-max-strictPullUp, text: '0' }
+# Estimate from a set: 101 × 5 → 117.5 (Epley, rounded down); reps stop at 10.
+- tapOn: { id: estimate-toggle-deadlift }
+- tapOn: { id: set-weight-deadlift }
+- inputText: '101'
+- tapOn: 'Your 1RMs'
+- tapOn: { id: set-reps-deadlift-increase }
+- tapOn: { id: set-reps-deadlift-increase }
+- assertVisible: { id: estimate-deadlift-value, text: '117.5' }
+- repeat:
+    times: 6
+    commands:
+      - tapOn: { id: set-reps-deadlift-increase }
+- assertVisible: { id: set-reps-deadlift-value, text: '10' }
+- assertVisible: { id: set-reps-deadlift-increase, enabled: false }
+# The estimate is a stepper: the user can nudge it.
+- tapOn: { id: set-reps-deadlift-decrease }
+- tapOn: { id: set-reps-deadlift-decrease }
+- tapOn: { id: set-reps-deadlift-decrease }
+- tapOn: { id: set-reps-deadlift-decrease }
+- tapOn: { id: set-reps-deadlift-decrease }
+- assertVisible: { id: estimate-deadlift-value, text: '117.5' }
+- tapOn: { id: estimate-deadlift-increase }
+- assertVisible: { id: estimate-deadlift-value, text: '118' }
+
+- tapOn: { id: one-rep-maxes-finish }
+
+# The Lifts list: the ticked lifts with their 1RMs.
+- assertVisible: { id: lift-row-backSquat-kg, text: '140' }
+- assertVisible: { id: lift-row-backSquat-source, text: 'Tested .*' }
+- assertVisible: { id: lift-row-deadlift-kg, text: '118' }
+- assertVisible: { id: lift-row-deadlift-source, text: 'Estimated .*' }
+- assertVisible: { id: lift-row-strictPullUp-kg, text: 'Bodyweight' }
+- assertNotVisible: { id: lift-row-frontSquat }
+
+# Onboarding is shown once: a relaunch opens on the Lifts list.
+- runFlow: shared/relaunch.yaml
+- extendedWaitUntil:
+    visible: { id: edit-lifts }
+    timeout: 60000
+- assertNotVisible: { id: welcome-title }
