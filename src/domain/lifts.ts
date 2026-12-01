@@ -21,6 +21,10 @@ export const LIFTS = [
 
 export type LiftKey = (typeof LIFTS)[number]['key'];
 
+/** The given lift keys in the fixed `LIFTS` order, whatever order they came in. */
+export const inLiftOrder = (keys: readonly LiftKey[]): LiftKey[] =>
+  LIFTS.map((lift) => lift.key).filter((key) => keys.includes(key));
+
 /**
  * Orders lifts for the Lifts list: the most recently logged first, by the log's date
  * (a log backdated to 15 Nov ranks as 15 Nov); on the same date, the one saved last
