@@ -1,4 +1,3 @@
-import { useState } from 'react';
 import {
   KeyboardAvoidingView,
   Platform,
@@ -12,74 +11,26 @@ import { SafeAreaView } from 'react-native-safe-area-context';
 import { BackButton } from '@/components/BackButton';
 import { OutlineButton } from '@/components/OutlineButton';
 import { PrimaryButton } from '@/components/PrimaryButton';
-import { toCalendarDay } from '@/domain/dates';
 import type { Log } from '@/domain/logs';
-import { resolveBarKg } from '@/domain/percentTable';
-import { formatLoadWithUnit } from '@/format';
 import type { LiftDetails } from '@/services/liftService';
 import { strings } from '@/strings';
 import { colors, fonts, layout, textStyles } from '@/theme';
 import { DayButton } from './DayButton';
-import { useDeleteLog } from './hooks/useDeleteLog';
-import { useDiscardGuard } from './hooks/useDiscardGuard';
-import { useFillWeight } from './hooks/useFillWeight';
-import { useLogDraft } from './hooks/useLogDraft';
-import { useSaveLog } from './hooks/useSaveLog';
+import { useLogSession } from './hooks/useLogSession';
 import { SchemeParams } from './SchemeParams';
 import { SetEntry } from './SetEntry';
-import { createLogDraft, draftFromLog, PercentBase } from './utils/logDraft';
 
 const copy = strings.logSession;
-
-/** The 1RM and bar the % works from; pull-ups have no bar, a lift with no 1RM no %. */
-const findPercentBase = (lift: LiftDetails): PercentBase =>
-  lift.currentOneRepMax && {
-    oneRepMaxKg: lift.currentOneRepMax.kg,
-    barKg:
-      lift.equipment === 'barbell'
-        ? resolveBarKg(lift.currentOneRepMax.kg, lift.chosenBarKg)
-        : null,
-  };
 
 /**
  * Log session, new or edited: scheme, sets, note, day. Canvas gaps: no "Build to
  * heavy" (not in v0), 1 % steps, weight × reps steppers on every set.
  */
 export const LogSessionForm = ({ lift, log }: { lift: LiftDetails; log: Log | null }) => {
-  const [today] = useState(() => toCalendarDay(new Date()));
-  const percentBase = findPercentBase(lift);
-  const { equipment } = lift;
-  const editor = useLogDraft(
-    log
-      ? draftFromLog(log, percentBase)
-      : createLogDraft({ today, percentBase, equipment, emptyBarKg: lift.chosenBarKg ?? 20 }),
-    percentBase,
-  );
+  const { today, editor, fillWeight, hasOneRepMax, summary, save, canSave, confirmDelete } =
+    useLogSession(lift, log);
   const { draft } = editor;
-  const fillWeight = useFillWeight({
-    fillKg: draft.fillKg,
-    equipment,
-    onChange: editor.changeFillKg,
-  });
-
-  const { leave } = useDiscardGuard(editor.isChanged);
-  const { save, isSaving } = useSaveLog({
-    liftId: lift.id,
-    logId: log?.id,
-    equipment,
-    leave,
-  });
-  const { confirmDelete } = useDeleteLog({ logId: log?.id, equipment, leave });
-
-  const summary = percentBase
-    ? copy.summary(
-        draft.sets.length,
-        draft.reps,
-        draft.percent,
-        formatLoadWithUnit(percentBase.oneRepMaxKg, equipment),
-        formatLoadWithUnit(draft.fillKg, equipment),
-      )
-    : copy.summaryNoOneRepMax;
+  const { equipment } = lift;
 
   return (
     <SafeAreaView style={styles.screen}>
@@ -107,14 +58,14 @@ export const LogSessionForm = ({ lift, log }: { lift: LiftDetails; log: Log | nu
           <SchemeParams
             draft={draft}
             equipment={equipment}
-            hasOneRepMax={percentBase !== null}
+            hasOneRepMax={hasOneRepMax}
             onChangeSetCount={editor.changeSetCount}
             onChangeReps={editor.changeSchemeReps}
             onChangePercent={editor.changePercent}
             fillWeight={fillWeight}
           />
           <Text style={styles.summary} testID="log-summary">
-            {fillWeight.error ? strings.typedWeight[fillWeight.error] : summary}
+            {summary}
           </Text>
           <View style={styles.card}>
             {draft.sets.map((set, index) => (
@@ -149,9 +100,9 @@ export const LogSessionForm = ({ lift, log }: { lift: LiftDetails; log: Log | nu
         <View style={styles.footer}>
           <PrimaryButton
             label={log ? copy.saveEdit : copy.save}
-            disabled={draft.sets.length === 0 || isSaving}
+            disabled={!canSave}
             testID="save-log"
-            onPress={() => fillWeight.settle() && save(draft)}
+            onPress={save}
           />
         </View>
       </KeyboardAvoidingView>
