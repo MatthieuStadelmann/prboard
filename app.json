@@ -20,7 +20,12 @@
       "predictiveBackGestureEnabled": false,
       "package": "app.prboard"
     },
-    "plugins": ["expo-status-bar", "expo-sqlite", "expo-font"],
+    "plugins": [
+      "expo-status-bar",
+      "expo-sqlite",
+      "expo-font",
+      "@react-native-community/datetimepicker"
+    ],
     "scheme": "prboard"
   }
 }

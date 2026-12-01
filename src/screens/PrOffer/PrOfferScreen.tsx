@@ -1,0 +1,103 @@
+import { StaticScreenProps, useNavigation } from '@react-navigation/native';
+import { useState } from 'react';
+import { StyleSheet, Text, View } from 'react-native';
+import { PrimaryButton } from '@/components/PrimaryButton';
+import type { Equipment } from '@/domain/lifts';
+import type { Log } from '@/domain/logs';
+import type { PrOffer } from '@/domain/prDetection';
+import { useDatabase } from '@/db/useDatabase';
+import { formatLoad, formatLoadUnit, formatLoadWithUnit } from '@/format';
+import { acceptPrOffer } from '@/services/logService';
+import { strings } from '@/strings';
+import { colors, fonts, layout, textStyles } from '@/theme';
+
+const copy = strings.prOffer;
+
+type PrOfferParams = {
+  log: Pick<Log, 'id' | 'liftId' | 'date'>;
+  offer: PrOffer;
+  equipment: Equipment;
+  /** The 1RM before this log, for "Your 1RM was 140 kg." */
+  previousKg: number | null;
+};
+
+/** "Yes": adds the offered 1RM, linked to the log, then closes the sheet. */
+const useAcceptPrOffer = ({ log, offer }: PrOfferParams) => {
+  const db = useDatabase();
+  const navigation = useNavigation();
+  const [isSaving, setIsSaving] = useState(false);
+  const accept = async () => {
+    setIsSaving(true);
+    try {
+      await acceptPrOffer(db, log, offer);
+      navigation.goBack();
+    } finally {
+      setIsSaving(false);
+    }
+  };
+  return { accept, isSaving };
+};
+
+/** What the sheet says for each kind of offer (section 5). */
+const describeOffer = ({ offer, equipment, previousKg }: PrOfferParams) => {
+  switch (offer.kind) {
+    case 'firstOneRepMax':
+      return {
+        kg: offer.oneRepMax.kg,
+        ...copy.firstOneRepMax,
+        body: copy.firstOneRepMax.body(copy.sources[offer.oneRepMax.source]),
+      };
+    case 'newOneRepMax':
+      return {
+        kg: offer.oneRepMax.kg,
+        ...copy.newOneRepMax,
+        body:
+          previousKg === null
+            ? ''
+            : copy.newOneRepMax.body(formatLoadWithUnit(previousKg, equipment)),
+      };
+    case 'markTested':
+      return { kg: offer.kg, ...copy.markTested };
+  }
+};
+
+/**
+ * The PR sheet, shown after saving a log that beats the 1RM. Declining is closing the
+ * sheet (scrim or swipe, no Cancel); it isn't remembered.
+ */
+export const PrOfferScreen = ({ route }: StaticScreenProps<PrOfferParams>) => {
+  const { accept, isSaving } = useAcceptPrOffer(route.params);
+  const { kg, eyebrow, body, cta } = describeOffer(route.params);
+  const { equipment } = route.params;
+
+  return (
+    <View style={styles.sheet} testID="pr-offer">
+      <Text style={[textStyles.label, styles.eyebrow]}>{eyebrow}</Text>
+      <View style={styles.load}>
+        <Text style={styles.kg} testID="pr-offer-kg">
+          {formatLoad(kg, equipment)}
+        </Text>
+        <Text style={styles.unit}>{formatLoadUnit(kg, equipment)}</Text>
+      </View>
+      {body !== '' && <Text style={textStyles.body}>{body}</Text>}
+      <View style={styles.action}>
+        <PrimaryButton label={cta} disabled={isSaving} testID="pr-offer-accept" onPress={accept} />
+      </View>
+    </View>
+  );
+};
+
+const styles = StyleSheet.create({
+  sheet: {
+    gap: 8,
+    paddingTop: 28,
+    paddingBottom: 32,
+    paddingHorizontal: layout.screenPadding,
+    backgroundColor: colors.paper,
+  },
+  eyebrow: { fontSize: 13 },
+  load: { flexDirection: 'row', alignItems: 'baseline', gap: 6 },
+  kg: { fontFamily: fonts.semibold, fontSize: 64, letterSpacing: -2.5, color: colors.ink },
+  unit: { fontFamily: fonts.medium, fontSize: 20, color: colors.muted },
+  action: { paddingTop: 16 },
+});

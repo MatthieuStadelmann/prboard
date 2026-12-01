@@ -72,7 +72,7 @@ const styles = StyleSheet.create({
     paddingVertical: 2,
     paddingHorizontal: 18,
   },
-  row: { flexDirection: 'row', alignItems: 'center', gap: 12, height: 38 },
+  row: { flexDirection: 'row', alignItems: 'center', gap: 12, minHeight: 38 },
   divider: { borderBottomWidth: 1, borderBottomColor: colors.hairline },
   pressed: { opacity: 0.6 },
   dayAndNote: { flex: 1, fontFamily: fonts.regular, fontSize: 15, color: colors.ink },

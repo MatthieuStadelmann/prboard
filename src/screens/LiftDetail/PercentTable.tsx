@@ -83,8 +83,10 @@ const styles = StyleSheet.create({
     paddingVertical: 6,
     paddingHorizontal: 18,
   },
-  row: { flexDirection: 'row', alignItems: 'center', height: 34 },
-  headerRow: { height: 32 },
+  // minHeight, not height: a long plate list or a large text size wraps instead of
+  // being cut off.
+  row: { flexDirection: 'row', alignItems: 'center', minHeight: 34, paddingVertical: 3 },
+  headerRow: { minHeight: 32 },
   divider: { borderBottomWidth: 1, borderBottomColor: colors.hairline },
   headerCell: { fontFamily: fonts.mono, fontSize: 12, color: colors.muted },
   percentColumn: { width: 48 },

@@ -1,0 +1,38 @@
+import { useState } from 'react';
+import type { LoggedSet } from '@/domain/logs';
+import {
+  changeFillKg,
+  changePercent,
+  changeSchemeReps,
+  changeSet,
+  changeSetCount,
+  hasChanged,
+  LogDraft,
+  PercentBase,
+} from '../utils/logDraft';
+
+/**
+ * The log being filled in: the scheme pre-fills the sets, the user fixes the
+ * exceptions (section 4). `isChanged` drives "Discard this log?".
+ *
+ * @param initial - Read once, on the first render.
+ */
+export const useLogDraft = (initial: LogDraft, percentBase: PercentBase) => {
+  const [start] = useState(initial);
+  const [draft, setDraft] = useState(initial);
+
+  return {
+    draft,
+    isChanged: hasChanged(start, draft),
+    changePercent: (percent: number) => {
+      if (percentBase) setDraft((current) => changePercent(current, percent, percentBase));
+    },
+    changeFillKg: (kg: number) => setDraft((current) => changeFillKg(current, kg)),
+    changeSchemeReps: (reps: number) => setDraft((current) => changeSchemeReps(current, reps)),
+    changeSetCount: (count: number) => setDraft((current) => changeSetCount(current, count)),
+    changeSet: (index: number, set: LoggedSet) =>
+      setDraft((current) => changeSet(current, index, set)),
+    changeNote: (note: string) => setDraft((current) => ({ ...current, note })),
+    changeDate: (date: string) => setDraft((current) => ({ ...current, date })),
+  };
+};

@@ -2,8 +2,7 @@
 import type { Equipment } from '@/domain/lifts';
 import { calculateOneRepMax, OneRepMax } from '@/domain/oneRepMax';
 import { lightestLoadKg, MAX_LOAD_KG } from '@/domain/plates';
-import { readTypedWeight, TypedWeight } from '@/domain/typedWeight';
-import { formatKg } from '@/format';
+import { readTypedWeight } from '@/domain/typedWeight';
 
 /**
  * What the user has filled for one lift on "Your 1RMs". Nothing is saved until
@@ -27,24 +26,6 @@ export const NEW_ESTIMATE_DRAFT: EstimateDraft = {
   weightText: '',
   reps: 3,
   nudgeKg: 0,
-};
-
-/** Why a typed weight was refused: one of `strings.typedWeight`. */
-export type TypedWeightError = Exclude<TypedWeight['kind'], 'empty' | 'weight'>;
-
-/**
- * What a number-pad field shows once the user leaves it: the weight rounded to 0.5
- * (132.7 → "132.5"), or emptied with the reason when it's refused ("the value isn't
- * kept").
- */
-export const settleTypedText = (
-  text: string,
-  equipment: Equipment,
-): { text: string; error: TypedWeightError | null } => {
-  const typed = readTypedWeight(text, equipment);
-  if (typed.kind === 'empty') return { text: '', error: null };
-  if (typed.kind === 'weight') return { text: formatKg(typed.kg), error: null };
-  return { text: '', error: typed.kind };
 };
 
 /**

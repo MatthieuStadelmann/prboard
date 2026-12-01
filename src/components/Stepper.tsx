@@ -1,11 +1,19 @@
+import { useEffect, useRef } from 'react';
 import { Pressable, StyleSheet, Text, View } from 'react-native';
 import { strings } from '@/strings';
 import { colors, fonts, layout } from '@/theme';
 import { MinusIcon, PlusIcon } from './icons';
 
+const REPEAT_EVERY_MS = 70;
+
+// The buttons are 32 wide to keep three steppers on a row; the slop brings the
+// touch area to 44 × 52, over the 44 pt (iOS) and 48 dp (Android) minimums.
+const HIT_SLOP = { top: 4, bottom: 4, left: 6, right: 6 };
+
 /**
- * − value +, for nudging a number (reps, sets, %). The buttons stop at `min` / `max`.
- * `label` names the value for screen readers and tests ("reps" → "Less reps").
+ * − value +, for nudging a number (reps, sets, %, a set's weight). The buttons stop at
+ * `min` / `max`. Holding a button keeps stepping (75 → 100 % without 25 taps).
+ * `label` names the value for screen readers ("reps" → "Less reps").
  */
 export const Stepper = ({
   value,
@@ -26,33 +34,60 @@ export const Stepper = ({
   display?: string;
   testID?: string;
 }) => {
+  // Holding repeats from a timer, which would only see the value of the render it
+  // started in: these refs always hold the latest.
+  const latest = useRef({ value, onChange });
+  useEffect(() => {
+    latest.current = { value, onChange };
+  });
+  const timer = useRef<ReturnType<typeof setInterval> | null>(null);
+  const stopRepeating = () => {
+    if (timer.current) clearInterval(timer.current);
+    timer.current = null;
+  };
+  useEffect(() => stopRepeating, []);
+
+  const stepBy = (delta: number) => {
+    const next = latest.current.value + delta;
+    if (next < min || next > max) return stopRepeating();
+    latest.current.value = next;
+    latest.current.onChange(next);
+  };
+  const startRepeating = (delta: number) => {
+    stopRepeating();
+    timer.current = setInterval(() => stepBy(delta), REPEAT_EVERY_MS);
+  };
+
   const canDecrease = value - step >= min;
   const canIncrease = value + step <= max;
+  const button = (delta: number, isEnabled: boolean, suffix: string, a11yLabel: string) => (
+    <Pressable
+      accessibilityRole="button"
+      accessibilityLabel={a11yLabel}
+      testID={testID && `${testID}-${suffix}`}
+      disabled={!isEnabled}
+      hitSlop={HIT_SLOP}
+      onPress={() => stepBy(delta)}
+      onLongPress={() => startRepeating(delta)}
+      delayLongPress={350}
+      onPressOut={stopRepeating}
+      style={({ pressed }) => [styles.button, pressed && styles.pressed]}
+    >
+      {delta < 0 ? (
+        <MinusIcon size={18} color={isEnabled ? colors.ink : colors.line} />
+      ) : (
+        <PlusIcon size={18} color={isEnabled ? colors.ink : colors.line} />
+      )}
+    </Pressable>
+  );
+
   return (
     <View style={styles.row} testID={testID}>
-      <Pressable
-        accessibilityRole="button"
-        accessibilityLabel={strings.common.decrease(label)}
-        testID={testID && `${testID}-decrease`}
-        disabled={!canDecrease}
-        onPress={() => onChange(value - step)}
-        style={styles.button}
-      >
-        <MinusIcon size={18} color={canDecrease ? colors.ink : colors.line} />
-      </Pressable>
+      {button(-step, canDecrease, 'decrease', strings.common.decrease(label))}
       <Text style={styles.value} testID={testID && `${testID}-value`}>
         {display}
       </Text>
-      <Pressable
-        accessibilityRole="button"
-        accessibilityLabel={strings.common.increase(label)}
-        testID={testID && `${testID}-increase`}
-        disabled={!canIncrease}
-        onPress={() => onChange(value + step)}
-        style={styles.button}
-      >
-        <PlusIcon size={18} color={canIncrease ? colors.ink : colors.line} />
-      </Pressable>
+      {button(step, canIncrease, 'increase', strings.common.increase(label))}
     </View>
   );
 };
@@ -62,9 +97,11 @@ const styles = StyleSheet.create({
   button: {
     width: 32,
     height: layout.tapTarget,
+    borderRadius: layout.tapTarget / 2,
     alignItems: 'center',
     justifyContent: 'center',
   },
+  pressed: { backgroundColor: colors.surface },
   value: {
     minWidth: 36,
     textAlign: 'center',

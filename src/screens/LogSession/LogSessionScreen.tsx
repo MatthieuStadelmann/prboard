@@ -1,0 +1,22 @@
+import type { StaticScreenProps } from '@react-navigation/native';
+import { StyleSheet, View } from 'react-native';
+import { colors } from '@/theme';
+import { useLogSessionData } from './hooks/useLogSessionData';
+import { LogSessionForm } from './LogSessionForm';
+
+/**
+ * Opened from Lift detail: "Log session" (new), or a Last sessions row (`logId`, edit).
+ * The form mounts once the lift is read, so its draft starts from the real 1RM.
+ */
+export const LogSessionScreen = ({
+  route,
+}: StaticScreenProps<{ liftId: string; logId?: string }>) => {
+  const { liftId, logId } = route.params;
+  const { data } = useLogSessionData(liftId, logId);
+  if (!data) return <View style={styles.screen} />;
+  return <LogSessionForm lift={data.lift} log={data.log} />;
+};
+
+const styles = StyleSheet.create({
+  screen: { flex: 1, backgroundColor: colors.paper },
+});

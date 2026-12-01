@@ -7,9 +7,8 @@ import {
   NEW_ESTIMATE_DRAFT,
   OneRepMaxDraft,
   readDraftOneRepMax,
-  settleTypedText,
-  TypedWeightError,
 } from '../utils/oneRepMaxDraft';
+import { settleTypedText, TypedWeightError } from '@/utils/typedWeightText';
 
 type LiftDraft = { draft: OneRepMaxDraft; error: TypedWeightError | null };
 
