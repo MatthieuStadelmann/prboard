@@ -1,11 +1,9 @@
-import { ReactNode, useState } from 'react';
+import type { ReactNode } from 'react';
 import { StyleSheet, Text, TextInput, View } from 'react-native';
 import { Stepper } from '@/components/Stepper';
 import type { Equipment } from '@/domain/lifts';
-import { formatKg } from '@/format';
 import { strings } from '@/strings';
 import { colors, fonts, textStyles } from '@/theme';
-import { settleTypedText, TypedWeightError } from '@/utils/typedWeightText';
 import { LogDraft, SCHEME_LIMITS } from './utils/logDraft';
 
 const copy = strings.logSession;
@@ -17,41 +15,11 @@ const SchemeBox = ({ label, children }: { label: string; children: ReactNode }) 
   </View>
 );
 
-/**
- * No 1RM, no %: the weight for every set is typed on the number pad and checked when
- * the field is left, like any typed weight (section 2).
- */
-const FillWeightField = ({
-  fillKg,
-  equipment,
-  onChange,
-  onError,
-}: {
-  fillKg: number;
-  equipment: Equipment;
-  onChange: (kg: number) => void;
-  onError: (error: TypedWeightError | null) => void;
-}) => {
-  const [text, setText] = useState(formatKg(fillKg));
-  const settle = () => {
-    const settled = settleTypedText(text, equipment);
-    onError(settled.error);
-    if (settled.text === '') return setText(formatKg(fillKg));
-    setText(settled.text);
-    onChange(Number(settled.text));
-  };
-  return (
-    <TextInput
-      value={text}
-      onChangeText={setText}
-      onBlur={settle}
-      keyboardType="decimal-pad"
-      selectTextOnFocus
-      accessibilityLabel={copy.scheme.kg}
-      testID="scheme-kg"
-      style={styles.fillInput}
-    />
-  );
+/** The box's text and what to do with it: see `useFillWeight`. */
+export type FillWeightBox = {
+  text: string;
+  changeText: (text: string) => void;
+  settle: () => void;
 };
 
 /** Sets / Reps / % 1RM steppers. With no 1RM the % box becomes a typed "kg" box. */
@@ -62,8 +30,7 @@ export const SchemeParams = ({
   onChangeSetCount,
   onChangeReps,
   onChangePercent,
-  onChangeFillKg,
-  onFillError,
+  fillWeight,
 }: {
   draft: LogDraft;
   equipment: Equipment;
@@ -71,8 +38,7 @@ export const SchemeParams = ({
   onChangeSetCount: (count: number) => void;
   onChangeReps: (reps: number) => void;
   onChangePercent: (percent: number) => void;
-  onChangeFillKg: (kg: number) => void;
-  onFillError: (error: TypedWeightError | null) => void;
+  fillWeight: FillWeightBox;
 }) => (
   <View style={styles.row}>
     <SchemeBox label={copy.scheme.sets}>
@@ -105,11 +71,16 @@ export const SchemeParams = ({
       </SchemeBox>
     ) : (
       <SchemeBox label={equipment === 'bodyweight' ? copy.scheme.beltKg : copy.scheme.kg}>
-        <FillWeightField
-          fillKg={draft.fillKg}
-          equipment={equipment}
-          onChange={onChangeFillKg}
-          onError={onFillError}
+        {/* No 1RM, no %: one weight for every set, typed on the number pad. */}
+        <TextInput
+          value={fillWeight.text}
+          onChangeText={fillWeight.changeText}
+          onBlur={fillWeight.settle}
+          keyboardType="decimal-pad"
+          selectTextOnFocus
+          accessibilityLabel={copy.scheme.kg}
+          testID="scheme-kg"
+          style={styles.fillInput}
         />
       </SchemeBox>
     )}

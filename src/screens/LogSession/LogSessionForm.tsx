@@ -19,10 +19,10 @@ import { formatLoadWithUnit } from '@/format';
 import type { LiftDetails } from '@/services/liftService';
 import { strings } from '@/strings';
 import { colors, fonts, layout, textStyles } from '@/theme';
-import type { TypedWeightError } from '@/utils/typedWeightText';
 import { DayButton } from './DayButton';
 import { useDeleteLog } from './hooks/useDeleteLog';
 import { useDiscardGuard } from './hooks/useDiscardGuard';
+import { useFillWeight } from './hooks/useFillWeight';
 import { useLogDraft } from './hooks/useLogDraft';
 import { useSaveLog } from './hooks/useSaveLog';
 import { SchemeParams } from './SchemeParams';
@@ -56,14 +56,17 @@ export const LogSessionForm = ({ lift, log }: { lift: LiftDetails; log: Log | nu
     percentBase,
   );
   const { draft } = editor;
-  const [fillError, setFillError] = useState<TypedWeightError | null>(null);
+  const fillWeight = useFillWeight({
+    fillKg: draft.fillKg,
+    equipment,
+    onChange: editor.changeFillKg,
+  });
 
   const { leave } = useDiscardGuard(editor.isChanged);
   const { save, isSaving } = useSaveLog({
     liftId: lift.id,
     logId: log?.id,
     equipment,
-    currentOneRepMaxKg: lift.currentOneRepMax?.kg ?? null,
     leave,
   });
   const { confirmDelete } = useDeleteLog({ logId: log?.id, equipment, leave });
@@ -108,11 +111,10 @@ export const LogSessionForm = ({ lift, log }: { lift: LiftDetails; log: Log | nu
             onChangeSetCount={editor.changeSetCount}
             onChangeReps={editor.changeSchemeReps}
             onChangePercent={editor.changePercent}
-            onChangeFillKg={editor.changeFillKg}
-            onFillError={setFillError}
+            fillWeight={fillWeight}
           />
           <Text style={styles.summary} testID="log-summary">
-            {fillError ? strings.typedWeight[fillError] : summary}
+            {fillWeight.error ? strings.typedWeight[fillWeight.error] : summary}
           </Text>
           <View style={styles.card}>
             {draft.sets.map((set, index) => (
@@ -149,7 +151,7 @@ export const LogSessionForm = ({ lift, log }: { lift: LiftDetails; log: Log | nu
             label={log ? copy.saveEdit : copy.save}
             disabled={draft.sets.length === 0 || isSaving}
             testID="save-log"
-            onPress={() => save(draft)}
+            onPress={() => fillWeight.settle() && save(draft)}
           />
         </View>
       </KeyboardAvoidingView>
