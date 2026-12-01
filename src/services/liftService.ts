@@ -116,10 +116,13 @@ export type LiftDetails = Lift & {
   currentOneRepMax: OneRepMaxEntry | null;
 };
 
-/** Lift detail's header and % table. `null` if the lift doesn't exist. */
-export const getLiftDetails = async (db: Database, liftId: string): Promise<LiftDetails | null> => {
+/**
+ * Lift detail's header and % table, and what Log session starts from. Throws if the
+ * lift doesn't exist: the screen then shows "Couldn't read your data".
+ */
+export const getLiftDetails = async (db: Database, liftId: string): Promise<LiftDetails> => {
   const lift = await getLift(db, liftId);
-  if (!lift) return null;
+  if (!lift) throw new Error(`No lift ${liftId}`);
   return { ...lift, currentOneRepMax: await getCurrentOneRepMax(db, liftId) };
 };
 

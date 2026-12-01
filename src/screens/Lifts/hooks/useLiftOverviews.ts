@@ -8,6 +8,6 @@ import { listLiftOverviews } from '@/services/liftService';
  * @returns `overviews`: `null` while the first read runs.
  */
 export const useLiftOverviews = () => {
-  const { value: overviews } = useReadOnFocus(listLiftOverviews);
-  return { overviews };
+  const { value: overviews, hasFailed, retry } = useReadOnFocus(listLiftOverviews);
+  return { overviews, hasFailed, retry };
 };

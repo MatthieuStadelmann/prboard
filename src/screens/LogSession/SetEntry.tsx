@@ -3,7 +3,7 @@ import { Stepper } from '@/components/Stepper';
 import type { Equipment } from '@/domain/lifts';
 import type { LoggedSet } from '@/domain/logs';
 import { lightestLoadKg, MAX_LOAD_KG } from '@/domain/plates';
-import { formatKg } from '@/format';
+import { formatLoadShort } from '@/format';
 import { strings } from '@/strings';
 import { colors, textStyles } from '@/theme';
 import { SCHEME_LIMITS } from './utils/logDraft';
@@ -36,16 +36,16 @@ export const SetEntry = ({
       min={lightestLoadKg(equipment)}
       max={MAX_LOAD_KG}
       step={WEIGHT_STEP_KG}
-      display={equipment === 'bodyweight' ? `+${formatKg(set.weightKg)}` : formatKg(set.weightKg)}
-      label={`${copy.stepperLabels.weight} ${index + 1}`}
+      display={formatLoadShort(set.weightKg, equipment)}
+      label={copy.stepperLabels.setWeight(index + 1)}
       testID={`set-${index}-weight`}
     />
-    <Text style={styles.times}>×</Text>
+    <Text style={styles.times}>{strings.common.times}</Text>
     <Stepper
       value={set.reps}
       onChange={(reps) => onChange({ ...set, reps })}
       {...SCHEME_LIMITS.reps}
-      label={`${copy.stepperLabels.reps} ${index + 1}`}
+      label={copy.stepperLabels.setReps(index + 1)}
       testID={`set-${index}-reps`}
     />
   </View>

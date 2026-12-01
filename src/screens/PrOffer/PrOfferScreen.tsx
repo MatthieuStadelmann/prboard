@@ -10,6 +10,7 @@ import { formatLoad, formatLoadUnit, formatLoadWithUnit } from '@/format';
 import { acceptPrOffer } from '@/services/logService';
 import { strings } from '@/strings';
 import { colors, fonts, layout, textStyles } from '@/theme';
+import { showWriteFailure } from '@/utils/showWriteFailure';
 
 const copy = strings.prOffer;
 
@@ -31,6 +32,8 @@ const useAcceptPrOffer = ({ log, offer }: PrOfferParams) => {
     try {
       await acceptPrOffer(db, log, offer);
       navigation.goBack();
+    } catch {
+      showWriteFailure();
     } finally {
       setIsSaving(false);
     }

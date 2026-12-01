@@ -4,6 +4,7 @@ import type { Equipment } from '@/domain/lifts';
 import { useDatabase } from '@/db/useDatabase';
 import { saveEditedLog, saveNewLog } from '@/services/logService';
 import type { LogDraft } from '../utils/logDraft';
+import { showWriteFailure } from '@/utils/showWriteFailure';
 
 /**
  * "Save session": saves the new log or the edit, then shows the PR sheet when the log
@@ -13,14 +14,12 @@ export const useSaveLog = ({
   liftId,
   logId,
   equipment,
-  currentOneRepMaxKg,
   leave,
 }: {
   liftId: string;
   /** Set when editing a saved log. */
   logId: string | undefined;
   equipment: Equipment;
-  currentOneRepMaxKg: number | null;
   leave: (exit: () => void) => void;
 }) => {
   const db = useDatabase();
@@ -30,7 +29,7 @@ export const useSaveLog = ({
   const save = async ({ date, note, sets }: LogDraft) => {
     setIsSaving(true);
     try {
-      const { log, prOffer } = logId
+      const { log, prOffer, comparedOneRepMaxKg } = logId
         ? await saveEditedLog(db, logId, { date, note, sets })
         : await saveNewLog(db, { liftId, date, note, sets });
       leave(() => {
@@ -41,10 +40,12 @@ export const useSaveLog = ({
             log: { id: log.id, liftId: log.liftId, date: log.date },
             offer: prOffer,
             equipment,
-            previousKg: currentOneRepMaxKg,
+            previousKg: comparedOneRepMaxKg,
           }),
         );
       });
+    } catch {
+      showWriteFailure();
     } finally {
       setIsSaving(false);
     }

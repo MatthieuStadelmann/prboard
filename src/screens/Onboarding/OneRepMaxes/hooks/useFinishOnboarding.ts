@@ -5,6 +5,7 @@ import { OneRepMax } from '@/domain/oneRepMax';
 import { useDatabase } from '@/db/useDatabase';
 import { useOnboardingStatus } from '@/onboardingStatus';
 import { setUpLifts } from '@/services/liftService';
+import { showWriteFailure } from '@/utils/showWriteFailure';
 
 /**
  * "Start using PR Board": saves the lifts and 1RMs in one go, then the app switches to
@@ -23,6 +24,8 @@ export const useFinishOnboarding = () => {
     try {
       await setUpLifts(db, { visibleKeys, oneRepMaxes, today: toCalendarDay(new Date()) });
       markOnboarded();
+    } catch {
+      showWriteFailure();
     } finally {
       setIsSaving(false);
     }

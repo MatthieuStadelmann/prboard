@@ -139,7 +139,9 @@ Run every feature through these before calling it specified:
 - One scheme in v0: **"Sets × reps @ %"** (pre-fills every set with the computed weight). "Build to heavy" is **not in v0** (later). Design gap: the canvas `MinLogSession` still has the Build to heavy toggle.
 - **One lift per log.** Opened from that lift's detail screen; a class with a main lift and pull-ups is two quick logs.
 - **Naming:** a **log** is one lift on one day with its sets. **Workout** is kept for a whole class (several lifts, the WOD) if that comes later: logs would then get an optional link to it. Screen wording ("Log session", "Last sessions") is decided per screen in `strings.ts`.
-- A lift with **no 1RM**: the % scheme is greyed out and weights are set by hand with the stepper, starting at the bar (0 for pull-ups). That log can become the first 1RM (**P8**).
+- A lift with **no 1RM**: the % box becomes a typed **kg box** (number pad, starting at the bar, 0 for pull-ups) that fills every set. That log can become the first 1RM (**P8**).
+  - **The sets follow the box as you type**, so Save straight from the number pad saves what's shown. Only a real change refills: focusing the box and leaving it changes nothing, so hand-edited sets survive.
+  - A text that isn't a weight yet ("1" on the way to "140") changes nothing. Leaving the box (or tapping Save) rounds it and checks it like any typed weight (section 2); a refused weight shows the error, the box goes back to the last weight applied, and Save stops so the user sees it.
 - **Each set's weight and reps can be changed** on its own. A missed rep is just fewer reps (planned 5, got 4 → log 4); no "miss" marker, since the plan isn't stored. Design gap: editing reps per set needs work on the canvas.
 - Fields: scheme, sets, note, date (default today).
 - **A log has at least one set**: Save is disabled until there is one. A skipped day isn't logged (no note-only logs).
@@ -156,12 +158,15 @@ Run every feature through these before calling it specified:
 
 **Cases** (pre-fill)
 
-| 1RM         | Scheme               | Bar  | Sets filled with      |
-| ----------- | -------------------- | ---- | --------------------- |
-| 140         | 3 × 5 @ 81 %         | 20   | 113.5, 113.5, 113.5   |
-| 140         | % changed 81 → 82    | 20   | 115, 115, 115 (114.8) |
-| 140         | set 1 changed to 115 | 20   | 115, 113.5, 113.5     |
-| +20 pull-up | 2 × 3 @ 80 %         | none | +16, +16              |
+| 1RM         | Scheme                   | Bar  | Sets filled with                                             |
+| ----------- | ------------------------ | ---- | ------------------------------------------------------------ |
+| 140         | 3 × 5 @ 81 %             | 20   | 113.5, 113.5, 113.5                                          |
+| 140         | % changed 81 → 82        | 20   | 115, 115, 115 (114.8)                                        |
+| 140         | set 1 changed to 115     | 20   | 115, 113.5, 113.5                                            |
+| +20 pull-up | 2 × 3 @ 80 %             | none | +16, +16                                                     |
+| none        | kg box typed 140         | 20   | 140, 140, 140                                                |
+| none        | kg box 100 focused, left | 20   | unchanged (hand edits kept)                                  |
+| none        | kg box typed 500, Save   | 20   | "Max 400 kg", not saved; box back to 50 (applied on the way) |
 
 ## 5. PR detection
 

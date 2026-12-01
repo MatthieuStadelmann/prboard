@@ -1,11 +1,12 @@
-// Line icons from the canvas: 24 px grid, one colour, round caps (brand.md).
+// Line icons from the canvas: 24 px grid, one colour, round caps (brand.md). The stroke
+// is `currentColor`: React Native has no inherited text colour, so `color` sets it.
 import Svg, { Path } from 'react-native-svg';
 import { colors } from '@/theme';
 
 type IconProps = { size?: number; color?: string; strokeWidth?: number };
 
 const Icon = ({
-  size = 20,
+  size = 24,
   color = colors.ink,
   strokeWidth = 1.75,
   paths,
@@ -15,7 +16,8 @@ const Icon = ({
     height={size}
     viewBox="0 0 24 24"
     fill="none"
-    stroke={color}
+    color={color}
+    stroke="currentColor"
     strokeWidth={strokeWidth}
     strokeLinecap="round"
     strokeLinejoin="round"

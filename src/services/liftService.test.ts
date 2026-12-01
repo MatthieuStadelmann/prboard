@@ -190,10 +190,10 @@ describe('getLiftDetails', () => {
       key: 'backSquat',
       currentOneRepMax: { kg: 140, source: 'tested', date: '2026-11-12' },
     });
-    expect((await getLiftDetails(db, await liftId('deadlift')))?.currentOneRepMax).toBeNull();
+    expect((await getLiftDetails(db, await liftId('deadlift'))).currentOneRepMax).toBeNull();
   });
 
-  it('is null for a lift that does not exist', async () => {
-    expect(await getLiftDetails(db, 'missing')).toBeNull();
+  it('throws for a lift that does not exist', async () => {
+    await expect(getLiftDetails(db, 'missing')).rejects.toThrow('No lift missing');
   });
 });

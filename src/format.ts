@@ -16,6 +16,10 @@ export const formatLoad = (kg: number, equipment: Equipment): string => {
   return kg === 0 ? strings.common.bodyweight : `+${formatKg(kg)}`;
 };
 
+/** A load in a stepper, where 'Bodyweight' doesn't fit: '113.5', '+16', '+0'. */
+export const formatLoadShort = (kg: number, equipment: Equipment): string =>
+  equipment === 'barbell' ? formatKg(kg) : `+${formatKg(kg)}`;
+
 /** The unit after a load: 'kg', or nothing after the word 'Bodyweight' (a pull-up's +0). */
 export const formatLoadUnit = (kg: number, equipment: Equipment): string =>
   equipment === 'bodyweight' && kg === 0 ? '' : strings.common.kg;

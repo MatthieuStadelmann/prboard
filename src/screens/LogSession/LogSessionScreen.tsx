@@ -1,5 +1,6 @@
 import type { StaticScreenProps } from '@react-navigation/native';
 import { StyleSheet, View } from 'react-native';
+import { ReadFailure } from '@/components/ReadFailure';
 import { colors } from '@/theme';
 import { useLogSessionData } from './hooks/useLogSessionData';
 import { LogSessionForm } from './LogSessionForm';
@@ -12,7 +13,8 @@ export const LogSessionScreen = ({
   route,
 }: StaticScreenProps<{ liftId: string; logId?: string }>) => {
   const { liftId, logId } = route.params;
-  const { data } = useLogSessionData(liftId, logId);
+  const { data, hasFailed, retry } = useLogSessionData(liftId, logId);
+  if (hasFailed) return <ReadFailure onRetry={retry} />;
   if (!data) return <View style={styles.screen} />;
   return <LogSessionForm lift={data.lift} log={data.log} />;
 };

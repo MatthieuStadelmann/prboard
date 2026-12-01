@@ -7,13 +7,14 @@ import {
   NEW_ESTIMATE_DRAFT,
   OneRepMaxDraft,
   readDraftOneRepMax,
+  settleDraftText,
 } from '../utils/oneRepMaxDraft';
-import { settleTypedText, TypedWeightError } from '@/utils/typedWeightText';
+import type { TypedWeightError } from '@/utils/typedWeightText';
 
 type LiftDraft = { draft: OneRepMaxDraft; error: TypedWeightError | null };
 
 /** One row of "Your 1RMs", ready to draw. */
-export type OneRepMaxRow = LiftDraft & {
+export type OneRepMaxDraftEntry = LiftDraft & {
   key: LiftKey;
   equipment: Equipment;
   /** In estimate mode: Epley before the nudge, `null` until the set weight is usable. */
@@ -24,7 +25,8 @@ export type OneRepMaxRow = LiftDraft & {
 
 const EMPTY_LIFT_DRAFT: LiftDraft = { draft: EMPTY_DRAFT, error: null };
 
-const equipmentOf = (key: LiftKey): Equipment => LIFTS.find((lift) => lift.key === key)!.equipment;
+const findEquipment = (key: LiftKey): Equipment =>
+  LIFTS.find((lift) => lift.key === key)!.equipment;
 
 /**
  * The fields of "Your 1RMs", one per ticked lift, kept in state until onboarding ends
@@ -46,14 +48,22 @@ export const useOneRepMaxDrafts = (visibleKeys: LiftKey[]) => {
     }));
 
   const settleText = (key: LiftKey) =>
-    update(key, ({ draft }) => {
-      if (draft.mode === 'typed') {
-        const { text, error } = settleTypedText(draft.text, equipmentOf(key));
-        return { draft: { ...draft, text }, error };
-      }
-      const { text, error } = settleTypedText(draft.weightText, equipmentOf(key));
-      return { draft: { ...draft, weightText: text }, error };
-    });
+    update(key, ({ draft }) => settleDraftText(draft, findEquipment(key)));
+
+  /**
+   * Settles every field, for "Start using PR Board" tapped while one is still being
+   * typed in. `false` when one was refused: the field shows why, nothing is saved.
+   */
+  const settleAll = () => {
+    const settled = Object.fromEntries(
+      visibleKeys.map((key) => [
+        key,
+        settleDraftText((drafts[key] ?? EMPTY_LIFT_DRAFT).draft, findEquipment(key)),
+      ]),
+    ) as Partial<Record<LiftKey, LiftDraft>>;
+    setDrafts(settled);
+    return visibleKeys.every((key) => settled[key]?.error === null);
+  };
 
   /** "Estimate from a set" ↔ "I know my 1RM": each switch starts the field over. */
   const toggleEstimate = (key: LiftKey) =>
@@ -74,13 +84,13 @@ export const useOneRepMaxDrafts = (visibleKeys: LiftKey[]) => {
   const nudgeEstimate = (key: LiftKey, kg: number) =>
     update(key, (current) => {
       if (current.draft.mode !== 'estimate') return current;
-      const estimate = estimateFromSet(current.draft, equipmentOf(key));
+      const estimate = estimateFromSet(current.draft, findEquipment(key));
       if (!estimate) return current;
       return { ...current, draft: { ...current.draft, nudgeKg: kg - estimate.kg } };
     });
 
-  const rows: OneRepMaxRow[] = visibleKeys.map((key) => {
-    const equipment = equipmentOf(key);
+  const rows: OneRepMaxDraftEntry[] = visibleKeys.map((key) => {
+    const equipment = findEquipment(key);
     const current = drafts[key] ?? EMPTY_LIFT_DRAFT;
     return {
       key,
@@ -92,5 +102,5 @@ export const useOneRepMaxDrafts = (visibleKeys: LiftKey[]) => {
     };
   });
 
-  return { rows, changeText, settleText, toggleEstimate, changeReps, nudgeEstimate };
+  return { rows, changeText, settleText, settleAll, toggleEstimate, changeReps, nudgeEstimate };
 };

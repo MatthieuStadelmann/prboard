@@ -1,10 +1,10 @@
 import { Pressable, StyleSheet, Text, TextInput, View } from 'react-native';
 import { Stepper } from '@/components/Stepper';
 import { lightestLoadKg, MAX_LOAD_KG } from '@/domain/plates';
-import { formatKg } from '@/format';
+import { formatLoadShort } from '@/format';
 import { strings } from '@/strings';
 import { colors, fonts, layout, textStyles } from '@/theme';
-import type { OneRepMaxRow } from './hooks/useOneRepMaxDrafts';
+import type { OneRepMaxDraftEntry } from './hooks/useOneRepMaxDrafts';
 
 const copy = strings.oneRepMaxField;
 const NUDGE_STEP_KG = 0.5;
@@ -24,7 +24,7 @@ export const OneRepMaxField = ({
   onChangeReps,
   onNudgeEstimate,
 }: {
-  row: OneRepMaxRow;
+  row: OneRepMaxDraftEntry;
   name: string;
   isLast: boolean;
   onChangeText: (text: string) => void;
@@ -70,7 +70,7 @@ export const OneRepMaxField = ({
                 min={lightestLoadKg(equipment)}
                 max={MAX_LOAD_KG}
                 step={NUDGE_STEP_KG}
-                display={formatKg(oneRepMax.kg)}
+                display={formatLoadShort(oneRepMax.kg, equipment)}
                 label={name}
                 testID={`estimate-${key}`}
               />
@@ -95,7 +95,7 @@ export const OneRepMaxField = ({
             testID={`set-weight-${key}`}
             style={styles.setWeight}
           />
-          <Text style={styles.times}>×</Text>
+          <Text style={styles.times}>{strings.common.times}</Text>
           <Stepper
             value={draft.reps}
             onChange={onChangeReps}

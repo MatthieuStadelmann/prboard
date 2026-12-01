@@ -10,7 +10,7 @@ import { colors, fonts, textStyles } from '@/theme';
  * the row opens the lift (iOS convention); a lift without a 1RM prompts to set one
  * (section 2) instead of showing a grey dash that reads as disabled.
  */
-export const LiftOverviewRow = ({
+export const LiftSummary = ({
   lift,
   isLast,
   onPress,

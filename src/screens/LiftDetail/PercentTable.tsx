@@ -28,7 +28,9 @@ const PlateBreakdown = ({ platesPerSide }: { platesPerSide: number[] }) => (
       ))}
     </View>
     <Text style={styles.plateLabel}>
-      {platesPerSide.length > 0 ? platesPerSide.map(formatKg).join(' · ') : copy.emptyBar}
+      {platesPerSide.length > 0
+        ? platesPerSide.map(formatKg).join(strings.common.separator)
+        : copy.emptyBar}
     </Text>
   </View>
 );
@@ -62,7 +64,9 @@ export const PercentTable = ({
         style={[styles.row, index < rows.length - 1 && styles.divider]}
         testID={`percent-row-${row.percent}`}
       >
-        <Text style={[styles.percent, styles.percentColumn]}>{`${row.percent}%`}</Text>
+        <Text style={[styles.percent, styles.percentColumn]}>
+          {strings.common.percent(row.percent)}
+        </Text>
         <Text
           style={[styles.kg, row.platesPerSide && styles.kgColumn]}
           testID={`percent-row-${row.percent}-kg`}

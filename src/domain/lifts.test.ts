@@ -1,4 +1,4 @@
-import { inLiftOrder, LiftKey, LIFTS, sortByRecentUse } from './lifts';
+import { sortInLiftOrder, LiftKey, LIFTS, sortByRecentUse } from './lifts';
 
 /** `{ benchPress: '2026-11-26' }` → all six lifts, the listed ones logged on that date. */
 const liftsLoggedOn = (dates: Partial<Record<LiftKey, string>>) =>
@@ -47,9 +47,9 @@ describe('sortByRecentUse', () => {
   });
 });
 
-describe('inLiftOrder', () => {
+describe('sortInLiftOrder', () => {
   it('puts ticked lifts back in the fixed order, whatever order they were ticked in', () => {
-    expect(inLiftOrder(['strictPullUp', 'deadlift', 'backSquat'])).toEqual([
+    expect(sortInLiftOrder(['strictPullUp', 'deadlift', 'backSquat'])).toEqual([
       'backSquat',
       'deadlift',
       'strictPullUp',

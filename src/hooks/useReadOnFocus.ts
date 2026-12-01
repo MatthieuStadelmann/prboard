@@ -10,25 +10,47 @@ import { useDatabase } from '@/db/useDatabase';
  * dropped.
  *
  * @param read - Must keep its identity between renders (wrap it in `useCallback`),
- *   or it re-reads on every render.
+ *   or it re-reads on every render. A read that throws sets `hasFailed`.
  * @returns `value`: `null` until the first read finishes. `setValue` for optimistic
- *   updates.
+ *   updates. `hasFailed` and `retry` for the "Couldn't read" screen.
  */
 export const useReadOnFocus = <T>(read: (db: Database) => Promise<T>) => {
   const db = useDatabase();
   const [value, setValue] = useState<T | null>(null);
+  const [hasFailed, setHasFailed] = useState(false);
+
+  const load = useCallback(
+    (isCurrent: () => boolean) =>
+      read(db).then(
+        (loaded) => {
+          if (!isCurrent()) return;
+          setValue(loaded);
+          setHasFailed(false);
+        },
+        () => {
+          if (isCurrent()) setHasFailed(true);
+        },
+      ),
+    [db, read],
+  );
 
   useFocusEffect(
     useCallback(() => {
       let isCurrent = true;
-      read(db).then((loaded) => {
-        if (isCurrent) setValue(loaded);
-      });
+      load(() => isCurrent);
       return () => {
         isCurrent = false;
       };
-    }, [db, read]),
+    }, [load]),
   );
 
-  return { value, setValue };
+  return {
+    value,
+    setValue,
+    hasFailed,
+    retry: () => {
+      setHasFailed(false);
+      load(() => true);
+    },
+  };
 };

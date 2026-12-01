@@ -3,6 +3,7 @@ import {
   NEW_ESTIMATE_DRAFT,
   OneRepMaxDraft,
   readDraftOneRepMax,
+  settleDraftText,
 } from './oneRepMaxDraft';
 
 const estimate = (weightText: string, reps: number, nudgeKg = 0): OneRepMaxDraft => ({
@@ -46,6 +47,13 @@ describe('readDraftOneRepMax', () => {
     expect(readDraftOneRepMax(estimate('', 5), 'barbell')).toBeNull();
   });
 
+  it('makes a nudged single estimated: 100 × 1 nudged to 101 was never lifted', () => {
+    expect(readDraftOneRepMax(estimate('100', 1, 1), 'barbell')).toEqual({
+      kg: 101,
+      source: 'estimated',
+    });
+  });
+
   it('adds the nudge to the estimate', () => {
     expect(readDraftOneRepMax(estimate('101', 5, 1), 'barbell')?.kg).toBe(118.5);
   });
@@ -53,5 +61,28 @@ describe('readDraftOneRepMax', () => {
   it('keeps a nudged estimate between the lightest load and 400 kg', () => {
     expect(readDraftOneRepMax(estimate('400', 10, 2.5), 'barbell')?.kg).toBe(400);
     expect(readDraftOneRepMax(estimate('0', 8, -0.5), 'bodyweight')?.kg).toBe(0);
+  });
+});
+
+describe('settleDraftText', () => {
+  it('rounds the typed 1RM', () => {
+    expect(settleDraftText({ mode: 'typed', text: '132.7' }, 'barbell')).toEqual({
+      draft: { mode: 'typed', text: '132.5' },
+      error: null,
+    });
+  });
+
+  it('empties a refused 1RM and says why', () => {
+    expect(settleDraftText({ mode: 'typed', text: '500' }, 'barbell')).toEqual({
+      draft: { mode: 'typed', text: '' },
+      error: 'aboveMax',
+    });
+  });
+
+  it("settles the set's weight in estimate mode", () => {
+    expect(settleDraftText(estimate('10', 5), 'barbell')).toEqual({
+      draft: estimate('', 5),
+      error: 'belowLightestBar',
+    });
   });
 });
