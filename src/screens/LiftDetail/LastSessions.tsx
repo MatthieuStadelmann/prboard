@@ -42,7 +42,9 @@ export const LastSessions = ({
           >
             <Text style={styles.dayAndNote} numberOfLines={1}>
               {formatDay(log.date)}
-              {log.note !== '' && <Text style={styles.note}>{` · ${log.note}`}</Text>}
+              {log.note !== '' && (
+                <Text style={styles.note}>{`${strings.common.separator}${log.note}`}</Text>
+              )}
             </Text>
             <View style={styles.result}>
               {log.setOneRepMax && (

@@ -95,7 +95,7 @@ export const OneRepMaxField = ({
             testID={`set-weight-${key}`}
             style={styles.setWeight}
           />
-          <Text style={styles.times}>×</Text>
+          <Text style={styles.times}>{strings.common.times}</Text>
           <Stepper
             value={draft.reps}
             onChange={onChangeReps}

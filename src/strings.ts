@@ -13,6 +13,11 @@ export const strings = {
     estimated: (day: string) => `Estimated ${day}`,
     decrease: (label: string) => `Less ${label}`,
     increase: (label: string) => `More ${label}`,
+    /** Between a weight and its reps: "113.5 × 5". */
+    times: '×',
+    /** Between items on one line: "20 · 10 · 2.5", "12 Nov · Felt heavy". */
+    separator: ' · ',
+    percent: (percent: number) => `${percent}%`,
     readFailure: {
       title: "Couldn't read your data",
       body: 'Something went wrong on this phone. Your data is still there: try again.',
@@ -77,7 +82,13 @@ export const strings = {
     today: 'Today',
     day: 'Date',
     scheme: { sets: 'Sets', reps: 'Reps', percent: '% 1RM', kg: 'kg', beltKg: '+ kg' },
-    stepperLabels: { sets: 'sets', reps: 'reps', percent: 'percent', weight: 'weight' },
+    stepperLabels: {
+      sets: 'sets',
+      reps: 'reps',
+      percent: 'percent',
+      setWeight: (n: number) => `weight, set ${n}`,
+      setReps: (n: number) => `reps, set ${n}`,
+    },
     summary: (sets: number, reps: number, percent: number, oneRepMax: string, load: string) =>
       `${sets} × ${reps} @ ${percent}% of ${oneRepMax} → ${load}. Change any set below.`,
     summaryNoOneRepMax: 'No 1RM yet: type the weight, then change any set below.',

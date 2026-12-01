@@ -37,15 +37,15 @@ export const SetEntry = ({
       max={MAX_LOAD_KG}
       step={WEIGHT_STEP_KG}
       display={formatLoadShort(set.weightKg, equipment)}
-      label={`${copy.stepperLabels.weight} ${index + 1}`}
+      label={copy.stepperLabels.setWeight(index + 1)}
       testID={`set-${index}-weight`}
     />
-    <Text style={styles.times}>×</Text>
+    <Text style={styles.times}>{strings.common.times}</Text>
     <Stepper
       value={set.reps}
       onChange={(reps) => onChange({ ...set, reps })}
       {...SCHEME_LIMITS.reps}
-      label={`${copy.stepperLabels.reps} ${index + 1}`}
+      label={copy.stepperLabels.setReps(index + 1)}
       testID={`set-${index}-reps`}
     />
   </View>
