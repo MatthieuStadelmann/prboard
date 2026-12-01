@@ -28,6 +28,8 @@ const Icon = ({
 
 export const ChevronLeftIcon = (props: IconProps) => <Icon {...props} paths={['M15 5l-7 7 7 7']} />;
 
+export const ChevronRightIcon = (props: IconProps) => <Icon {...props} paths={['M9 5l7 7-7 7']} />;
+
 export const ChevronDownIcon = (props: IconProps) => <Icon {...props} paths={['M6 9l6 6 6-6']} />;
 
 export const CheckIcon = (props: IconProps) => (

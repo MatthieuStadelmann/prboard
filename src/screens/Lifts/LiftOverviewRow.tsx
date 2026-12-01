@@ -1,10 +1,15 @@
-import { Pressable, StyleSheet, Text, View } from 'react-native';
+import { Platform, Pressable, StyleSheet, Text, View } from 'react-native';
+import { ChevronRightIcon } from '@/components/icons';
 import { formatLoad, formatLoadUnit, formatOneRepMaxSource } from '@/format';
 import type { LiftOverview } from '@/services/liftService';
 import { strings } from '@/strings';
 import { colors, fonts, textStyles } from '@/theme';
 
-/** One lift: its name, where its 1RM comes from, and the 1RM itself. */
+/**
+ * One lift: its name, where its 1RM comes from, and the 1RM itself. The chevron says
+ * the row opens the lift (iOS convention); a lift without a 1RM prompts to set one
+ * (section 2) instead of showing a grey dash that reads as disabled.
+ */
 export const LiftOverviewRow = ({
   lift,
   isLast,
@@ -19,9 +24,16 @@ export const LiftOverviewRow = ({
   return (
     <Pressable
       accessibilityRole="button"
+      accessibilityHint={strings.lifts.list.openHint}
       testID={`lift-row-${key}`}
       onPress={onPress}
-      style={({ pressed }) => [styles.row, !isLast && styles.divider, pressed && styles.pressed]}
+      // Android's own press feedback is the ripple; iOS rows dim.
+      android_ripple={{ color: colors.surface }}
+      style={({ pressed }) => [
+        styles.row,
+        !isLast && styles.divider,
+        pressed && Platform.OS === 'ios' && styles.pressed,
+      ]}
     >
       <View style={styles.nameColumn}>
         <Text style={styles.name}>{strings.lifts.names[key]}</Text>
@@ -29,11 +41,20 @@ export const LiftOverviewRow = ({
           {oneRepMax ? formatOneRepMaxSource(oneRepMax) : strings.lifts.list.noOneRepMax}
         </Text>
       </View>
-      <View style={styles.oneRepMax}>
-        <Text style={[styles.kg, !load && styles.kgMissing]} testID={`lift-row-${key}-kg`}>
-          {load ?? '—'}
-        </Text>
-        {oneRepMax && <Text style={styles.unit}>{formatLoadUnit(oneRepMax.kg, equipment)}</Text>}
+      <View style={styles.trailing}>
+        {load ? (
+          <View style={styles.oneRepMax}>
+            <Text style={styles.kg} testID={`lift-row-${key}-kg`}>
+              {load}
+            </Text>
+            <Text style={styles.unit}>{formatLoadUnit(oneRepMax.kg, equipment)}</Text>
+          </View>
+        ) : (
+          <Text style={styles.prompt} testID={`lift-row-${key}-set-one-rep-max`}>
+            {strings.lifts.list.setOneRepMax}
+          </Text>
+        )}
+        <ChevronRightIcon size={18} color={colors.muted} />
       </View>
     </Pressable>
   );
@@ -51,6 +72,7 @@ const styles = StyleSheet.create({
   pressed: { opacity: 0.6 },
   nameColumn: { flexShrink: 1, gap: 4 },
   name: { fontFamily: fonts.semibold, fontSize: 17, color: colors.ink },
+  trailing: { flexDirection: 'row', alignItems: 'center', gap: 10 },
   oneRepMax: { flexDirection: 'row', alignItems: 'baseline', gap: 4 },
   kg: {
     fontFamily: fonts.semibold,
@@ -59,6 +81,6 @@ const styles = StyleSheet.create({
     color: colors.ink,
     fontVariant: ['tabular-nums'],
   },
-  kgMissing: { color: colors.line },
+  prompt: { fontFamily: fonts.semibold, fontSize: 15, color: colors.muted },
   unit: { fontFamily: fonts.medium, fontSize: 14, color: colors.muted },
 });

@@ -5,6 +5,7 @@ name: Lifts list and Edit lifts
 - runFlow: shared/onboard-squat-140.yaml
 - assertVisible: { id: lift-row-backSquat-kg, text: '140' }
 - assertVisible: { id: lift-row-frontSquat-source, text: 'No 1RM yet' }
+- assertVisible: { id: lift-row-frontSquat-set-one-rep-max, text: 'Set 1RM' }
 
 # Unticking hides a lift; nothing is deleted.
 - tapOn: { id: edit-lifts }
