@@ -1,4 +1,4 @@
-// Rules: docs/requirements.md, sections 3, 6 and 7.
+// The lifts table: SQL only. The rules that use it live in src/services.
 import { randomUUID } from 'expo-crypto';
 import { Equipment, LiftKey, LIFTS } from '@/domain/lifts';
 import { BarKg } from '@/domain/plates';
@@ -30,34 +30,21 @@ const toLift = (row: LiftRow): Lift => {
   return { ...row, equipment: lift.equipment, isHidden: row.isHidden === 1 };
 };
 
-const assertAtLeastOneVisible = (visibleKeys: LiftKey[]) => {
-  if (visibleKeys.length === 0) throw new Error('At least one lift must stay visible');
+/** Saves one lift row. Which lifts and which are hidden is the lift service's call. */
+export const insertLift = async (
+  db: Database,
+  lift: { key: LiftKey; isHidden: boolean },
+  now: string,
+): Promise<string> => {
+  const id = randomUUID();
+  await db.runAsync(
+    'INSERT INTO lifts (id, key, isHidden, createdAt, updatedAt) VALUES (?, ?, ?, ?, ?)',
+    [id, lift.key, lift.isHidden ? 1 : 0, now, now],
+  );
+  return id;
 };
 
-/**
- * Saves the six lifts at the end of onboarding: the ticked ones visible, the others
- * hidden, so Edit lifts only has to flip `isHidden`.
- *
- * @param visibleKeys - The lifts ticked on Pick lifts, at least one.
- * @throws If `visibleKeys` is empty, or if the lifts were already created.
- */
-export const createLifts = async (db: Database, visibleKeys: LiftKey[]): Promise<void> => {
-  assertAtLeastOneVisible(visibleKeys);
-  const now = new Date().toISOString();
-  await db.withTransactionAsync(async () => {
-    for (const lift of LIFTS) {
-      await db.runAsync(
-        'INSERT INTO lifts (id, key, isHidden, createdAt, updatedAt) VALUES (?, ?, ?, ?, ?)',
-        [randomUUID(), lift.key, visibleKeys.includes(lift.key) ? 0 : 1, now, now],
-      );
-    }
-  });
-};
-
-/**
- * Every lift, hidden ones included, in the fixed order of `LIFTS`. Ordering by the
- * last log comes with the logs.
- */
+/** Every lift, hidden ones included, in the fixed order of `LIFTS`. */
 export const listLifts = async (db: Database): Promise<Lift[]> => {
   const rows = await db.getAllAsync<LiftRow>(`${SELECT_LIFTS} WHERE deletedAt IS NULL`, []);
   return LIFTS.flatMap((lift) => {
@@ -75,25 +62,18 @@ export const getLift = async (db: Database, liftId: string): Promise<Lift | null
   return row ? toLift(row) : null;
 };
 
-/**
- * Saves Edit lifts: the ticked lifts become visible, the others hidden. Only lifts
- * that actually change get a new `updatedAt`.
- *
- * @param visibleKeys - The lifts ticked on Edit lifts, at least one.
- * @throws If `visibleKeys` is empty.
- */
-export const updateLiftVisibility = async (db: Database, visibleKeys: LiftKey[]): Promise<void> => {
-  assertAtLeastOneVisible(visibleKeys);
-  const now = new Date().toISOString();
-  await db.withTransactionAsync(async () => {
-    for (const lift of LIFTS) {
-      const isHidden = visibleKeys.includes(lift.key) ? 0 : 1;
-      await db.runAsync(
-        'UPDATE lifts SET isHidden = ?, updatedAt = ? WHERE key = ? AND isHidden != ? AND deletedAt IS NULL',
-        [isHidden, now, lift.key, isHidden],
-      );
-    }
-  });
+/** Shows or hides a lift. Only touches `updatedAt` when the value actually changes. */
+export const updateLiftHidden = async (
+  db: Database,
+  key: LiftKey,
+  isHidden: boolean,
+  now: string,
+): Promise<void> => {
+  const hidden = isHidden ? 1 : 0;
+  await db.runAsync(
+    'UPDATE lifts SET isHidden = ?, updatedAt = ? WHERE key = ? AND isHidden != ? AND deletedAt IS NULL',
+    [hidden, now, key, hidden],
+  );
 };
 
 /**

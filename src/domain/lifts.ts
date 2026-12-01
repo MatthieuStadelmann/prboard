@@ -20,3 +20,29 @@ export const LIFTS = [
 ] as const satisfies readonly { key: string; equipment: Equipment }[];
 
 export type LiftKey = (typeof LIFTS)[number]['key'];
+
+/**
+ * Orders lifts for the Lifts list: the most recently logged first, by the log's date
+ * (a log backdated to 15 Nov ranks as 15 Nov); on the same date, the one saved last
+ * first. Never-logged lifts come after, in the fixed order of `LIFTS`. Opening a lift
+ * doesn't count: only logs do.
+ *
+ * @param lifts - Lifts with their last log (`null` = never logged). Not mutated.
+ * @returns A new, sorted array.
+ */
+export const sortByRecentUse = <
+  T extends { key: LiftKey; lastLog: { date: string; savedAt: string } | null },
+>(
+  lifts: T[],
+): T[] => {
+  const fixedPosition = (key: LiftKey) => LIFTS.findIndex((lift) => lift.key === key);
+  return [...lifts].sort((a, b) => {
+    if (a.lastLog && b.lastLog) {
+      if (a.lastLog.date !== b.lastLog.date) return a.lastLog.date < b.lastLog.date ? 1 : -1;
+      return a.lastLog.savedAt < b.lastLog.savedAt ? 1 : -1;
+    }
+    if (a.lastLog) return -1;
+    if (b.lastLog) return 1;
+    return fixedPosition(a.key) - fixedPosition(b.key);
+  });
+};

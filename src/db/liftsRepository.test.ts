@@ -1,16 +1,21 @@
 import type { Database } from './database';
-import { createLifts, listLifts, updateChosenBarKg, updateLiftVisibility } from './liftsRepository';
+import {
+  getLift,
+  insertLift,
+  listLifts,
+  updateChosenBarKg,
+  updateLiftHidden,
+} from './liftsRepository';
 import { DATABASE_VERSION, migrateDatabase } from './migrations';
 import { createTestDatabase } from './testing/createTestDatabase';
+
+const NOW = '2026-11-30T10:00:00.000Z';
+const LATER = '2026-12-01T10:00:00.000Z';
 
 let db: Database;
 
 beforeEach(async () => {
   db = await createTestDatabase();
-});
-
-afterEach(() => {
-  jest.useRealTimers();
 });
 
 describe('migrateDatabase', () => {
@@ -21,75 +26,51 @@ describe('migrateDatabase', () => {
   });
 });
 
-describe('createLifts', () => {
-  it('saves all six in the fixed order, the unticked ones hidden', async () => {
-    await createLifts(db, ['backSquat', 'frontSquat', 'deadlift', 'strictPullUp']);
-    const lifts = await listLifts(db);
+describe('liftsRepository', () => {
+  it('lists lifts in the fixed order, whatever the insert order, with their equipment', async () => {
+    await insertLift(db, { key: 'strictPullUp', isHidden: false }, NOW);
+    await insertLift(db, { key: 'benchPress', isHidden: true }, NOW);
+    await insertLift(db, { key: 'backSquat', isHidden: false }, NOW);
 
-    expect(lifts.map((lift) => [lift.key, lift.equipment, lift.isHidden])).toEqual([
+    expect((await listLifts(db)).map((lift) => [lift.key, lift.equipment, lift.isHidden])).toEqual([
       ['backSquat', 'barbell', false],
-      ['frontSquat', 'barbell', false],
-      ['strictPress', 'barbell', true],
       ['benchPress', 'barbell', true],
-      ['deadlift', 'barbell', false],
       ['strictPullUp', 'bodyweight', false],
     ]);
-    expect(lifts.every((lift) => lift.chosenBarKg === null)).toBe(true);
-    expect(new Set(lifts.map((lift) => lift.id)).size).toBe(6);
   });
 
-  it('refuses zero lifts', async () => {
-    await expect(createLifts(db, [])).rejects.toThrow('At least one lift');
-    expect(await listLifts(db)).toEqual([]);
+  it('refuses the same lift twice', async () => {
+    await insertLift(db, { key: 'backSquat', isHidden: false }, NOW);
+    await expect(insertLift(db, { key: 'backSquat', isHidden: true }, NOW)).rejects.toThrow();
   });
 
-  it('refuses to create the lifts twice, and keeps the first ones', async () => {
-    await createLifts(db, ['backSquat']);
-    await expect(createLifts(db, ['deadlift'])).rejects.toThrow();
-    expect((await listLifts(db)).filter((lift) => !lift.isHidden).map((lift) => lift.key)).toEqual([
-      'backSquat',
-    ]);
-  });
-});
-
-describe('updateLiftVisibility', () => {
-  it('shows the ticked lifts and hides the others', async () => {
-    await createLifts(db, ['backSquat', 'deadlift']);
-    await updateLiftVisibility(db, ['backSquat', 'benchPress']);
-
-    const visible = (await listLifts(db)).filter((lift) => !lift.isHidden);
-    expect(visible.map((lift) => lift.key)).toEqual(['backSquat', 'benchPress']);
+  it('gets one lift by id, or null', async () => {
+    const id = await insertLift(db, { key: 'deadlift', isHidden: false }, NOW);
+    expect(await getLift(db, id)).toMatchObject({ key: 'deadlift', chosenBarKg: null });
+    expect(await getLift(db, 'missing')).toBeNull();
   });
 
-  it('only touches updatedAt on lifts that changed', async () => {
-    jest.useFakeTimers({ now: new Date('2026-11-30T10:00:00Z') });
-    await createLifts(db, ['backSquat', 'deadlift']);
-    jest.setSystemTime(new Date('2026-12-01T10:00:00Z'));
-    await updateLiftVisibility(db, ['backSquat', 'benchPress']);
+  it('updateLiftHidden only touches updatedAt when the value changes', async () => {
+    await insertLift(db, { key: 'backSquat', isHidden: false }, NOW);
+    await insertLift(db, { key: 'deadlift', isHidden: false }, NOW);
+    await updateLiftHidden(db, 'backSquat', false, LATER); // no change
+    await updateLiftHidden(db, 'deadlift', true, LATER);
 
-    const rows = await db.getAllAsync<{ key: string; updatedAt: string }>(
-      'SELECT key, updatedAt FROM lifts ORDER BY key',
+    const rows = await db.getAllAsync<{ key: string; isHidden: number; updatedAt: string }>(
+      'SELECT key, isHidden, updatedAt FROM lifts ORDER BY key',
       [],
     );
-    const changed = rows.filter((row) => row.updatedAt.startsWith('2026-12-01'));
-    expect(changed.map((row) => row.key).sort()).toEqual(['benchPress', 'deadlift']);
+    expect(rows).toEqual([
+      { key: 'backSquat', isHidden: 0, updatedAt: NOW },
+      { key: 'deadlift', isHidden: 1, updatedAt: LATER },
+    ]);
   });
 
-  it('refuses to hide every lift', async () => {
-    await createLifts(db, ['backSquat']);
-    await expect(updateLiftVisibility(db, [])).rejects.toThrow('At least one lift');
-  });
-});
-
-describe('updateChosenBarKg', () => {
   it('saves the bar choice and can go back to the default', async () => {
-    await createLifts(db, ['backSquat']);
-    const [backSquat] = await listLifts(db);
-
-    await updateChosenBarKg(db, backSquat.id, 15);
-    expect((await listLifts(db))[0].chosenBarKg).toBe(15);
-
-    await updateChosenBarKg(db, backSquat.id, null);
-    expect((await listLifts(db))[0].chosenBarKg).toBeNull();
+    const id = await insertLift(db, { key: 'backSquat', isHidden: false }, NOW);
+    await updateChosenBarKg(db, id, 15);
+    expect((await getLift(db, id))?.chosenBarKg).toBe(15);
+    await updateChosenBarKg(db, id, null);
+    expect((await getLift(db, id))?.chosenBarKg).toBeNull();
   });
 });
