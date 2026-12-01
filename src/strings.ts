@@ -27,6 +27,8 @@ export const strings = {
       title: 'Lifts',
       edit: 'Edit',
       noOneRepMax: 'No 1RM yet',
+      setOneRepMax: 'Set 1RM',
+      openHint: 'Opens the percentages and sessions',
     },
     edit: {
       title: 'Edit lifts',
