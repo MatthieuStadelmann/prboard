@@ -24,7 +24,7 @@ These apply to every task. Feature rules (units, plates, rounding, 1RM, schemes,
 3. Lift detail: % table 60–95% with plates per side, bar 20/15 toggle, last 3 sessions.
 4. Log session: scheme, sets, note, date (default today), PR sheet.
 
-Later, not v0: CSV export, custom lifts, share cards for PRs (no backend), then an opt-in friends PR board (accounts + sync), local-notification reminders, WOD timer.
+Later, not v0: CSV export, custom lifts, share cards for PRs (no backend), then an opt-in friends PR board (accounts + sync), local-notification reminders, WOD timer, a short FAQ on prboard.app (where the data lives, backups, how 1RMs and PRs are counted; the app itself keeps one line: "Free. No account, no ads, no tracking.").
 
 ## Stack
 
