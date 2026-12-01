@@ -5,6 +5,7 @@ import { SQLiteProvider } from 'expo-sqlite';
 import { SafeAreaProvider } from 'react-native-safe-area-context';
 import { DATABASE_FILE, prepareDatabase } from '@/db/database';
 import { OnboardingStatusProvider, useIsNotOnboarded, useIsOnboarded } from '@/onboardingStatus';
+import { EditLiftsScreen } from '@/screens/EditLifts/EditLiftsScreen';
 import { LiftsScreen } from '@/screens/Lifts/LiftsScreen';
 import { OneRepMaxesScreen } from '@/screens/Onboarding/OneRepMaxes/OneRepMaxesScreen';
 import { PickLiftsScreen } from '@/screens/Onboarding/PickLifts/PickLiftsScreen';
@@ -32,6 +33,7 @@ const RootStack = createNativeStackNavigator({
       if: useIsOnboarded,
       screens: {
         Lifts: LiftsScreen,
+        EditLifts: EditLiftsScreen,
       },
     },
   },

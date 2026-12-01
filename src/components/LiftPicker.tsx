@@ -1,9 +1,11 @@
-import { Pressable, StyleSheet, Text } from 'react-native';
+import { Pressable, StyleSheet, Text, View } from 'react-native';
 import { CheckIcon } from '@/components/icons';
+import { LiftKey, LIFTS } from '@/domain/lifts';
+import { strings } from '@/strings';
 import { colors, fonts, layout } from '@/theme';
 
 /** A lift to tick or untick: an outlined pill, filled ink with a check when picked. */
-export const LiftChip = ({
+const LiftChip = ({
   name,
   isPicked,
   onToggle,
@@ -26,7 +28,29 @@ export const LiftChip = ({
   </Pressable>
 );
 
+/** The six lifts as chips, for Pick lifts (onboarding) and Edit lifts. */
+export const LiftPicker = ({
+  pickedKeys,
+  onToggle,
+}: {
+  pickedKeys: readonly LiftKey[];
+  onToggle: (key: LiftKey) => void;
+}) => (
+  <View style={styles.chips}>
+    {LIFTS.map(({ key }) => (
+      <LiftChip
+        key={key}
+        name={strings.lifts.names[key]}
+        isPicked={pickedKeys.includes(key)}
+        onToggle={() => onToggle(key)}
+        testID={`lift-chip-${key}`}
+      />
+    ))}
+  </View>
+);
+
 const styles = StyleSheet.create({
+  chips: { flexDirection: 'row', flexWrap: 'wrap', gap: 6 },
   chip: {
     height: layout.tapTarget,
     paddingHorizontal: 16,

@@ -23,6 +23,17 @@ export const strings = {
       deadlift: 'Deadlift',
       strictPullUp: 'Strict Pull-Up',
     } satisfies Record<LiftKey, string>,
+    list: {
+      title: 'Lifts',
+      edit: 'Edit',
+      noOneRepMax: 'No 1RM yet',
+    },
+    edit: {
+      title: 'Edit lifts',
+      subtitle: 'Hidden lifts keep their 1RMs and sessions. Tick them to bring them back.',
+      cta: 'Save',
+      ctaNone: 'Pick at least one lift',
+    },
   },
   typedWeight: {
     aboveMax: 'Max 400 kg',
