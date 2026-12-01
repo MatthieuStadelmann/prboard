@@ -128,9 +128,14 @@ describe('acceptPrOffer', () => {
 describe('saveEditedLog', () => {
   it('sets edited 145 → 142: the 145 is removed and 142 is offered', async () => {
     const log = await logPr145();
-    const { prOffer } = await saveEditedLog(db, log.id, { ...log, sets: sets([142, 1]) });
+    const { prOffer, comparedOneRepMaxKg } = await saveEditedLog(db, log.id, {
+      ...log,
+      sets: sets([142, 1]),
+    });
 
     expect(prOffer).toEqual({ kind: 'newOneRepMax', oneRepMax: { kg: 142, source: 'tested' } });
+    // Checked against 140, not the 145 the edit removed: "Your 1RM was 140 kg."
+    expect(comparedOneRepMaxKg).toBe(140);
     expect(await currentKg(db, backSquatId)).toBe(140);
     expect((await getLog(db, log.id))?.sets).toEqual(sets([142, 1]));
   });

@@ -69,6 +69,11 @@ export const listRecentLogs = async (
 export type SavedLog = {
   log: Log;
   prOffer: PrOffer | null;
+  /**
+   * The 1RM the log was checked against, for "Your 1RM was 140 kg." Not the 1RM from
+   * before the save: editing a PR log first removes the 1RM it set. `null` = none.
+   */
+  comparedOneRepMaxKg: number | null;
 };
 
 const assertHasSets = (sets: LoggedSet[]) => {
@@ -76,10 +81,14 @@ const assertHasSets = (sets: LoggedSet[]) => {
 };
 
 /** Runs PR detection for a saved log against the lift's current 1RM. */
-const detectPrOffer = async (db: Database, log: Log): Promise<PrOffer | null> => {
+const detectPrOffer = async (db: Database, log: Log): Promise<Omit<SavedLog, 'log'>> => {
   const lift = await getLift(db, log.liftId);
   if (!lift) throw new Error(`Unknown lift: ${log.liftId}`);
-  return findPrOffer(log.sets, await getCurrentOneRepMax(db, log.liftId), lift.equipment);
+  const current = await getCurrentOneRepMax(db, log.liftId);
+  return {
+    prOffer: findPrOffer(log.sets, current, lift.equipment),
+    comparedOneRepMaxKg: current?.kg ?? null,
+  };
 };
 
 /**
@@ -97,7 +106,7 @@ export const saveNewLog = async (db: Database, input: Omit<Log, 'id'>): Promise<
     await insertLog(db, log, now);
     await insertSets(db, log.id, log.sets, now);
   });
-  return { log, prOffer: await detectPrOffer(db, log) };
+  return { log, ...(await detectPrOffer(db, log)) };
 };
 
 /**
@@ -131,7 +140,11 @@ export const saveEditedLog = async (
     }
   });
 
-  return { log, prOffer: setsChanged ? await detectPrOffer(db, log) : null };
+  if (!setsChanged) {
+    const current = await getCurrentOneRepMax(db, log.liftId);
+    return { log, prOffer: null, comparedOneRepMaxKg: current?.kg ?? null };
+  }
+  return { log, ...(await detectPrOffer(db, log)) };
 };
 
 /**
