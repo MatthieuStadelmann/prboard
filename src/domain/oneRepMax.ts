@@ -1,4 +1,5 @@
 // Rules: docs/requirements.md, section 2.
+import { Equipment } from './lifts';
 import { roundDownToHalfKilo } from './numbers';
 import { MAX_LOAD_KG } from './plates';
 
@@ -23,7 +24,7 @@ const EPLEY_MAX_REPS = 10;
  * @param weightKg - The weight lifted: 15 kg or more on a barbell (the lightest bar),
  *   0 or more for a bodyweight lift (the weight added on the belt, `0` = bodyweight).
  * @param reps - A whole number, 1 or more.
- * @param liftKind - `'barbell'` or `'bodyweight'` (strict pull-ups).
+ * @param equipment - `'barbell'` or `'bodyweight'` (strict pull-ups).
  * @returns The 1RM and whether it was tested or estimated, or `null` above 10 reps.
  * @throws If `reps` is not a whole number of 1 or more, or `weightKg` is not a number,
  *   below the lightest bar (barbell) or below 0 (bodyweight), or above `MAX_LOAD_KG`.
@@ -35,16 +36,16 @@ const EPLEY_MAX_REPS = 10;
 export const calculateOneRepMax = (
   weightKg: number,
   reps: number,
-  liftKind: 'barbell' | 'bodyweight',
+  equipment: Equipment,
 ): OneRepMax | null => {
   if (!Number.isInteger(reps) || reps < 1) {
     throw new Error(`Reps must be a whole number of 1 or more: ${reps}`);
   }
-  const lightestKg = liftKind === 'barbell' ? LIGHTEST_BAR_KG : 0;
+  const lightestKg = equipment === 'barbell' ? LIGHTEST_BAR_KG : 0;
   if (!Number.isFinite(weightKg)) throw new Error(`Weight is not a number: ${weightKg}`);
   if (weightKg < lightestKg) {
     throw new Error(
-      liftKind === 'barbell'
+      equipment === 'barbell'
         ? `Weight is below the lightest bar: ${weightKg}`
         : `Added weight is below 0: ${weightKg}`,
     );
