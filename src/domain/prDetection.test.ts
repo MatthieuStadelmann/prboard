@@ -1,5 +1,6 @@
 import { OneRepMax } from './oneRepMax';
-import { findPrOffer, LoggedSet, PrOffer } from './prDetection';
+import { LoggedSet } from './logs';
+import { findPrOffer, PrOffer } from './prDetection';
 
 /** `'142 × 1, 145 × 1'` → sets, so the tables read like the requirements. `''` = no sets. */
 const toSets = (text: string): LoggedSet[] =>

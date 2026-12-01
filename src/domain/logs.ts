@@ -1,0 +1,42 @@
+// Rules: docs/requirements.md, sections 4 and 7.
+
+/** One set as it was done: the weight (on the belt for pull-ups) and the reps. */
+export type LoggedSet = {
+  weightKg: number;
+  reps: number;
+};
+
+/** One lift on one day, with its sets in order. */
+export type Log = {
+  id: string;
+  liftId: string;
+  /** A calendar day, '2026-11-29', never a timestamp. */
+  date: string;
+  /** '' when there is none. */
+  note: string;
+  sets: LoggedSet[];
+};
+
+/**
+ * The set the Last sessions row shows: the highest weight, more reps on a tie.
+ *
+ * @param sets - A log's sets; a log always has at least one.
+ * @throws If `sets` is empty: that's a bug, Save is disabled without a set.
+ * @example
+ * findHeaviestSet([{ weightKg: 113.5, reps: 5 }, { weightKg: 113.5, reps: 9 }]) // 113.5 × 9
+ */
+export const findHeaviestSet = (sets: LoggedSet[]): LoggedSet => {
+  if (sets.length === 0) throw new Error('A log has at least one set');
+  return sets.reduce((heaviest, set) => {
+    const isHeavier = set.weightKg > heaviest.weightKg;
+    const isSameWeightMoreReps = set.weightKg === heaviest.weightKg && set.reps > heaviest.reps;
+    return isHeavier || isSameWeightMoreReps ? set : heaviest;
+  });
+};
+
+/** Same sets in the same order: an edit that leaves them alone doesn't re-run PR detection. */
+export const haveSameSets = (before: LoggedSet[], after: LoggedSet[]): boolean =>
+  before.length === after.length &&
+  before.every(
+    (set, index) => set.weightKg === after[index].weightKg && set.reps === after[index].reps,
+  );

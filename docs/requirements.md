@@ -172,7 +172,7 @@ Run every feature through these before calling it specified:
 - **Equal is not a PR** (140 × 1 vs a tested 140: nothing). Except when the current 1RM is **estimated**: the sheet offers "Mark 140 as tested?", same kilos, label goes from Estimated to Tested.
 - **Several singles beat it: offer only the heaviest** (142 then 145 → "New 1RM: 145"). The lighter ones stay in the log as normal sets and don't enter the 1RM history. The same weight twice is one offer.
 - **Deleting a log that set a 1RM deletes that 1RM entry too**: the 1RM goes back to the previous entry (145 deleted → 140 again), and the % table follows. If it was the only entry, the lift goes back to having no 1RM. The delete confirmation says so: "This log set your 1RM (145). Deleting it brings back 140."
-- **Saving a log, new or edited, always runs PR detection.** Editing a PR log removes the entry it set, then checks again: 145 edited to 142 → offers "New 1RM: 142" (still beats 140); edited to 138 → no sheet, 1RM back to 140. Editing an old 138 × 1 up to 142 × 1 offers the PR.
+- **Saving a new log runs PR detection; so does an edit that changes the sets.** Editing a PR log's sets removes the entry it set, then checks again: 145 edited to 142 → offers "New 1RM: 142" (still beats 140); edited to 138 → no sheet, 1RM back to 140. Editing an old 138 × 1 up to 142 × 1 offers the PR. An edit of the **note or date alone** keeps the 1RM the log set (its date follows the log's) and shows no sheet, so fixing a typo can't lose a PR.
 - **A backdated log is compared with today's 1RM**, not the one on its date. Current 145 (29 Nov), log dated 15 Nov with 143 × 1 → not a PR. With 148 × 1 → PR: it becomes current, dated 15 Nov. No PRs are slotted into the past.
 - **Declining the offer is not remembered.** The 1RM stays as it was, and any later save with a single above it offers again (including editing that same log).
 - **A lift with no 1RM is the one exception to singles only**: there's nothing to beat, so the first log offers a first 1RM. It offers the **higher** of the heaviest single (tested) and the best Epley estimate (estimated): 90 × 1 and 90 × 5 → 105 estimated. On a tie, tested wins (99 × 1 and 90 × 3 → 99 tested). Sets above 10 reps give no estimate (section 2): a first log of only 100 × 15 offers nothing. Same as onboarding's "estimate from a set".
@@ -198,6 +198,7 @@ Run every feature through these before calling it specified:
 | 140, then 145 by log | that log deleted       | 1RM back to 140, confirmation says so      |
 | 140, then 145 by log | that log edited to 142 | entry removed, offers New 1RM: 142         |
 | 140, then 145 by log | that log edited to 138 | entry removed, 1RM back to 140, nothing    |
+| 140, then 145 by log | only its note edited   | 145 stays, no sheet                        |
 
 ## 6. Onboarding
 

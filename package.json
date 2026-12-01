@@ -42,6 +42,9 @@
   "private": true,
   "jest": {
     "preset": "jest-expo",
-    "passWithNoTests": true
+    "passWithNoTests": true,
+    "setupFiles": [
+      "<rootDir>/jest.setup.ts"
+    ]
   }
 }

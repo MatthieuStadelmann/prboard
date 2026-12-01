@@ -1,12 +1,7 @@
 // Rules: docs/requirements.md, section 5.
 import { Equipment } from './lifts';
+import { LoggedSet } from './logs';
 import { calculateOneRepMax, OneRepMax } from './oneRepMax';
-
-/** One set as it was done: the weight (on the belt for pull-ups) and the reps. */
-export type LoggedSet = {
-  weightKg: number;
-  reps: number;
-};
 
 /** What the PR sheet offers after a log is saved. */
 export type PrOffer =
