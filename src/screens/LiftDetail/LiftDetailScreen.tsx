@@ -3,6 +3,7 @@ import { Pressable, ScrollView, StyleSheet, Text, View } from 'react-native';
 import { SafeAreaView } from 'react-native-safe-area-context';
 import { BackButton } from '@/components/BackButton';
 import { OutlineButton } from '@/components/OutlineButton';
+import { PrimaryButton } from '@/components/PrimaryButton';
 import { buildPercentTable, resolveBarKg } from '@/domain/percentTable';
 import { formatLoad, formatLoadUnit, formatOneRepMaxSource } from '@/format';
 import { strings } from '@/strings';
@@ -30,7 +31,7 @@ export const LiftDetailScreen = ({ route }: StaticScreenProps<{ liftId: string }
   const openSetOneRepMax = () => navigation.navigate('SetOneRepMax', { liftId, liftKey: key });
 
   return (
-    <SafeAreaView style={styles.screen} edges={['top', 'left', 'right']}>
+    <SafeAreaView style={styles.screen}>
       <View style={styles.header}>
         <BackButton />
         {barKg !== null && <BarToggle barKg={barKg} onPick={pickBar} />}
@@ -84,8 +85,19 @@ export const LiftDetailScreen = ({ route }: StaticScreenProps<{ liftId: string }
           </View>
         )}
 
-        <LastSessions logs={logs} equipment={equipment} />
+        <LastSessions
+          logs={logs}
+          equipment={equipment}
+          onOpenLog={(logId) => navigation.navigate('LogSession', { liftId, logId })}
+        />
       </ScrollView>
+      <View style={styles.footer}>
+        <PrimaryButton
+          label={copy.logSession}
+          testID="log-session"
+          onPress={() => navigation.navigate('LogSession', { liftId })}
+        />
+      </View>
     </SafeAreaView>
   );
 };
@@ -122,4 +134,5 @@ const styles = StyleSheet.create({
     padding: 18,
   },
   emptyAction: { paddingTop: 8, alignItems: 'flex-start' },
+  footer: { paddingTop: 12, paddingBottom: 20, paddingHorizontal: layout.screenPadding },
 });

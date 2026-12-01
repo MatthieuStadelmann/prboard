@@ -200,6 +200,10 @@ Run every feature through these before calling it specified:
 | 140, then 145 by log | that log edited to 138 | entry removed, 1RM back to 140, nothing    |
 | 140, then 145 by log | only its note edited   | 145 stays, no sheet                        |
 
+**Open questions**
+
+- **P9 · Bodyweight estimates (later, after v0).** The pull-up 1RM is the weight on the belt, so Epley runs on the belt alone: 0 × anything is 0, and a first log of only +0 sets offers "First 1RM: Bodyweight", whatever the reps. The proper estimate needs the user's bodyweight, `(bodyweight + belt) × (1 + reps / 30) − bodyweight` (80 kg, +10 × 5 → +25, not +11.5), and v0 stores no bodyweight. Options: keep as is; skip the first-1RM offer when every set is +0; pull-ups only ever get tested 1RMs. Until decided, v0 keeps the rule as written (section 2: pull-up +0 × 8 → 0, estimated).
+
 ## 6. Onboarding
 
 **Decided**

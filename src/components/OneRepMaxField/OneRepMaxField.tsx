@@ -52,6 +52,7 @@ export const OneRepMaxField = ({
               onChangeText={onChangeText}
               onBlur={onSettleText}
               keyboardType="decimal-pad"
+              selectTextOnFocus
               placeholder={copy.empty}
               placeholderTextColor={colors.muted}
               accessibilityLabel={name}
@@ -89,6 +90,7 @@ export const OneRepMaxField = ({
             onChangeText={onChangeText}
             onBlur={onSettleText}
             keyboardType="decimal-pad"
+            selectTextOnFocus
             accessibilityLabel={copy.setWeight(name)}
             testID={`set-weight-${key}`}
             style={styles.setWeight}
@@ -161,7 +163,8 @@ const styles = StyleSheet.create({
   setLine: { flexDirection: 'row', alignItems: 'center', gap: 8, paddingBottom: 8 },
   setWeight: {
     width: 84,
-    height: 40,
+    minHeight: 40,
+    paddingVertical: 0,
     borderWidth: 1.5,
     borderColor: colors.line,
     borderRadius: 20,

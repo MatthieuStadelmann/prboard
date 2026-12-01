@@ -55,9 +55,59 @@ export const strings = {
       body: 'Set one to see your percentages and plates.',
       cta: 'Set 1RM',
     },
+    logSession: 'Log session',
     lastSessions: 'Last sessions',
     noSessions: 'No sessions yet',
     pr: 'PR',
+  },
+  logSession: {
+    eyebrow: 'Log session',
+    editEyebrow: 'Edit log',
+    today: 'Today',
+    day: 'Date',
+    scheme: { sets: 'Sets', reps: 'Reps', percent: '% 1RM', kg: 'kg', beltKg: '+ kg' },
+    stepperLabels: { sets: 'sets', reps: 'reps', percent: 'percent', weight: 'weight' },
+    summary: (sets: number, reps: number, percent: number, oneRepMax: string, load: string) =>
+      `${sets} × ${reps} @ ${percent}% of ${oneRepMax} → ${load}. Change any set below.`,
+    summaryNoOneRepMax: 'No 1RM yet: type the weight, then change any set below.',
+    setLabel: (n: number) => `Set ${n}`,
+    note: 'Note',
+    notePlaceholder: 'How did it feel?',
+    save: 'Save session',
+    saveEdit: 'Save changes',
+    delete: 'Delete log',
+    discard: {
+      title: 'Discard this log?',
+      discard: 'Discard',
+      keepEditing: 'Keep editing',
+    },
+    deleteConfirm: {
+      title: 'Delete this log?',
+      restores: (removed: string, restored: string) =>
+        `This log set your 1RM (${removed}). Deleting it brings back ${restored}.`,
+      leavesNone: (removed: string) =>
+        `This log set your 1RM (${removed}). Deleting it leaves no 1RM.`,
+      cancel: 'Cancel',
+      delete: 'Delete',
+    },
+  },
+  prOffer: {
+    firstOneRepMax: {
+      eyebrow: 'First 1RM',
+      body: (source: string) => `From this log (${source}). Your % table starts here.`,
+      cta: 'Save as 1RM',
+    },
+    newOneRepMax: {
+      eyebrow: 'New PR',
+      body: (previous: string) => `Your 1RM was ${previous}.`,
+      cta: 'Update 1RM',
+    },
+    markTested: {
+      eyebrow: 'Tested',
+      body: 'You lifted your estimated 1RM. Mark it as tested?',
+      cta: 'Mark as tested',
+    },
+    sources: { tested: 'tested', estimated: 'estimated' },
   },
   setOneRepMax: {
     title: 'Your 1RM',
@@ -72,7 +122,7 @@ export const strings = {
     welcome: {
       title: 'PR Board',
       body: 'Your percentages, your plates and your PRs, for the strength part of class.',
-      footnote: 'Free. No account. Everything stays on your phone.',
+      footnote: 'Free. No account, no ads, no tracking.',
       cta: 'Get started',
     },
     pickLifts: {

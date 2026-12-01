@@ -21,7 +21,7 @@ const LiftChip = ({
     accessibilityState={{ checked: isPicked }}
     testID={testID}
     onPress={onToggle}
-    style={[styles.chip, isPicked && styles.chipPicked]}
+    style={({ pressed }) => [styles.chip, isPicked && styles.chipPicked, pressed && styles.pressed]}
   >
     {isPicked && <CheckIcon size={16} color={colors.paper} />}
     <Text style={[styles.name, isPicked && styles.namePicked]}>{name}</Text>
@@ -62,6 +62,7 @@ const styles = StyleSheet.create({
     gap: 6,
   },
   chipPicked: { backgroundColor: colors.ink, borderColor: colors.ink },
+  pressed: { opacity: 0.7 },
   name: { fontFamily: fonts.semibold, fontSize: 15, color: colors.ink },
   namePicked: { color: colors.paper },
 });

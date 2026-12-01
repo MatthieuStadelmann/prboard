@@ -20,6 +20,10 @@ export const formatLoad = (kg: number, equipment: Equipment): string => {
 export const formatLoadUnit = (kg: number, equipment: Equipment): string =>
   equipment === 'bodyweight' && kg === 0 ? '' : strings.common.kg;
 
+/** A load with its unit, for sentences: '145 kg', '+16 kg', 'Bodyweight'. */
+export const formatLoadWithUnit = (kg: number, equipment: Equipment): string =>
+  [formatLoad(kg, equipment), formatLoadUnit(kg, equipment)].filter(Boolean).join(' ');
+
 /** '113.5 × 9', '+16 × 3', 'Bodyweight × 12'. */
 export const formatSet = (set: LoggedSet, equipment: Equipment): string =>
   `${formatLoad(set.weightKg, equipment)} × ${set.reps}`;

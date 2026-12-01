@@ -2,14 +2,17 @@ import { createStaticNavigation } from '@react-navigation/native';
 import { createNativeStackNavigator } from '@react-navigation/native-stack';
 import { useFonts } from 'expo-font';
 import { SQLiteProvider } from 'expo-sqlite';
+import { StatusBar } from 'expo-status-bar';
 import { SafeAreaProvider } from 'react-native-safe-area-context';
 import { DATABASE_FILE, prepareDatabase } from '@/db/database';
 import { OnboardingStatusProvider, useIsNotOnboarded, useIsOnboarded } from '@/onboardingStatus';
 import { EditLiftsScreen } from '@/screens/EditLifts/EditLiftsScreen';
 import { LiftDetailScreen } from '@/screens/LiftDetail/LiftDetailScreen';
+import { LogSessionScreen } from '@/screens/LogSession/LogSessionScreen';
 import { LiftsScreen } from '@/screens/Lifts/LiftsScreen';
 import { OneRepMaxesScreen } from '@/screens/Onboarding/OneRepMaxes/OneRepMaxesScreen';
 import { PickLiftsScreen } from '@/screens/Onboarding/PickLifts/PickLiftsScreen';
+import { PrOfferScreen } from '@/screens/PrOffer/PrOfferScreen';
 import { SetOneRepMaxScreen } from '@/screens/SetOneRepMax/SetOneRepMaxScreen';
 import { WelcomeScreen } from '@/screens/Onboarding/Welcome/WelcomeScreen';
 import { colors, FONT_FILES } from '@/theme';
@@ -17,6 +20,15 @@ import { colors, FONT_FILES } from '@/theme';
 // Two groups, one shown at a time: onboarding until "Start using PR Board", then the
 // app. When the status flips, React Navigation drops the onboarding screens, so the
 // back gesture can't return to them.
+// A native bottom sheet sized to its content, with a scrim: tapping outside or swiping
+// down closes it (no Cancel button).
+const BOTTOM_SHEET = {
+  presentation: 'formSheet',
+  sheetAllowedDetents: 'fitToContents',
+  sheetGrabberVisible: true,
+  sheetCornerRadius: 24,
+} as const;
+
 const RootStack = createNativeStackNavigator({
   screenOptions: {
     headerShown: false,
@@ -37,17 +49,9 @@ const RootStack = createNativeStackNavigator({
         Lifts: LiftsScreen,
         EditLifts: EditLiftsScreen,
         LiftDetail: LiftDetailScreen,
-        SetOneRepMax: {
-          screen: SetOneRepMaxScreen,
-          // A native bottom sheet sized to its content, with a scrim: tapping outside
-          // or swiping down closes it (no Cancel button).
-          options: {
-            presentation: 'formSheet',
-            sheetAllowedDetents: 'fitToContents',
-            sheetGrabberVisible: true,
-            sheetCornerRadius: 24,
-          },
-        },
+        LogSession: LogSessionScreen,
+        SetOneRepMax: { screen: SetOneRepMaxScreen, options: BOTTOM_SHEET },
+        PrOffer: { screen: PrOfferScreen, options: BOTTOM_SHEET },
       },
     },
   },
@@ -71,6 +75,8 @@ export const App = () => {
 
   return (
     <SafeAreaProvider>
+      {/* Dark clock and icons: the app is light everywhere (paper background). */}
+      <StatusBar style="dark" />
       <SQLiteProvider databaseName={DATABASE_FILE} onInit={prepareDatabase}>
         <OnboardingStatusProvider>
           <Navigation />
