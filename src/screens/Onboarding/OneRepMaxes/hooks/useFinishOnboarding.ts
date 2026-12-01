@@ -1,0 +1,32 @@
+import { useState } from 'react';
+import { toCalendarDay } from '@/domain/dates';
+import { LiftKey } from '@/domain/lifts';
+import { OneRepMax } from '@/domain/oneRepMax';
+import { useDatabase } from '@/db/useDatabase';
+import { useOnboardingStatus } from '@/onboardingStatus';
+import { setUpLifts } from '@/services/liftService';
+
+/**
+ * "Start using PR Board": saves the lifts and 1RMs in one go, then the app switches to
+ * the Lifts list for good (onboarding is shown once).
+ */
+export const useFinishOnboarding = () => {
+  const db = useDatabase();
+  const { markOnboarded } = useOnboardingStatus();
+  const [isSaving, setIsSaving] = useState(false);
+
+  const finish = async (
+    visibleKeys: LiftKey[],
+    oneRepMaxes: { key: LiftKey; oneRepMax: OneRepMax }[],
+  ) => {
+    setIsSaving(true);
+    try {
+      await setUpLifts(db, { visibleKeys, oneRepMaxes, today: toCalendarDay(new Date()) });
+      markOnboarded();
+    } finally {
+      setIsSaving(false);
+    }
+  };
+
+  return { finish, isSaving };
+};

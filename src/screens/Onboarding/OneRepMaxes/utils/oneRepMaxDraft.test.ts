@@ -1,0 +1,72 @@
+import {
+  EMPTY_DRAFT,
+  NEW_ESTIMATE_DRAFT,
+  OneRepMaxDraft,
+  readDraftOneRepMax,
+  settleTypedText,
+} from './oneRepMaxDraft';
+
+const estimate = (weightText: string, reps: number, nudgeKg = 0): OneRepMaxDraft => ({
+  ...NEW_ESTIMATE_DRAFT,
+  weightText,
+  reps,
+  nudgeKg,
+});
+
+describe('settleTypedText', () => {
+  it.each([
+    ['132.7', 'barbell', { text: '132.5', error: null }],
+    ['132,75', 'barbell', { text: '132.5', error: null }],
+    ['', 'barbell', { text: '', error: null }],
+    ['500', 'barbell', { text: '', error: 'aboveMax' }],
+    ['10', 'barbell', { text: '', error: 'belowLightestBar' }],
+    ['0', 'bodyweight', { text: '0', error: null }],
+    ['abc', 'barbell', { text: '', error: 'notANumber' }],
+  ] as const)('%p (%s) → %p', (text, equipment, expected) => {
+    expect(settleTypedText(text, equipment)).toEqual(expected);
+  });
+});
+
+describe('readDraftOneRepMax', () => {
+  it('skips the lift when the field is empty (section 6)', () => {
+    expect(readDraftOneRepMax(EMPTY_DRAFT, 'barbell')).toBeNull();
+  });
+
+  it('saves a typed 1RM as tested', () => {
+    expect(readDraftOneRepMax({ mode: 'typed', text: '140' }, 'barbell')).toEqual({
+      kg: 140,
+      source: 'tested',
+    });
+  });
+
+  it('skips a typed weight that would be refused', () => {
+    expect(readDraftOneRepMax({ mode: 'typed', text: '500' }, 'barbell')).toBeNull();
+  });
+
+  it('estimates from the set, rounded down (101 × 5 → 117.5)', () => {
+    expect(readDraftOneRepMax(estimate('101', 5), 'barbell')).toEqual({
+      kg: 117.5,
+      source: 'estimated',
+    });
+  });
+
+  it('counts a single as tested', () => {
+    expect(readDraftOneRepMax(estimate('100', 1), 'barbell')).toEqual({
+      kg: 100,
+      source: 'tested',
+    });
+  });
+
+  it('has no 1RM until the set weight is filled', () => {
+    expect(readDraftOneRepMax(estimate('', 5), 'barbell')).toBeNull();
+  });
+
+  it('adds the nudge to the estimate', () => {
+    expect(readDraftOneRepMax(estimate('101', 5, 1), 'barbell')?.kg).toBe(118.5);
+  });
+
+  it('keeps a nudged estimate between the lightest load and 400 kg', () => {
+    expect(readDraftOneRepMax(estimate('400', 10, 2.5), 'barbell')?.kg).toBe(400);
+    expect(readDraftOneRepMax(estimate('0', 8, -0.5), 'bodyweight')?.kg).toBe(0);
+  });
+});

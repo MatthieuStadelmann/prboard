@@ -27,3 +27,30 @@ export const FONT_FILES = {
   [fonts.semibold]: require('../assets/fonts/GeneralSans-Semibold.otf'),
   [fonts.mono]: require('../assets/fonts/FragmentMono-Regular.ttf'),
 };
+
+/** The text styles of the minimal design (sizes from the canvas artboards). */
+export const textStyles = {
+  /** Screen titles: "Pick your lifts", "Back Squat". */
+  title: {
+    fontFamily: fonts.semibold,
+    fontSize: 34,
+    lineHeight: 36,
+    letterSpacing: -1,
+    color: colors.ink,
+  },
+  /** Smaller titles in a header next to a back button. */
+  headerTitle: { fontFamily: fonts.semibold, fontSize: 22, letterSpacing: -0.5, color: colors.ink },
+  body: { fontFamily: fonts.regular, fontSize: 16, lineHeight: 22, color: colors.muted },
+  /** Row names, chip labels, button labels. */
+  strong: { fontFamily: fonts.semibold, fontSize: 16, color: colors.ink },
+  /** Small monospace labels: "1 of 2", "Set 1", dates, the % column. */
+  label: { fontFamily: fonts.mono, fontSize: 12, color: colors.muted },
+  /** Big numbers: the 1RM on the lift detail. */
+  bigNumber: { fontFamily: fonts.semibold, fontSize: 44, letterSpacing: -1.5, color: colors.ink },
+} as const;
+
+/** Spacing used everywhere: 20 px screen sides, 44 px minimum tap targets. */
+export const layout = {
+  screenPadding: 20,
+  tapTarget: 44,
+} as const;

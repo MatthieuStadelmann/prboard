@@ -4,6 +4,7 @@ import { getCurrentOneRepMax } from '@/db/oneRepMaxesRepository';
 import { createTestDatabase } from '@/db/testing/createTestDatabase';
 import {
   chooseBar,
+  hasSetUpLifts,
   listLiftOverviews,
   saveTypedOneRepMax,
   setUpLifts,
@@ -19,6 +20,14 @@ beforeEach(async () => {
 });
 
 const liftId = async (key: string) => (await listLifts(db)).find((lift) => lift.key === key)!.id;
+
+describe('hasSetUpLifts', () => {
+  it('is false on a fresh install and true once onboarding saved the lifts', async () => {
+    expect(await hasSetUpLifts(db)).toBe(false);
+    await setUpLifts(db, { visibleKeys: ['deadlift'], oneRepMaxes: [], today: '2026-12-01' });
+    expect(await hasSetUpLifts(db)).toBe(true);
+  });
+});
 
 describe('setUpLifts', () => {
   it('saves all six, the unticked ones hidden, with the 1RMs that were filled', async () => {
