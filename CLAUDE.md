@@ -32,7 +32,7 @@ Later, not v0: CSV export, custom lifts, share cards for PRs (no backend), then 
 - expo-sqlite, expo-router or React Navigation (decide together, explain the trade-off).
 - Pure maths in plain TS modules under `src/domain/`, unit-tested with Jest (jest-expo).
 - Icons: one line-style icon set, 24 px, `currentColor`.
-- Fonts: Instrument Sans (later General Sans) and JetBrains Mono, loaded with expo-font.
+- Fonts: General Sans (UI) and Fragment Mono (numbers, labels), loaded with expo-font; use `fonts` from `src/theme.ts`, never `fontWeight`. General Sans files are gitignored (licence): see the README.
 
 ## Code style
 
