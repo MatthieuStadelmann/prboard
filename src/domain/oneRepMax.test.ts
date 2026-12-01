@@ -1,7 +1,8 @@
+import { Equipment } from './lifts';
 import { calculateOneRepMax, OneRepMax } from './oneRepMax';
 
 describe('calculateOneRepMax', () => {
-  it.each<[number, number, 'barbell' | 'bodyweight', OneRepMax | null]>([
+  it.each<[number, number, Equipment, OneRepMax | null]>([
     [140, 1, 'barbell', { kg: 140, source: 'tested' }],
     [132.5, 1, 'barbell', { kg: 132.5, source: 'tested' }],
     [100, 5, 'barbell', { kg: 116.5, source: 'estimated' }], // 116.67, down
@@ -16,11 +17,11 @@ describe('calculateOneRepMax', () => {
     [0, 8, 'bodyweight', { kg: 0, source: 'estimated' }], // pull-up, bodyweight only
     [0, 1, 'bodyweight', { kg: 0, source: 'tested' }],
     [20, 3, 'bodyweight', { kg: 22, source: 'estimated' }], // +20 on the belt × 3
-  ])('%p kg × %p (%s) → %p', (weight, reps, liftKind, expected) => {
-    expect(calculateOneRepMax(weight, reps, liftKind)).toEqual(expected);
+  ])('%p kg × %p (%s) → %p', (weight, reps, equipment, expected) => {
+    expect(calculateOneRepMax(weight, reps, equipment)).toEqual(expected);
   });
 
-  it.each<[number, number, 'barbell' | 'bodyweight', RegExp]>([
+  it.each<[number, number, Equipment, RegExp]>([
     [12, 5, 'barbell', /below the lightest bar: 12/],
     [100, 0, 'barbell', /Reps must be a whole number of 1 or more/],
     [100, 2.5, 'barbell', /Reps must be a whole number of 1 or more/],
@@ -28,7 +29,7 @@ describe('calculateOneRepMax', () => {
     [NaN, 5, 'barbell', /not a number/],
     [-2.5, 5, 'bodyweight', /below 0/],
     [400.5, 1, 'barbell', /above 400/],
-  ])('%p kg × %p (%s) throws', (weight, reps, liftKind, message) => {
-    expect(() => calculateOneRepMax(weight, reps, liftKind)).toThrow(message);
+  ])('%p kg × %p (%s) throws', (weight, reps, equipment, message) => {
+    expect(() => calculateOneRepMax(weight, reps, equipment)).toThrow(message);
   });
 });

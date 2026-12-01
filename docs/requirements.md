@@ -138,9 +138,11 @@ Run every feature through these before calling it specified:
 - **The app stores only what was done**: per set, weight and reps. The plan (%, % ranges, RPE targets, the 12-week cycle) lives on the box's website; the app uses it only to pre-fill weights, then forgets it.
 - One scheme in v0: **"Sets × reps @ %"** (pre-fills every set with the computed weight). "Build to heavy" is **not in v0** (later). Design gap: the canvas `MinLogSession` still has the Build to heavy toggle.
 - **One lift per log.** Opened from that lift's detail screen; a class with a main lift and pull-ups is two quick logs.
+- **Naming:** a **log** is one lift on one day with its sets. **Workout** is kept for a whole class (several lifts, the WOD) if that comes later: logs would then get an optional link to it. Screen wording ("Log session", "Last sessions") is decided per screen in `strings.ts`.
 - A lift with **no 1RM**: the % scheme is greyed out and weights are set by hand with the stepper, starting at the bar (0 for pull-ups). That log can become the first 1RM (**P8**).
 - **Each set's weight and reps can be changed** on its own. A missed rep is just fewer reps (planned 5, got 4 → log 4); no "miss" marker, since the plan isn't stored. Design gap: editing reps per set needs work on the canvas.
 - Fields: scheme, sets, note, date (default today).
+- **A log has at least one set**: Save is disabled until there is one. A skipped day isn't logged (no note-only logs).
 - The date defaults to **today**, even after midnight (logging Monday's class at 00:30 shows Tuesday); the user fixes it with the date button. No time-of-day magic. Past dates are allowed; **future dates are not** (the date picker stops at today).
 - Two logs of the same lift on the same day are **allowed**, no warning.
 - A saved log can be **edited and deleted** (that's how a duplicate or a typo gets fixed). Editing or deleting a log that set a PR: see **P5**.
@@ -239,4 +241,5 @@ Run every feature through these before calling it specified:
 - Local-first storage and the sync-ready schema: see the product principles in `CLAUDE.md`.
 - **CSV export is not in v0** (later, with custom lifts, when other boxes use the app). Few people use export; it's a trust signal ("your data is yours"), not a backup, since the app can't import a CSV. Starting idea for later: one row per set (`date, lift, set, weight_kg, reps, note`), the note repeated per set, deleted logs left out; the 1RM history still to decide.
 - **Backup in v0 = the phone's own backup** (iCloud Backup on iPhone, Google auto backup on Android, 25 MB per app). Not covered: backups turned off, or switching between iPhone and Android. Before release: one real test (log, back up, restore on another phone, logs are there). Real backup/sync comes later with accounts (friends PR board).
+- **No bodyweight stored in v0.** Pull-ups store only the weight on the belt (+16; 1RM +20). A bodyweight history can be its own table later without changing anything saved.
 - **A log's date is a calendar day** (`2026-11-30`), not a moment in time: Monday's class stays Monday wherever the phone is (logged in New York, read back in Germany). "Today" is the phone's local date. Exact moments live in `createdAt` / `updatedAt` (sync later).

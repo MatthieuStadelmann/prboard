@@ -1,4 +1,5 @@
 // Rules: docs/requirements.md, section 5.
+import { Equipment } from './lifts';
 import { calculateOneRepMax, OneRepMax } from './oneRepMax';
 
 /** One set as it was done: the weight (on the belt for pull-ups) and the reps. */
@@ -31,7 +32,7 @@ export type PrOffer =
  *
  * @param sets - The log's sets. Weights and reps come from steppers, so they are valid.
  * @param currentOneRepMax - Today's 1RM for the lift, or `null` if it has none.
- * @param liftKind - `'barbell'` or `'bodyweight'` (strict pull-ups).
+ * @param equipment - `'barbell'` or `'bodyweight'` (strict pull-ups).
  * @returns The offer, or `null` when nothing is offered.
  * @example
  * findPrOffer([{ weightKg: 142, reps: 1 }], { kg: 140, source: 'tested' }, 'barbell')
@@ -42,12 +43,12 @@ export type PrOffer =
 export const findPrOffer = (
   sets: LoggedSet[],
   currentOneRepMax: OneRepMax | null,
-  liftKind: 'barbell' | 'bodyweight',
+  equipment: Equipment,
 ): PrOffer | null => {
   // A single gives a tested 1RM (the weight itself), 2 to 10 reps an Epley estimate,
   // more reps nothing.
   const candidates = sets
-    .map((set) => calculateOneRepMax(set.weightKg, set.reps, liftKind))
+    .map((set) => calculateOneRepMax(set.weightKg, set.reps, equipment))
     .filter((candidate) => candidate !== null);
 
   if (currentOneRepMax === null) {
