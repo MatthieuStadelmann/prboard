@@ -1,0 +1,33 @@
+// How numbers and dates are written on screen. Words come from strings.ts.
+import type { Equipment } from '@/domain/lifts';
+import type { LoggedSet } from '@/domain/logs';
+import type { OneRepMax } from '@/domain/oneRepMax';
+import { strings } from '@/strings';
+
+/** 113.5 → '113.5', 140 → '140' (no trailing '.0'). */
+export const formatKg = (kg: number): string => String(kg);
+
+/**
+ * A load as the lift counts it: the total on a barbell ('113.5'), the weight on the
+ * belt for pull-ups ('+16'), 'Bodyweight' for +0.
+ */
+export const formatLoad = (kg: number, equipment: Equipment): string => {
+  if (equipment === 'barbell') return formatKg(kg);
+  return kg === 0 ? strings.common.bodyweight : `+${formatKg(kg)}`;
+};
+
+/** '113.5 × 9', '+16 × 3', 'Bodyweight × 12'. */
+export const formatSet = (set: LoggedSet, equipment: Equipment): string =>
+  `${formatLoad(set.weightKg, equipment)} × ${set.reps}`;
+
+/** '2026-11-29' → '29 Nov'. */
+export const formatDay = (day: string): string => {
+  const [, month, date] = day.split('-').map(Number);
+  return `${date} ${strings.common.months[month - 1]}`;
+};
+
+/** 'Tested 12 Nov' / 'Estimated 29 Nov'. */
+export const formatOneRepMaxSource = (oneRepMax: OneRepMax & { date: string }): string =>
+  oneRepMax.source === 'tested'
+    ? strings.common.tested(formatDay(oneRepMax.date))
+    : strings.common.estimated(formatDay(oneRepMax.date));

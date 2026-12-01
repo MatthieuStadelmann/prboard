@@ -29,6 +29,13 @@ const assertAtLeastOneVisible = (visibleKeys: LiftKey[]) => {
 };
 
 /**
+ * Whether onboarding ran: it saves all six lifts at once (hidden or not), so any lift
+ * at all means it did. Onboarding is shown once (requirements section 6).
+ */
+export const hasSetUpLifts = async (db: Database): Promise<boolean> =>
+  (await listLifts(db)).length > 0;
+
+/**
  * Onboarding's last tap ("Start using PR Board"): saves all six lifts (the unticked
  * ones hidden, so Edit lifts only flips them) and the 1RMs typed or estimated on
  * "Your 1RMs". One transaction: nothing is saved if anything fails.

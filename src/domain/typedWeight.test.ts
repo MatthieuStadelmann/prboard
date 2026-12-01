@@ -1,0 +1,26 @@
+import type { Equipment } from './lifts';
+import { readTypedWeight, TypedWeight } from './typedWeight';
+
+describe('readTypedWeight', () => {
+  // Requirements section 2, Cases ("typed …"), plus input edges.
+  it.each<[string, Equipment, TypedWeight]>([
+    ['132.7', 'barbell', { kind: 'weight', kg: 132.5 }],
+    ['132.75', 'barbell', { kind: 'weight', kg: 132.5 }], // half-step goes down
+    ['14.8', 'barbell', { kind: 'weight', kg: 15 }], // rounded first, then checked
+    ['500', 'barbell', { kind: 'aboveMax' }],
+    ['10', 'barbell', { kind: 'belowLightestBar' }],
+    ['0', 'bodyweight', { kind: 'weight', kg: 0 }],
+    ['140', 'barbell', { kind: 'weight', kg: 140 }],
+    ['132,5', 'barbell', { kind: 'weight', kg: 132.5 }], // comma decimal
+    [' 140 ', 'barbell', { kind: 'weight', kg: 140 }],
+    ['400.2', 'barbell', { kind: 'weight', kg: 400 }],
+    ['400.3', 'barbell', { kind: 'aboveMax' }], // rounds to 400.5
+    ['', 'barbell', { kind: 'empty' }],
+    ['   ', 'bodyweight', { kind: 'empty' }],
+    ['abc', 'barbell', { kind: 'notANumber' }],
+    ['1.2.3', 'barbell', { kind: 'notANumber' }],
+    ['-5', 'bodyweight', { kind: 'notANumber' }],
+  ])('%p (%s) → %p', (text, equipment, expected) => {
+    expect(readTypedWeight(text, equipment)).toEqual(expected);
+  });
+});

@@ -1,0 +1,175 @@
+import { Pressable, StyleSheet, Text, TextInput, View } from 'react-native';
+import { Stepper } from '@/components/Stepper';
+import { lightestLoadKg, MAX_LOAD_KG } from '@/domain/plates';
+import { formatKg } from '@/format';
+import { strings } from '@/strings';
+import { colors, fonts, layout, textStyles } from '@/theme';
+import type { OneRepMaxRow } from './hooks/useOneRepMaxDrafts';
+
+const copy = strings.onboarding.oneRepMaxes;
+const NUDGE_STEP_KG = 0.5;
+const ESTIMATE_MAX_REPS = 10;
+
+/**
+ * One lift on "Your 1RMs": the 1RM on the number pad, or "Estimate from a set" (the
+ * set's weight on the number pad × a reps stepper, the estimate in a stepper to nudge).
+ */
+export const OneRepMaxField = ({
+  row,
+  name,
+  isLast,
+  onChangeText,
+  onSettleText,
+  onToggleEstimate,
+  onChangeReps,
+  onNudgeEstimate,
+}: {
+  row: OneRepMaxRow;
+  name: string;
+  isLast: boolean;
+  onChangeText: (text: string) => void;
+  onSettleText: () => void;
+  onToggleEstimate: () => void;
+  onChangeReps: (reps: number) => void;
+  onNudgeEstimate: (kg: number) => void;
+}) => {
+  const { draft, error, key, equipment, oneRepMax } = row;
+  return (
+    <View style={[styles.field, !isLast && styles.divider]}>
+      <View style={styles.mainLine}>
+        <View style={styles.nameColumn}>
+          <Text style={textStyles.strong}>{name}</Text>
+          <Pressable onPress={onToggleEstimate} testID={`estimate-toggle-${key}`} hitSlop={8}>
+            <Text style={styles.toggle}>
+              {draft.mode === 'typed' ? copy.estimateFromSet : copy.knowMyOneRepMax}
+            </Text>
+          </Pressable>
+        </View>
+        {draft.mode === 'typed' ? (
+          <View style={styles.box}>
+            <TextInput
+              value={draft.text}
+              onChangeText={onChangeText}
+              onBlur={onSettleText}
+              keyboardType="decimal-pad"
+              placeholder={copy.noEstimate}
+              placeholderTextColor={colors.muted}
+              accessibilityLabel={name}
+              testID={`one-rep-max-${key}`}
+              style={styles.boxInput}
+            />
+            <Text style={styles.unit}>{strings.common.kg}</Text>
+          </View>
+        ) : (
+          <View style={[styles.box, styles.boxFilled]}>
+            {oneRepMax ? (
+              <Stepper
+                value={oneRepMax.kg}
+                onChange={onNudgeEstimate}
+                min={lightestLoadKg(equipment)}
+                max={MAX_LOAD_KG}
+                step={NUDGE_STEP_KG}
+                display={formatKg(oneRepMax.kg)}
+                label={name}
+                testID={`estimate-${key}`}
+              />
+            ) : (
+              <Text style={styles.boxValue} testID={`estimate-${key}-value`}>
+                {copy.noEstimate}
+              </Text>
+            )}
+          </View>
+        )}
+      </View>
+
+      {draft.mode === 'estimate' && (
+        <View style={styles.setLine}>
+          <TextInput
+            value={draft.weightText}
+            onChangeText={onChangeText}
+            onBlur={onSettleText}
+            keyboardType="decimal-pad"
+            accessibilityLabel={copy.setWeight(name)}
+            testID={`set-weight-${key}`}
+            style={styles.setWeight}
+          />
+          <Text style={styles.times}>×</Text>
+          <Stepper
+            value={draft.reps}
+            onChange={onChangeReps}
+            min={1}
+            max={ESTIMATE_MAX_REPS}
+            label={copy.setReps}
+            testID={`set-reps-${key}`}
+          />
+          <Text style={textStyles.label}>{copy.setReps}</Text>
+        </View>
+      )}
+
+      {error && (
+        <Text style={styles.error} testID={`one-rep-max-error-${key}`}>
+          {strings.typedWeight[error]}
+        </Text>
+      )}
+    </View>
+  );
+};
+
+const styles = StyleSheet.create({
+  field: { paddingVertical: 7 },
+  divider: { borderBottomWidth: 1, borderBottomColor: colors.hairline },
+  mainLine: {
+    flexDirection: 'row',
+    alignItems: 'center',
+    justifyContent: 'space-between',
+    gap: 12,
+    minHeight: 58,
+  },
+  nameColumn: { flexShrink: 1 },
+  toggle: {
+    ...textStyles.label,
+    lineHeight: 24,
+    textDecorationLine: 'underline',
+  },
+  box: {
+    flexDirection: 'row',
+    alignItems: 'center',
+    gap: 6,
+    height: layout.tapTarget,
+    minWidth: 112,
+    paddingHorizontal: 14,
+    borderRadius: layout.tapTarget / 2,
+    borderWidth: 1.5,
+    borderColor: colors.line,
+  },
+  boxFilled: {
+    backgroundColor: colors.surface,
+    borderColor: colors.surface,
+    paddingHorizontal: 4,
+    justifyContent: 'center',
+  },
+  boxInput: {
+    flex: 1,
+    padding: 0,
+    textAlign: 'right',
+    fontFamily: fonts.semibold,
+    fontSize: 18,
+    color: colors.ink,
+  },
+  boxValue: { fontFamily: fonts.semibold, fontSize: 18, color: colors.muted },
+  unit: { fontFamily: fonts.regular, fontSize: 14, color: colors.muted },
+  setLine: { flexDirection: 'row', alignItems: 'center', gap: 8, paddingBottom: 8 },
+  setWeight: {
+    width: 84,
+    height: 40,
+    borderWidth: 1.5,
+    borderColor: colors.line,
+    borderRadius: 20,
+    textAlign: 'center',
+    fontFamily: fonts.semibold,
+    fontSize: 16,
+    color: colors.ink,
+  },
+  times: { fontFamily: fonts.regular, fontSize: 16, color: colors.muted },
+  error: { ...textStyles.label, color: colors.ink, paddingBottom: 8 },
+});

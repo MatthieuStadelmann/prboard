@@ -1,0 +1,43 @@
+// Line icons from the canvas: 24 px grid, one colour, round caps (brand.md).
+import Svg, { Path } from 'react-native-svg';
+import { colors } from '@/theme';
+
+type IconProps = { size?: number; color?: string; strokeWidth?: number };
+
+const Icon = ({
+  size = 20,
+  color = colors.ink,
+  strokeWidth = 1.75,
+  paths,
+}: IconProps & { paths: string[] }) => (
+  <Svg
+    width={size}
+    height={size}
+    viewBox="0 0 24 24"
+    fill="none"
+    stroke={color}
+    strokeWidth={strokeWidth}
+    strokeLinecap="round"
+    strokeLinejoin="round"
+  >
+    {paths.map((d) => (
+      <Path key={d} d={d} />
+    ))}
+  </Svg>
+);
+
+export const ChevronLeftIcon = (props: IconProps) => <Icon {...props} paths={['M15 5l-7 7 7 7']} />;
+
+export const ChevronDownIcon = (props: IconProps) => <Icon {...props} paths={['M6 9l6 6 6-6']} />;
+
+export const CheckIcon = (props: IconProps) => (
+  <Icon strokeWidth={2.25} {...props} paths={['M5 12.5l4.5 4.5L19 7.5']} />
+);
+
+export const PlusIcon = (props: IconProps) => (
+  <Icon strokeWidth={2} {...props} paths={['M12 5v14', 'M5 12h14']} />
+);
+
+export const MinusIcon = (props: IconProps) => (
+  <Icon strokeWidth={2} {...props} paths={['M5 12h14']} />
+);

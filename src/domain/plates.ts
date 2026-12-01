@@ -1,4 +1,5 @@
 // Rules: docs/requirements.md, section 1.
+import type { Equipment } from './lifts';
 
 /** Plates the app suggests, heaviest first. No 25s: few people at the box use them. */
 export const PLATES_KG = [20, 15, 10, 5, 2.5, 1.25, 1, 0.5] as const;
@@ -7,10 +8,16 @@ export type BarKg = 20 | 15;
 
 export const MAX_LOAD_KG = 400;
 
+/** The 15 kg bar, the lightest a barbell lift can be. */
+export const LIGHTEST_BAR_KG: BarKg = 15;
+
+/** The lowest load a lift accepts: the lightest bar, or 0 (bodyweight) on pull-ups. */
+export const lightestLoadKg = (equipment: Equipment): number =>
+  equipment === 'barbell' ? LIGHTEST_BAR_KG : 0;
+
 // The plate maths runs in quarter-kilos (1.25 kg = 5) so it never touches a float.
 const QUARTERS_PER_KG = 4;
 const PLATES_IN_QUARTERS = PLATES_KG.map((kg) => kg * QUARTERS_PER_KG);
-const LIGHTEST_BAR_KG: BarKg = 15;
 const MAX_SIDE_IN_QUARTERS = ((MAX_LOAD_KG - LIGHTEST_BAR_KG) / 2) * QUARTERS_PER_KG;
 
 /**

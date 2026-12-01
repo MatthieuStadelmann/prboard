@@ -1,7 +1,7 @@
 // Rules: docs/requirements.md, section 2.
 import { Equipment } from './lifts';
 import { roundDownToHalfKilo } from './numbers';
-import { MAX_LOAD_KG } from './plates';
+import { lightestLoadKg, MAX_LOAD_KG } from './plates';
 
 /** A lift's 1RM: tested (1 rep, the weight itself) or estimated (Epley). */
 export type OneRepMax = {
@@ -9,7 +9,6 @@ export type OneRepMax = {
   source: 'tested' | 'estimated';
 };
 
-const LIGHTEST_BAR_KG = 15;
 const EPLEY_MAX_REPS = 10;
 
 /**
@@ -41,7 +40,7 @@ export const calculateOneRepMax = (
   if (!Number.isInteger(reps) || reps < 1) {
     throw new Error(`Reps must be a whole number of 1 or more: ${reps}`);
   }
-  const lightestKg = equipment === 'barbell' ? LIGHTEST_BAR_KG : 0;
+  const lightestKg = lightestLoadKg(equipment);
   if (!Number.isFinite(weightKg)) throw new Error(`Weight is not a number: ${weightKg}`);
   if (weightKg < lightestKg) {
     throw new Error(
