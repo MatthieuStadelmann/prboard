@@ -1,11 +1,12 @@
-// Brand tokens from brand.md (palette v2 "Minimal", warm).
+// Trial palette: Fontshare's yellow theme (brand.md still has v2 "Minimal").
 export const colors = {
-  ink: '#1A1915',
-  paper: '#F2F2ED',
-  muted: '#6B6A64',
-  line: '#D2D1CA',
-  hairline: '#DEDDD6',
-  surface: '#E5E4DE',
+  ink: '#10100E',
+  paper: '#FFFFE3',
+  muted: '#606055',
+  line: '#E8E8CF',
+  inactive: '#C0C0AB',
+  hairline: '#E8E8CF',
+  surface: '#F8F8DD',
 } as const;
 
 /**
@@ -17,6 +18,7 @@ export const fonts = {
   regular: 'GeneralSans-Regular',
   medium: 'GeneralSans-Medium',
   semibold: 'GeneralSans-Semibold',
+  bold: 'GeneralSans-Bold',
   mono: 'FragmentMono-Regular',
 } as const;
 
@@ -25,6 +27,7 @@ export const FONT_FILES = {
   [fonts.regular]: require('../assets/fonts/GeneralSans-Regular.otf'),
   [fonts.medium]: require('../assets/fonts/GeneralSans-Medium.otf'),
   [fonts.semibold]: require('../assets/fonts/GeneralSans-Semibold.otf'),
+  [fonts.bold]: require('../assets/fonts/GeneralSans-Bold.otf'),
   [fonts.mono]: require('../assets/fonts/FragmentMono-Regular.ttf'),
 };
 

@@ -20,7 +20,7 @@ No accent colour yet. If one is added, it gets one job only (e.g. marking PRs).
 
 ## Type
 
-- UI: General Sans 400 / 500 / 600 (Fontshare, ITF Free Font License v2.0: embedding in the app is allowed; the files may not go in the public repo, so they're gitignored, see the README).
+- UI: General Sans 400 / 500 / 600, and 700 only for the app's name heading the Lifts screen (Fontshare, ITF Free Font License v2.0: embedding in the app is allowed; the files may not go in the public repo, so they're gitignored, see the README).
 - Labels: Fragment Mono 400 (small monospace labels, % column, dates). It only comes in one weight (SIL OFL, committed).
 - Wordmark: custom heavy geometric sans from Recraft, used sparingly (icon, splash, onboarding, store).
 

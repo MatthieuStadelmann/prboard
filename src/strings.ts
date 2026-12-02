@@ -38,7 +38,7 @@ export const strings = {
       strictPullUp: 'Strict Pull-Up',
     } satisfies Record<LiftKey, string>,
     list: {
-      title: 'Lifts',
+      title: 'PR Board',
       edit: 'Edit',
       noOneRepMax: 'No 1RM yet',
       setOneRepMax: 'Set 1RM',

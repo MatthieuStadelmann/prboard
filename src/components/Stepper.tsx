@@ -74,9 +74,9 @@ export const Stepper = ({
       style={({ pressed }) => [styles.button, pressed && styles.pressed]}
     >
       {delta < 0 ? (
-        <MinusIcon size={18} color={isEnabled ? colors.ink : colors.line} />
+        <MinusIcon size={18} color={isEnabled ? colors.ink : colors.inactive} />
       ) : (
-        <PlusIcon size={18} color={isEnabled ? colors.ink : colors.line} />
+        <PlusIcon size={18} color={isEnabled ? colors.ink : colors.inactive} />
       )}
     </Pressable>
   );
