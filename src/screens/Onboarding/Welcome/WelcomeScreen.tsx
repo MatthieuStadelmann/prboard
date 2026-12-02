@@ -3,7 +3,7 @@ import { StyleSheet, Text, View } from 'react-native';
 import { SafeAreaView } from 'react-native-safe-area-context';
 import { PrimaryButton } from '@/components/PrimaryButton';
 import { strings } from '@/strings';
-import { colors, fonts, layout, textStyles } from '@/theme';
+import { colors, fonts, layout, MAX_DISPLAY_FONT_SCALE, textStyles } from '@/theme';
 
 const copy = strings.onboarding.welcome;
 
@@ -14,13 +14,17 @@ export const WelcomeScreen = () => {
   return (
     <SafeAreaView style={styles.screen}>
       <View style={styles.content}>
-        <Text style={styles.name} testID="welcome-title">
+        <Text
+          style={styles.name}
+          maxFontSizeMultiplier={MAX_DISPLAY_FONT_SCALE}
+          testID="welcome-title"
+        >
           {copy.title}
         </Text>
         <Text style={styles.body}>{copy.body}</Text>
       </View>
       <View style={styles.footer}>
-        <Text style={[textStyles.label, styles.footnote]}>{copy.footnote}</Text>
+        <Text style={[textStyles.footnote, styles.footnote]}>{copy.footnote}</Text>
         <PrimaryButton
           label={copy.cta}
           testID="welcome-start"
@@ -32,7 +36,7 @@ export const WelcomeScreen = () => {
 };
 
 const styles = StyleSheet.create({
-  screen: { flex: 1, backgroundColor: colors.paper },
+  screen: { flex: 1, backgroundColor: colors.wall },
   content: {
     flex: 1,
     justifyContent: 'center',

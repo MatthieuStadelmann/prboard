@@ -24,9 +24,9 @@ const styles = StyleSheet.create({
     gap: 14,
     paddingTop: 16,
     paddingHorizontal: layout.screenPadding,
-    height: 68,
+    minHeight: 68,
   },
   progress: { flex: 1, flexDirection: 'row', gap: 6 },
-  segment: { flex: 1, height: 4, borderRadius: 2, backgroundColor: colors.line },
+  segment: { flex: 1, height: 4, borderRadius: 2, backgroundColor: colors.inactive },
   segmentDone: { backgroundColor: colors.ink },
 });

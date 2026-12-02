@@ -65,11 +65,12 @@ export const LastSessions = ({
 
 const styles = StyleSheet.create({
   section: { gap: 8 },
-  title: { ...textStyles.label, fontSize: 13 },
+  title: textStyles.label,
   empty: { fontFamily: fonts.regular, fontSize: 15, color: colors.muted },
   card: {
     borderWidth: 1.5,
     borderColor: colors.line,
+    backgroundColor: colors.board,
     borderRadius: 24,
     paddingVertical: 2,
     paddingHorizontal: 18,
@@ -77,18 +78,19 @@ const styles = StyleSheet.create({
   row: { flexDirection: 'row', alignItems: 'center', gap: 12, minHeight: 38 },
   divider: { borderBottomWidth: 1, borderBottomColor: colors.hairline },
   pressed: { opacity: 0.6 },
-  dayAndNote: { flex: 1, fontFamily: fonts.regular, fontSize: 15, color: colors.ink },
-  note: { color: colors.muted },
+  // The date is mono like every date; the note is the user's own words, so General Sans.
+  dayAndNote: { flex: 1, fontFamily: fonts.mono, fontSize: 14, color: colors.ink },
+  note: { fontFamily: fonts.regular, fontSize: 15, color: colors.muted },
   result: { flexDirection: 'row', alignItems: 'center', gap: 8 },
+  // Filled marker red: the one place a session row says "this was a PR".
   badge: {
     fontFamily: fonts.mono,
-    fontSize: 11,
-    color: colors.ink,
-    borderWidth: 1.5,
-    borderColor: colors.ink,
+    fontSize: 12,
+    color: colors.board,
+    backgroundColor: colors.pr,
     borderRadius: 10,
     paddingHorizontal: 7,
-    paddingVertical: 1,
+    paddingVertical: 2,
     overflow: 'hidden',
   },
   set: { fontFamily: fonts.semibold, fontSize: 15, color: colors.ink },

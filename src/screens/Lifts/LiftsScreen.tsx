@@ -4,7 +4,7 @@ import { SafeAreaView } from 'react-native-safe-area-context';
 import { OutlineButton } from '@/components/OutlineButton';
 import { ReadFailure } from '@/components/ReadFailure';
 import { strings } from '@/strings';
-import { colors, layout, textStyles } from '@/theme';
+import { colors, fonts, layout, textStyles } from '@/theme';
 import { useLiftOverviews } from './hooks/useLiftOverviews';
 import { LiftSummary } from './LiftSummary';
 
@@ -21,7 +21,7 @@ export const LiftsScreen = () => {
   return (
     <SafeAreaView style={styles.screen} edges={['top', 'left', 'right']}>
       <View style={styles.header}>
-        <Text style={textStyles.title}>{copy.title}</Text>
+        <Text style={styles.title}>{copy.title}</Text>
         <OutlineButton
           label={copy.edit}
           testID="edit-lifts"
@@ -48,7 +48,9 @@ export const LiftsScreen = () => {
 };
 
 const styles = StyleSheet.create({
-  screen: { flex: 1, backgroundColor: colors.paper },
+  screen: { flex: 1, backgroundColor: colors.wall },
+  // The app's name heads the home screen: bold, closer to the wordmark's weight.
+  title: { ...textStyles.headerTitle, fontFamily: fonts.bold },
   header: {
     flexDirection: 'row',
     alignItems: 'center',
@@ -61,6 +63,7 @@ const styles = StyleSheet.create({
   card: {
     borderWidth: 1.5,
     borderColor: colors.line,
+    backgroundColor: colors.board,
     borderRadius: 24,
     paddingVertical: 2,
     paddingHorizontal: 18,

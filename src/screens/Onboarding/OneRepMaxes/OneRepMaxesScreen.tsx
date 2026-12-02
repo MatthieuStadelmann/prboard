@@ -41,7 +41,9 @@ export const OneRepMaxesScreen = ({ route }: StaticScreenProps<{ visibleKeys: Li
           keyboardDismissMode="on-drag"
         >
           <View style={styles.intro}>
-            <Text style={textStyles.title}>{copy.title}</Text>
+            <Text style={textStyles.title} dynamicTypeRamp="largeTitle">
+              {copy.title}
+            </Text>
             <Text style={textStyles.body}>{copy.subtitle}</Text>
           </View>
           <View style={styles.card}>
@@ -74,12 +76,13 @@ export const OneRepMaxesScreen = ({ route }: StaticScreenProps<{ visibleKeys: Li
 };
 
 const styles = StyleSheet.create({
-  screen: { flex: 1, backgroundColor: colors.paper },
+  screen: { flex: 1, backgroundColor: colors.wall },
   content: { paddingHorizontal: layout.screenPadding, paddingBottom: 12 },
   intro: { gap: 8, paddingTop: 16, paddingBottom: 12 },
   card: {
     borderWidth: 1.5,
     borderColor: colors.line,
+    backgroundColor: colors.board,
     borderRadius: 24,
     paddingVertical: 2,
     paddingHorizontal: 16,

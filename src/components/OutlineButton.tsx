@@ -23,11 +23,13 @@ export const OutlineButton = ({
 
 const styles = StyleSheet.create({
   button: {
-    height: layout.tapTarget,
+    minHeight: layout.tapTarget,
+    paddingVertical: 8,
     paddingHorizontal: 18,
     borderRadius: layout.tapTarget / 2,
     borderWidth: 1.5,
     borderColor: colors.line,
+    backgroundColor: colors.board,
     alignItems: 'center',
     justifyContent: 'center',
   },

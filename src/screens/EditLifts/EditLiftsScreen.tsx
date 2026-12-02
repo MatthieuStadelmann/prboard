@@ -24,7 +24,9 @@ export const EditLiftsScreen = ({ route }: StaticScreenProps<{ visibleKeys: Lift
         <BackButton />
       </View>
       <View style={styles.intro}>
-        <Text style={textStyles.title}>{copy.title}</Text>
+        <Text style={textStyles.title} dynamicTypeRamp="largeTitle">
+          {copy.title}
+        </Text>
         <Text style={textStyles.body}>{copy.subtitle}</Text>
       </View>
       <View style={styles.chips}>
@@ -43,8 +45,8 @@ export const EditLiftsScreen = ({ route }: StaticScreenProps<{ visibleKeys: Lift
 };
 
 const styles = StyleSheet.create({
-  screen: { flex: 1, backgroundColor: colors.paper },
-  header: { paddingTop: 16, paddingHorizontal: layout.screenPadding, height: 68 },
+  screen: { flex: 1, backgroundColor: colors.wall },
+  header: { paddingTop: 16, paddingHorizontal: layout.screenPadding, minHeight: 68 },
   intro: { gap: 8, paddingTop: 16, paddingBottom: 16, paddingHorizontal: layout.screenPadding },
   chips: { flex: 1, paddingHorizontal: layout.screenPadding },
   footer: { paddingTop: 12, paddingBottom: 20, paddingHorizontal: layout.screenPadding },

@@ -173,7 +173,15 @@ Run every feature through these before calling it specified:
 **Decided**
 
 - On save: if a single beats the current 1RM (tested or estimated), the PR sheet offers to update it.
-- **Only singles can be a PR.** A 1-rep set heavier than the current 1RM beats it (142 × 1 beats 140). A multi-rep set never does, whatever its Epley estimate (113.5 × 9 → est. 147.5 is not a PR). A single is a tested 1RM, so an estimate never replaces anything through PR detection.
+- **Only singles can be a 1RM PR.** A 1-rep set heavier than the current 1RM beats it (142 × 1 beats 140). A multi-rep set never does, whatever its Epley estimate (113.5 × 9 → est. 147.5 is not a PR). A single is a tested 1RM, so an estimate never replaces anything through PR detection.
+- **Not only 1RM PRs: rep PRs too** (decided 2026-12-02). A set can be a PR for its rep count, the way boxes write "3RM PR": 142.5 × 2, heavier than every earlier double, is "PR 142.5 × 2". No formula: it compares real kilos at the same reps. How it's offered and counted: P10–P14.
+- **A rep PR is offered, like a 1RM** (P10): "New 2RM: 142.5?". Declined = it doesn't count (a sloppy rep). So rep records are stored, one per lift and rep count, and a set is compared with the **accepted** records only: decline 142.5 × 2, and 140 × 2 next week is offered. Deleting or editing the log that set a rep record works like a 1RM (below): the record goes, the previous one comes back. Declining is not remembered, as for the 1RM.
+- **The first set at a rep count is offered too** (P11): a first-ever 5×5 @ 95 offers "New 5RM: 95?". Accepted knowingly: the first weeks bring a sheet after most classes.
+- **Rep records at 2, 3 and 5 reps** (P12), like SugarWOD; BTWB uses 1/3/5/10, Hevy and Wodify every count. 1 rep is the 1RM, with its own rules. A set of 4, or 6 and more (an AMRAP 113.5 × 9), is never a rep record; it still shows on the progress chart (section 9) with its reps.
+- **A set counts only for its own rep count** (P13). 145 × 3 is a 3RM, not also a 2RM; 120 × 4 is no record (4 isn't on the list), even above a 3RM of 115. So 142.5 × 2 after an earlier 145 × 3 still offers "New 2RM" (Wodify would not: it skips a PR when more weight was moved at more reps).
+- **A rep record never moves the 1RM** (P14). 1RM 140, then 142.5 × 2: "New 2RM: 142.5", the 1RM stays 140 and so does the % table, until a single beats it. On the progress chart that ×2 point sits above the 1RM line.
+- **Several records from one log: one sheet, every record ticked** (P15). A ramp day (5 @ 100, 3 @ 115, 2 @ 125, 1 @ 142) shows one PR sheet listing 1RM 142, 2RM 125, 3RM 115, 5RM 100 (rep order), each with "was …" or "first", all ticked. Untick the one that doesn't count (a sloppy triple), tap Save: the ticked ones are saved. Like schemes pre-filling sets, you only fix the exceptions. Closing the sheet (scrim, swipe) declines all of them. Nothing ticked: Save is disabled, closing is the way out. App killed with the sheet open: all declined, offered again by the next log that beats them.
+- **One record: today's big sheet; two or more: the ticked list.** A 5×5 @ 100 day shows "New 5RM", 100 kg, "Your 5RM was 95 kg.", "Save 5RM" (a first one: no "was" line). The 1RM offers (new, first, mark tested) keep their wording.
 - **Equal is not a PR** (140 × 1 vs a tested 140: nothing). Except when the current 1RM is **estimated**: the sheet offers "Mark 140 as tested?", same kilos, label goes from Estimated to Tested.
 - **Several singles beat it: offer only the heaviest** (142 then 145 → "New 1RM: 145"). The lighter ones stay in the log as normal sets and don't enter the 1RM history. The same weight twice is one offer.
 - **Deleting a log that set a 1RM deletes that 1RM entry too**: the 1RM goes back to the previous entry (145 deleted → 140 again), and the % table follows. If it was the only entry, the lift goes back to having no 1RM. The delete confirmation says so: "This log set your 1RM (145). Deleting it brings back 140."
@@ -205,6 +213,19 @@ Run every feature through these before calling it specified:
 | 140, then 145 by log | that log edited to 138 | entry removed, 1RM back to 140, nothing    |
 | 140, then 145 by log | only its note edited   | 145 stays, no sheet                        |
 
+**Cases** (rep records: 2, 3 and 5 reps)
+
+| Records before       | Set                  | Offer                                     |
+| -------------------- | -------------------- | ----------------------------------------- |
+| no 5-rep record      | 5×5 @ 95             | New 5RM: 95 (first one is offered)        |
+| 5RM 95               | 5×5 @ 100            | New 5RM: 100                              |
+| 5RM 100              | 5×5 @ 100            | nothing (equal)                           |
+| 2RM 135, 1RM 140     | 142.5 × 2            | New 2RM: 142.5 (1RM stays 140)            |
+| 3RM 115, 2RM 142.5   | 145 × 3              | New 3RM: 145 (not a 2RM: exact reps)      |
+| 3RM 115              | 120 × 4              | nothing (4 isn't a record count)          |
+| any                  | 113.5 × 9 (AMRAP)    | nothing (9 isn't a record count)          |
+| 2RM 142.5 (declined) | 140 × 2 a week later | New 2RM: 140 if no accepted 2RM is higher |
+
 **Open questions**
 
 - **P9 · Bodyweight estimates (later, after v0).** The pull-up 1RM is the weight on the belt, so Epley runs on the belt alone: 0 × anything is 0, and a first log of only +0 sets offers "First 1RM: Bodyweight", whatever the reps. The proper estimate needs the user's bodyweight, `(bodyweight + belt) × (1 + reps / 30) − bodyweight` (80 kg, +10 × 5 → +25, not +11.5), and v0 stores no bodyweight. Options: keep as is; skip the first-1RM offer when every set is +0; pull-ups only ever get tested 1RMs. Until decided, v0 keeps the rule as written (section 2: pull-up +0 × 8 → 0, estimated).
@@ -230,19 +251,20 @@ Run every feature through these before calling it specified:
 - Detail: % table, bar 20/15 toggle, last 3 sessions.
 - **Edit lifts** on the Lifts list opens the same six-tick screen as onboarding. Ticking brings a lift back, unticking **hides** it: nothing is deleted, its 1RMs and logs come back when it's ticked again. At least one lift stays ticked, so the list is never empty. No renaming in v0 (no custom lifts, section 6).
 - **A hidden lift's data is still exported** (once export exists, section 8): its logs and 1RMs appear in the CSV like any other lift's. A hidden lift with nothing logged has nothing to export.
-- **Last sessions shows what exists**: 1 or 2 logs → 1 or 2 rows, no empty rows. 0 logs → one grey line "No sessions yet" (the Log session button stays). A log that set a 1RM gets the **PR** badge.
-- **Each Last sessions row: date, the note, the heaviest set.** The note is cut to one line with "…" (full note when the log is opened); no note → just the date. The heaviest set is the highest weight, more reps on a tie (113.5 × 5, 113.5 × 5, 113.5 × 9 → 113.5 × 9). Pull-ups: "+16 × 3", bodyweight only: "Bodyweight × 12". Design gap: the canvas shows "5×3 @ 80%" and scheme names ("Heavy single"), which aren't stored.
+- **Last sessions shows what exists**: 1 or 2 logs → 1 or 2 rows, no empty rows. 0 logs → one grey line "No sessions yet" (the Log session button stays). A log that set a 1RM gets the **PR** badge; one that set a rep record gets **"5RM PR"** ("2RM PR", "3RM PR"). A log that set several shows the lowest rep count (1RM over 2RM over 3RM…).
+- **Each Last sessions row: date, the note, the log's set.** The note is cut to one line with "…" (full note when the log is opened); no note → just the date. **The log's set** is the set of the record it set, matching its badge (5×5 @ 100 setting a 5RM, then 1 @ 120 → 100 × 5); several records → the badge's one; no record → the heaviest set: the highest weight, more reps on a tie (113.5 × 5, 113.5 × 5, 113.5 × 9 → 113.5 × 9). The Progress chart (section 9) draws the same set. Pull-ups: "+16 × 3", bodyweight only: "Bodyweight × 12". Design gap: the canvas shows "5×3 @ 80%" and scheme names ("Heavy single"), which aren't stored.
 
 **Cases** (Last sessions row)
 
-| Log                               | Note             | Row                                 |
-| --------------------------------- | ---------------- | ----------------------------------- |
-| 113.5 × 5, 113.5 × 5, 113.5 × 9   | felt heavy, belt | 29 Nov · felt heavy, belt 113.5 × 9 |
-| 112.5 × 5 × 3 sets                | (none)           | 26 Nov 112.5 × 5                    |
-| 140 × 1, set the 1RM              | new PR!          | 12 Nov · new PR! PR 140 × 1         |
-| 110 × 3, 115 × 2, 115 × 1         | (none)           | 115 × 2 (more reps wins the tie)    |
-| pull-ups +16 × 3, +16 × 3, +0 × 9 | (none)           | +16 × 3                             |
-| pull-ups +0 × 12                  | (none)           | Bodyweight × 12                     |
+| Log                               | Note             | Row                                     |
+| --------------------------------- | ---------------- | --------------------------------------- |
+| 113.5 × 5, 113.5 × 5, 113.5 × 9   | felt heavy, belt | 29 Nov · felt heavy, belt 113.5 × 9     |
+| 112.5 × 5 × 3 sets                | (none)           | 26 Nov 112.5 × 5                        |
+| 140 × 1, set the 1RM              | new PR!          | 12 Nov · new PR! PR 140 × 1             |
+| 110 × 3, 115 × 2, 115 × 1         | (none)           | 115 × 2 (more reps wins the tie)        |
+| pull-ups +16 × 3, +16 × 3, +0 × 9 | (none)           | +16 × 3                                 |
+| pull-ups +0 × 12                  | (none)           | Bodyweight × 12                         |
+| 5×5 @ 100 (set the 5RM), 1 @ 120  | (none)           | 3 Dec 5RM PR 100 × 5 (the record's set) |
 
 ## 8. Data and export
 
@@ -253,3 +275,37 @@ Run every feature through these before calling it specified:
 - **Backup in v0 = the phone's own backup** (iCloud Backup on iPhone, Google auto backup on Android, 25 MB per app). Not covered: backups turned off, or switching between iPhone and Android. Before release: one real test (log, back up, restore on another phone, logs are there). Real backup/sync comes later with accounts (friends PR board).
 - **No bodyweight stored in v0.** Pull-ups store only the weight on the belt (+16; 1RM +20). A bodyweight history can be its own table later without changing anything saved.
 - **A log's date is a calendar day** (`2026-11-30`), not a moment in time: Monday's class stays Monday wherever the phone is (logged in New York, read back in Germany). "Today" is the phone's local date. Exact moments live in `createdAt` / `updatedAt` (sync later).
+
+## 9. Progress (v0, with the rep PRs of section 5)
+
+**Decided**
+
+- **The question it answers: "Am I getting stronger?"**
+- **No estimate per log.** The chart never runs Epley on a session's sets: it shows what was lifted and the 1RMs you accepted. Epley stays where it already is (onboarding's "estimate from a set" and the first-log offer, section 5), so an AMRAP 113.5 × 9 never appears as "147.5" on the chart.
+- **One chart: the 1RM history as a step line, and one point per log.** The 1RM history alone is too few points (3 in 3 months).
+- **A log's point is the log's set** (section 7: its record's set, else its heaviest set), as lifted, labelled with its reps, with the log's badge ("PR", "5RM PR"). Following the same label shows progress without any formula: the 5s climb 95 → 100 → 105, the 1s are the PR steps.
+- **Its own screen, opened from Lift detail** (G4). Lift detail stays as it is, plus a way in. The Progress screen has room for the whole history, the rep labels and the lift's records (1RM, 2RM, 3RM, 5RM).
+- **Time range: 3 months / 1 year / All**, a small toggle above the chart, 3 months by default. The 1RM line enters from the left at the 1RM current on the range's first day (a 140 set 6 months ago is a flat line at 140 across the 3 months).
+- **Few points: the same screen, with a hint** (G3). Progress always opens; with no logs it shows the 1RM line and "Log a session to see your progress." The first point appears after the first log.
+- **Pull-ups use the same chart** (G6): points at the belt weight ("+16 ×3"), bodyweight sets on the zero line with their reps ("BW ×12"). Bodyweight progress reads from the labels until bodyweight is stored (P9).
+- **Drawn with `react-native-svg`, no chart library** (G7). Scales and axis ticks are plain functions in `src/domain/`, unit-tested; the view only draws.
+
+**Cases** (a log's point)
+
+| Log                             | Point                              |
+| ------------------------------- | ---------------------------------- |
+| 5×5 @ 100                       | 100, ×5                            |
+| 110 × 3, 115 × 2, 115 × 1       | 115, ×2 (tie: more reps)           |
+| 113.5 × 5, 113.5 × 5, 113.5 × 9 | 113.5, ×9 (AMRAP)                  |
+| 140 × 1, set the 1RM            | 140, ×1, PR                        |
+| 5×5 @ 100 (new 5RM), 1 @ 120    | 100, ×5, 5RM PR (the record's set) |
+
+**Cases** (few points)
+
+| Lift has                                | Progress shows                                                                       |
+| --------------------------------------- | ------------------------------------------------------------------------------------ |
+| 1RM 130 (onboarding), no logs           | flat line at 130, "Log a session to see your progress."                              |
+| no 1RM, no logs                         | no line, same hint                                                                   |
+| logs, no 1RM (first-1RM offer declined) | the points, no line                                                                  |
+| 1 log                                   | one point (and the line, if there's a 1RM)                                           |
+| logs, none in the last 3 months         | 3 months: the line only, "No sessions in the last 3 months."; 1 year / All show them |

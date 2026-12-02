@@ -1,6 +1,7 @@
 import { Platform, Pressable, StyleSheet, Text, View } from 'react-native';
 import { ChevronRightIcon } from '@/components/icons';
 import { formatLoad, formatLoadUnit, formatOneRepMaxSource } from '@/format';
+import { useScaledIconSize } from '@/hooks/useScaledIconSize';
 import type { LiftOverview } from '@/services/liftService';
 import { strings } from '@/strings';
 import { colors, fonts, textStyles } from '@/theme';
@@ -20,6 +21,7 @@ export const LiftSummary = ({
   onPress?: () => void;
 }) => {
   const { currentOneRepMax: oneRepMax, equipment, key } = lift;
+  const { iconSize } = useScaledIconSize(18);
   const load = oneRepMax && formatLoad(oneRepMax.kg, equipment);
   return (
     <Pressable
@@ -54,7 +56,7 @@ export const LiftSummary = ({
             {strings.lifts.list.setOneRepMax}
           </Text>
         )}
-        <ChevronRightIcon size={18} color={colors.muted} />
+        <ChevronRightIcon size={iconSize} color={colors.muted} />
       </View>
     </Pressable>
   );
@@ -79,8 +81,7 @@ const styles = StyleSheet.create({
     fontSize: 26,
     letterSpacing: -0.8,
     color: colors.ink,
-    fontVariant: ['tabular-nums'],
   },
   prompt: { fontFamily: fonts.semibold, fontSize: 15, color: colors.muted },
-  unit: { fontFamily: fonts.medium, fontSize: 14, color: colors.muted },
+  unit: { fontFamily: fonts.mono, fontSize: 14, color: colors.muted },
 });

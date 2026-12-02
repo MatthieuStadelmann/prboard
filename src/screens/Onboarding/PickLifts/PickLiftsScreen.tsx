@@ -23,7 +23,9 @@ export const PickLiftsScreen = () => {
     <SafeAreaView style={styles.screen}>
       <OnboardingHeader step={1} label={copy.step} />
       <View style={styles.intro}>
-        <Text style={textStyles.title}>{copy.title}</Text>
+        <Text style={textStyles.title} dynamicTypeRamp="largeTitle">
+          {copy.title}
+        </Text>
         <Text style={textStyles.body}>{copy.subtitle}</Text>
       </View>
       <View style={styles.chips}>
@@ -42,7 +44,7 @@ export const PickLiftsScreen = () => {
 };
 
 const styles = StyleSheet.create({
-  screen: { flex: 1, backgroundColor: colors.paper },
+  screen: { flex: 1, backgroundColor: colors.wall },
   intro: { gap: 8, paddingTop: 16, paddingBottom: 16, paddingHorizontal: layout.screenPadding },
   chips: { flex: 1, paddingHorizontal: layout.screenPadding },
   footer: { paddingTop: 12, paddingBottom: 20, paddingHorizontal: layout.screenPadding },

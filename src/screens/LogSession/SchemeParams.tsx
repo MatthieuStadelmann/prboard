@@ -97,10 +97,11 @@ const styles = StyleSheet.create({
     paddingBottom: 2,
     borderWidth: 1.5,
     borderColor: colors.line,
+    backgroundColor: colors.board,
     borderRadius: 20,
   },
   fillInput: {
-    height: 44,
+    minHeight: 44,
     minWidth: 80,
     padding: 0,
     textAlign: 'center',

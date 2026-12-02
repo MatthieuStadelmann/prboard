@@ -1,5 +1,6 @@
 import { useEffect, useRef } from 'react';
 import { Pressable, StyleSheet, Text, View } from 'react-native';
+import { useScaledIconSize } from '@/hooks/useScaledIconSize';
 import { strings } from '@/strings';
 import { colors, fonts, layout } from '@/theme';
 import { MinusIcon, PlusIcon } from './icons';
@@ -41,6 +42,7 @@ export const Stepper = ({
     latest.current = { value, onChange };
   });
   const timer = useRef<ReturnType<typeof setInterval> | null>(null);
+  const { iconSize } = useScaledIconSize(18);
   const stopRepeating = () => {
     if (timer.current) clearInterval(timer.current);
     timer.current = null;
@@ -74,9 +76,9 @@ export const Stepper = ({
       style={({ pressed }) => [styles.button, pressed && styles.pressed]}
     >
       {delta < 0 ? (
-        <MinusIcon size={18} color={isEnabled ? colors.ink : colors.line} />
+        <MinusIcon size={iconSize} color={isEnabled ? colors.ink : colors.inactive} />
       ) : (
-        <PlusIcon size={18} color={isEnabled ? colors.ink : colors.line} />
+        <PlusIcon size={iconSize} color={isEnabled ? colors.ink : colors.inactive} />
       )}
     </Pressable>
   );
@@ -108,6 +110,5 @@ const styles = StyleSheet.create({
     fontFamily: fonts.semibold,
     fontSize: 20,
     color: colors.ink,
-    fontVariant: ['tabular-nums'],
   },
 });

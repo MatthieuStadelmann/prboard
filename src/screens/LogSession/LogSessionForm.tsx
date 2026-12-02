@@ -42,7 +42,7 @@ export const LogSessionForm = ({ lift, log }: { lift: LiftDetails; log: Log | nu
           <BackButton />
           <View style={styles.titleColumn}>
             <Text style={textStyles.label}>{log ? copy.editEyebrow : copy.eyebrow}</Text>
-            <Text style={textStyles.headerTitle} numberOfLines={1}>
+            <Text style={textStyles.headerTitle} numberOfLines={2}>
               {strings.lifts.names[lift.key]}
             </Text>
           </View>
@@ -80,7 +80,7 @@ export const LogSessionForm = ({ lift, log }: { lift: LiftDetails; log: Log | nu
             ))}
           </View>
           <View style={styles.noteField}>
-            <Text style={[textStyles.label, styles.noteLabel]}>{copy.note}</Text>
+            <Text style={textStyles.label}>{copy.note}</Text>
             <TextInput
               value={draft.note}
               onChangeText={editor.changeNote}
@@ -111,33 +111,35 @@ export const LogSessionForm = ({ lift, log }: { lift: LiftDetails; log: Log | nu
 };
 
 const styles = StyleSheet.create({
-  screen: { flex: 1, backgroundColor: colors.paper },
+  screen: { flex: 1, backgroundColor: colors.wall },
   header: {
     flexDirection: 'row',
     alignItems: 'center',
     gap: 14,
     paddingTop: 16,
     paddingHorizontal: layout.screenPadding,
-    height: 68,
+    minHeight: 68,
   },
   titleColumn: { flex: 1, gap: 2 },
   content: { paddingTop: 16, paddingHorizontal: layout.screenPadding, paddingBottom: 12 },
-  summary: { ...textStyles.label, fontSize: 13, marginTop: 14, marginBottom: 8 },
+  // A sentence, so General Sans: mono is for labels.
+  summary: { ...textStyles.footnote, marginTop: 14, marginBottom: 8 },
   card: {
     borderWidth: 1.5,
     borderColor: colors.line,
+    backgroundColor: colors.board,
     borderRadius: 24,
     paddingVertical: 2,
     paddingHorizontal: 18,
   },
   noteField: { gap: 6, marginTop: 12 },
-  noteLabel: { fontSize: 13 },
   noteInput: {
     minHeight: 48,
     paddingVertical: 0,
     paddingHorizontal: 18,
     borderWidth: 1.5,
     borderColor: colors.line,
+    backgroundColor: colors.board,
     borderRadius: 24,
     fontFamily: fonts.regular,
     fontSize: 16,

@@ -23,8 +23,9 @@ These apply to every task. Feature rules (units, plates, rounding, 1RM, schemes,
 2. Lifts: list with 1RM, tested/estimated, most recently used first.
 3. Lift detail: % table 60–95% with plates per side, bar 20/15 toggle, last 3 sessions.
 4. Log session: scheme, sets, note, date (default today), PR sheet.
+5. Progress: rep PRs (2, 3, 5 reps) on the PR sheet, and a progress chart per lift (1RM step line, one point per log). Rules: `docs/requirements.md` sections 5 and 9.
 
-Later, not v0: CSV export, custom lifts, share cards for PRs (no backend), then an opt-in friends PR board (accounts + sync), local-notification reminders, WOD timer, a short FAQ on prboard.app (where the data lives, backups, how 1RMs and PRs are counted; the app itself keeps one line: "Free. No account, no ads, no tracking.").
+Later, not v0: CSV export, custom lifts, a theme switcher with Fontshare's five tints (white, yellow, green, blue, pink; open: instant or on next start), share cards for PRs (no backend), then an opt-in friends PR board (accounts + sync), local-notification reminders, WOD timer, a short FAQ on prboard.app (where the data lives, backups, how 1RMs and PRs are counted; the app itself keeps one line: "Free. No account, no ads, no tracking.").
 
 ## Stack
 
@@ -32,7 +33,7 @@ Later, not v0: CSV export, custom lifts, share cards for PRs (no backend), then 
 - expo-sqlite, expo-router or React Navigation (decide together, explain the trade-off).
 - Pure maths in plain TS modules under `src/domain/`, unit-tested with Jest (jest-expo).
 - Icons: one line-style icon set, 24 px, `currentColor`.
-- Fonts: General Sans (UI) and Fragment Mono (numbers, labels), loaded with expo-font; use `fonts` from `src/theme.ts`, never `fontWeight`. General Sans files are gitignored (licence): see the README.
+- Fonts: General Sans (UI and main numbers) and Fragment Mono (labels, %, dates, units), loaded with expo-font; use `fonts` from `src/theme.ts`, never `fontWeight`. General Sans files are gitignored (licence): see the README.
 
 ## Code style
 
