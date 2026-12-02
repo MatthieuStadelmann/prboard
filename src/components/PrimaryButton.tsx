@@ -39,6 +39,6 @@ const styles = StyleSheet.create({
   },
   pressed: { opacity: 0.85 },
   disabled: { backgroundColor: colors.surface },
-  label: { fontFamily: fonts.semibold, fontSize: 17, color: colors.paper },
+  label: { fontFamily: fonts.semibold, fontSize: 17, color: colors.board },
   labelDisabled: { color: colors.muted },
 });

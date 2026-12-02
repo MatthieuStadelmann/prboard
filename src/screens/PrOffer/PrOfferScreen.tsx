@@ -96,11 +96,12 @@ const styles = StyleSheet.create({
     paddingTop: 28,
     paddingBottom: 32,
     paddingHorizontal: layout.screenPadding,
-    backgroundColor: colors.paper,
+    backgroundColor: colors.board,
   },
-  eyebrow: { fontSize: 13 },
+  eyebrow: { fontSize: 13, color: colors.pr },
   load: { flexDirection: 'row', alignItems: 'baseline', gap: 6 },
-  kg: { fontFamily: fonts.semibold, fontSize: 64, letterSpacing: -2.5, color: colors.ink },
-  unit: { fontFamily: fonts.medium, fontSize: 20, color: colors.muted },
+  // The app's loudest number: bold (brand.md allows 700 for the name and the PR).
+  kg: { ...textStyles.bigNumber, fontFamily: fonts.bold, fontSize: 88, letterSpacing: -3.5 },
+  unit: { ...textStyles.bigNumberUnit, fontSize: 24 },
   action: { paddingTop: 16 },
 });

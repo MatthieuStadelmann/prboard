@@ -8,7 +8,7 @@ import { ReadFailure } from '@/components/ReadFailure';
 import { buildPercentTable, resolveBarKg } from '@/domain/percentTable';
 import { formatLoad, formatLoadUnit, formatOneRepMaxSource } from '@/format';
 import { strings } from '@/strings';
-import { colors, fonts, layout, textStyles } from '@/theme';
+import { colors, layout, textStyles } from '@/theme';
 import { BarToggle } from './BarToggle';
 import { useLastSessions } from './hooks/useLastSessions';
 import { useLiftDetails } from './hooks/useLiftDetails';
@@ -74,7 +74,9 @@ export const LiftDetailScreen = ({ route }: StaticScreenProps<{ liftId: string }
               <Text style={textStyles.bigNumber} testID="one-rep-max-kg">
                 {formatLoad(oneRepMax.kg, equipment)}
               </Text>
-              <Text style={styles.unit}>{formatLoadUnit(oneRepMax.kg, equipment)}</Text>
+              <Text style={textStyles.bigNumberUnit}>
+                {formatLoadUnit(oneRepMax.kg, equipment)}
+              </Text>
             </View>
           )}
         </View>
@@ -113,7 +115,7 @@ export const LiftDetailScreen = ({ route }: StaticScreenProps<{ liftId: string }
 };
 
 const styles = StyleSheet.create({
-  screen: { flex: 1, backgroundColor: colors.paper },
+  screen: { flex: 1, backgroundColor: colors.wall },
   header: {
     flexDirection: 'row',
     alignItems: 'center',
@@ -135,11 +137,11 @@ const styles = StyleSheet.create({
   source: { ...textStyles.label, fontSize: 13 },
   change: { ...textStyles.label, fontSize: 13, color: colors.ink, textDecorationLine: 'underline' },
   oneRepMax: { flexDirection: 'row', alignItems: 'baseline', gap: 4 },
-  unit: { fontFamily: fonts.medium, fontSize: 16, color: colors.muted },
   emptyCard: {
     gap: 6,
     borderWidth: 1.5,
     borderColor: colors.line,
+    backgroundColor: colors.board,
     borderRadius: 24,
     padding: 18,
   },

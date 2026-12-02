@@ -32,7 +32,7 @@ const BOTTOM_SHEET = {
 const RootStack = createNativeStackNavigator({
   screenOptions: {
     headerShown: false,
-    contentStyle: { backgroundColor: colors.paper },
+    contentStyle: { backgroundColor: colors.wall },
   },
   groups: {
     Onboarding: {

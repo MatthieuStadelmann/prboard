@@ -97,6 +97,7 @@ const styles = StyleSheet.create({
     paddingBottom: 2,
     borderWidth: 1.5,
     borderColor: colors.line,
+    backgroundColor: colors.board,
     borderRadius: 20,
   },
   fillInput: {

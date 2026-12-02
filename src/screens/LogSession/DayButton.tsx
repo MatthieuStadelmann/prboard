@@ -91,6 +91,7 @@ const styles = StyleSheet.create({
     borderRadius: 20,
     borderWidth: 1.5,
     borderColor: colors.line,
+    backgroundColor: colors.board,
   },
   pressed: { backgroundColor: colors.surface },
   label: { fontFamily: fonts.semibold, fontSize: 14, color: colors.ink },
@@ -100,7 +101,7 @@ const styles = StyleSheet.create({
     backgroundColor: 'rgba(26, 25, 21, 0.35)',
   },
   calendar: {
-    backgroundColor: colors.paper,
+    backgroundColor: colors.board,
     borderTopLeftRadius: 24,
     borderTopRightRadius: 24,
     paddingTop: 12,

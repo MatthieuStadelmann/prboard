@@ -1,24 +1,32 @@
-// Trial palette: Fontshare's yellow theme (brand.md still has v2 "Minimal").
+/** "Board on concrete" (brand.md): whiteboard cards on a concrete wall, one red for PRs. */
 export const colors = {
-  ink: '#10100E',
-  paper: '#FFFFE3',
-  muted: '#606055',
-  line: '#E8E8CF',
-  inactive: '#C0C0AB',
-  hairline: '#E8E8CF',
-  surface: '#F8F8DD',
+  ink: '#1A1915',
+  /** Screen background: the box's concrete wall. */
+  wall: '#E6E6E1',
+  /** Cards, sheets, controls, and text on ink: the whiteboard. */
+  board: '#FBFBF8',
+  /** Darker than v2 so small labels pass 4.5:1 on the wall too. */
+  muted: '#5E5D57',
+  line: '#D2D1CA',
+  inactive: '#B5B4AD',
+  hairline: '#E6E6E0',
+  surface: '#DEDDD7',
+  /** Marker red. One job: marking PRs. Never on buttons or errors. */
+  pr: '#C8261B',
 } as const;
 
 /**
  * Font families. In React Native each weight of a custom font is its own family, so
  * pick one of these instead of setting `fontWeight` (which would fall back to a
- * synthetic bold). General Sans for the UI, Fragment Mono for numbers and labels.
+ * synthetic bold). General Sans for the UI and the numbers that matter; Fragment Mono
+ * for labels, %, dates and units (brand.md).
  */
 export const fonts = {
   regular: 'GeneralSans-Regular',
   medium: 'GeneralSans-Medium',
   semibold: 'GeneralSans-Semibold',
   bold: 'GeneralSans-Bold',
+  /** Labels, %, dates, units. One weight only. */
   mono: 'FragmentMono-Regular',
 } as const;
 
@@ -50,6 +58,8 @@ export const textStyles = {
   label: { fontFamily: fonts.mono, fontSize: 12, color: colors.muted },
   /** Big numbers: the 1RM on the lift detail. */
   bigNumber: { fontFamily: fonts.semibold, fontSize: 44, letterSpacing: -1.5, color: colors.ink },
+  /** The unit after a big number, in ink so "155 kg" reads as one value. */
+  bigNumberUnit: { fontFamily: fonts.mono, fontSize: 18, color: colors.ink },
 } as const;
 
 /** Spacing used everywhere: 20 px screen sides, 44 px minimum tap targets. */

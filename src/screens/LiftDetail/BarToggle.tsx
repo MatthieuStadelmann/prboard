@@ -37,10 +37,11 @@ const styles = StyleSheet.create({
     padding: 4,
     borderWidth: 1.5,
     borderColor: colors.line,
+    backgroundColor: colors.board,
     borderRadius: 24,
   },
   option: { height: 36, paddingHorizontal: 14, borderRadius: 18, justifyContent: 'center' },
   optionOn: { backgroundColor: colors.ink },
   label: { fontFamily: fonts.semibold, fontSize: 14, color: colors.ink },
-  labelOn: { color: colors.paper },
+  labelOn: { color: colors.board },
 });

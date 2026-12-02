@@ -143,6 +143,7 @@ const styles = StyleSheet.create({
     borderRadius: layout.tapTarget / 2,
     borderWidth: 1.5,
     borderColor: colors.line,
+    backgroundColor: colors.board,
   },
   boxFilled: {
     backgroundColor: colors.surface,
@@ -159,7 +160,7 @@ const styles = StyleSheet.create({
     color: colors.ink,
   },
   boxValue: { fontFamily: fonts.semibold, fontSize: 18, color: colors.muted },
-  unit: { fontFamily: fonts.regular, fontSize: 14, color: colors.muted },
+  unit: { fontFamily: fonts.mono, fontSize: 14, color: colors.muted },
   setLine: { flexDirection: 'row', alignItems: 'center', gap: 8, paddingBottom: 8 },
   setWeight: {
     width: 84,
@@ -167,12 +168,13 @@ const styles = StyleSheet.create({
     paddingVertical: 0,
     borderWidth: 1.5,
     borderColor: colors.line,
+    backgroundColor: colors.board,
     borderRadius: 20,
     textAlign: 'center',
     fontFamily: fonts.semibold,
     fontSize: 16,
     color: colors.ink,
   },
-  times: { fontFamily: fonts.regular, fontSize: 16, color: colors.muted },
+  times: { fontFamily: fonts.mono, fontSize: 16, color: colors.muted },
   error: { ...textStyles.label, color: colors.ink, paddingBottom: 8 },
 });

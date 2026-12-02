@@ -82,5 +82,5 @@ const styles = StyleSheet.create({
     fontVariant: ['tabular-nums'],
   },
   prompt: { fontFamily: fonts.semibold, fontSize: 15, color: colors.muted },
-  unit: { fontFamily: fonts.medium, fontSize: 14, color: colors.muted },
+  unit: { fontFamily: fonts.mono, fontSize: 14, color: colors.muted },
 });

@@ -74,12 +74,13 @@ export const OneRepMaxesScreen = ({ route }: StaticScreenProps<{ visibleKeys: Li
 };
 
 const styles = StyleSheet.create({
-  screen: { flex: 1, backgroundColor: colors.paper },
+  screen: { flex: 1, backgroundColor: colors.wall },
   content: { paddingHorizontal: layout.screenPadding, paddingBottom: 12 },
   intro: { gap: 8, paddingTop: 16, paddingBottom: 12 },
   card: {
     borderWidth: 1.5,
     borderColor: colors.line,
+    backgroundColor: colors.board,
     borderRadius: 24,
     paddingVertical: 2,
     paddingHorizontal: 16,

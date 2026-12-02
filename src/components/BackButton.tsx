@@ -27,6 +27,7 @@ const styles = StyleSheet.create({
     borderRadius: layout.tapTarget / 2,
     borderWidth: 1.5,
     borderColor: colors.line,
+    backgroundColor: colors.board,
     alignItems: 'center',
     justifyContent: 'center',
   },

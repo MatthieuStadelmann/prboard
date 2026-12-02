@@ -111,7 +111,7 @@ export const LogSessionForm = ({ lift, log }: { lift: LiftDetails; log: Log | nu
 };
 
 const styles = StyleSheet.create({
-  screen: { flex: 1, backgroundColor: colors.paper },
+  screen: { flex: 1, backgroundColor: colors.wall },
   header: {
     flexDirection: 'row',
     alignItems: 'center',
@@ -126,6 +126,7 @@ const styles = StyleSheet.create({
   card: {
     borderWidth: 1.5,
     borderColor: colors.line,
+    backgroundColor: colors.board,
     borderRadius: 24,
     paddingVertical: 2,
     paddingHorizontal: 18,
@@ -138,6 +139,7 @@ const styles = StyleSheet.create({
     paddingHorizontal: 18,
     borderWidth: 1.5,
     borderColor: colors.line,
+    backgroundColor: colors.board,
     borderRadius: 24,
     fontFamily: fonts.regular,
     fontSize: 16,

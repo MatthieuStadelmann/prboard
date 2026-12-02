@@ -43,7 +43,7 @@ export const EditLiftsScreen = ({ route }: StaticScreenProps<{ visibleKeys: Lift
 };
 
 const styles = StyleSheet.create({
-  screen: { flex: 1, backgroundColor: colors.paper },
+  screen: { flex: 1, backgroundColor: colors.wall },
   header: { paddingTop: 16, paddingHorizontal: layout.screenPadding, height: 68 },
   intro: { gap: 8, paddingTop: 16, paddingBottom: 16, paddingHorizontal: layout.screenPadding },
   chips: { flex: 1, paddingHorizontal: layout.screenPadding },

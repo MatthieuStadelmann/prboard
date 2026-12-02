@@ -23,7 +23,7 @@ const LiftChip = ({
     onPress={onToggle}
     style={({ pressed }) => [styles.chip, isPicked && styles.chipPicked, pressed && styles.pressed]}
   >
-    {isPicked && <CheckIcon size={16} color={colors.paper} />}
+    {isPicked && <CheckIcon size={16} color={colors.board} />}
     <Text style={[styles.name, isPicked && styles.namePicked]}>{name}</Text>
   </Pressable>
 );
@@ -57,6 +57,7 @@ const styles = StyleSheet.create({
     borderRadius: layout.tapTarget / 2,
     borderWidth: 1.5,
     borderColor: colors.line,
+    backgroundColor: colors.board,
     flexDirection: 'row',
     alignItems: 'center',
     gap: 6,
@@ -64,5 +65,5 @@ const styles = StyleSheet.create({
   chipPicked: { backgroundColor: colors.ink, borderColor: colors.ink },
   pressed: { opacity: 0.7 },
   name: { fontFamily: fonts.semibold, fontSize: 15, color: colors.ink },
-  namePicked: { color: colors.paper },
+  namePicked: { color: colors.board },
 });

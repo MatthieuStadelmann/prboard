@@ -19,12 +19,29 @@ const PLATE_HEIGHTS: Record<number, number> = {
   0.5: 6,
 };
 
+// Bumper colours as on the box floor (IWF): you read "blue, green" and know what to
+// load. Change plates (2.5 and under) are metal, so they stay ink: a red 2.5 would
+// also clash with the PR red. White 5s get an outline to show on the board.
+const PLATE_COLORS: Record<number, string> = {
+  20: '#2F5DA8',
+  15: '#E2B007',
+  10: '#2F8A4E',
+  5: colors.board,
+};
+
 /** The plates on one side, drawn as bars, then written out: "20 · 10 · 2.5". */
 const PlateBreakdown = ({ platesPerSide }: { platesPerSide: number[] }) => (
   <View style={styles.plates}>
     <View style={styles.plateBars}>
       {platesPerSide.map((plate, index) => (
-        <View key={index} style={[styles.plateBar, { height: PLATE_HEIGHTS[plate] }]} />
+        <View
+          key={index}
+          style={[
+            styles.plateBar,
+            { height: PLATE_HEIGHTS[plate], backgroundColor: PLATE_COLORS[plate] ?? colors.ink },
+            plate === 5 && styles.whitePlate,
+          ]}
+        />
       ))}
     </View>
     <Text style={styles.plateLabel}>
@@ -83,6 +100,7 @@ const styles = StyleSheet.create({
   card: {
     borderWidth: 1.5,
     borderColor: colors.line,
+    backgroundColor: colors.board,
     borderRadius: 24,
     paddingVertical: 6,
     paddingHorizontal: 18,
@@ -104,7 +122,9 @@ const styles = StyleSheet.create({
     fontVariant: ['tabular-nums'],
   },
   plates: { flex: 1, flexDirection: 'row', alignItems: 'center', gap: 10 },
-  plateBars: { flexDirection: 'row', alignItems: 'center', gap: 2, minWidth: 34 },
-  plateBar: { width: 5, borderRadius: 2, backgroundColor: colors.ink },
+  plateBars: { flexDirection: 'row', alignItems: 'center', gap: 2, minWidth: 40 },
+  // Wide enough for the colour to read; the border keeps the white 5 kg visible.
+  plateBar: { width: 7, borderRadius: 2 },
+  whitePlate: { borderWidth: 1, borderColor: colors.ink },
   plateLabel: { flexShrink: 1, fontFamily: fonts.regular, fontSize: 14, color: colors.ink },
 });
