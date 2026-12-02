@@ -26,7 +26,7 @@ Plate colours in the plate breakdown follow the bumpers on the box floor (IWF): 
 ## Type
 
 - UI: General Sans 400 / 500 / 600, and 700 only for the app's name heading the Lifts screen and the number on the PR sheet (Fontshare, ITF Free Font License v2.0: embedding in the app is allowed; the files may not go in the public repo, so they're gitignored, see the README).
-- Secondary: Fragment Mono 400 (SIL OFL, committed). One weight only. For labels, the % column, dates and units. Its zero is plain like General Sans's, so numbers match across both fonts. The numbers that matter (1RM, the % table's kg, sets, stepper values) stay in General Sans semibold for their weight. (DM Mono was tried on 2026-12-02 and dropped: its dotted zero clashed with General Sans.)
+- Secondary: Fragment Mono 400 (SIL OFL, committed). One weight only. For labels, the % column, dates and units. Its zero is plain like General Sans's, so numbers match across both fonts. The numbers that matter (1RM, the % table's kg, sets, stepper values) stay in General Sans semibold for their weight. Mono is for labels only, 13 pt minimum (it reads smaller than its size): sentences, errors and links are General Sans. (DM Mono was tried on 2026-12-02 and dropped: its dotted zero clashed with General Sans.)
 - Wordmark: custom heavy geometric sans from Recraft, used sparingly (icon, splash, onboarding, store).
 
 ## Logo

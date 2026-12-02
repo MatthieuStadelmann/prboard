@@ -23,7 +23,9 @@ export const PickLiftsScreen = () => {
     <SafeAreaView style={styles.screen}>
       <OnboardingHeader step={1} label={copy.step} />
       <View style={styles.intro}>
-        <Text style={textStyles.title}>{copy.title}</Text>
+        <Text style={textStyles.title} dynamicTypeRamp="largeTitle">
+          {copy.title}
+        </Text>
         <Text style={textStyles.body}>{copy.subtitle}</Text>
       </View>
       <View style={styles.chips}>

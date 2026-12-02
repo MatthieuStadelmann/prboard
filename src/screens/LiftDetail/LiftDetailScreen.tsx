@@ -8,7 +8,7 @@ import { ReadFailure } from '@/components/ReadFailure';
 import { buildPercentTable, resolveBarKg } from '@/domain/percentTable';
 import { formatLoad, formatLoadUnit, formatOneRepMaxSource } from '@/format';
 import { strings } from '@/strings';
-import { colors, layout, textStyles } from '@/theme';
+import { colors, layout, MAX_DISPLAY_FONT_SCALE, textStyles } from '@/theme';
 import { BarToggle } from './BarToggle';
 import { useLastSessions } from './hooks/useLastSessions';
 import { useLiftDetails } from './hooks/useLiftDetails';
@@ -67,14 +67,20 @@ export const LiftDetailScreen = ({ route }: StaticScreenProps<{ liftId: string }
                 </Pressable>
               </View>
             )}
-            <Text style={textStyles.title}>{strings.lifts.names[key]}</Text>
+            <Text style={textStyles.title} dynamicTypeRamp="largeTitle">
+              {strings.lifts.names[key]}
+            </Text>
           </View>
           {oneRepMax && (
             <View style={styles.oneRepMax}>
-              <Text style={textStyles.bigNumber} testID="one-rep-max-kg">
+              <Text
+                style={textStyles.bigNumber}
+                maxFontSizeMultiplier={MAX_DISPLAY_FONT_SCALE}
+                testID="one-rep-max-kg"
+              >
                 {formatLoad(oneRepMax.kg, equipment)}
               </Text>
-              <Text style={textStyles.bigNumberUnit}>
+              <Text style={textStyles.bigNumberUnit} maxFontSizeMultiplier={MAX_DISPLAY_FONT_SCALE}>
                 {formatLoadUnit(oneRepMax.kg, equipment)}
               </Text>
             </View>
@@ -122,7 +128,7 @@ const styles = StyleSheet.create({
     justifyContent: 'space-between',
     paddingTop: 16,
     paddingHorizontal: layout.screenPadding,
-    height: 68,
+    minHeight: 68,
   },
   content: { gap: 16, paddingHorizontal: layout.screenPadding, paddingBottom: 20 },
   titleBlock: {
@@ -134,8 +140,8 @@ const styles = StyleSheet.create({
   },
   nameColumn: { flexShrink: 1, gap: 10 },
   sourceLine: { flexDirection: 'row', alignItems: 'center', gap: 10 },
-  source: { ...textStyles.label, fontSize: 13 },
-  change: { ...textStyles.label, fontSize: 13, color: colors.ink, textDecorationLine: 'underline' },
+  source: textStyles.label,
+  change: { ...textStyles.label, color: colors.ink, textDecorationLine: 'underline' },
   oneRepMax: { flexDirection: 'row', alignItems: 'baseline', gap: 4 },
   emptyCard: {
     gap: 6,

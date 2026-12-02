@@ -52,7 +52,8 @@ export const LiftPicker = ({
 const styles = StyleSheet.create({
   chips: { flexDirection: 'row', flexWrap: 'wrap', gap: 6 },
   chip: {
-    height: layout.tapTarget,
+    minHeight: layout.tapTarget,
+    paddingVertical: 8,
     paddingHorizontal: 16,
     borderRadius: layout.tapTarget / 2,
     borderWidth: 1.5,

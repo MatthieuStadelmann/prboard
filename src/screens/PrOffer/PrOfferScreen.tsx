@@ -9,7 +9,7 @@ import { useDatabase } from '@/db/useDatabase';
 import { formatLoad, formatLoadUnit, formatLoadWithUnit } from '@/format';
 import { acceptPrOffer } from '@/services/logService';
 import { strings } from '@/strings';
-import { colors, fonts, layout, textStyles } from '@/theme';
+import { colors, fonts, layout, MAX_DISPLAY_FONT_SCALE, textStyles } from '@/theme';
 import { showWriteFailure } from '@/utils/showWriteFailure';
 
 const copy = strings.prOffer;
@@ -77,10 +77,18 @@ export const PrOfferScreen = ({ route }: StaticScreenProps<PrOfferParams>) => {
     <View style={styles.sheet} testID="pr-offer">
       <Text style={[textStyles.label, styles.eyebrow]}>{eyebrow}</Text>
       <View style={styles.load}>
-        <Text style={styles.kg} testID="pr-offer-kg">
+        <Text
+          style={styles.kg}
+          maxFontSizeMultiplier={MAX_DISPLAY_FONT_SCALE}
+          adjustsFontSizeToFit
+          numberOfLines={1}
+          testID="pr-offer-kg"
+        >
           {formatLoad(kg, equipment)}
         </Text>
-        <Text style={styles.unit}>{formatLoadUnit(kg, equipment)}</Text>
+        <Text style={styles.unit} maxFontSizeMultiplier={MAX_DISPLAY_FONT_SCALE}>
+          {formatLoadUnit(kg, equipment)}
+        </Text>
       </View>
       {body !== '' && <Text style={textStyles.body}>{body}</Text>}
       <View style={styles.action}>
@@ -98,10 +106,17 @@ const styles = StyleSheet.create({
     paddingHorizontal: layout.screenPadding,
     backgroundColor: colors.board,
   },
-  eyebrow: { fontSize: 13, color: colors.pr },
+  eyebrow: { color: colors.pr },
   load: { flexDirection: 'row', alignItems: 'baseline', gap: 6 },
   // The app's loudest number: bold (brand.md allows 700 for the name and the PR).
-  kg: { ...textStyles.bigNumber, fontFamily: fonts.bold, fontSize: 88, letterSpacing: -3.5 },
-  unit: { ...textStyles.bigNumberUnit, fontSize: 24 },
+  kg: {
+    ...textStyles.bigNumber,
+    flexShrink: 1,
+    fontFamily: fonts.bold,
+    fontSize: 88,
+    letterSpacing: -3.5,
+  },
+  // About 0.4 of the number, like the lift detail's 18 / 44.
+  unit: { ...textStyles.bigNumberUnit, fontSize: 32 },
   action: { paddingTop: 16 },
 });

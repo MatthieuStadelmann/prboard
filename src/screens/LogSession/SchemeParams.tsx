@@ -101,7 +101,7 @@ const styles = StyleSheet.create({
     borderRadius: 20,
   },
   fillInput: {
-    height: 44,
+    minHeight: 44,
     minWidth: 80,
     padding: 0,
     textAlign: 'center',

@@ -65,7 +65,7 @@ export const LastSessions = ({
 
 const styles = StyleSheet.create({
   section: { gap: 8 },
-  title: { ...textStyles.label, fontSize: 13 },
+  title: textStyles.label,
   empty: { fontFamily: fonts.regular, fontSize: 15, color: colors.muted },
   card: {
     borderWidth: 1.5,
@@ -85,12 +85,12 @@ const styles = StyleSheet.create({
   // Filled marker red: the one place a session row says "this was a PR".
   badge: {
     fontFamily: fonts.mono,
-    fontSize: 11,
+    fontSize: 12,
     color: colors.board,
     backgroundColor: colors.pr,
     borderRadius: 10,
     paddingHorizontal: 7,
-    paddingVertical: 1,
+    paddingVertical: 2,
     overflow: 'hidden',
   },
   set: { fontFamily: fonts.semibold, fontSize: 15, color: colors.ink },

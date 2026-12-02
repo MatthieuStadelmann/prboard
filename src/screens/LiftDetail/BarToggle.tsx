@@ -40,8 +40,14 @@ const styles = StyleSheet.create({
     backgroundColor: colors.board,
     borderRadius: 24,
   },
-  option: { height: 36, paddingHorizontal: 14, borderRadius: 18, justifyContent: 'center' },
+  option: {
+    minHeight: 36,
+    paddingVertical: 6,
+    paddingHorizontal: 14,
+    borderRadius: 18,
+    justifyContent: 'center',
+  },
   optionOn: { backgroundColor: colors.ink },
-  label: { fontFamily: fonts.semibold, fontSize: 14, color: colors.ink },
+  label: { fontFamily: fonts.semibold, fontSize: 15, color: colors.ink },
   labelOn: { color: colors.board },
 });

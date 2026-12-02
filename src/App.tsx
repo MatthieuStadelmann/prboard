@@ -1,6 +1,8 @@
 import { createStaticNavigation } from '@react-navigation/native';
 import { createNativeStackNavigator } from '@react-navigation/native-stack';
 import { useFonts } from 'expo-font';
+import { useEffect, useState } from 'react';
+import { AccessibilityInfo } from 'react-native';
 import { SQLiteProvider } from 'expo-sqlite';
 import { StatusBar } from 'expo-status-bar';
 import { SafeAreaProvider } from 'react-native-safe-area-context';
@@ -15,7 +17,7 @@ import { PickLiftsScreen } from '@/screens/Onboarding/PickLifts/PickLiftsScreen'
 import { PrOfferScreen } from '@/screens/PrOffer/PrOfferScreen';
 import { SetOneRepMaxScreen } from '@/screens/SetOneRepMax/SetOneRepMaxScreen';
 import { WelcomeScreen } from '@/screens/Onboarding/Welcome/WelcomeScreen';
-import { colors, FONT_FILES } from '@/theme';
+import { buildFontFiles, colors } from '@/theme';
 
 // Two groups, one shown at a time: onboarding until "Start using PR Board", then the
 // app. When the status flips, React Navigation drops the onboarding screens, so the
@@ -65,17 +67,36 @@ declare module '@react-navigation/core' {
 
 const Navigation = createStaticNavigation(RootStack);
 
-// The fonts load from the app's own files (a few milliseconds) before anything is
-// drawn, so text never flashes in the system font first. If they fail, the app still
-// opens with the system font. Then the database opens and migrates, and the onboarding
-// status is read, before the first screen renders.
+/** iOS Bold Text, read once at launch (always off on Android); `null` until known. */
+const useBoldTextSetting = () => {
+  const [isBoldTextEnabled, setIsBoldTextEnabled] = useState<boolean | null>(null);
+  useEffect(() => {
+    AccessibilityInfo.isBoldTextEnabled().then(setIsBoldTextEnabled, () =>
+      setIsBoldTextEnabled(false),
+    );
+  }, []);
+  return { isBoldTextEnabled };
+};
+
+// Bold Text is read first, because it decides which font files load (theme.ts). The
+// fonts load from the app's own files (a few milliseconds) before anything is drawn, so
+// text never flashes in the system font first. If they fail, the app still opens with
+// the system font. Then the database opens and migrates, and the onboarding status is
+// read, before the first screen renders.
 export const App = () => {
-  const [fontsLoaded, fontError] = useFonts(FONT_FILES);
+  const { isBoldTextEnabled } = useBoldTextSetting();
+  if (isBoldTextEnabled === null) return null;
+  return <AppWithFonts isBoldTextEnabled={isBoldTextEnabled} />;
+};
+
+// useFonts loads its files once, on mount, so it waits for the Bold Text answer.
+const AppWithFonts = ({ isBoldTextEnabled }: { isBoldTextEnabled: boolean }) => {
+  const [fontsLoaded, fontError] = useFonts(buildFontFiles(isBoldTextEnabled));
   if (!fontsLoaded && !fontError) return null;
 
   return (
     <SafeAreaProvider>
-      {/* Dark clock and icons: the app is light everywhere (paper background). */}
+      {/* Dark clock and icons: the app is light everywhere (concrete background). */}
       <StatusBar style="dark" />
       <SQLiteProvider databaseName={DATABASE_FILE} onInit={prepareDatabase}>
         <OnboardingStatusProvider>

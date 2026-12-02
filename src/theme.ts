@@ -1,3 +1,5 @@
+import { type GeneralSansWeight, resolveBoldTextWeight } from '@/utils/boldText';
+
 /** "Board on concrete" (brand.md): whiteboard cards on a concrete wall, one red for PRs. */
 export const colors = {
   ink: '#1A1915',
@@ -30,14 +32,43 @@ export const fonts = {
   mono: 'FragmentMono-Regular',
 } as const;
 
-/** The files behind `fonts`, loaded once in `App.tsx`. General Sans isn't in git: see the README. */
-export const FONT_FILES = {
-  [fonts.regular]: require('../assets/fonts/GeneralSans-Regular.otf'),
-  [fonts.medium]: require('../assets/fonts/GeneralSans-Medium.otf'),
-  [fonts.semibold]: require('../assets/fonts/GeneralSans-Semibold.otf'),
-  [fonts.bold]: require('../assets/fonts/GeneralSans-Bold.otf'),
-  [fonts.mono]: require('../assets/fonts/FragmentMono-Regular.ttf'),
+const GENERAL_SANS_FILES = {
+  regular: require('../assets/fonts/GeneralSans-Regular.otf'),
+  medium: require('../assets/fonts/GeneralSans-Medium.otf'),
+  semibold: require('../assets/fonts/GeneralSans-Semibold.otf'),
+  bold: require('../assets/fonts/GeneralSans-Bold.otf'),
 };
+
+/**
+ * The files behind `fonts`, loaded once in `App.tsx`. General Sans isn't in git: see
+ * the README. With iOS Bold Text on, each family loads the next heavier file, so every
+ * style gets bolder without changing (HIG: custom fonts must honour Bold Text). Fragment
+ * Mono has one weight, so it stays. Read at launch: a change applies on the next one.
+ */
+export const buildFontFiles = (isBoldTextEnabled: boolean) => {
+  const file = (weight: GeneralSansWeight) =>
+    GENERAL_SANS_FILES[resolveBoldTextWeight(weight, isBoldTextEnabled)];
+  return {
+    [fonts.regular]: file('regular'),
+    [fonts.medium]: file('medium'),
+    [fonts.semibold]: file('semibold'),
+    [fonts.bold]: file('bold'),
+    [fonts.mono]: require('../assets/fonts/FragmentMono-Regular.ttf'),
+  };
+};
+
+/**
+ * How far display numbers (44 px and up) may grow with the text size. They're already
+ * large; Apple's own Large Title grows about 1.8× at the largest size, React Native
+ * text about 3.5×, which would push "142.5 kg" off the screen.
+ */
+export const MAX_DISPLAY_FONT_SCALE = 1.3;
+
+/**
+ * From the largest standard text size (xxxLarge, about 1.35×) up, rows that put several
+ * things on one line stack them instead (HIG: "consider using a stacked layout").
+ */
+export const STACKED_LAYOUT_FONT_SCALE = 1.3;
 
 /** The text styles of the minimal design (sizes from the canvas artboards). */
 export const textStyles = {
@@ -45,17 +76,23 @@ export const textStyles = {
   title: {
     fontFamily: fonts.semibold,
     fontSize: 34,
-    lineHeight: 36,
+    // iOS Large Title is 34/41: two-line titles need the room.
+    lineHeight: 41,
     letterSpacing: -1,
     color: colors.ink,
   },
   /** Smaller titles in a header next to a back button. */
   headerTitle: { fontFamily: fonts.semibold, fontSize: 22, letterSpacing: -0.5, color: colors.ink },
   body: { fontFamily: fonts.regular, fontSize: 16, lineHeight: 22, color: colors.muted },
-  /** Row names, chip labels, button labels. */
-  strong: { fontFamily: fonts.semibold, fontSize: 16, color: colors.ink },
-  /** Small monospace labels: "1 of 2", "Set 1", dates, the % column. */
-  label: { fontFamily: fonts.mono, fontSize: 12, color: colors.muted },
+  /** Small sentences: the welcome footnote, the log summary (iOS Footnote 13/18). */
+  footnote: { fontFamily: fonts.regular, fontSize: 13, lineHeight: 18, color: colors.muted },
+  /** Row names, chip labels, button labels (iOS Headline: 17). */
+  strong: { fontFamily: fonts.semibold, fontSize: 17, color: colors.ink },
+  /**
+   * Small monospace labels: "1 of 2", "Set 1", dates, the % column. 13, not 12: mono
+   * reads smaller than its size, and 12 sits at the floor. Never for sentences.
+   */
+  label: { fontFamily: fonts.mono, fontSize: 13, color: colors.muted },
   /** Big numbers: the 1RM on the lift detail. */
   bigNumber: { fontFamily: fonts.semibold, fontSize: 44, letterSpacing: -1.5, color: colors.ink },
   /** The unit after a big number, in ink so "155 kg" reads as one value. */

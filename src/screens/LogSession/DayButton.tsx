@@ -86,7 +86,8 @@ const styles = StyleSheet.create({
     flexDirection: 'row',
     alignItems: 'center',
     gap: 6,
-    height: 40,
+    minHeight: 40,
+    paddingVertical: 6,
     paddingHorizontal: 14,
     borderRadius: 20,
     borderWidth: 1.5,
@@ -94,7 +95,7 @@ const styles = StyleSheet.create({
     backgroundColor: colors.board,
   },
   pressed: { backgroundColor: colors.surface },
-  label: { fontFamily: fonts.semibold, fontSize: 14, color: colors.ink },
+  label: { fontFamily: fonts.semibold, fontSize: 15, color: colors.ink },
   scrim: {
     flex: 1,
     justifyContent: 'flex-end',

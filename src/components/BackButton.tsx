@@ -1,5 +1,6 @@
 import { useNavigation } from '@react-navigation/native';
 import { Pressable, StyleSheet } from 'react-native';
+import { useScaledIconSize } from '@/hooks/useScaledIconSize';
 import { strings } from '@/strings';
 import { colors, layout } from '@/theme';
 import { ChevronLeftIcon } from './icons';
@@ -7,6 +8,7 @@ import { ChevronLeftIcon } from './icons';
 /** The round outlined back button of every pushed screen. */
 export const BackButton = ({ label = strings.common.back }: { label?: string }) => {
   const navigation = useNavigation();
+  const { iconSize } = useScaledIconSize(20);
   return (
     <Pressable
       accessibilityRole="button"
@@ -15,7 +17,7 @@ export const BackButton = ({ label = strings.common.back }: { label?: string }) 
       onPress={() => navigation.goBack()}
       style={({ pressed }) => [styles.button, pressed && styles.pressed]}
     >
-      <ChevronLeftIcon size={20} />
+      <ChevronLeftIcon size={iconSize} />
     </Pressable>
   );
 };

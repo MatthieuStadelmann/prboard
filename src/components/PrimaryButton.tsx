@@ -31,7 +31,9 @@ export const PrimaryButton = ({
 
 const styles = StyleSheet.create({
   button: {
-    height: 56,
+    minHeight: 56,
+    paddingVertical: 12,
+    paddingHorizontal: 20,
     borderRadius: 28,
     backgroundColor: colors.ink,
     alignItems: 'center',
