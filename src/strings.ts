@@ -116,7 +116,13 @@ export const strings = {
   prOffer: {
     firstOneRepMax: {
       eyebrow: 'First 1RM',
-      body: (source: string) => `From this log (${source}). Your % table starts here.`,
+      /** Names the set the 1RM comes from, and what saving it does. */
+      body: {
+        estimated: (set: string) =>
+          `Estimated from ${set}. Save it to see your weights for every %.`,
+        tested: (set: string) =>
+          `Your heaviest single, ${set}. Save it to see your weights for every %.`,
+      },
       cta: 'Save as 1RM',
     },
     newOneRepMax: {
@@ -129,7 +135,6 @@ export const strings = {
       body: 'You lifted your estimated 1RM. Mark it as tested?',
       cta: 'Mark as tested',
     },
-    sources: { tested: 'tested', estimated: 'estimated' },
   },
   setOneRepMax: {
     title: 'Your 1RM',
