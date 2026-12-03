@@ -3,7 +3,8 @@ import { buildPercentTable, resolveBarKg } from './percentTable';
 
 describe('buildPercentTable', () => {
   it.each<[string, number, BarKg | null, number[]]>([
-    ['1RM 25 on the 20 kg bar', 25, 20, [20, 20, 20, 20, 20, 21, 22.5, 23.5]],
+    ['1RM 25 on the 20 kg bar', 25, 20, [20, 20, 20, 20, 20, 20, 22.5, 22.5]],
+    ['1RM 155 on the 20 kg bar', 155, 20, [92.5, 100, 107.5, 115, 125, 132.5, 140, 147.5]],
     ['pull-up 1RM +5', 5, null, [3, 3, 3.5, 3.5, 4, 4, 4.5, 4.5]],
     ['pull-up 1RM +0', 0, null, [0, 0, 0, 0, 0, 0, 0, 0]],
   ])('rows 60 → 95 %%, %s', (_, oneRepMax, bar, expected) => {
@@ -12,21 +13,31 @@ describe('buildPercentTable', () => {
 
   it('1RM 140 on the 20 kg bar, rows with plates', () => {
     expect(buildPercentTable(140, 20)).toEqual([
-      { percent: 60, kg: 84, platesPerSide: [20, 10, 1, 1] }, // tie with 15 + 15 + 1 + 1
-      { percent: 65, kg: 91, platesPerSide: [20, 15, 0.5] },
-      { percent: 70, kg: 98, platesPerSide: [20, 15, 2.5, 1, 0.5] },
+      { percent: 60, kg: 85, platesPerSide: [20, 10, 2.5] }, // tie with 15 + 15 + 2.5
+      { percent: 65, kg: 90, platesPerSide: [20, 15] },
+      { percent: 70, kg: 97.5, platesPerSide: [20, 15, 2.5, 1.25] },
       { percent: 75, kg: 105, platesPerSide: [20, 20, 2.5] },
-      { percent: 80, kg: 112, platesPerSide: [20, 20, 5, 1] },
-      { percent: 85, kg: 119, platesPerSide: [20, 20, 5, 2.5, 1, 1] }, // tie with 20 + 15 + 10 + …
-      { percent: 90, kg: 126, platesPerSide: [20, 20, 10, 2.5, 0.5] }, // tie with 20 + 15 + 15 + …
-      { percent: 95, kg: 133, platesPerSide: [20, 20, 15, 1, 0.5] },
+      { percent: 80, kg: 112.5, platesPerSide: [20, 20, 5, 1.25] },
+      { percent: 85, kg: 120, platesPerSide: [20, 20, 10] }, // tie with 20 + 15 + 15
+      { percent: 90, kg: 125, platesPerSide: [20, 20, 10, 2.5] }, // tie with 20 + 15 + 15 + 2.5
+      { percent: 95, kg: 132.5, platesPerSide: [20, 20, 15, 1.25] },
     ]);
   });
 
   it('1RM 25 on the 20 kg bar: empty bars, then plates on the 95 % row', () => {
     const rows = buildPercentTable(25, 20);
     expect(rows[0]).toEqual({ percent: 60, kg: 20, platesPerSide: [] });
-    expect(rows[7]).toEqual({ percent: 95, kg: 23.5, platesPerSide: [1.25, 0.5] });
+    expect(rows[7]).toEqual({ percent: 95, kg: 22.5, platesPerSide: [1.25] });
+  });
+
+  it('never suggests the 1 or the 0.5, nor more than two change plates per side', () => {
+    for (let oneRepMaxKg = 20; oneRepMaxKg <= 400; oneRepMaxKg += 0.5) {
+      for (const { platesPerSide } of buildPercentTable(oneRepMaxKg, 20)) {
+        const changePlates = (platesPerSide ?? []).filter((plate) => plate < 5);
+        expect(changePlates.length).toBeLessThanOrEqual(2);
+        expect(changePlates.every((plate) => plate === 2.5 || plate === 1.25)).toBe(true);
+      }
+    }
   });
 
   it('pull-ups have no plates per side', () => {
