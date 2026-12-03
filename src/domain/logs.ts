@@ -15,6 +15,12 @@ export type Log = {
   /** '' when there is none. */
   note: string;
   sets: LoggedSet[];
+  /**
+   * The % picked in the scheme: the plan, kept as picked even when sets are changed by
+   * hand. `null` when the sets weren't filled from a % (no 1RM), or the log was saved
+   * before the % was stored.
+   */
+  percent: number | null;
 };
 
 /**

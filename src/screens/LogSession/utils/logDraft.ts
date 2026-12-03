@@ -5,9 +5,10 @@ import type { Log, LoggedSet } from '@/domain/logs';
 import { lightestLoadKg, type BarKg } from '@/domain/plates';
 
 /**
- * Log session before it's saved. The scheme ("sets × reps @ %") only pre-fills
- * `sets`; it isn't stored. `fillKg` is the weight the scheme puts on every set: from
- * the % when the lift has a 1RM, typed by hand when it doesn't.
+ * Log session before it's saved. The scheme ("sets × reps @ %") pre-fills `sets`;
+ * of the scheme only the % is stored (`pickPercentToSave`). `fillKg` is the weight the
+ * scheme puts on every set: from the % when the lift has a 1RM, typed by hand when it
+ * doesn't.
  */
 export type LogDraft = Pick<Log, 'date' | 'note' | 'sets'> & {
   reps: number;
@@ -60,15 +61,17 @@ export const createLogDraft = ({
 };
 
 /**
- * A saved log, opened to edit. The % isn't stored, so it's worked back from the first
- * set (113.5 of 140 → 81 %), within the stepper's range.
+ * A saved log, opened to edit, with the % it was saved with. A log saved before the %
+ * was stored has none: it's worked back from the first set and today's 1RM (113.5 of
+ * 140 → 81 %), within the stepper's range.
  */
 export const draftFromLog = (log: Log, percentBase: PercentBase): LogDraft => {
   const [first] = log.sets;
   const percent =
-    percentBase && percentBase.oneRepMaxKg > 0
+    log.percent ??
+    (percentBase && percentBase.oneRepMaxKg > 0
       ? clamp(Math.round((first.weightKg * 100) / percentBase.oneRepMaxKg), SCHEME_LIMITS.percent)
-      : DEFAULT_SCHEME.percent;
+      : DEFAULT_SCHEME.percent);
   return {
     date: log.date,
     note: log.note,
@@ -124,10 +127,23 @@ export const changeSet = (draft: LogDraft, index: number, set: LoggedSet): LogDr
   sets: draft.sets.map((current, i) => (i === index ? set : current)),
 });
 
+/**
+ * The % a log is saved with: the stepper's when the sets came from it. With no 1RM
+ * there is no stepper: a new log saves none, an edited one keeps what it had.
+ *
+ * @param savedPercent - The edited log's saved %; `null` for a new log.
+ */
+export const pickPercentToSave = (
+  draft: LogDraft,
+  percentBase: PercentBase,
+  savedPercent: number | null,
+): number | null => (percentBase ? draft.percent : savedPercent);
+
 /** Whether leaving should ask "Discard this log?". */
 export const hasChanged = (before: LogDraft, after: LogDraft): boolean =>
   before.date !== after.date ||
   before.note !== after.note ||
+  before.percent !== after.percent ||
   before.sets.length !== after.sets.length ||
   before.sets.some(
     (set, i) => set.weightKg !== after.sets[i].weightKg || set.reps !== after.sets[i].reps,

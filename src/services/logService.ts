@@ -112,7 +112,7 @@ export const saveNewLog = async (db: Database, input: Omit<Log, 'id'>): Promise<
 /**
  * Saves an edited log. When the **sets** change, the 1RM the log set is removed and
  * PR detection runs again (145 → 142 offers 142; → 138 brings back 140). When only the
- * note or date change, the 1RM stays (its date follows the log) and there is no sheet:
+ * note, date or % change, the 1RM stays (its date follows the log) and there is no sheet:
  * fixing a typo never loses a PR.
  *
  * @throws If `sets` is empty, or the log doesn't exist.
@@ -120,7 +120,7 @@ export const saveNewLog = async (db: Database, input: Omit<Log, 'id'>): Promise<
 export const saveEditedLog = async (
   db: Database,
   logId: string,
-  changes: Pick<Log, 'date' | 'note' | 'sets'>,
+  changes: Pick<Log, 'date' | 'note' | 'sets' | 'percent'>,
 ): Promise<SavedLog> => {
   assertHasSets(changes.sets);
   const before = await getLog(db, logId);

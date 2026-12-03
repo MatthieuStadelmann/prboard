@@ -137,7 +137,9 @@ describe('listLiftOverviews', () => {
 
   it('the most recently logged first; a deleted log no longer counts', async () => {
     const log = (key: string, date: string) =>
-      liftId(key).then((id) => saveNewLog(db, { liftId: id, date, note: '', sets: sets([60, 5]) }));
+      liftId(key).then((id) =>
+        saveNewLog(db, { liftId: id, date, note: '', sets: sets([60, 5]), percent: null }),
+      );
     await log('backSquat', '2026-11-23');
     await log('benchPress', '2026-11-26');
     const pullUps = await log('strictPullUp', '2026-11-29');

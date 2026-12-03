@@ -5,12 +5,13 @@ import type { Database } from './database';
 /** A log row without its sets, which live in the sets table. */
 export type LogDetails = Omit<Log, 'sets'>;
 
-const SELECT_LOGS = 'SELECT id, liftId, date, note FROM logs';
+const SELECT_LOGS = 'SELECT id, liftId, date, note, percent FROM logs';
 
 export const insertLog = async (db: Database, log: LogDetails, now: string): Promise<void> => {
   await db.runAsync(
-    'INSERT INTO logs (id, liftId, date, note, createdAt, updatedAt) VALUES (?, ?, ?, ?, ?, ?)',
-    [log.id, log.liftId, log.date, log.note, now, now],
+    `INSERT INTO logs (id, liftId, date, note, percent, createdAt, updatedAt)
+     VALUES (?, ?, ?, ?, ?, ?, ?)`,
+    [log.id, log.liftId, log.date, log.note, log.percent, now, now],
   );
 };
 
@@ -34,12 +35,13 @@ export const listRecentLogDetails = (
 export const updateLogDetails = async (
   db: Database,
   logId: string,
-  details: Pick<Log, 'date' | 'note'>,
+  details: Pick<Log, 'date' | 'note' | 'percent'>,
   now: string,
 ): Promise<void> => {
-  await db.runAsync('UPDATE logs SET date = ?, note = ?, updatedAt = ? WHERE id = ?', [
+  await db.runAsync('UPDATE logs SET date = ?, note = ?, percent = ?, updatedAt = ? WHERE id = ?', [
     details.date,
     details.note,
+    details.percent,
     now,
     logId,
   ]);

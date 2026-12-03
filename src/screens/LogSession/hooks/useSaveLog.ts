@@ -3,7 +3,7 @@ import { useState } from 'react';
 import type { Equipment } from '@/domain/lifts';
 import { useDatabase } from '@/db/useDatabase';
 import { saveEditedLog, saveNewLog } from '@/services/logService';
-import type { LogDraft } from '../utils/logDraft';
+import type { Log } from '@/domain/logs';
 import { showWriteFailure } from '@/utils/showWriteFailure';
 
 /**
@@ -26,12 +26,17 @@ export const useSaveLog = ({
   const navigation = useNavigation();
   const [isSaving, setIsSaving] = useState(false);
 
-  const save = async ({ date, note, sets }: LogDraft) => {
+  const save = async ({
+    date,
+    note,
+    sets,
+    percent,
+  }: Pick<Log, 'date' | 'note' | 'sets' | 'percent'>) => {
     setIsSaving(true);
     try {
       const { log, prOffer, comparedOneRepMaxKg } = logId
-        ? await saveEditedLog(db, logId, { date, note, sets })
-        : await saveNewLog(db, { liftId, date, note, sets });
+        ? await saveEditedLog(db, logId, { date, note, sets, percent })
+        : await saveNewLog(db, { liftId, date, note, sets, percent });
       leave(() => {
         if (!prOffer) return navigation.goBack();
         // The sheet takes Log session's place, so closing it lands on the lift.

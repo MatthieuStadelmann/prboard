@@ -158,7 +158,9 @@ Run every feature through these before calling it specified:
 - Logged after class, from memory: see the product principles in `CLAUDE.md`.
 - **The app stores what was done**: per set, weight and reps, **plus the % you picked** (decided 2026-12-03). The rest of the plan (% ranges, RPE targets, the 12-week cycle) lives on the box's website; the app uses it only to pre-fill weights, then forgets it.
 - **The saved % is the plan, the sets are what you did.** Changing a set never changes it, even when every set is changed by hand (3 × 5 @ 81 % of 140, all sets to 120 → still 81 %). A log with no 1RM (kg box) saves no %. Why: worked back from the first set, the % drifts: 112.5 of 140 reads 80 % though you picked 81 (two % give the same 2.5 kg suggestion), and every reopened log drifts once the 1RM changes.
-  - **Not built yet:** it comes with the move to Drizzle (its first generated migration). Until then, and for logs saved before it, reopening works the % back from the first set and today's 1RM.
+  - Reopening shows the saved %. A log saved before the % was stored has none: reopening works it back from the first set and today's 1RM.
+  - Reopening a log whose lift has no 1RM any more (no stepper): saving keeps the % it had.
+  - Changing only the % is a change: leaving asks "Discard this log?", and saving keeps the log's PR, like a note fix.
 - One scheme in v0: **"Sets × reps @ %"** (pre-fills every set with the computed weight). "Build to heavy" is **not in v0** (later). Design gap: the canvas `MinLogSession` still has the Build to heavy toggle.
 - **One lift per log.** Opened from that lift's detail screen; a class with a main lift and pull-ups is two quick logs.
 - **Naming:** a **log** is one lift on one day with its sets. **Workout** is kept for a whole class (several lifts, the WOD) if that comes later: logs would then get an optional link to it. Screen wording ("Log session", "Last sessions") is decided per screen in `strings.ts`.
@@ -188,6 +190,8 @@ Run every feature through these before calling it specified:
 | 140         | % changed 82 → 83        | 20   | 115, 115, 115 (116.2: same bar)                              |
 | 140         | set 1 changed to 114     | 20   | 114, 112.5, 112.5 (a logged weight keeps its 0.5 kg step)    |
 | 139         | 1 × 1 @ 100 %            | 20   | 139 (140 would beat the 1RM, section 1)                      |
+| 140         | 3 × 5 @ 81 %, reopened   | 20   | shows 81 % (worked back from 112.5 it would read 80)         |
+| 145 (PR)    | the 81 % log, reopened   | 20   | still 81 %, sets unchanged                                   |
 | +20 pull-up | 2 × 3 @ 80 %             | none | +16.25, +16.25 (not built yet: +16, +16)                     |
 | none        | kg box typed 140         | 20   | 140, 140, 140                                                |
 | none        | kg box 100 focused, left | 20   | unchanged (hand edits kept)                                  |
