@@ -6,22 +6,22 @@ name: Log session
 - tapOn: { id: lift-row-backSquat }
 - tapOn: { id: log-session }
 
-# 3 × 5 @ 81 % of 140 → 113.5 on every set; the % moves in 1 % steps.
+# 3 × 5 @ 81 % of 140 → 112.5 on every set; the % moves in 1 % steps.
 - assertVisible: 'Today'
 - repeat:
     times: 6
     commands:
       - tapOn: { id: scheme-percent-increase }
 - assertVisible: { id: scheme-percent-value, text: '81' }
-- assertVisible: { id: set-0-weight-value, text: '113.5' }
-- assertVisible: { id: set-2-weight-value, text: '113.5' }
+- assertVisible: { id: set-0-weight-value, text: '112.5' }
+- assertVisible: { id: set-2-weight-value, text: '112.5' }
 
 # Changing one set changes only that set.
 - tapOn: { id: set-0-weight-increase }
 - tapOn: { id: set-0-weight-increase }
 - tapOn: { id: set-0-weight-increase }
-- assertVisible: { id: set-0-weight-value, text: '115' }
-- assertVisible: { id: set-1-weight-value, text: '113.5' }
+- assertVisible: { id: set-0-weight-value, text: '114' }
+- assertVisible: { id: set-1-weight-value, text: '112.5' }
 # A new % refills every set, even ones changed by hand; reps stay.
 - tapOn: { id: set-2-reps-increase }
 - tapOn: { id: scheme-percent-increase }

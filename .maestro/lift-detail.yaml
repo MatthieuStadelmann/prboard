@@ -8,13 +8,13 @@ name: Lift detail
 # % table of the current 1RM, 60 to 95 %, with plates per side.
 - assertVisible: { id: one-rep-max-kg, text: '140' }
 - assertVisible: { id: one-rep-max-source, text: 'Tested .*' }
-- assertVisible: { id: percent-row-60-kg, text: '84' }
-- assertVisible: { id: percent-row-95-kg, text: '133' }
+- assertVisible: { id: percent-row-60-kg, text: '85' }
+- assertVisible: { id: percent-row-95-kg, text: '132.5' }
 - assertVisible: 'No sessions yet'
 
 # Bar toggle, remembered per lift.
 - tapOn: { id: bar-15 }
-- assertVisible: { id: percent-row-60-kg, text: '84' }
+- assertVisible: { id: percent-row-60-kg, text: '85' }
 - tapOn: { id: back }
 - tapOn: { id: lift-row-backSquat }
 - assertVisible: { id: bar-15, selected: true }

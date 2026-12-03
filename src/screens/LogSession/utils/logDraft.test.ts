@@ -47,8 +47,13 @@ describe('createLogDraft', () => {
 
 describe('changePercent', () => {
   // Requirements section 4, pre-fill cases.
-  it('fills every set: 3 × 5 @ 81 % of 140 → 113.5', () => {
-    expect(weights(changePercent(newSquatLog(), 81, squat))).toEqual([113.5, 113.5, 113.5]);
+  it('fills every set: 3 × 5 @ 81 % of 140 → 112.5', () => {
+    expect(weights(changePercent(newSquatLog(), 81, squat))).toEqual([112.5, 112.5, 112.5]);
+  });
+
+  it('gives the same bar for 82 % and 83 % of 140', () => {
+    expect(weights(changePercent(newSquatLog(), 82, squat))).toEqual([115, 115, 115]);
+    expect(weights(changePercent(newSquatLog(), 83, squat))).toEqual([115, 115, 115]);
   });
 
   it('refills sets changed by hand, and keeps the reps', () => {
@@ -76,12 +81,12 @@ describe('changePercent', () => {
 });
 
 describe('changeSet', () => {
-  it('changes only that set: set 1 to 115 leaves the others at 113.5', () => {
+  it('changes only that set: set 1 to 114 leaves the others at 112.5', () => {
     const draft = changeSet(changePercent(newSquatLog(), 81, squat), 0, {
-      weightKg: 115,
+      weightKg: 114,
       reps: 5,
     });
-    expect(weights(draft)).toEqual([115, 113.5, 113.5]);
+    expect(weights(draft)).toEqual([114, 112.5, 112.5]);
   });
 });
 

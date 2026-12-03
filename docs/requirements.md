@@ -28,16 +28,21 @@ Run every feature through these before calling it specified:
 - Heaviest load: **400 kg** total. Weight steppers stop there.
 - Plates: 20, 15, 10, 5, 2.5, 1.25, 1, 0.5 kg, treated as unlimited. **No 25s** for now: the box has them but few people use them (too heavy to handle), so the app never suggests them.
 - Collars weigh nothing: the box uses light clips, so the breakdown ignores them.
-- The % table rounds to the **nearest 0.5 kg**. An exact half-step goes **down** (`113.25` → `113`, `113.75` → `113.5`): never heavier than the plan when it's a coin toss. Most calculators send halves up; this is a deliberate choice.
-- Float noise must not change the result: `75 × 81 %` is exactly `60.75` but computes as `60.75000000000001`; it still goes down to `60.5`.
-- If rounding lands on a weight that can't be loaded (bar + 0.5 or bar + 1.5), go **down** to the next loadable one: 1RM 27 × 80 % = 21.6 → `21.5` → `21`.
+- **The app rounds what it suggests, never what you did** (decided 2026-12-03). A **suggested** weight is one computed from a %: the % table rows and the Log session pre-fill. Everything you type or log (1RMs, set weights) keeps the fine step above, and PRs, Last sessions and the chart use it as logged.
+- **A suggestion never asks for a plate smaller than a 1.25.** On the bar that is the **nearest 2.5 kg** (a 1.25 each side); on the belt (pull-ups) the **nearest 1.25 kg** (one plate). So the % table never shows the 1 or the 0.5, and never more than two change plates per side (2.5 and 1.25). Why: 0.5 kg was false precision on a 1RM that moves 2 % from day to day, and it cost up to four change plates per side (100.5 → `20 · 15 · 2.5 · 1.25 · 1 · 0.5`). Every app we could check rounds to 2.5 kg or coarser.
+- An exact midpoint goes **down** (`116.25` → `115`, on the 0.5 kg step `113.25` → `113`): never heavier than the plan when it's a coin toss. Most calculators send halves up; this is a deliberate choice.
+- Float noise must not change the result: a load that is exactly on a midpoint but computes as `…000000001` still goes down.
+- **A suggestion is never heavier than the 1RM** (decided 2026-12-03). If rounding lands above it, the suggestion is the 1RM itself: 139 @ 100 % → `139`, not `140` (saved untouched, `140` would be a PR nobody lifted). If that 1RM can't be loaded (bar + 0.5, bar + 1.5), 0.5 below it. The bar still wins when the 1RM is below it (user chose 20, 1RM 18 → bar 20). Suggestions only go up to 100 %.
+- A suggested barbell load is a multiple of 2.5 or the 1RM, so it can always be loaded: the two exceptions next to the bar only concern typed weights.
 - **Round first, then plates.** The caller (the % table) rounds the load and raises it to the bar; the plate breakdown only accepts a clean load (a loadable 0.5 kg step, ≥ bar) and fails loudly on anything else, because that's a bug in our code.
 - A load below the bar shows the bar and "Empty bar" (from the Lift detail design).
 - Breakdown is per side, using the **fewest plates**. "Biggest plate first" is not enough: for 1.5 per side it takes 1.25 and gets stuck on 0.25; the answer is 1 + 0.5.
 - Ties (same number of plates): the **heaviest plates win**, compared from the top. 30 per side is 20 + 10, not 15 + 15; 45 per side is 20 + 20 + 5, not 20 + 15 + 10.
 - Only the % table shows plates. Logged weights (`112.5 × 3`) never get a breakdown, for now.
-- **Strict pull-ups are in v0.** Their weight is **only what's added on the belt** (that's how the box counts it); the app never needs bodyweight. `0` kg = bodyweight only (e.g. the AMRAP set). No bar, so no bar toggle and no per-side breakdown. Its % table rounds to 0.5 kg like the bar (81 % of +20 = +16.2 → `+16`), and a row that rounds to `0` reads **"Bodyweight"**.
-- Design gap: the canvas's `MinLiftDetail` still rounds to 2.5 kg and uses 25s. Update it to these rules.
+- **Strict pull-ups are in v0.** Their weight is **only what's added on the belt** (that's how the box counts it); the app never needs bodyweight. `0` kg = bodyweight only (e.g. the AMRAP set). No bar, so no bar toggle and no per-side breakdown. Its % table rounds to 1.25 kg (81 % of +20 = +16.2 → `+16.25`), and a row that rounds to `0` reads **"Bodyweight"**.
+- **Pull-up weights move in quarter kilos** (decided 2026-12-03): people hang a single 1.25 on the belt, so `+1.25`, `+3.75`, `+16.25` can be typed, stepped to and logged. `+0.25` and `+0.75` can't (no plate makes them). Barbell lifts stay on 0.5 kg: the bar doubles every plate. The rule follows the equipment, not the lift: a later belt lift (dips) gets the same.
+- **Not built yet:** the two pull-up rules above (1.25 kg suggestions, quarter-kilo weights) ship together, after the barbell change. Until then pull-ups keep the 0.5 kg step everywhere.
+- Design gap: the canvas's `MinLiftDetail` uses 25s. Update it to these rules.
 
 **Cases**
 
@@ -49,16 +54,26 @@ Run every feature through these before calling it specified:
 | round `113.8`            | `114`                                                  |
 | round `113.25`           | `113` (half-step goes down)                            |
 | round `113.75`           | `113.5` (half-step goes down)                          |
-| 75 × 81 %                | `60.5` (float gives `60.75000000000001`)               |
 | round `100 * 0.65`       | `65` (float noise ignored)                             |
-| 27 × 80 %, bar 20        | `21` (`21.5` can't be loaded, go down)                 |
-| pull-up 81 % of +20      | `+16`                                                  |
+| 139 × 100 %, bar 20      | `139` (140 would beat the 1RM)                         |
+| 116.5 × 100 %, bar 20    | `116.5` (117.5 would beat the 1RM)                     |
+| 21.5 × 100 %, bar 20     | `21` (21.5 can't be loaded)                            |
+| 140 × 81 %, bar 20       | `112.5` (113.4, nearest 2.5)                           |
+| 140 × 82 %, bar 20       | `115` (114.8)                                          |
+| 155 × 75 %, bar 20       | `115` (116.25 is a midpoint: down)                     |
+| 155 × 65 %, bar 20       | `100` (100.75), per side `[20, 20]`                    |
+| 27 × 80 %, bar 20        | `22.5` (21.6)                                          |
+| 25 × 60 %, bar 20        | `20` (15, raised to the bar)                           |
+| pull-up 81 % of +20      | `+16.25` (16.2; not built yet: `+16`)                  |
+| pull-up 95 % of +20      | `+18.75` (not built yet: `+19`)                        |
 | pull-up 1RM +0, any %    | "Bodyweight" (rounds to 0)                             |
 | never toggled, 1RM 18    | bar 15                                                 |
 | never toggled, 1RM 20    | bar 20                                                 |
 | user chose 20, 1RM 18    | bar 20 (choice wins)                                   |
 | user chose 15, 1RM 140   | bar 15 (choice wins)                                   |
-| pull-up 60 % of +0.5     | `+0.5` (0.3 rounds up)                                 |
+| pull-up 60 % of +0.5     | "Bodyweight" (0.3 → 0; not built yet: `+0.5`)          |
+| pull-up typed 1.25       | `+1.25` (one plate on the belt; not built yet: `+1`)   |
+| pull-up typed 0.75       | not kept: no plate makes it (not built yet: `+0.5`)    |
 | plates for 20, bar 20    | per side `[]` (empty bar)                              |
 | plates for 21, bar 20    | per side `[0.5]`                                       |
 | plates for 22.5, bar 20  | per side `[1.25]`                                      |
@@ -77,6 +92,11 @@ Run every feature through these before calling it specified:
 | plates for 20.5, bar 20  | error: can't be loaded                                 |
 | plates for 113.4, bar 20 | error: not a 0.5 kg step (round first)                 |
 | plates for 15, bar 20    | error: below the bar                                   |
+
+**Open questions** (pull-ups in quarter kilos, before building it)
+
+- **L1 · The pull-up set stepper.** It moves in 0.5 today. In quarters, +15 → +16.25 is five taps; in 1.25 steps it can't reach +16 (a kettlebell).
+- **L2 · The pull-up estimate.** Epley rounds down to 0.5 kg (section 2). Keep that for pull-ups, or round down to 0.25?
 
 ## 2. 1RM (`src/domain/oneRepMax.ts`)
 
@@ -123,19 +143,22 @@ Run every feature through these before calling it specified:
 
 **Cases**
 
-| Input                    | Expected rows 60 → 95 %                              |
-| ------------------------ | ---------------------------------------------------- |
-| 1RM 25, bar 20           | 20, 20, 20, 20, 20 (all "Empty bar"), 21, 22.5, 23.5 |
-| 1RM 25, bar 20, 95 % row | 23.5, per side `[1.25, 0.5]`                         |
-| pull-up 1RM +5           | +3, +3, +3.5, +3.5, +4, +4, +4.5, +4.5               |
-| pull-up 1RM +0           | "Bodyweight" on every row                            |
+| Input                    | Expected rows 60 → 95 %                                                                |
+| ------------------------ | -------------------------------------------------------------------------------------- |
+| 1RM 25, bar 20           | 20 six times (all "Empty bar"), 22.5, 22.5                                             |
+| 1RM 25, bar 20, 95 % row | 22.5, per side `[1.25]` (23.75 is a midpoint: down)                                    |
+| 1RM 155, bar 20          | 92.5, 100, 107.5, 115, 125, 132.5, 140, 147.5                                          |
+| pull-up 1RM +5           | +2.5, +3.75 five times, +5, +5 (not built yet: +3, +3, +3.5, +3.5, +4, +4, +4.5, +4.5) |
+| pull-up 1RM +0           | "Bodyweight" on every row                                                              |
 
 ## 4. Log session
 
 **Decided**
 
 - Logged after class, from memory: see the product principles in `CLAUDE.md`.
-- **The app stores only what was done**: per set, weight and reps. The plan (%, % ranges, RPE targets, the 12-week cycle) lives on the box's website; the app uses it only to pre-fill weights, then forgets it.
+- **The app stores what was done**: per set, weight and reps, **plus the % you picked** (decided 2026-12-03). The rest of the plan (% ranges, RPE targets, the 12-week cycle) lives on the box's website; the app uses it only to pre-fill weights, then forgets it.
+- **The saved % is the plan, the sets are what you did.** Changing a set never changes it, even when every set is changed by hand (3 × 5 @ 81 % of 140, all sets to 120 → still 81 %). A log with no 1RM (kg box) saves no %. Why: worked back from the first set, the % drifts: 112.5 of 140 reads 80 % though you picked 81 (two % give the same 2.5 kg suggestion), and every reopened log drifts once the 1RM changes.
+  - **Not built yet:** it comes with the move to Drizzle (its first generated migration). Until then, and for logs saved before it, reopening works the % back from the first set and today's 1RM.
 - One scheme in v0: **"Sets × reps @ %"** (pre-fills every set with the computed weight). "Build to heavy" is **not in v0** (later). Design gap: the canvas `MinLogSession` still has the Build to heavy toggle.
 - **One lift per log.** Opened from that lift's detail screen; a class with a main lift and pull-ups is two quick logs.
 - **Naming:** a **log** is one lift on one day with its sets. **Workout** is kept for a whole class (several lifts, the WOD) if that comes later: logs would then get an optional link to it. Screen wording ("Log session", "Last sessions") is decided per screen in `strings.ts`.
@@ -149,10 +172,10 @@ Run every feature through these before calling it specified:
 - Two logs of the same lift on the same day are **allowed**, no warning.
 - A saved log can be **edited and deleted** (that's how a duplicate or a typo gets fixed). Editing or deleting a log that set a PR: see **P5**.
 - Leaving with unsaved changes (back gesture, back button) **asks first**: "Discard this log?" Discard / Keep editing. No question if nothing was changed. No drafts in v0: if the app is killed, the unsaved log is lost.
-- The **% stepper moves in 1 % steps** (the design's 5 % steps can't reach 81). A board range ("81–83 %") is not entered: the user picks one number. **RPE alone** (no %) pre-fills nothing: the user sets the weight by hand. Design gap: the canvas stepper uses 5 % steps.
+- The **% stepper moves in 1 % steps** (the design's 5 % steps can't reach 81). Two neighbouring % can give the same weight (140 @ 82 % and 83 % are both 115): the pre-fill is a suggestion on the 2.5 kg step (section 1), and those really are the same bar. A board range ("81–83 %") is not entered: the user picks one number. **RPE alone** (no %) pre-fills nothing: the user sets the weight by hand. Design gap: the canvas stepper uses 5 % steps.
 - **No AMRAP marker** on a set: an AMRAP is stored as weight × reps like any other set (113.5 × 9). Only singles can be a PR (**P1**), so the marker would change nothing.
 - **No felt RPE** per set in v0: "felt like a 9" goes in the note. Canvas option B (`MinLogSessionRpeFelt`) is parked for later.
-- **Every set is filled with the same weight.** Changing the **%** refills every set's weight, including ones edited by hand; reps stay as they are. Changing **one set** changes only that set (113.5 → 115 on set 1 leaves sets 2 and 3 at 113.5). Pull-ups "weighted, then AMRAP bodyweight": set the %, then put the last set to +0.
+- **Every set is filled with the same weight.** Changing the **%** refills every set's weight, including ones edited by hand; reps stay as they are. Changing **one set** changes only that set (112.5 → 114 on set 1 leaves sets 2 and 3 at 112.5). Pull-ups "weighted, then AMRAP bodyweight": set the %, then put the last set to +0.
 - Real board (week 10 of 12, CYML: choose your main lift):
   `Set 1: 5 reps (RPE 8, 81–83 % of 1RM) · Set 2: 5 reps · Set 3: AMRAP`. Targets mix RPE and a % range; the last set is often AMRAP.
 
@@ -160,13 +183,19 @@ Run every feature through these before calling it specified:
 
 | 1RM         | Scheme                   | Bar  | Sets filled with                                             |
 | ----------- | ------------------------ | ---- | ------------------------------------------------------------ |
-| 140         | 3 × 5 @ 81 %             | 20   | 113.5, 113.5, 113.5                                          |
+| 140         | 3 × 5 @ 81 %             | 20   | 112.5, 112.5, 112.5 (113.4)                                  |
 | 140         | % changed 81 → 82        | 20   | 115, 115, 115 (114.8)                                        |
-| 140         | set 1 changed to 115     | 20   | 115, 113.5, 113.5                                            |
-| +20 pull-up | 2 × 3 @ 80 %             | none | +16, +16                                                     |
+| 140         | % changed 82 → 83        | 20   | 115, 115, 115 (116.2: same bar)                              |
+| 140         | set 1 changed to 114     | 20   | 114, 112.5, 112.5 (a logged weight keeps its 0.5 kg step)    |
+| 139         | 1 × 1 @ 100 %            | 20   | 139 (140 would beat the 1RM, section 1)                      |
+| +20 pull-up | 2 × 3 @ 80 %             | none | +16.25, +16.25 (not built yet: +16, +16)                     |
 | none        | kg box typed 140         | 20   | 140, 140, 140                                                |
 | none        | kg box 100 focused, left | 20   | unchanged (hand edits kept)                                  |
 | none        | kg box typed 500, Save   | 20   | "Max 400 kg", not saved; box back to 50 (applied on the way) |
+
+**Open questions**
+
+- **S1 · A reopened log's % stepper.** It refills every set from **today's** 1RM: log 3 × 5 @ 81 % of 140 (112.5), PR to 145, reopen, tap the % → every set becomes 117.5, a lift that never happened. Proposed: show the scheme as text on a reopened log ("3 × 5 @ 81 %") and fix sets one by one. Or refill from that day's 1RM, looked up in the `oneRepMaxes` history by the log's date (no new column).
 
 ## 5. PR detection
 

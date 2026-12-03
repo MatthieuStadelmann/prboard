@@ -41,7 +41,7 @@ export const resolveBarKg = (oneRepMaxKg: number, chosenBarKg: BarKg | null): Ba
  * @returns 8 rows, 60 % to 95 %.
  * @throws If `oneRepMaxKg` is outside 0 to `MAX_LOAD_KG` (see `calculatePercentLoad`).
  * @example
- * buildPercentTable(25, 20)[7] // { percent: 95, kg: 23.5, platesPerSide: [1.25, 0.5] }
+ * buildPercentTable(25, 20)[7] // { percent: 95, kg: 22.5, platesPerSide: [1.25] }
  */
 export const buildPercentTable = (oneRepMaxKg: number, barKg: BarKg | null): PercentTableRow[] =>
   PERCENT_TABLE_PERCENTS.map((percent) => {

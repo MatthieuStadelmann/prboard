@@ -1,6 +1,6 @@
 // Rules: docs/requirements.md, section 2 ("Typing a weight").
 import type { Equipment } from './lifts';
-import { roundLoad } from './loads';
+import { roundToHalfKilo } from './loads';
 import { LIGHTEST_BAR_KG, MAX_LOAD_KG } from './plates';
 
 /** What a weight typed on the number pad turns into when the field is left. */
@@ -27,7 +27,7 @@ export const readTypedWeight = (text: string, equipment: Equipment): TypedWeight
   const typed = Number(trimmed);
   if (!Number.isFinite(typed) || typed < 0) return { kind: 'notANumber' };
 
-  const kg = roundLoad(typed);
+  const kg = roundToHalfKilo(typed);
   if (kg > MAX_LOAD_KG) return { kind: 'aboveMax' };
   if (equipment === 'barbell' && kg < LIGHTEST_BAR_KG) return { kind: 'belowLightestBar' };
   return { kind: 'weight', kg };
