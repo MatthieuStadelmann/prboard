@@ -30,15 +30,56 @@ const logPr145 = () =>
     liftId: backSquatId,
     date: '2026-11-29',
     note: 'felt heavy, belt',
+    percent: null,
     sets: sets([145, 1]),
   });
 
 describe('saveNewLog', () => {
+  it('keeps the % picked, as picked: 81, not the 80 the sets would read back as', async () => {
+    const { log } = await saveNewLog(db, {
+      liftId: backSquatId,
+      date: '2026-11-20',
+      note: '',
+      percent: 81,
+      sets: sets([112.5, 5], [112.5, 5], [120, 5]),
+    });
+
+    expect((await getLog(db, log.id))?.percent).toBe(81);
+  });
+
+  it('a log saved before the % was stored reads back with none', async () => {
+    const { log } = await saveNewLog(db, {
+      liftId: backSquatId,
+      date: '2026-11-20',
+      note: '',
+      percent: 81,
+      sets: sets([112.5, 5]),
+    });
+    await db.runAsync('UPDATE logs SET percent = NULL WHERE id = ?', [log.id]);
+
+    expect((await getLog(db, log.id))?.percent).toBeNull();
+  });
+
+  it('refuses a % outside 1 to 100 (a bug in our code)', async () => {
+    const save = (percent: number) =>
+      saveNewLog(db, {
+        liftId: backSquatId,
+        date: '2026-11-20',
+        note: '',
+        percent,
+        sets: sets([100, 5]),
+      });
+
+    await expect(save(101)).rejects.toThrow(/CHECK constraint/);
+    await expect(save(0)).rejects.toThrow(/CHECK constraint/);
+  });
+
   it('saves the sets in order and offers a heavier single, without changing the 1RM yet', async () => {
     const { log, prOffer } = await saveNewLog(db, {
       liftId: backSquatId,
       date: '2026-11-29',
       note: '',
+      percent: null,
       sets: sets([113.5, 5], [145, 1], [113.5, 9]),
     });
 
@@ -52,6 +93,7 @@ describe('saveNewLog', () => {
       liftId: pullUpId,
       date: '2026-11-29',
       note: '',
+      percent: null,
       sets: sets([16, 3], [16, 3], [0, 9]),
     });
     expect(prOffer).toEqual({
@@ -66,6 +108,7 @@ describe('saveNewLog', () => {
       liftId: backSquatId,
       date: '2026-11-15',
       note: '',
+      percent: null,
       sets: sets([143, 1]),
     });
     expect(prOffer).toBeNull();
@@ -73,7 +116,13 @@ describe('saveNewLog', () => {
 
   it('refuses a log with no sets, and saves nothing', async () => {
     await expect(
-      saveNewLog(db, { liftId: backSquatId, date: '2026-11-29', note: '', sets: [] }),
+      saveNewLog(db, {
+        liftId: backSquatId,
+        date: '2026-11-29',
+        note: '',
+        sets: [],
+        percent: null,
+      }),
     ).rejects.toThrow('at least one set');
     expect(await listRecentLogs(db, backSquatId, 3)).toEqual([]);
   });
@@ -96,6 +145,7 @@ describe('acceptPrOffer', () => {
       liftId: backSquatId,
       date: '2026-11-15',
       note: '',
+      percent: null,
       sets: sets([148, 1]),
     });
     expect(await getCurrentOneRepMax(db, backSquatId)).toMatchObject({
@@ -116,6 +166,7 @@ describe('acceptPrOffer', () => {
       liftId: pullUpId,
       date: '2026-11-29',
       note: '',
+      percent: null,
       sets: sets([10, 1]),
     });
     expect(prOffer).toEqual({ kind: 'markTested', kg: 10 });
@@ -157,6 +208,15 @@ describe('saveEditedLog', () => {
     expect((await getLog(db, log.id))?.note).toBe('felt heavy, no belt');
   });
 
+  it('only the % edited: it is saved, the 145 stays and there is no sheet', async () => {
+    const log = await logPr145();
+    const { prOffer } = await saveEditedLog(db, log.id, { ...log, percent: 100 });
+
+    expect(prOffer).toBeNull();
+    expect(await currentKg(db, backSquatId)).toBe(145);
+    expect((await getLog(db, log.id))?.percent).toBe(100);
+  });
+
   it('only the date edited: the 1RM it set moves to the new date', async () => {
     const log = await logPr145();
     await saveEditedLog(db, log.id, { ...log, date: '2026-11-28' });
@@ -172,6 +232,7 @@ describe('saveEditedLog', () => {
       liftId: backSquatId,
       date: '2026-11-20',
       note: '',
+      percent: null,
       sets: sets([138, 1]),
     });
     const { prOffer } = await saveEditedLog(db, log.id, { ...log, sets: sets([142, 1]) });
@@ -193,6 +254,7 @@ describe('deleting a log', () => {
       liftId: backSquatId,
       date: '2026-11-29',
       note: '',
+      percent: null,
       sets: sets([145, 1]),
     });
     expect(await previewLogDeletion(db, log.id)).toEqual({ removedKg: 145, restoredKg: 140 });
@@ -207,6 +269,7 @@ describe('deleting a log', () => {
       liftId: pullUpId,
       date: '2026-11-29',
       note: '',
+      percent: null,
       sets: sets([16, 3]),
     });
     expect(await previewLogDeletion(db, log.id)).toEqual({ removedKg: 17.5, restoredKg: null });
@@ -220,6 +283,7 @@ describe('deleting a log', () => {
       liftId: backSquatId,
       date: '2026-11-26',
       note: '',
+      percent: null,
       sets: sets([112.5, 5]),
     });
     expect(await previewLogDeletion(db, plain.log.id)).toBeNull();
@@ -228,12 +292,14 @@ describe('deleting a log', () => {
       liftId: backSquatId,
       date: '2026-11-29',
       note: '',
+      percent: null,
       sets: sets([145, 1]),
     });
     await saveLogAndAcceptPr(db, {
       liftId: backSquatId,
       date: '2026-12-01',
       note: '',
+      percent: null,
       sets: sets([150, 1]),
     });
     expect(await previewLogDeletion(db, first.id)).toBeNull();
@@ -243,7 +309,7 @@ describe('deleting a log', () => {
 describe('listRecentLogs', () => {
   it('newest date first, same date saved last first, with the heaviest set and the PR badge', async () => {
     const log = (date: string, note: string, ...pairs: [number, number][]) =>
-      saveNewLog(db, { liftId: backSquatId, date, note, sets: sets(...pairs) });
+      saveNewLog(db, { liftId: backSquatId, date, note, sets: sets(...pairs), percent: null });
 
     await log('2026-11-19', 'oldest', [130, 1]);
     await log('2026-11-26', '', [112.5, 5], [112.5, 5]);
@@ -253,6 +319,7 @@ describe('listRecentLogs', () => {
       liftId: backSquatId,
       date: '2026-11-29',
       note: '',
+      percent: null,
       sets: sets([145, 1]),
     });
     await log('2026-11-29', 'saved last', [110, 3], [115, 2], [115, 1]);

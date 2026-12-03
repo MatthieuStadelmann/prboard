@@ -5,7 +5,7 @@ import { resolveBarKg } from '@/domain/percentTable';
 import { formatLoadWithUnit } from '@/format';
 import type { LiftDetails } from '@/services/liftService';
 import { strings } from '@/strings';
-import { createLogDraft, draftFromLog, PercentBase } from '../utils/logDraft';
+import { createLogDraft, draftFromLog, PercentBase, pickPercentToSave } from '../utils/logDraft';
 import { useDeleteLog } from './useDeleteLog';
 import { useDiscardGuard } from './useDiscardGuard';
 import { useFillWeight } from './useFillWeight';
@@ -70,7 +70,9 @@ export const useLogSession = (lift: LiftDetails, log: Log | null) => {
     summary,
     /** Save straight from the kg box's number pad: a refused weight stops it. */
     save: () => {
-      if (fillWeight.settle()) save(draft);
+      if (fillWeight.settle()) {
+        save({ ...draft, percent: pickPercentToSave(draft, percentBase, log?.percent ?? null) });
+      }
     },
     canSave: draft.sets.length > 0 && !isSaving,
     confirmDelete,

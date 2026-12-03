@@ -51,6 +51,8 @@ const MIGRATIONS = [
   );
   CREATE INDEX oneRepMaxesByLift ON oneRepMaxes (liftId, createdAt);
   `,
+  // 2: the % picked in the scheme (requirements section 4). Older logs get NULL.
+  `ALTER TABLE logs ADD COLUMN percent INTEGER CHECK (percent BETWEEN 1 AND 100);`,
 ];
 
 /** The database version the app expects: one per migration. */

@@ -9,6 +9,7 @@ import {
   draftFromLog,
   hasChanged,
   LogDraft,
+  pickPercentToSave,
 } from './logDraft';
 
 const squat = { oneRepMaxKg: 140, barKg: 20 as const };
@@ -129,6 +130,7 @@ describe('draftFromLog', () => {
       { weightKg: 113.5, reps: 5 },
       { weightKg: 113.5, reps: 9 },
     ],
+    percent: null,
   };
 
   it('works the % back from the first set (113.5 of 140 → 81 %)', () => {
@@ -145,6 +147,34 @@ describe('draftFromLog', () => {
   it('falls back to 75 % without a 1RM', () => {
     expect(draftFromLog(log, null).percent).toBe(75);
   });
+
+  it('shows the % it was saved with, not one worked back (112.5 of 140 would read 80)', () => {
+    const savedAt81: Log = { ...log, percent: 81, sets: [{ weightKg: 112.5, reps: 5 }] };
+    expect(draftFromLog(savedAt81, squat).percent).toBe(81);
+  });
+
+  it('keeps the saved % after a PR moved the 1RM (81 % of 140, now 145)', () => {
+    const savedAt81: Log = { ...log, percent: 81, sets: [{ weightKg: 112.5, reps: 5 }] };
+    expect(draftFromLog(savedAt81, { oneRepMaxKg: 145, barKg: 20 }).percent).toBe(81);
+  });
+});
+
+describe('pickPercentToSave', () => {
+  it('saves the stepper % when the sets came from it, even if every set was changed by hand', () => {
+    const at81 = changePercent(newSquatLog(), 81, squat);
+    const allTo120 = [0, 1, 2].reduce(
+      (draft, index) => changeSet(draft, index, { weightKg: 120, reps: 5 }),
+      at81,
+    );
+    expect(weights(allTo120)).toEqual([120, 120, 120]);
+    expect(pickPercentToSave(allTo120, squat, null)).toBe(81);
+  });
+
+  it('no 1RM: a new log saves none, an edited one keeps what it had', () => {
+    const draft = newSquatLog();
+    expect(pickPercentToSave(draft, null, null)).toBeNull();
+    expect(pickPercentToSave(draft, null, 81)).toBe(81);
+  });
 });
 
 describe('hasChanged', () => {
@@ -155,5 +185,12 @@ describe('hasChanged', () => {
     expect(hasChanged(draft, { ...draft, date: '2026-11-30' })).toBe(true);
     expect(hasChanged(draft, changeSet(draft, 0, { weightKg: 105, reps: 4 }))).toBe(true);
     expect(hasChanged(draft, changeSetCount(draft, 2))).toBe(true);
+  });
+
+  it('counts a % change, even one that leaves every weight the same (140: 82 and 83 % are both 115)', () => {
+    const at82 = changePercent(newSquatLog(), 82, squat);
+    const at83 = changePercent(at82, 83, squat);
+    expect(weights(at83)).toEqual(weights(at82));
+    expect(hasChanged(at82, at83)).toBe(true);
   });
 });
