@@ -222,6 +222,7 @@ Run every feature through these before calling it specified:
 - **A backdated log is compared with today's 1RM**, not the one on its date. Current 145 (29 Nov), log dated 15 Nov with 143 × 1 → not a PR. With 148 × 1 → PR: it becomes current, dated 15 Nov. No PRs are slotted into the past.
 - **Declining the offer is not remembered.** The 1RM stays as it was, and any later save with a single above it offers again (including editing that same log).
 - **A lift with no 1RM is the one exception to singles only**: there's nothing to beat, so the first log offers a first 1RM. It offers the **higher** of the heaviest single (tested) and the best Epley estimate (estimated): 90 × 1 and 90 × 5 → 105 estimated. On a tie, tested wins (99 × 1 and 90 × 3 → 99 tested). Sets above 10 reps give no estimate (section 2): a first log of only 100 × 15 offers nothing. Same as onboarding's "estimate from a set".
+- **The first-1RM sheet names the set** and says what saving does (decided 2026-12-03): "Estimated from 90 × 10. Save it to see your weights for every %." or "Your heaviest single, 100 × 1. Save it…". When several sets give the same 1RM, the first one is named.
 
 **Cases**
 

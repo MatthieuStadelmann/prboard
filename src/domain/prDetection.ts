@@ -5,8 +5,8 @@ import { calculateOneRepMax, OneRepMax } from './oneRepMax';
 
 /** What the PR sheet offers after a log is saved. */
 export type PrOffer =
-  /** The lift had no 1RM: the best set becomes the first one. */
-  | { kind: 'firstOneRepMax'; oneRepMax: OneRepMax }
+  /** The lift had no 1RM: the best set becomes the first one; the sheet names it. */
+  | { kind: 'firstOneRepMax'; oneRepMax: OneRepMax; fromSet: LoggedSet }
   /** A single heavier than the current 1RM. Always tested. */
   | { kind: 'newOneRepMax'; oneRepMax: OneRepMax }
   /** A single equal to an estimated 1RM: same kilos, now tested. */
@@ -33,7 +33,8 @@ export type PrOffer =
  * findPrOffer([{ weightKg: 142, reps: 1 }], { kg: 140, source: 'tested' }, 'barbell')
  * // { kind: 'newOneRepMax', oneRepMax: { kg: 142, source: 'tested' } }
  * findPrOffer([{ weightKg: 90, reps: 1 }, { weightKg: 90, reps: 5 }], null, 'barbell')
- * // { kind: 'firstOneRepMax', oneRepMax: { kg: 105, source: 'estimated' } }
+ * // { kind: 'firstOneRepMax', oneRepMax: { kg: 105, source: 'estimated' },
+ * //   fromSet: { weightKg: 90, reps: 5 } }
  */
 export const findPrOffer = (
   sets: LoggedSet[],
@@ -42,13 +43,15 @@ export const findPrOffer = (
 ): PrOffer | null => {
   // A single gives a tested 1RM (the weight itself), 2 to 10 reps an Epley estimate,
   // more reps nothing.
-  const candidates = sets
-    .map((set) => calculateOneRepMax(set.weightKg, set.reps, equipment))
-    .filter((candidate) => candidate !== null);
+  const estimates = sets.map((set) => calculateOneRepMax(set.weightKg, set.reps, equipment));
+  const candidates = estimates.filter((candidate) => candidate !== null);
 
   if (currentOneRepMax === null) {
     const best = pickHighestOneRepMax(candidates);
-    return best ? { kind: 'firstOneRepMax', oneRepMax: best } : null;
+    // The first set that gives it: the sheet says "Estimated from 90 × 10".
+    return best
+      ? { kind: 'firstOneRepMax', oneRepMax: best, fromSet: sets[estimates.indexOf(best)] }
+      : null;
   }
 
   const heaviestSingle = pickHighestOneRepMax(

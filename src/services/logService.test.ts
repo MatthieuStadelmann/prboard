@@ -99,6 +99,7 @@ describe('saveNewLog', () => {
     expect(prOffer).toEqual({
       kind: 'firstOneRepMax',
       oneRepMax: { kg: 17.5, source: 'estimated' },
+      fromSet: { weightKg: 16, reps: 3 },
     });
   });
 

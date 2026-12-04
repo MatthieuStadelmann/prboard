@@ -6,7 +6,7 @@ import type { Equipment } from '@/domain/lifts';
 import type { Log } from '@/domain/logs';
 import type { PrOffer } from '@/domain/prDetection';
 import { useDatabase } from '@/db/useDatabase';
-import { formatLoad, formatLoadUnit, formatLoadWithUnit } from '@/format';
+import { formatLoad, formatLoadUnit, formatLoadWithUnit, formatSet } from '@/format';
 import { acceptPrOffer } from '@/services/logService';
 import { strings } from '@/strings';
 import { colors, fonts, layout, MAX_DISPLAY_FONT_SCALE, textStyles } from '@/theme';
@@ -48,7 +48,7 @@ const describeOffer = ({ offer, equipment, previousKg }: PrOfferParams) => {
       return {
         kg: offer.oneRepMax.kg,
         ...copy.firstOneRepMax,
-        body: copy.firstOneRepMax.body(copy.sources[offer.oneRepMax.source]),
+        body: copy.firstOneRepMax.body[offer.oneRepMax.source](formatSet(offer.fromSet, equipment)),
       };
     case 'newOneRepMax':
       return {
