@@ -9,17 +9,17 @@ Name story: every CrossFit box has a PR board on the wall. v0 is your personal b
 
 The app is the PR board on the box wall: whiteboard cards on a concrete wall, and one marker red for PRs.
 
-| Token    | Hex       | Use                                                   |
-| -------- | --------- | ----------------------------------------------------- |
-| ink      | `#1A1915` | text, icons, primary buttons, wordmark                |
-| wall     | `#E6E6E1` | screen background                                     |
-| board    | `#FBFBF8` | cards, sheets, fields, outlined controls; text on ink |
-| muted    | `#5E5D57` | secondary text, labels (4.5:1 on wall and board)      |
-| line     | `#D2D1CA` | card borders, outlined buttons                        |
-| hairline | `#E6E6E0` | row dividers inside cards                             |
-| surface  | `#DEDDD7` | filled fields, pressed states, disabled button        |
-| inactive | `#B5B4AD` | disabled stepper icons, onboarding progress           |
-| pr       | `#C8261B` | marker red: PR badge, PR sheet label. Nothing else.   |
+| Token    | Hex       | Use                                                           |
+| -------- | --------- | ------------------------------------------------------------- |
+| ink      | `#1A1915` | text, icons, primary buttons, wordmark                        |
+| wall     | `#E6E6E1` | screen background                                             |
+| board    | `#FBFBF8` | cards, sheets, fields, outlined controls; text on ink         |
+| muted    | `#5E5D57` | secondary text, labels (4.5:1 on wall and board)              |
+| line     | `#D2D1CA` | card borders, outlined buttons                                |
+| hairline | `#E6E6E0` | row dividers inside cards                                     |
+| surface  | `#DEDDD7` | filled fields, pressed states, disabled button                |
+| inactive | `#B5B4AD` | disabled stepper icons, onboarding progress                   |
+| pr       | `#C8261B` | marker red: PR badge, PR sheet label, the logo. Nothing else. |
 
 Plate colours in the plate breakdown follow the bumpers on the box floor (IWF): 20 blue, 15 yellow, 10 green, 5 white (outlined). Change plates stay ink. They're data, not brand colours, and stay in `PercentTable.tsx`.
 
@@ -27,12 +27,15 @@ Plate colours in the plate breakdown follow the bumpers on the box floor (IWF): 
 
 - UI: General Sans 400 / 500 / 600, and 700 only for the app's name heading the Lifts screen and the number on the PR sheet (Fontshare, ITF Free Font License v2.0: embedding in the app is allowed; the files may not go in the public repo, so they're gitignored, see the README).
 - Secondary: Fragment Mono 400 (SIL OFL, committed). One weight only. For labels, the % column, dates and units. Its zero is plain like General Sans's, so numbers match across both fonts. The numbers that matter (1RM, the % table's kg, sets, stepper values) stay in General Sans semibold for their weight. Mono is for labels only, 13 pt minimum (it reads smaller than its size): sentences, errors and links are General Sans. (DM Mono was tried on 2026-12-02 and dropped: its dotted zero clashed with General Sans.)
-- Wordmark: custom heavy geometric sans from Recraft, used sparingly (icon, splash, onboarding, store).
+- Wordmark: custom heavy geometric sans from Recraft, used sparingly (splash, onboarding, store).
 
 ## Logo
 
+The logo is the PR badge (from 2026-12-04): the mark a lifter sees on a new PR is the brand.
+
+- App icon: white "PR" (board `#FBFBF8`, General Sans Bold, glyphs half the icon wide) centred on full-bleed marker red. No tilt, no border: iOS and Android apply their own mask. Rendered from the font by `scripts/render-icons.swift`, not drawn by hand.
+- Sticker (website, store screenshots, social): the same badge with rounded corners, tilted −8°, a white edge and a soft shadow, as if stuck on the box wall.
 - `pr-board-wordmark.svg`: wordmark only, no symbol, cropped, `currentColor`.
-- App icon: "PR" monogram from the wordmark letters, centred on a full-bleed square (iOS applies the mask). Light: ink on paper. Dark: paper on ink.
 - Don't use the wordmark as a small element inside screens; the UI stays thin and outlined.
 
 ## Icons
