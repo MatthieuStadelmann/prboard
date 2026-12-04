@@ -69,3 +69,31 @@ nav a {
   color: var(--muted);
   margin-right: 1rem;
 }
+
+/* Landing page (design: the "F" artboard on the PR Board landing canvas). */
+@font-face {
+  font-family: 'Fragment Mono';
+  src: url('/fonts/FragmentMono-Regular.ttf') format('truetype');
+  font-display: swap;
+}
+
+body.landing {
+  padding: 0;
+  background: none;
+}
+
+.faq summary {
+  list-style: none;
+}
+
+.faq summary::-webkit-details-marker {
+  display: none;
+}
+
+.faq summary svg {
+  transition: transform 0.2s;
+}
+
+.faq details[open] summary svg {
+  transform: rotate(45deg);
+}
