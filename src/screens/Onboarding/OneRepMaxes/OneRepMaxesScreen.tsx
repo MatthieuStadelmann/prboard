@@ -1,30 +1,29 @@
-import type { StaticScreenProps } from '@react-navigation/native';
 import { KeyboardAvoidingView, Platform, ScrollView, StyleSheet, Text, View } from 'react-native';
 import { SafeAreaView } from 'react-native-safe-area-context';
+import { BackButton } from '@/components/BackButton';
 import { OneRepMaxField, useOneRepMaxDrafts } from '@/components/OneRepMaxField';
 import { PrimaryButton } from '@/components/PrimaryButton';
-import type { LiftKey } from '@/domain/lifts';
+import { LIFTS } from '@/domain/lifts';
 import { strings } from '@/strings';
 import { colors, layout, textStyles } from '@/theme';
-import { OnboardingHeader } from '../OnboardingHeader';
 import { useFinishOnboarding } from './hooks/useFinishOnboarding';
 
 const copy = strings.onboarding.oneRepMaxes;
 
+// Onboarding's only step: all six lifts, an empty field keeps the lift without a 1RM
+// (section 6). Design: "After D · Your 1RMs, one step" on the Welcome canvas.
 // Design gap (canvas MinOnboardMaxes): the estimate sits in the right-hand box as a
 // stepper to nudge it (section 2), instead of a "≈ kg" label under the row, and the
 // set's reps are a 1–10 stepper instead of a text field.
-export const OneRepMaxesScreen = ({ route }: StaticScreenProps<{ visibleKeys: LiftKey[] }>) => {
-  const { visibleKeys } = route.params;
-  const drafts = useOneRepMaxDrafts(visibleKeys);
+const ALL_LIFT_KEYS = LIFTS.map((lift) => lift.key);
+
+export const OneRepMaxesScreen = () => {
+  const drafts = useOneRepMaxDrafts(ALL_LIFT_KEYS);
   const { finish, isSaving } = useFinishOnboarding();
 
   const onFinish = () => {
     if (!drafts.settleAll()) return;
-    finish(
-      visibleKeys,
-      drafts.rows.flatMap(({ key, oneRepMax }) => (oneRepMax ? [{ key, oneRepMax }] : [])),
-    );
+    finish(drafts.rows.flatMap(({ key, oneRepMax }) => (oneRepMax ? [{ key, oneRepMax }] : [])));
   };
 
   return (
@@ -33,7 +32,9 @@ export const OneRepMaxesScreen = ({ route }: StaticScreenProps<{ visibleKeys: Li
         style={styles.screen}
         behavior={Platform.OS === 'ios' ? 'padding' : undefined}
       >
-        <OnboardingHeader step={2} label={copy.step} />
+        <View style={styles.header}>
+          <BackButton />
+        </View>
         {/* Six lifts, some with an estimate line, can overflow a small phone. */}
         <ScrollView
           contentContainerStyle={styles.content}
@@ -77,6 +78,7 @@ export const OneRepMaxesScreen = ({ route }: StaticScreenProps<{ visibleKeys: Li
 
 const styles = StyleSheet.create({
   screen: { flex: 1, backgroundColor: colors.wall },
+  header: { paddingTop: 16, paddingHorizontal: layout.screenPadding, minHeight: 68 },
   content: { paddingHorizontal: layout.screenPadding, paddingBottom: 12 },
   intro: { gap: 8, paddingTop: 16, paddingBottom: 12 },
   card: {

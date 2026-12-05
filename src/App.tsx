@@ -13,7 +13,6 @@ import { LiftDetailScreen } from '@/screens/LiftDetail/LiftDetailScreen';
 import { LogSessionScreen } from '@/screens/LogSession/LogSessionScreen';
 import { LiftsScreen } from '@/screens/Lifts/LiftsScreen';
 import { OneRepMaxesScreen } from '@/screens/Onboarding/OneRepMaxes/OneRepMaxesScreen';
-import { PickLiftsScreen } from '@/screens/Onboarding/PickLifts/PickLiftsScreen';
 import { PrOfferScreen } from '@/screens/PrOffer/PrOfferScreen';
 import { SetOneRepMaxScreen } from '@/screens/SetOneRepMax/SetOneRepMaxScreen';
 import { WelcomeScreen } from '@/screens/Onboarding/Welcome/WelcomeScreen';
@@ -41,7 +40,6 @@ const RootStack = createNativeStackNavigator({
       if: useIsNotOnboarded,
       screens: {
         Welcome: WelcomeScreen,
-        PickLifts: PickLiftsScreen,
         OneRepMaxes: OneRepMaxesScreen,
       },
     },

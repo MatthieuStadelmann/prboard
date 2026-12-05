@@ -2,7 +2,7 @@ import { useState } from 'react';
 import { sortInLiftOrder, LiftKey } from '@/domain/lifts';
 
 /**
- * The six-tick list of Pick lifts (onboarding) and Edit lifts. `pickedKeys` stays in
+ * The six ticks of Edit lifts. `pickedKeys` stays in
  * the fixed `LIFTS` order whatever order the lifts were ticked in.
  */
 export const usePickedLifts = (initialKeys: readonly LiftKey[]) => {
