@@ -22,18 +22,44 @@ import {
   softDeleteOneRepMaxSetByLog,
   updateOneRepMaxDateForLog,
 } from '@/db/oneRepMaxesRepository';
-import { getSets, insertSets, listLoggedSingles, softDeleteSets } from '@/db/setsRepository';
+import {
+  DatedSet,
+  getSets,
+  insertSets,
+  listLoggedSetsAt,
+  softDeleteSets,
+} from '@/db/setsRepository';
 import { findHeaviestSet, haveSameSets, Log, LoggedSet } from '@/domain/logs';
-import { findPrHolder, findPrOffer, PrOffer, RealSingle } from '@/domain/prDetection';
+import {
+  findPrHolder,
+  findPrOffer,
+  findRepRecordHolders,
+  PrOffer,
+  RealSingle,
+  REP_RECORD_COUNTS,
+  RepRecordCount,
+  RepRecordSet,
+} from '@/domain/prDetection';
 
 // ── Read ──
 
 /** A row of Last sessions on the lift detail. */
 export type LogSummary = Pick<Log, 'id' | 'date' | 'note'> & {
-  heaviestSet: LoggedSet;
-  /** The log holds the lift's heaviest single: the row gets the red PR badge. */
-  holdsPr: boolean;
+  /** The log's set (section 7): the set of the record its badge shows, else its heaviest. */
+  set: LoggedSet;
+  /**
+   * The badge: the fewest reps among the records the log holds. 1 = it holds the PR,
+   * the heaviest single (red); 2, 3 or 5 = a rep record ("5RM PR", ink). `null` = none.
+   */
+  recordReps: 1 | RepRecordCount | null;
 };
+
+const toRealSingle = (set: DatedSet) => ({
+  kg: set.weightKg,
+  date: set.date,
+  savedAt: set.createdAt,
+  logId: set.logId,
+});
 
 /**
  * Every single that counts for the PR: the logged 1-rep sets, and the latest typed 1RM
@@ -45,14 +71,9 @@ const listRealSingles = async (
   liftId: string,
   exceptLogId: string | null,
 ): Promise<RealSingle[]> => {
-  const logged = (await listLoggedSingles(db, liftId))
+  const logged = (await listLoggedSetsAt(db, liftId, [1]))
     .filter((single) => single.logId !== exceptLogId)
-    .map((single) => ({
-      kg: single.weightKg,
-      date: single.date,
-      savedAt: single.createdAt,
-      logId: single.logId,
-    }));
+    .map(toRealSingle);
   const typed = await getLatestTypedOneRepMax(db, liftId);
   return typed?.source === 'tested'
     ? [...logged, { kg: typed.kg, date: typed.date, savedAt: typed.createdAt, logId: null }]
@@ -65,9 +86,17 @@ export const getLog = async (db: Database, logId: string): Promise<Log | null> =
   return details ? { ...details, sets: await getSets(db, logId) } : null;
 };
 
+/** The lift's logged sets at 2, 3 and 5 reps: the candidates for its rep records. */
+const listRepRecordSets = async (db: Database, liftId: string): Promise<RepRecordSet[]> =>
+  (await listLoggedSetsAt(db, liftId, REP_RECORD_COUNTS)).map((set) => ({
+    ...toRealSingle(set),
+    // The query only returns these rep counts.
+    reps: set.reps as RepRecordCount,
+  }));
+
 /**
  * Last sessions: a lift's newest logs (by date, and on the same date the one saved
- * last first), each with its heaviest set and whether it holds the PR.
+ * last first), each with its badge and its set (section 7).
  */
 export const listRecentLogs = async (
   db: Database,
@@ -75,14 +104,22 @@ export const listRecentLogs = async (
   limit: number,
 ): Promise<LogSummary[]> => {
   const prHolder = findPrHolder(await listRealSingles(db, liftId, null));
+  // Fewest reps first, so a log holding several shows the lowest (1RM over 2RM…).
+  const records = [
+    ...(prHolder ? [{ ...prHolder, reps: 1 as const }] : []),
+    ...findRepRecordHolders(await listRepRecordSets(db, liftId)),
+  ];
   const summaries: LogSummary[] = [];
   for (const log of await listRecentLogDetails(db, liftId, limit)) {
+    const record = records.find((holder) => holder.logId === log.id);
     summaries.push({
       id: log.id,
       date: log.date,
       note: log.note,
-      heaviestSet: findHeaviestSet(await getSets(db, log.id)),
-      holdsPr: prHolder !== null && prHolder.logId === log.id,
+      set: record
+        ? { weightKg: record.kg, reps: record.reps }
+        : findHeaviestSet(await getSets(db, log.id)),
+      recordReps: record?.reps ?? null,
     });
   }
   return summaries;

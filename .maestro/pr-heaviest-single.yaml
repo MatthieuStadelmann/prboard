@@ -1,5 +1,6 @@
 # Requirements sections 5 and 7: the red PR badge sits on the heaviest single, and a
-# saved estimate never gets it. The deadlift of 5 Dec, replayed.
+# saved estimate never gets it; the first 5-rep log gets the ink "5RM PR" badge. The
+# deadlift of 5 Dec, replayed.
 appId: app.prboard
 name: PR is the heaviest single
 ---
@@ -24,7 +25,8 @@ name: PR is the heaviest single
 - assertVisible: { id: session-0 }
 - assertNotVisible: { id: session-0-pr }
 
-# A stronger multi-rep set (100 % × 5, est. well above 146.5): no sheet, no badge.
+# A stronger multi-rep set (100 % × 5, est. well above 146.5): no sheet, no red badge,
+# but it's the first 5-rep set: the ink 5RM badge.
 - tapOn: { id: log-session }
 - repeat:
     times: 25
@@ -35,6 +37,7 @@ name: PR is the heaviest single
 - assertVisible: { id: one-rep-max-kg, text: '146.5' }
 - assertNotVisible: { id: session-0-pr }
 - assertNotVisible: { id: session-1-pr }
+- assertVisible: { id: session-0-rep-record, text: '5RM PR' }
 
 # A technique single (75 % × 1): the first real one. Offered below the estimate;
 # closing the sheet keeps 146.5, and the badge still goes on that log.
@@ -53,3 +56,4 @@ name: PR is the heaviest single
 - assertVisible: { id: one-rep-max-kg, text: '146.5' }
 - assertVisible: { id: session-0-pr }
 - assertNotVisible: { id: session-1-pr }
+- assertVisible: { id: session-1-rep-record, text: '5RM PR' }

@@ -7,19 +7,22 @@ Name story: every CrossFit box has a PR board on the wall. v0 is your personal b
 
 ## Palette ("Board on concrete", from 2026-12-02)
 
-The app is the PR board on the box wall: whiteboard cards on a concrete wall, and one marker red for PRs.
+The app is the PR board on the box wall: whiteboard cards on a concrete wall, marker red for PRs, and one marker per rep record, warmer the closer to the PR: magenta 2RM, violet 3RM, teal 5RM (chosen 2026-12-05; none of them is a plate colour).
 
-| Token    | Hex       | Use                                                           |
-| -------- | --------- | ------------------------------------------------------------- |
-| ink      | `#1A1915` | text, icons, primary buttons, wordmark                        |
-| wall     | `#E6E6E1` | screen background                                             |
-| board    | `#FBFBF8` | cards, sheets, fields, outlined controls; text on ink         |
-| muted    | `#5E5D57` | secondary text, labels (4.5:1 on wall and board)              |
-| line     | `#D2D1CA` | card borders, outlined buttons                                |
-| hairline | `#E6E6E0` | row dividers inside cards                                     |
-| surface  | `#DEDDD7` | filled fields, pressed states, disabled button                |
-| inactive | `#B5B4AD` | disabled stepper icons, onboarding progress                   |
-| pr       | `#C8261B` | marker red: PR badge, PR sheet label, the logo. Nothing else. |
+| Token       | Hex       | Use                                                           |
+| ----------- | --------- | ------------------------------------------------------------- |
+| ink         | `#1A1915` | text, icons, primary buttons, wordmark                        |
+| wall        | `#E6E6E1` | screen background                                             |
+| board       | `#FBFBF8` | cards, sheets, fields, outlined controls; text on ink         |
+| muted       | `#5E5D57` | secondary text, labels (4.5:1 on wall and board)              |
+| line        | `#D2D1CA` | card borders, outlined buttons                                |
+| hairline    | `#E6E6E0` | row dividers inside cards                                     |
+| surface     | `#DEDDD7` | filled fields, pressed states, disabled button                |
+| inactive    | `#B5B4AD` | disabled stepper icons, onboarding progress                   |
+| pr          | `#C8261B` | marker red: PR badge, PR sheet label, the logo. Nothing else. |
+| repRecord.2 | `#A8326E` | marker magenta: the 2RM badge. Nothing else.                  |
+| repRecord.3 | `#5B3E9E` | marker violet: the 3RM badge. Nothing else.                   |
+| repRecord.5 | `#0B5F6B` | marker teal: the 5RM badge. Nothing else.                     |
 
 Plate colours in the plate breakdown follow the bumpers on the box floor (IWF): 20 blue, 15 yellow, 10 green, 5 white (outlined). Change plates stay ink. They're data, not brand colours, and stay in `PercentTable.tsx`.
 

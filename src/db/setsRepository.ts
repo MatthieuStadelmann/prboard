@@ -33,18 +33,29 @@ export const softDeleteSets = async (db: Database, logId: string, now: string): 
   );
 };
 
-/** A logged single (1-rep set) with its log's date and save time. */
-export type LoggedSingle = { logId: string; weightKg: number; date: string; createdAt: string };
+/** A logged set with its log's date and save time. */
+export type DatedSet = {
+  logId: string;
+  weightKg: number;
+  reps: number;
+  date: string;
+  createdAt: string;
+};
 
 /**
- * A lift's logged singles, deleted logs left out. Reads the logs table too: a set only
- * knows its log, and the lift and date live there.
+ * A lift's logged sets at the given rep counts (`[1]` for singles), deleted logs left
+ * out. Reads the logs table too: a set only knows its log, and the lift and date live
+ * there.
  */
-export const listLoggedSingles = (db: Database, liftId: string): Promise<LoggedSingle[]> =>
-  db.getAllAsync<LoggedSingle>(
-    `SELECT sets.logId, sets.weightKg, logs.date, logs.createdAt
+export const listLoggedSetsAt = (
+  db: Database,
+  liftId: string,
+  repCounts: readonly number[],
+): Promise<DatedSet[]> =>
+  db.getAllAsync<DatedSet>(
+    `SELECT sets.logId, sets.weightKg, sets.reps, logs.date, logs.createdAt
      FROM sets JOIN logs ON logs.id = sets.logId
-     WHERE logs.liftId = ? AND sets.reps = 1
+     WHERE logs.liftId = ? AND sets.reps IN (${repCounts.map(() => '?').join(', ')})
        AND sets.deletedAt IS NULL AND logs.deletedAt IS NULL`,
-    [liftId],
+    [liftId, ...repCounts],
   );

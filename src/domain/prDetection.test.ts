@@ -1,6 +1,13 @@
 import { OneRepMax } from './oneRepMax';
 import { LoggedSet } from './logs';
-import { findPrHolder, findPrOffer, PrOffer, RealSingle } from './prDetection';
+import {
+  findPrHolder,
+  findPrOffer,
+  findRepRecordHolders,
+  PrOffer,
+  RealSingle,
+  RepRecordSet,
+} from './prDetection';
 
 /** `'142 × 1, 145 × 1'` → sets, so the tables read like the requirements. `''` = no sets. */
 const toSets = (text: string): LoggedSet[] =>
@@ -117,5 +124,40 @@ describe('findPrHolder', () => {
 
   it('is null with no single', () => {
     expect(findPrHolder([])).toBeNull();
+  });
+});
+
+// Requirements section 5, cases (rep records: 2, 3 and 5 reps). Older logs come first.
+describe('findRepRecordHolders', () => {
+  /** `'100x5'` → a set of the log `log<index>`, one day after the one before. */
+  const parse = (set: string, index: number) => {
+    const [kg, reps] = set.split('x').map(Number);
+    const day = `2026-12-${String(index + 1).padStart(2, '0')}`;
+    return { kg, reps, date: day, savedAt: `${day}T10:00:00.000Z`, logId: `log${index}` };
+  };
+  const holders = (...sets: string[]) =>
+    findRepRecordHolders(
+      sets.map(parse).filter((set): set is RepRecordSet => [2, 3, 5].includes(set.reps)),
+    ).map((holder) => `${holder.kg}x${holder.reps} ${holder.logId}`);
+
+  it.each([
+    ['the first one counts', ['95x5'], ['95x5 log0']],
+    ['heavier wins', ['95x5', '100x5'], ['100x5 log1']],
+    ['equal: the first keeps it', ['100x5', '100x5'], ['100x5 log0']],
+    ['above the 1RM, still a 2RM', ['140x1', '142.5x2'], ['142.5x2 log1']],
+    [
+      'exact reps: 145 × 3 is not a 2RM',
+      ['142.5x2', '115x3', '145x3'],
+      ['142.5x2 log0', '145x3 log2'],
+    ],
+    ['4 and 9 reps are no record', ['115x3', '120x4', '113.5x9'], ['115x3 log0']],
+    ['lighter later: the record stays', ['142.5x2', '140x2'], ['142.5x2 log0']],
+    ['fewest reps first', ['100x5', '115x3', '125x2'], ['125x2 log2', '115x3 log1', '100x5 log0']],
+  ])('%s', (_case, sets, expected) => {
+    expect(holders(...sets)).toEqual(expected);
+  });
+
+  it('is empty with no set at 2, 3 or 5 reps', () => {
+    expect(findRepRecordHolders([])).toEqual([]);
   });
 });
