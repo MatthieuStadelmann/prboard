@@ -31,6 +31,12 @@ PR Board: Percentages, Plates & PRs. A free, local-first 1RM app for your box (1
 
 The flows wipe the app's data. Don't edit `src/` while they run: Fast Refresh reloads the app mid-flow.
 
+## Release (TestFlight)
+
+`npx testflight` builds the app on EAS and uploads it to TestFlight. It asks for your Expo and Apple logins the first time; the build number goes up by itself (`eas.json`).
+
+The General Sans files must be in `assets/fonts/` on the machine you run it from: they aren't in git, and `.easignore` (used instead of `.gitignore` for the upload) lets them through. Keep `.easignore` in step with `.gitignore`.
+
 ## Licence
 
 The code is under the [MIT licence](LICENSE). The licence doesn't cover the PR Board name, logo or app icon (`assets/icon.png`, `assets/android-icon-*.png`, `assets/splash-icon.png`, and the icons and share image in `site/`): if you publish a fork, give it your own name and icon.
