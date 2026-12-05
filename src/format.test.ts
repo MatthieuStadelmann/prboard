@@ -5,6 +5,7 @@ import {
   formatLoadShort,
   formatLoadUnit,
   formatLoadWithUnit,
+  formatMonth,
   formatOneRepMaxSource,
   formatSet,
 } from './format';
@@ -67,6 +68,15 @@ describe('formatDay', () => {
     ['2026-12-31', '31 Dec'],
   ])('%p → %p', (day, expected) => {
     expect(formatDay(day)).toBe(expected);
+  });
+});
+
+describe('formatMonth', () => {
+  it.each([
+    ['2026-12', 'December 2026'],
+    ['2027-01', 'January 2027'],
+  ])('%p → %p', (month, expected) => {
+    expect(formatMonth(month)).toBe(expected);
   });
 });
 

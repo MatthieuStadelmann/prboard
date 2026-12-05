@@ -9,6 +9,7 @@ import { SafeAreaProvider } from 'react-native-safe-area-context';
 import { DATABASE_FILE, prepareDatabase } from '@/db/database';
 import { OnboardingStatusProvider, useIsNotOnboarded, useIsOnboarded } from '@/onboardingStatus';
 import { EditLiftsScreen } from '@/screens/EditLifts/EditLiftsScreen';
+import { HistoryScreen } from '@/screens/History/HistoryScreen';
 import { LiftDetailScreen } from '@/screens/LiftDetail/LiftDetailScreen';
 import { LogSessionScreen } from '@/screens/LogSession/LogSessionScreen';
 import { LiftsScreen } from '@/screens/Lifts/LiftsScreen';
@@ -49,6 +50,7 @@ const RootStack = createNativeStackNavigator({
         Lifts: LiftsScreen,
         EditLifts: EditLiftsScreen,
         LiftDetail: LiftDetailScreen,
+        History: HistoryScreen,
         LogSession: LogSessionScreen,
         SetOneRepMax: { screen: SetOneRepMaxScreen, options: BOTTOM_SHEET },
         PrOffer: { screen: PrOfferScreen, options: BOTTOM_SHEET },

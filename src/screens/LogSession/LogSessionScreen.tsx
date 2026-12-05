@@ -6,7 +6,8 @@ import { useLogSessionData } from './hooks/useLogSessionData';
 import { LogSessionForm } from './LogSessionForm';
 
 /**
- * Opened from Lift detail: "Log session" (new), or a Last sessions row (`logId`, edit).
+ * Opened from Lift detail: "Log session" (new), or a Last sessions or History row
+ * (`logId`, edit).
  * The form mounts once the lift is read, so its draft starts from the real 1RM.
  */
 export const LogSessionScreen = ({

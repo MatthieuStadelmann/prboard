@@ -38,6 +38,12 @@ export const formatDay = (day: string): string => {
   return `${date} ${strings.common.months[month - 1]}`;
 };
 
+/** '2026-12' → 'December 2026' (History's month headers). */
+export const formatMonth = (month: string): string => {
+  const [year, monthNumber] = month.split('-').map(Number);
+  return `${strings.common.monthNames[monthNumber - 1]} ${year}`;
+};
+
 /** 'Tested 12 Nov' / 'Estimated 29 Nov'. */
 export const formatOneRepMaxSource = (oneRepMax: OneRepMax & { date: string }): string =>
   oneRepMax.source === 'tested'

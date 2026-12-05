@@ -31,7 +31,7 @@ export const LiftDetailScreen = ({ route }: StaticScreenProps<{ liftId: string }
     return <ReadFailure onRetry={retry} />;
   }
   const { lift, pickBar } = liftRead;
-  const { logs } = logsRead;
+  const { logs, hasMore } = logsRead;
   if (!lift || !logs) return <SafeAreaView style={styles.screen} />;
 
   const { currentOneRepMax: oneRepMax, equipment, key } = lift;
@@ -107,6 +107,7 @@ export const LiftDetailScreen = ({ route }: StaticScreenProps<{ liftId: string }
           logs={logs}
           equipment={equipment}
           onOpenLog={(logId) => navigation.navigate('LogSession', { liftId, logId })}
+          onSeeAll={hasMore ? () => navigation.navigate('History', { liftId }) : undefined}
         />
       </ScrollView>
       <View style={styles.footer}>
