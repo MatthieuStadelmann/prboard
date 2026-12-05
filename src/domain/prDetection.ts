@@ -9,36 +9,55 @@ export type PrOffer =
   | { kind: 'firstOneRepMax'; oneRepMax: OneRepMax; fromSet: LoggedSet }
   /** A single heavier than the current 1RM. Always tested. */
   | { kind: 'newOneRepMax'; oneRepMax: OneRepMax }
-  /** A single equal to an estimated 1RM: same kilos, now tested. */
-  | { kind: 'markTested'; kg: number };
+  /**
+   * The 1RM is an estimate and this single is the heaviest you've really lifted, even at
+   * or below the estimate: offered as the tested 1RM, a real lift replacing a guess.
+   */
+  | {
+      kind: 'heaviestSingle';
+      oneRepMax: OneRepMax;
+      /** The heaviest single before this log; `null` = this is the first. */
+      previousSingleKg: number | null;
+      estimatedKg: number;
+    };
+
+/** What a log is checked against. */
+export type PrBaseline = {
+  /** Today's 1RM for the lift, or `null` if it has none. */
+  oneRepMax: OneRepMax | null;
+  /** The heaviest single lifted before this log (logged or typed), or `null`. */
+  heaviestSingleKg: number | null;
+};
 
 /**
  * Decides what the PR sheet offers for a saved log, or `null` for no sheet.
  *
  * - Only a **single** can beat a 1RM; a multi-rep set never does, whatever its estimate.
- * - Equal is not a PR, except that it can turn an estimated 1RM into a tested one.
- * - Several singles beat it: only the heaviest is offered.
+ * - Equal is not a PR. Several singles beat it: only the heaviest is offered.
+ * - While the 1RM is **estimated**, a new heaviest single is offered even at or below
+ *   it ("First tested 1RM", "New PR"): the user picks the real lift or keeps the guess.
  * - A lift with no 1RM offers the higher of the heaviest single (tested) and the best
  *   Epley estimate (estimated); on a tie, tested wins. Sets above 10 reps give no
  *   estimate, so they never count.
  *
  * Editing, deleting and backdating are the caller's job: remove the log's own 1RM
- * entry first, then pass the 1RM that is current today.
+ * entry first, then pass the 1RM that is current today and the heaviest single
+ * without this log's.
  *
  * @param sets - The log's sets. Weights and reps come from steppers, so they are valid.
- * @param currentOneRepMax - Today's 1RM for the lift, or `null` if it has none.
+ * @param baseline - Today's 1RM and the heaviest single before this log.
  * @param equipment - `'barbell'` or `'bodyweight'` (strict pull-ups).
  * @returns The offer, or `null` when nothing is offered.
  * @example
- * findPrOffer([{ weightKg: 142, reps: 1 }], { kg: 140, source: 'tested' }, 'barbell')
+ * findPrOffer([{ weightKg: 142, reps: 1 }], { oneRepMax: { kg: 140, source: 'tested' }, heaviestSingleKg: 140 }, 'barbell')
  * // { kind: 'newOneRepMax', oneRepMax: { kg: 142, source: 'tested' } }
- * findPrOffer([{ weightKg: 90, reps: 1 }, { weightKg: 90, reps: 5 }], null, 'barbell')
- * // { kind: 'firstOneRepMax', oneRepMax: { kg: 105, source: 'estimated' },
- * //   fromSet: { weightKg: 90, reps: 5 } }
+ * findPrOffer([{ weightKg: 140, reps: 1 }], { oneRepMax: { kg: 146.5, source: 'estimated' }, heaviestSingleKg: null }, 'barbell')
+ * // { kind: 'heaviestSingle', oneRepMax: { kg: 140, source: 'tested' },
+ * //   previousSingleKg: null, estimatedKg: 146.5 }
  */
 export const findPrOffer = (
   sets: LoggedSet[],
-  currentOneRepMax: OneRepMax | null,
+  { oneRepMax: current, heaviestSingleKg }: PrBaseline,
   equipment: Equipment,
 ): PrOffer | null => {
   // A single gives a tested 1RM (the weight itself), 2 to 10 reps an Epley estimate,
@@ -46,7 +65,7 @@ export const findPrOffer = (
   const estimates = sets.map((set) => calculateOneRepMax(set.weightKg, set.reps, equipment));
   const candidates = estimates.filter((candidate) => candidate !== null);
 
-  if (currentOneRepMax === null) {
+  if (current === null) {
     const best = pickHighestOneRepMax(candidates);
     // The first set that gives it: the sheet says "Estimated from 90 × 10".
     return best
@@ -54,18 +73,49 @@ export const findPrOffer = (
       : null;
   }
 
-  const heaviestSingle = pickHighestOneRepMax(
+  const single = pickHighestOneRepMax(
     candidates.filter((candidate) => candidate.source === 'tested'),
   );
-  if (heaviestSingle === null) return null;
-  if (heaviestSingle.kg > currentOneRepMax.kg) {
-    return { kind: 'newOneRepMax', oneRepMax: heaviestSingle };
-  }
-  if (heaviestSingle.kg === currentOneRepMax.kg && currentOneRepMax.source === 'estimated') {
-    return { kind: 'markTested', kg: currentOneRepMax.kg };
+  if (single === null) return null;
+  if (single.kg > current.kg) return { kind: 'newOneRepMax', oneRepMax: single };
+  const isNewHeaviestSingle = heaviestSingleKg === null || single.kg > heaviestSingleKg;
+  if (current.source === 'estimated' && isNewHeaviestSingle) {
+    return {
+      kind: 'heaviestSingle',
+      oneRepMax: single,
+      previousSingleKg: heaviestSingleKg,
+      estimatedKg: current.kg,
+    };
   }
   return null;
 };
+
+/** A single that counts for the PR: a logged 1-rep set, or a typed tested 1RM. */
+export type RealSingle = {
+  kg: number;
+  /** The day it was lifted: the log's date, or the date the 1RM was typed. */
+  date: string;
+  /** When it was saved, ISO: breaks a tie on the same date. */
+  savedAt: string;
+  /** The log it's in; `null` = a typed 1RM, which no log carries. */
+  logId: string | null;
+};
+
+/**
+ * The single holding the PR (the red badge): the heaviest. On a tie the first one
+ * keeps it, since equal is not a PR: the earliest date, then the one saved first.
+ *
+ * @returns The holder, or `null` when there is no single. A typed holder (`logId`
+ * `null`) means no log gets the badge.
+ */
+export const findPrHolder = (singles: RealSingle[]): RealSingle | null =>
+  singles.reduce<RealSingle | null>((holder, single) => {
+    if (holder === null || single.kg > holder.kg) return single;
+    if (single.kg < holder.kg) return holder;
+    const isEarlier =
+      single.date < holder.date || (single.date === holder.date && single.savedAt < holder.savedAt);
+    return isEarlier ? single : holder;
+  }, null);
 
 /** The highest 1RM in the list; on equal kilos, tested beats estimated. `null` if empty. */
 const pickHighestOneRepMax = (oneRepMaxes: OneRepMax[]): OneRepMax | null =>

@@ -1,0 +1,55 @@
+# Requirements sections 5 and 7: the red PR badge sits on the heaviest single, and a
+# saved estimate never gets it. The deadlift of 5 Dec, replayed.
+appId: app.prboard
+name: PR is the heaviest single
+---
+- runFlow: shared/onboard-squat-140.yaml
+- tapOn: { id: lift-row-deadlift }
+
+# 110 × 10, the first log: the first 1RM is an estimate (146.5), and gets no badge.
+- tapOn: { id: log-session }
+- repeat:
+    times: 5
+    commands:
+      - tapOn: { id: scheme-reps-increase }
+- tapOn: { id: scheme-kg }
+- inputText: '110'
+- tapOn: { id: log-summary }
+- assertVisible: { id: set-0-weight-value, text: '110' }
+- assertVisible: { id: set-0-reps-value, text: '10' }
+- tapOn: { id: save-log }
+- assertVisible: 'First 1RM'
+- tapOn: { id: pr-offer-accept }
+- assertVisible: { id: one-rep-max-kg, text: '146.5' }
+- assertVisible: { id: session-0 }
+- assertNotVisible: { id: session-0-pr }
+
+# A stronger multi-rep set (100 % × 5, est. well above 146.5): no sheet, no badge.
+- tapOn: { id: log-session }
+- repeat:
+    times: 25
+    commands:
+      - tapOn: { id: scheme-percent-increase }
+- tapOn: { id: save-log }
+- assertNotVisible: { id: pr-offer }
+- assertVisible: { id: one-rep-max-kg, text: '146.5' }
+- assertNotVisible: { id: session-0-pr }
+- assertNotVisible: { id: session-1-pr }
+
+# A technique single (75 % × 1): the first real one. Offered below the estimate;
+# closing the sheet keeps 146.5, and the badge still goes on that log.
+- tapOn: { id: log-session }
+- repeat:
+    times: 4
+    commands:
+      - tapOn: { id: scheme-reps-decrease }
+- tapOn: { id: save-log }
+- assertVisible: 'First tested 1RM'
+- assertVisible: 'Your first real single\. Your estimate is higher: 146\.5 kg\..*'
+- assertVisible: 'Save as tested 1RM'
+- tapOn:
+    point: '50%,10%'
+- assertNotVisible: { id: pr-offer }
+- assertVisible: { id: one-rep-max-kg, text: '146.5' }
+- assertVisible: { id: session-0-pr }
+- assertNotVisible: { id: session-1-pr }

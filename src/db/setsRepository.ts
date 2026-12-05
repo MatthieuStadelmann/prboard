@@ -32,3 +32,19 @@ export const softDeleteSets = async (db: Database, logId: string, now: string): 
     [now, now, logId],
   );
 };
+
+/** A logged single (1-rep set) with its log's date and save time. */
+export type LoggedSingle = { logId: string; weightKg: number; date: string; createdAt: string };
+
+/**
+ * A lift's logged singles, deleted logs left out. Reads the logs table too: a set only
+ * knows its log, and the lift and date live there.
+ */
+export const listLoggedSingles = (db: Database, liftId: string): Promise<LoggedSingle[]> =>
+  db.getAllAsync<LoggedSingle>(
+    `SELECT sets.logId, sets.weightKg, logs.date, logs.createdAt
+     FROM sets JOIN logs ON logs.id = sets.logId
+     WHERE logs.liftId = ? AND sets.reps = 1
+       AND sets.deletedAt IS NULL AND logs.deletedAt IS NULL`,
+    [liftId],
+  );

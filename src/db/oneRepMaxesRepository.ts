@@ -94,3 +94,19 @@ export const updateOneRepMaxDateForLog = async (
     [date, now, logId, date],
   );
 };
+
+/**
+ * A lift's latest typed 1RM (onboarding, Change on lift detail), tested or estimated:
+ * a new typed number replaces the earlier ones (requirements section 6). `null` = none.
+ */
+export const getLatestTypedOneRepMax = (
+  db: Database,
+  liftId: string,
+): Promise<(OneRepMax & { date: string; createdAt: string }) | null> =>
+  db.getFirstAsync(
+    // rowid breaks a tie when two rows are saved in the same millisecond.
+    `SELECT kg, source, date, createdAt FROM oneRepMaxes
+     WHERE liftId = ? AND logId IS NULL AND deletedAt IS NULL
+     ORDER BY createdAt DESC, rowid DESC LIMIT 1`,
+    [liftId],
+  );
