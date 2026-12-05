@@ -1,11 +1,14 @@
 # A fresh install: no data, onboarding from Welcome. Opens the dev build on the
 # local Metro (run `npm start` first; on Android, `adb reverse tcp:8081 tcp:8081`).
 appId: app.prboard
+env:
+  # Another Metro (a second worktree): maestro test -e METRO_PORT=8082 …
+  METRO_PORT: ${METRO_PORT || "8081"}
 ---
 - launchApp:
     clearState: true
     stopApp: true
-- openLink: prboard://?__expo_url=http%3A%2F%2Flocalhost%3A8081&__expo_disable_onboarding=1&__expo_disable_fab=1
+- openLink: prboard://?__expo_url=http%3A%2F%2Flocalhost%3A${METRO_PORT}&__expo_disable_onboarding=1&__expo_disable_fab=1
 - extendedWaitUntil:
     visible:
       id: welcome-title

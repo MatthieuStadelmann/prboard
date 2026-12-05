@@ -17,22 +17,46 @@ import {
   findOneRepMaxSetByLog,
   getCurrentOneRepMax,
   getCurrentOneRepMaxWithout,
+  getLatestTypedOneRepMax,
   OneRepMaxEntry,
   softDeleteOneRepMaxSetByLog,
   updateOneRepMaxDateForLog,
 } from '@/db/oneRepMaxesRepository';
-import { getSets, insertSets, softDeleteSets } from '@/db/setsRepository';
+import { getSets, insertSets, listLoggedSingles, softDeleteSets } from '@/db/setsRepository';
 import { findHeaviestSet, haveSameSets, Log, LoggedSet } from '@/domain/logs';
-import { OneRepMax } from '@/domain/oneRepMax';
-import { findPrOffer, PrOffer } from '@/domain/prDetection';
+import { findPrHolder, findPrOffer, PrOffer, RealSingle } from '@/domain/prDetection';
 
 // ── Read ──
 
 /** A row of Last sessions on the lift detail. */
 export type LogSummary = Pick<Log, 'id' | 'date' | 'note'> & {
   heaviestSet: LoggedSet;
-  /** The log set a 1RM that still exists: the row gets the PR badge. */
-  setOneRepMax: boolean;
+  /** The log holds the lift's heaviest single: the row gets the red PR badge. */
+  holdsPr: boolean;
+};
+
+/**
+ * Every single that counts for the PR: the logged 1-rep sets, and the latest typed 1RM
+ * if it's tested (requirements sections 5 and 6), without `exceptLogId`'s, the log
+ * being checked.
+ */
+const listRealSingles = async (
+  db: Database,
+  liftId: string,
+  exceptLogId: string | null,
+): Promise<RealSingle[]> => {
+  const logged = (await listLoggedSingles(db, liftId))
+    .filter((single) => single.logId !== exceptLogId)
+    .map((single) => ({
+      kg: single.weightKg,
+      date: single.date,
+      savedAt: single.createdAt,
+      logId: single.logId,
+    }));
+  const typed = await getLatestTypedOneRepMax(db, liftId);
+  return typed?.source === 'tested'
+    ? [...logged, { kg: typed.kg, date: typed.date, savedAt: typed.createdAt, logId: null }]
+    : logged;
 };
 
 /** A log with its sets, for the edit screen. `null` if it doesn't exist or was deleted. */
@@ -43,13 +67,14 @@ export const getLog = async (db: Database, logId: string): Promise<Log | null> =
 
 /**
  * Last sessions: a lift's newest logs (by date, and on the same date the one saved
- * last first), each with its heaviest set and whether it set a 1RM.
+ * last first), each with its heaviest set and whether it holds the PR.
  */
 export const listRecentLogs = async (
   db: Database,
   liftId: string,
   limit: number,
 ): Promise<LogSummary[]> => {
+  const prHolder = findPrHolder(await listRealSingles(db, liftId, null));
   const summaries: LogSummary[] = [];
   for (const log of await listRecentLogDetails(db, liftId, limit)) {
     summaries.push({
@@ -57,7 +82,7 @@ export const listRecentLogs = async (
       date: log.date,
       note: log.note,
       heaviestSet: findHeaviestSet(await getSets(db, log.id)),
-      setOneRepMax: (await findOneRepMaxSetByLog(db, log.id)) !== null,
+      holdsPr: prHolder !== null && prHolder.logId === log.id,
     });
   }
   return summaries;
@@ -80,13 +105,21 @@ const assertHasSets = (sets: LoggedSet[]) => {
   if (sets.length === 0) throw new Error('A log has at least one set');
 };
 
-/** Runs PR detection for a saved log against the lift's current 1RM. */
+/**
+ * Runs PR detection for a saved log against the lift's current 1RM and the heaviest
+ * single before it (the log's own singles left out).
+ */
 const detectPrOffer = async (db: Database, log: Log): Promise<Omit<SavedLog, 'log'>> => {
   const lift = await getLift(db, log.liftId);
   if (!lift) throw new Error(`Unknown lift: ${log.liftId}`);
   const current = await getCurrentOneRepMax(db, log.liftId);
+  const heaviestSingle = findPrHolder(await listRealSingles(db, log.liftId, log.id));
   return {
-    prOffer: findPrOffer(log.sets, current, lift.equipment),
+    prOffer: findPrOffer(
+      log.sets,
+      { oneRepMax: current, heaviestSingleKg: heaviestSingle?.kg ?? null },
+      lift.equipment,
+    ),
     comparedOneRepMaxKg: current?.kg ?? null,
   };
 };
@@ -149,18 +182,15 @@ export const saveEditedLog = async (
 
 /**
  * The PR sheet's "yes": adds the offered 1RM to the history, dated and linked to the
- * log, so deleting the log brings the previous 1RM back. "Mark 140 as tested" adds a
- * new tested row too, so it can be undone the same way.
+ * log, so deleting the log brings the previous 1RM back. A heaviest single that hits
+ * the estimate adds a new tested row with the same kilos, undone the same way.
  */
 export const acceptPrOffer = (
   db: Database,
   log: Pick<Log, 'id' | 'liftId' | 'date'>,
   offer: PrOffer,
-): Promise<OneRepMaxEntry> => {
-  const oneRepMax: OneRepMax =
-    offer.kind === 'markTested' ? { kg: offer.kg, source: 'tested' } : offer.oneRepMax;
-  return addOneRepMax(db, { ...oneRepMax, liftId: log.liftId, date: log.date, logId: log.id });
-};
+): Promise<OneRepMaxEntry> =>
+  addOneRepMax(db, { ...offer.oneRepMax, liftId: log.liftId, date: log.date, logId: log.id });
 
 // ── Delete ──
 

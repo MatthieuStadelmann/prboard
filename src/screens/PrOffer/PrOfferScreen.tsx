@@ -60,8 +60,26 @@ const describeOffer = ({ offer, equipment, previousKg }: PrOfferParams) => {
             ? ''
             : copy.newOneRepMax.body(formatLoadWithUnit(previousKg, equipment)),
       };
-    case 'markTested':
-      return { kg: offer.kg, ...copy.markTested };
+    case 'heaviestSingle': {
+      const { oneRepMax, previousSingleKg, estimatedKg } = offer;
+      const isFirst = previousSingleKg === null;
+      const single = isFirst
+        ? copy.heaviestSingle.single.first
+        : copy.heaviestSingle.single.later(formatLoadWithUnit(previousSingleKg, equipment));
+      const estimate =
+        oneRepMax.kg === estimatedKg
+          ? copy.heaviestSingle.estimate.hit
+          : copy.heaviestSingle.estimate.higher(
+              formatLoadWithUnit(estimatedKg, equipment),
+              formatLoadWithUnit(oneRepMax.kg, equipment),
+            );
+      return {
+        kg: oneRepMax.kg,
+        eyebrow: isFirst ? copy.heaviestSingle.eyebrow.first : copy.heaviestSingle.eyebrow.later,
+        body: `${single} ${estimate}`,
+        cta: copy.heaviestSingle.cta,
+      };
+    }
   }
 };
 

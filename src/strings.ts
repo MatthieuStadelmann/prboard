@@ -142,10 +142,19 @@ export const strings = {
       body: (previous: string) => `Your 1RM was ${previous}.`,
       cta: 'Update 1RM',
     },
-    markTested: {
-      eyebrow: 'Tested',
-      body: 'You lifted your estimated 1RM. Mark it as tested?',
-      cta: 'Mark as tested',
+    /** A new heaviest single while the 1RM is estimated, even at or below it. */
+    heaviestSingle: {
+      eyebrow: { first: 'First tested 1RM', later: 'New PR' },
+      single: {
+        first: 'Your first real single.',
+        later: (previous: string) => `Heavier than your ${previous} single.`,
+      },
+      estimate: {
+        higher: (estimate: string, single: string) =>
+          `Your estimate is higher: ${estimate}. Saving it sets your percentages from ${single}.`,
+        hit: 'You hit your estimate. Saving it marks your 1RM as tested.',
+      },
+      cta: 'Save as tested 1RM',
     },
   },
   setOneRepMax: {

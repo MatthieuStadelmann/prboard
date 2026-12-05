@@ -47,7 +47,7 @@ export const LastSessions = ({
               )}
             </Text>
             <View style={styles.result}>
-              {log.setOneRepMax && (
+              {log.holdsPr && (
                 <Text style={styles.badge} testID={`session-${index}-pr`}>
                   {copy.pr}
                 </Text>

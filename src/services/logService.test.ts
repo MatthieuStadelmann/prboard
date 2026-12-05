@@ -1,5 +1,8 @@
 import type { Database } from '@/db/database';
+import { listLifts } from '@/db/liftsRepository';
 import { addOneRepMax, getCurrentOneRepMax } from '@/db/oneRepMaxesRepository';
+import { createTestDatabase } from '@/db/testing/createTestDatabase';
+import { saveTypedOneRepMax, setUpLifts } from './liftService';
 import {
   acceptPrOffer,
   deleteLog,
@@ -155,7 +158,7 @@ describe('acceptPrOffer', () => {
     });
   });
 
-  it('"mark as tested" adds a tested row with the same kilos', async () => {
+  it('a single that hits an estimated 1RM adds a tested row with the same kilos', async () => {
     await addOneRepMax(db, {
       liftId: pullUpId,
       kg: 10,
@@ -170,7 +173,12 @@ describe('acceptPrOffer', () => {
       percent: null,
       sets: sets([10, 1]),
     });
-    expect(prOffer).toEqual({ kind: 'markTested', kg: 10 });
+    expect(prOffer).toEqual({
+      kind: 'heaviestSingle',
+      oneRepMax: { kg: 10, source: 'tested' },
+      previousSingleKg: null,
+      estimatedKg: 10,
+    });
 
     await acceptPrOffer(db, log, prOffer!);
     expect(await getCurrentOneRepMax(db, pullUpId)).toMatchObject({ kg: 10, source: 'tested' });
@@ -330,12 +338,12 @@ describe('listRecentLogs', () => {
         date: '2026-11-29',
         note: 'saved last',
         heaviestSet: { weightKg: 115, reps: 2 },
-        setOneRepMax: false,
+        holdsPr: false,
       }),
       expect.objectContaining({
         id: pr.id,
         heaviestSet: { weightKg: 145, reps: 1 },
-        setOneRepMax: true,
+        holdsPr: true,
       }),
       expect.objectContaining({ date: '2026-11-26', heaviestSet: { weightKg: 112.5, reps: 5 } }),
     ]);
@@ -343,5 +351,126 @@ describe('listRecentLogs', () => {
 
   it('a lift with no logs has no rows', async () => {
     expect(await listRecentLogs(db, backSquatId, 3)).toEqual([]);
+  });
+});
+
+// Requirements sections 5 and 7: the red badge sits on the heaviest single, the 1RM is
+// what the user saved. The deadlift of 5 Dec, step by step.
+describe('the PR is the heaviest single', () => {
+  let deadliftId: string;
+
+  beforeEach(async () => {
+    db = await createTestDatabase();
+    await setUpLifts(db, { visibleKeys: ['deadlift'], oneRepMaxes: [], today: '2026-12-01' });
+    deadliftId = (await listLifts(db))[0].id;
+  });
+
+  const log = (date: string, ...pairs: [number, number][]) =>
+    saveNewLog(db, { liftId: deadliftId, date, note: '', percent: null, sets: sets(...pairs) });
+  /** Which logs carry the badge, newest first, as their heaviest set: `['120 × 1']`. */
+  const badged = async () =>
+    (await listRecentLogs(db, deadliftId, 10))
+      .filter((summary) => summary.holdsPr)
+      .map((summary) => `${summary.heaviestSet.weightKg} × ${summary.heaviestSet.reps}`);
+
+  it('a saved estimate gets no badge, and a stronger multi-rep set brings no sheet', async () => {
+    const first = await log('2026-12-05', [110, 10]);
+    await acceptPrOffer(db, first.log, first.prOffer!);
+    expect(await currentKg(db, deadliftId)).toBe(146.5);
+
+    const stronger = await log('2026-12-05', [120, 9]); // est. 156
+    expect(stronger.prOffer).toBeNull();
+    expect(await currentKg(db, deadliftId)).toBe(146.5);
+    expect(await badged()).toEqual([]);
+  });
+
+  it('every new heaviest single below the estimate is offered, and the badge moves even when closed', async () => {
+    const first = await log('2026-12-05', [110, 10]);
+    await acceptPrOffer(db, first.log, first.prOffer!);
+
+    const technique = await log('2026-12-08', [100, 1], [100, 1]);
+    expect(technique.prOffer).toMatchObject({ kind: 'heaviestSingle', previousSingleKg: null });
+    expect(await badged()).toEqual(['100 × 1']); // sheet closed: the badge still moves
+
+    const heavier = await log('2026-12-15', [120, 1]);
+    expect(heavier.prOffer).toMatchObject({ kind: 'heaviestSingle', previousSingleKg: 100 });
+    expect(await badged()).toEqual(['120 × 1']);
+
+    expect((await log('2026-12-22', [115, 1])).prOffer).toBeNull(); // not the heaviest
+    expect(await currentKg(db, deadliftId)).toBe(146.5); // nothing accepted
+
+    await acceptPrOffer(db, heavier.log, heavier.prOffer!);
+    expect(await getCurrentOneRepMax(db, deadliftId)).toMatchObject({ kg: 120, source: 'tested' });
+  });
+
+  it('deleting the log with the badge moves it back; on a tie the first log keeps it', async () => {
+    const first = await log('2026-12-05', [140, 1]);
+    await acceptPrOffer(db, first.log, first.prOffer!); // 140 tested
+    const tie = await log('2026-12-12', [140, 1]);
+    expect(tie.prOffer).toBeNull(); // equal is not a PR
+    const best = await log('2026-12-19', [150, 1]);
+    expect(await badged()).toEqual(['150 × 1']);
+
+    await deleteLog(db, best.log.id);
+    const rows = await listRecentLogs(db, deadliftId, 10);
+    expect(rows.map((row) => [row.date, row.holdsPr])).toEqual([
+      ['2026-12-12', false],
+      ['2026-12-05', true],
+    ]);
+  });
+
+  it('a typed tested 1RM holds the PR: no log gets the badge until a single beats it', async () => {
+    await saveTypedOneRepMax(db, deadliftId, { kg: 150, source: 'tested' }, '2026-12-01');
+
+    const lighter = await log('2026-12-05', [145, 1]);
+    expect(lighter.prOffer).toBeNull();
+    expect(await badged()).toEqual([]);
+
+    const heavier = await log('2026-12-12', [155, 1]);
+    expect(heavier.prOffer).toEqual({
+      kind: 'newOneRepMax',
+      oneRepMax: { kg: 155, source: 'tested' },
+    });
+    expect(await badged()).toEqual(['155 × 1']);
+  });
+
+  it('a new typed 1RM replaces the earlier one: a typo fixed with Change stops counting', async () => {
+    await saveTypedOneRepMax(db, deadliftId, { kg: 160, source: 'tested' }, '2026-12-01');
+    await saveTypedOneRepMax(db, deadliftId, { kg: 150, source: 'tested' }, '2026-12-02');
+
+    const single = await log('2026-12-05', [155, 1]);
+    expect(single.prOffer).toEqual({
+      kind: 'newOneRepMax',
+      oneRepMax: { kg: 155, source: 'tested' },
+    });
+    expect(await badged()).toEqual(['155 × 1']);
+  });
+
+  it('a typed estimate replaces a typed tested 1RM too', async () => {
+    await saveTypedOneRepMax(db, deadliftId, { kg: 150, source: 'tested' }, '2026-12-01');
+    await saveTypedOneRepMax(db, deadliftId, { kg: 160, source: 'estimated' }, '2026-12-02');
+
+    const single = await log('2026-12-05', [145, 1]);
+    expect(single.prOffer).toMatchObject({ kind: 'heaviestSingle', previousSingleKg: null });
+    expect(await badged()).toEqual(['145 × 1']);
+  });
+
+  it('an edited log is checked without its own old singles', async () => {
+    await addOneRepMax(db, {
+      liftId: deadliftId,
+      kg: 146.5,
+      source: 'estimated',
+      date: '2026-12-01',
+      logId: null,
+    });
+    const saved = await log('2026-12-05', [140, 1]);
+    const { prOffer } = await saveEditedLog(db, saved.log.id, {
+      date: '2026-12-05',
+      note: '',
+      percent: null,
+      sets: sets([142.5, 1]),
+    });
+    // Compared with its own 140, it would read "Heavier than your 140 kg single."
+    expect(prOffer).toMatchObject({ kind: 'heaviestSingle', previousSingleKg: null });
   });
 });
