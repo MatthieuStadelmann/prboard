@@ -7,3 +7,14 @@ env:
 - launchApp:
     stopApp: true
 - openLink: prboard://?__expo_url=http%3A%2F%2Flocalhost%3A${METRO_PORT}&__expo_disable_onboarding=1&__expo_disable_fab=1
+# iOS asks "Open in “PR Board”?" for a link to a freshly installed app.
+- extendedWaitUntil:
+    visible: 'Open'
+    timeout: 5000
+    optional: true
+- repeat:
+    while:
+      visible: 'Open'
+    times: 3
+    commands:
+      - tapOn: 'Open'
