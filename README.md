@@ -1,6 +1,6 @@
 # prboard
 
-PR Board: a free, local-first app for the strength part of CrossFit classes (1RM percentages, plate loading, an after-class log and PR detection).
+PR Board: Percentages, Plates & PRs. A free, local-first 1RM app for your box (1RM percentages, plate loading, an after-class log and PR detection). Website: [prboard.app](https://prboard.app).
 
 ## Setup
 
