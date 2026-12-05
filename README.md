@@ -30,3 +30,7 @@ PR Board: Percentages, Plates & PRs. A free, local-first 1RM app for your box (1
 4. `npm run e2e` (all flows) or `maestro test .maestro/log-session.yaml` (one).
 
 The flows wipe the app's data. Don't edit `src/` while they run: Fast Refresh reloads the app mid-flow.
+
+## Licence
+
+The code is under the [MIT licence](LICENSE). The licence doesn't cover the PR Board name, logo or app icon (`assets/icon.png`, `assets/android-icon-*.png`, `assets/splash-icon.png`, and the icons and share image in `site/`): if you publish a fork, give it your own name and icon.
