@@ -15,6 +15,11 @@ export const colors = {
   surface: '#DEDDD7',
   /** Marker red. One job: marking PRs. Never on buttons or errors. */
   pr: '#C8261B',
+  /**
+   * The rep-record badges, one marker per rep count, warmer the closer to the red PR:
+   * magenta, violet, teal. One job each. Board text on them: 6.1:1 or more.
+   */
+  repRecord: { 2: '#A8326E', 3: '#5B3E9E', 5: '#0B5F6B' },
 } as const;
 
 /**

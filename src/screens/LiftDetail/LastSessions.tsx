@@ -47,19 +47,22 @@ export const LastSessions = ({
               )}
             </Text>
             <View style={styles.result}>
-              {log.recordReps === 1 && (
+              {log.recordReps === 1 ? (
                 <Text style={[styles.badge, styles.prBadge]} testID={`session-${index}-pr`}>
                   {copy.pr}
                 </Text>
-              )}
-              {log.recordReps !== null && log.recordReps > 1 && (
+              ) : log.recordReps !== null ? (
                 <Text
-                  style={[styles.badge, styles.repRecordBadge]}
+                  style={[
+                    styles.badge,
+                    styles.repRecordBadge,
+                    { backgroundColor: colors.repRecord[log.recordReps] },
+                  ]}
                   testID={`session-${index}-rep-record`}
                 >
                   {copy.repRecord(log.recordReps)}
                 </Text>
-              )}
+              ) : null}
               <Text style={styles.set} testID={`session-${index}-set`}>
                 {formatSet(log.set, equipment)}
               </Text>
@@ -93,15 +96,14 @@ const styles = StyleSheet.create({
   badge: {
     fontFamily: fonts.mono,
     fontSize: 12,
-    color: colors.board,
     borderRadius: 10,
     paddingHorizontal: 7,
     paddingVertical: 2,
     overflow: 'hidden',
   },
   // Filled marker red: the one place a session row says "this was a PR".
-  prBadge: { backgroundColor: colors.pr },
-  // A rep record (2RM, 3RM, 5RM): the same pill in ink, second to the red PR.
-  repRecordBadge: { backgroundColor: colors.ink },
+  prBadge: { color: colors.board, backgroundColor: colors.pr },
+  // A rep record (2RM, 3RM, 5RM): the same pill, its colour per rep count (theme).
+  repRecordBadge: { color: colors.board },
   set: { fontFamily: fonts.semibold, fontSize: 15, color: colors.ink },
 });
