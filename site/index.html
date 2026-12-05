@@ -6,7 +6,7 @@
     <title>PR Board: Percentages, Plates &amp; PRs · Free 1RM app for your box</title>
     <meta
       name="description"
-      content="Every percentage of your 1RM with the plates to load per side, and an after-class log that spots your PRs. Free. No account, no ads, no tracking."
+      content="Every percentage of your 1RM with the plates to load per side, and a workout log that spots your PRs. Free. No account, no ads, no tracking."
     />
     <link rel="canonical" href="https://prboard.app/" />
 
@@ -16,7 +16,7 @@
     <meta property="og:title" content="PR Board: Percentages, Plates &amp; PRs" />
     <meta
       property="og:description"
-      content="Every percentage of your 1RM with the plates to load per side, and an after-class log that spots your PRs. Free. No account, no ads, no tracking."
+      content="Every percentage of your 1RM with the plates to load per side, and a workout log that spots your PRs. Free. No account, no ads, no tracking."
     />
     <meta property="og:image" content="https://prboard.app/og.png" />
     <meta property="og:image:width" content="1200" />
@@ -47,10 +47,11 @@
             "@id": "https://prboard.app/#app",
             "name": "PR Board",
             "url": "https://prboard.app/",
-            "description": "Every percentage of your 1RM with the plates to load per side, and an after-class log that spots your PRs. Free. No account, no ads, no tracking.",
+            "description": "Every percentage of your 1RM with the plates to load per side, and a workout log that spots your PRs. Free. No account, no ads, no tracking.",
             "operatingSystem": "iOS, Android",
             "applicationCategory": "SportsApplication",
             "isAccessibleForFree": true,
+            "featureList": ["Plate calculator", "Automatic PRs", "Workout log", "1RM calculator"],
             "offers": {
               "@type": "Offer",
               "price": "0",
@@ -128,7 +129,6 @@
             <nav class="site-nav" aria-label="Sections">
               <a href="#features">Features</a>
               <a href="#faq">FAQ</a>
-              <a class="site-nav-code" href="https://github.com/MatthieuStadelmann/prboard">Code</a>
             </nav>
           </header>
 
@@ -142,8 +142,7 @@
                 Your strength log, built for the box.
               </h1>
               <p class="hero-lead" style="max-width: 500px; line-height: 1.45; color: #5e5d57">
-                Every percentage of your 1RM with the plates to load. Log it after class and PR
-                Board tells you when it's a PR.
+                Percentages, plates and PRs for your strength&nbsp;training.
               </p>
               <span
                 class="hero-cta"
@@ -759,6 +758,26 @@
                       >kg</span
                     >
                   </div>
+                  <span
+                    style="
+                      display: inline-flex;
+                      margin-top: 20px;
+                      padding: 4px;
+                      border-radius: 12px;
+                      background: #deddd7;
+                      font-weight: 600;
+                      font-size: 15px;
+                    "
+                    ><span
+                      style="
+                        padding: 8px 16px;
+                        border-radius: 9px;
+                        background: #1a1915;
+                        color: #fbfbf8;
+                      "
+                      >20 kg bar</span
+                    ><span style="padding: 8px 16px; color: #5e5d57">15 kg bar</span></span
+                  >
                 </div>
                 <div
                   style="display: flex; align-items: center; gap: 3px"
@@ -849,11 +868,10 @@
                     letter-spacing: -0.01em;
                   "
                 >
-                  Plates per side
+                  Plate calculator
                 </h3>
                 <p style="margin: 0; font-size: 17px; line-height: 1.45; color: #5e5d57">
-                  For every percentage of your 1RM from 60 to 95%, PR Board shows the weight and the
-                  plates to load on each side of the bar.
+                  The plates to load on each side, for a 20 or 15 kg bar.
                 </p>
               </div>
             </div>
@@ -922,19 +940,10 @@
                     letter-spacing: -0.01em;
                   "
                 >
-                  New PRs
+                  Automatic PRs
                 </h3>
-                <p
-                  style="
-                    margin: 0;
-                    font-size: 17px;
-                    line-height: 1.45;
-                    color: #5e5d57;
-                    color: #b5b4ad;
-                  "
-                >
-                  When a set beats your heaviest single or your best for 2, 3 or 5 reps, PR Board
-                  offers it as a PR, and you decide if it counts.
+                <p style="margin: 0; font-size: 17px; line-height: 1.45; color: #b5b4ad">
+                  Hit a PR and PR Board flags it.
                 </p>
               </div>
             </div>
@@ -1035,65 +1044,10 @@
                     letter-spacing: -0.01em;
                   "
                 >
-                  Log it after class
+                  Workout log
                 </h3>
                 <p style="margin: 0; font-size: 17px; line-height: 1.45; color: #5e5d57">
-                  Pick the scheme, like 5 × 3 at 75%, and PR Board fills in the sets: you only fix
-                  the one that was different.
-                </p>
-              </div>
-            </div>
-
-            <div
-              style="
-                flex: 1 1 300px;
-                min-width: 0;
-                background: #e6e6e1;
-                border-radius: 22px;
-                padding: 28px;
-                display: flex;
-                flex-direction: column;
-                justify-content: space-between;
-                gap: 28px;
-                min-height: 280px;
-                box-sizing: border-box;
-              "
-            >
-              <span
-                aria-hidden="true"
-                style="
-                  align-self: flex-start;
-                  display: flex;
-                  padding: 5px;
-                  border-radius: 14px;
-                  background: #deddd7;
-                  font-weight: 600;
-                  font-size: 17px;
-                "
-                ><span
-                  style="
-                    padding: 12px 20px;
-                    border-radius: 10px;
-                    background: #1a1915;
-                    color: #fbfbf8;
-                  "
-                  >20 kg</span
-                ><span style="padding: 12px 20px; color: #5e5d57">15 kg</span></span
-              >
-              <div>
-                <h3
-                  style="
-                    margin: 0 0 6px;
-                    font-size: 22px;
-                    font-weight: 600;
-                    letter-spacing: -0.01em;
-                  "
-                >
-                  Your bar, per lift
-                </h3>
-                <p style="margin: 0; font-size: 17px; line-height: 1.45; color: #5e5d57">
-                  Choose a 20 or 15 kg bar for each lift, and the plates to load are worked out for
-                  that bar.
+                  Pick the sets and reps, fix the one that was different.
                 </p>
               </div>
             </div>
@@ -1132,6 +1086,57 @@
                     >kg est.</span
                   >
                 </div>
+                <div style="display: flex; flex-direction: column; gap: 6px; margin-top: 14px">
+                  <span
+                    style="
+                      display: flex;
+                      justify-content: space-between;
+                      padding: 7px 12px;
+                      border-radius: 9px;
+                      background: #fbfbf8;
+                    "
+                    ><span
+                      style="
+                        font-family: 'Fragment Mono', monospace;
+                        font-size: 12px;
+                        color: #5e5d57;
+                      "
+                      >70%</span
+                    ><b style="font-weight: 600; font-size: 15px">97.5 kg</b></span
+                  ><span
+                    style="
+                      display: flex;
+                      justify-content: space-between;
+                      padding: 7px 12px;
+                      border-radius: 9px;
+                      background: #fbfbf8;
+                    "
+                    ><span
+                      style="
+                        font-family: 'Fragment Mono', monospace;
+                        font-size: 12px;
+                        color: #5e5d57;
+                      "
+                      >80%</span
+                    ><b style="font-weight: 600; font-size: 15px">112.5 kg</b></span
+                  ><span
+                    style="
+                      display: flex;
+                      justify-content: space-between;
+                      padding: 7px 12px;
+                      border-radius: 9px;
+                      background: #fbfbf8;
+                    "
+                    ><span
+                      style="
+                        font-family: 'Fragment Mono', monospace;
+                        font-size: 12px;
+                        color: #5e5d57;
+                      "
+                      >90%</span
+                    ><b style="font-weight: 600; font-size: 15px">125 kg</b></span
+                  >
+                </div>
               </div>
               <div>
                 <h3
@@ -1142,10 +1147,10 @@
                     letter-spacing: -0.01em;
                   "
                 >
-                  No 1RM? Use a set
+                  1RM calculator
                 </h3>
                 <p style="margin: 0; font-size: 17px; line-height: 1.45; color: #5e5d57">
-                  A set of 2 to 10 reps gives a starting 1RM, estimated with the Epley formula.
+                  Don't know your 1RM? Estimate it from a set.
                 </p>
               </div>
             </div>

@@ -1,6 +1,6 @@
 # prboard
 
-PR Board: Percentages, Plates & PRs. A free, local-first 1RM app for your box (1RM percentages, plate loading, an after-class log and PR detection). Website: [prboard.app](https://prboard.app).
+PR Board: Percentages, Plates & PRs. A free, local-first 1RM app for your box (1RM percentages, plate loading, a workout log and PR detection). Website: [prboard.app](https://prboard.app).
 
 ## Setup
 

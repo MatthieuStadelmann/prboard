@@ -131,14 +131,9 @@ body.landing {
   text-underline-offset: 4px;
 }
 
-/* Code is in the footer too: on phones the header keeps the two sections only. */
 @media (max-width: 760px) {
   .site-nav {
     gap: 24px;
-  }
-
-  .site-nav-code {
-    display: none;
   }
 }
 
