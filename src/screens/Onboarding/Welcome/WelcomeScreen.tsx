@@ -30,7 +30,7 @@ export const WelcomeScreen = () => {
         <PrimaryButton
           label={copy.cta}
           testID="welcome-start"
-          onPress={() => navigation.navigate('PickLifts')}
+          onPress={() => navigation.navigate('OneRepMaxes')}
         />
       </View>
     </SafeAreaView>

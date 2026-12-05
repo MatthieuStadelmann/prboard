@@ -19,7 +19,7 @@ These apply to every task. Feature rules (units, plates, rounding, 1RM, schemes,
 
 ## v0 scope
 
-1. Onboarding: welcome → pick lifts → set 1RMs (with "estimate from a set").
+1. Onboarding: welcome → set 1RMs for the six lifts (with "estimate from a set").
 2. Lifts: list with 1RM, tested/estimated, most recently used first.
 3. Lift detail: % table 60–95% with plates per side, bar 20/15 toggle, last 3 sessions.
 4. Log session: scheme, sets, note, date (default today), PR sheet.
@@ -60,7 +60,7 @@ The screens are designed on a Claude canvas: https://claude.ai/artifact/4H7PR2JW
 | Screen          | Artboard                  |
 | --------------- | ------------------------- |
 | 0 · Welcome     | `Next.dc.html` (\*)       |
-| 0a · Pick lifts | `MinOnboardLifts.dc.html` |
+| Edit lifts      | `MinOnboardLifts.dc.html` |
 | 0b · Set 1RMs   | `MinOnboardMaxes.dc.html` |
 | 1 · Lifts       | `MinLifts.dc.html`        |
 | 2 · Lift detail | `MinLiftDetail.dc.html`   |
