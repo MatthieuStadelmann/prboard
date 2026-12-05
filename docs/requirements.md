@@ -289,6 +289,12 @@ Run every feature through these before calling it specified:
 **Decided**
 
 - List shows each lift's 1RM and tested/estimated, most recently used first.
+- **The Lifts list is about what's new** (decided 2026-12-05). At the box it's a way through: one tap to the lift, calm, no colour. Colour on it means something happened recently: a fresh PR or rep record stands out, the way a new PR is written in red on the box wall. Nothing new → the list stays quiet. Not a dashboard: all the records belong on Progress (section 9).
+- **A record is new until the next session of that lift, 14 days at most** (N1, decided 2026-12-05). Deadlift 150 on Tuesday, deadlifts every 8 days: new for those 8 days, and the next deadlift log ends it (or brings its own new record). A pull-up PR with no pull-ups since: new for 14 days, then quiet. "Until you open the lift" was dropped: you log from the lift, so the record would be seen before it reached the list.
+- **Both count from the day lifted, the log's date** (decided 2026-12-05), as everywhere in the app. Lifted 1 Dec: new up to 14 Dec, quiet on 15 Dec. Logged late (on 8 Dec, dated 1 Dec): the same, 14 Dec. Backfilling old notebook sessions lights nothing up. The next session is a log dated after the record's; on the same date, one saved after it. Deleting that next session makes the record new again, if it's still within its 14 days.
+- **Every record counts, but only when it beats an earlier one** (N2, decided 2026-12-05): the PR and the 2RM, 3RM, 5RM. A first-ever record is a start, not news: the first 5-rep set, the first single (even when the PR sheet says "First tested 1RM"). A typed tested 1RM is something to beat (section 6): typed 150, then 155 × 1 → new. Equal beats nothing.
+- **A new record shows on the label line** (N3, decided 2026-12-05): "Tested 20 Nov" then the badge "New 3RM 125" in the record's colour (section 7, Last sessions). Tested/estimated stays; the big number stays the 1RM. Not next to the 1RM (a 3RM beside "140 kg" reads as the 1RM; "PR 150 150 kg" repeats itself), and not instead of the label.
+- **One badge per row: the fewest reps** (N3b, decided 2026-12-05), as on Last sessions. A ramp day with a new 2RM 130 and a new 3RM 130 shows "New 2RM 130"; the 3RM is on Lift detail. New records can only come from the lift's latest log anyway: the next session ends the earlier ones (N1).
 - **"Recently used" = logged**, by the log's date (a log backdated to 15 Nov ranks as 15 Nov); same date → the one saved last first. Opening a lift doesn't move it. Never-logged lifts come after, in the fixed order: Back Squat, Front Squat, Strict Press, Bench Press, Deadlift, Strict Pull-Up.
 - Detail: % table, bar 20/15 toggle, last 3 sessions.
 - **Edit lifts** on the Lifts list opens the six-tick screen (the lift chips; onboarding no longer has it, section 6). Ticking brings a lift back, unticking **hides** it: nothing is deleted, its 1RMs and logs come back when it's ticked again. At least one lift stays ticked, so the list is never empty. No renaming in v0 (no custom lifts, section 6).
@@ -307,6 +313,31 @@ Run every feature through these before calling it specified:
 | pull-ups +16 × 3, +16 × 3, +0 × 9 | (none)           | +16 × 3                                 |
 | pull-ups +0 × 12                  | (none)           | Bodyweight × 12                         |
 | 5×5 @ 100 (set the 5RM), 1 @ 120  | (none)           | 3 Dec 5RM PR 100 × 5 (the record's set) |
+
+**Cases** (what's new on the Lifts list; deadlift PR 150 lifted 1 Dec)
+
+| Since then                                  | Today  | New?                          |
+| ------------------------------------------- | ------ | ----------------------------- |
+| no deadlift log                             | 8 Dec  | yes                           |
+| no deadlift log                             | 14 Dec | yes (last day)                |
+| no deadlift log                             | 15 Dec | no (14 days passed)           |
+| a deadlift log dated 9 Dec                  | 9 Dec  | no (next session)             |
+| a deadlift log dated 9 Dec, then deleted    | 10 Dec | yes again                     |
+| a deadlift log dated 20 Nov (backfilled)    | 8 Dec  | yes (dated before the record) |
+| a second deadlift log on 1 Dec, saved after | 2 Dec  | no (next session)             |
+| (the PR log itself saved on 8 Dec, late)    | 14 Dec | yes (counts from 1 Dec)       |
+
+**Cases** (which records are new)
+
+| Before                     | Log              | New on the list?               |
+| -------------------------- | ---------------- | ------------------------------ |
+| no 5-rep set               | 5×5 @ 95         | no (first 5RM: a start)        |
+| 5RM 95                     | 5×5 @ 100        | yes, 5RM 100                   |
+| 5RM 100                    | 5×5 @ 100        | no (equal)                     |
+| 146.5 estimated, no single | 100 × 1          | no (first single)              |
+| PR 100 (a logged single)   | 120 × 1          | yes, PR 120                    |
+| typed tested 150           | 155 × 1          | yes, PR 155 (beats the typed)  |
+| 3RM 115, 2RM 125           | 130 × 2, 130 × 3 | yes, the row shows New 2RM 130 |
 
 ## 8. Data and export
 

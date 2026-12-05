@@ -14,6 +14,9 @@ import {
 import { deleteLog, saveNewLog } from './logService';
 import { sets } from './testing/createLogServiceTestDatabase';
 
+/** The day the tests run on: records are new for 14 days from their log's date. */
+const TODAY = '2026-12-05';
+
 let db: Database;
 
 beforeEach(async () => {
@@ -102,7 +105,7 @@ describe('updateVisibleLifts', () => {
     expect(visible.map((lift) => lift.key)).toEqual(['backSquat', 'benchPress']);
 
     await updateVisibleLifts(db, ['deadlift']); // ticked again: its 1RM is still there
-    expect((await listLiftOverviews(db))[0]).toMatchObject({
+    expect((await listLiftOverviews(db, TODAY))[0]).toMatchObject({
       key: 'deadlift',
       currentOneRepMax: { kg: 180 },
     });
@@ -123,7 +126,7 @@ describe('listLiftOverviews', () => {
   });
 
   it('only visible lifts, the fixed order while nothing is logged, with each current 1RM', async () => {
-    const overviews = await listLiftOverviews(db);
+    const overviews = await listLiftOverviews(db, TODAY);
     expect(overviews.map((lift) => lift.key)).toEqual([
       'backSquat',
       'frontSquat',
@@ -145,12 +148,40 @@ describe('listLiftOverviews', () => {
     const pullUps = await log('strictPullUp', '2026-11-29');
     await deleteLog(db, pullUps.log.id);
 
-    expect((await listLiftOverviews(db)).map((lift) => [lift.key, lift.lastLog?.date])).toEqual([
+    expect(
+      (await listLiftOverviews(db, TODAY)).map((lift) => [lift.key, lift.lastLog?.date]),
+    ).toEqual([
       ['benchPress', '2026-11-26'],
       ['backSquat', '2026-11-23'],
       ['frontSquat', undefined],
       ['strictPullUp', undefined],
     ]);
+  });
+  it("what's new: a recent record that beat an earlier one, the typed 1RM included", async () => {
+    const log = (key: string, date: string, ...pairs: [number, number][]) =>
+      liftId(key).then((id) =>
+        saveNewLog(db, { liftId: id, date, note: '', sets: sets(...pairs), percent: null }),
+      );
+    await log('backSquat', '2026-12-01', [145, 1]); // beats the typed 140
+    await log('benchPress', '2026-11-28', [80, 5]);
+    const benchPr = await log('benchPress', '2026-12-03', [85, 5]);
+    await log('frontSquat', '2026-12-02', [100, 5]); // a first 5RM: a start
+    await log('strictPullUp', '2026-11-20', [10, 3], [8, 5]);
+    await log('strictPullUp', '2026-11-21', [12, 3]); // 16 days ago: no longer new
+
+    const newRecords = async () =>
+      Object.fromEntries(
+        (await listLiftOverviews(db, TODAY)).map((lift) => [lift.key, lift.newRecord]),
+      );
+    expect(await newRecords()).toEqual({
+      benchPress: { reps: 5, kg: 85 },
+      frontSquat: null,
+      backSquat: { reps: 1, kg: 145 },
+      strictPullUp: null,
+    });
+
+    await deleteLog(db, benchPr.log.id); // the 80 × 5 is latest again, and a first
+    expect((await newRecords()).benchPress).toBeNull();
   });
 });
 
@@ -176,7 +207,7 @@ describe('saveTypedOneRepMax and chooseBar', () => {
   it('the bar choice is saved on the lift', async () => {
     const id = await liftId('frontSquat');
     await chooseBar(db, id, 15);
-    expect((await listLiftOverviews(db))[0].chosenBarKg).toBe(15);
+    expect((await listLiftOverviews(db, TODAY))[0].chosenBarKg).toBe(15);
   });
 });
 

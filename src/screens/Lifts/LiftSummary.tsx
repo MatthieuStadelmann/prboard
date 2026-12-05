@@ -1,5 +1,6 @@
 import { Platform, Pressable, StyleSheet, Text, View } from 'react-native';
 import { ChevronRightIcon } from '@/components/icons';
+import { RecordBadge } from '@/components/RecordBadge';
 import { formatLoad, formatLoadUnit, formatOneRepMaxSource } from '@/format';
 import { useScaledIconSize } from '@/hooks/useScaledIconSize';
 import type { LiftOverview } from '@/services/liftService';
@@ -7,7 +8,8 @@ import { strings } from '@/strings';
 import { colors, fonts, textStyles } from '@/theme';
 
 /**
- * One lift: its name, where its 1RM comes from, and the 1RM itself. The chevron says
+ * One lift: its name, where its 1RM comes from (and a recent record: "New 3RM 125",
+ * section 7), and the 1RM itself. The chevron says
  * the row opens the lift (iOS convention); a lift without a 1RM prompts to set one
  * (section 2) instead of showing a grey dash that reads as disabled.
  */
@@ -20,7 +22,7 @@ export const LiftSummary = ({
   isLast: boolean;
   onPress?: () => void;
 }) => {
-  const { currentOneRepMax: oneRepMax, equipment, key } = lift;
+  const { currentOneRepMax: oneRepMax, equipment, key, newRecord } = lift;
   const { iconSize } = useScaledIconSize(18);
   const load = oneRepMax && formatLoad(oneRepMax.kg, equipment);
   return (
@@ -39,9 +41,21 @@ export const LiftSummary = ({
     >
       <View style={styles.nameColumn}>
         <Text style={styles.name}>{strings.lifts.names[key]}</Text>
-        <Text style={textStyles.label} testID={`lift-row-${key}-source`}>
-          {oneRepMax ? formatOneRepMaxSource(oneRepMax) : strings.lifts.list.noOneRepMax}
-        </Text>
+        <View style={styles.labelLine}>
+          <Text style={textStyles.label} testID={`lift-row-${key}-source`}>
+            {oneRepMax ? formatOneRepMaxSource(oneRepMax) : strings.lifts.list.noOneRepMax}
+          </Text>
+          {newRecord && (
+            <RecordBadge
+              reps={newRecord.reps}
+              label={strings.lifts.list.newRecord(
+                newRecord.reps,
+                formatLoad(newRecord.kg, equipment),
+              )}
+              testID={`lift-row-${key}-new-record`}
+            />
+          )}
+        </View>
       </View>
       <View style={styles.trailing}>
         {load ? (
@@ -73,6 +87,8 @@ const styles = StyleSheet.create({
   divider: { borderBottomWidth: 1, borderBottomColor: colors.hairline },
   pressed: { opacity: 0.6 },
   nameColumn: { flexShrink: 1, gap: 4 },
+  // Wraps the badge under the label on a narrow phone or with large text.
+  labelLine: { flexDirection: 'row', flexWrap: 'wrap', alignItems: 'center', gap: 6 },
   name: { fontFamily: fonts.semibold, fontSize: 17, color: colors.ink },
   trailing: { flexDirection: 'row', alignItems: 'center', gap: 10 },
   oneRepMax: { flexDirection: 'row', alignItems: 'baseline', gap: 4 },

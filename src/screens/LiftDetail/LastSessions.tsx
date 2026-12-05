@@ -1,4 +1,5 @@
 import { Pressable, StyleSheet, Text, View } from 'react-native';
+import { RecordBadge } from '@/components/RecordBadge';
 import type { Equipment } from '@/domain/lifts';
 import { formatDay, formatSet } from '@/format';
 import type { LogSummary } from '@/services/logService';
@@ -48,20 +49,13 @@ export const LastSessions = ({
             </Text>
             <View style={styles.result}>
               {log.recordReps === 1 ? (
-                <Text style={[styles.badge, styles.prBadge]} testID={`session-${index}-pr`}>
-                  {copy.pr}
-                </Text>
+                <RecordBadge reps={1} label={copy.pr} testID={`session-${index}-pr`} />
               ) : log.recordReps !== null ? (
-                <Text
-                  style={[
-                    styles.badge,
-                    styles.repRecordBadge,
-                    { backgroundColor: colors.repRecord[log.recordReps] },
-                  ]}
+                <RecordBadge
+                  reps={log.recordReps}
+                  label={copy.repRecord(log.recordReps)}
                   testID={`session-${index}-rep-record`}
-                >
-                  {copy.repRecord(log.recordReps)}
-                </Text>
+                />
               ) : null}
               <Text style={styles.set} testID={`session-${index}-set`}>
                 {formatSet(log.set, equipment)}
@@ -93,17 +87,5 @@ const styles = StyleSheet.create({
   dayAndNote: { flex: 1, fontFamily: fonts.mono, fontSize: 14, color: colors.ink },
   note: { fontFamily: fonts.regular, fontSize: 15, color: colors.muted },
   result: { flexDirection: 'row', alignItems: 'center', gap: 8 },
-  badge: {
-    fontFamily: fonts.mono,
-    fontSize: 12,
-    borderRadius: 10,
-    paddingHorizontal: 7,
-    paddingVertical: 2,
-    overflow: 'hidden',
-  },
-  // Filled marker red: the one place a session row says "this was a PR".
-  prBadge: { color: colors.board, backgroundColor: colors.pr },
-  // A rep record (2RM, 3RM, 5RM): the same pill, its colour per rep count (theme).
-  repRecordBadge: { color: colors.board },
   set: { fontFamily: fonts.semibold, fontSize: 15, color: colors.ink },
 });

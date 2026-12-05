@@ -16,6 +16,8 @@ import { addOneRepMax, getCurrentOneRepMax, OneRepMaxEntry } from '@/db/oneRepMa
 import { LiftKey, LIFTS, sortByRecentUse } from '@/domain/lifts';
 import { OneRepMax } from '@/domain/oneRepMax';
 import { BarKg } from '@/domain/plates';
+import { NewRecord } from '@/domain/prDetection';
+import { getNewRecord } from './logService';
 
 /** A row of the Lifts list. */
 export type LiftOverview = Lift & {
@@ -23,6 +25,8 @@ export type LiftOverview = Lift & {
   currentOneRepMax: OneRepMaxEntry | null;
   /** `null` = never logged. */
   lastLog: Pick<LastLog, 'date' | 'savedAt'> | null;
+  /** A recent record that beat an earlier one: the row shows "New 3RM 125". */
+  newRecord: NewRecord | null;
 };
 
 const assertAtLeastOneVisible = (visibleKeys: LiftKey[]) => {
@@ -92,10 +96,12 @@ export const updateVisibleLifts = async (db: Database, visibleKeys: LiftKey[]): 
 };
 
 /**
- * The Lifts list: the visible lifts with their current 1RM, the most recently logged
- * first, never-logged ones after in the fixed order.
+ * The Lifts list: the visible lifts with their current 1RM and what's new, the most
+ * recently logged first, never-logged ones after in the fixed order.
+ *
+ * @param today - The calendar day today, '2026-12-08': a record is new for 14 days.
  */
-export const listLiftOverviews = async (db: Database): Promise<LiftOverview[]> => {
+export const listLiftOverviews = async (db: Database, today: string): Promise<LiftOverview[]> => {
   const lastLogs = await listLastLogPerLift(db);
   const overviews: LiftOverview[] = [];
   for (const lift of await listLifts(db)) {
@@ -105,6 +111,7 @@ export const listLiftOverviews = async (db: Database): Promise<LiftOverview[]> =
       ...lift,
       currentOneRepMax: await getCurrentOneRepMax(db, lift.id),
       lastLog: lastLog ? { date: lastLog.date, savedAt: lastLog.savedAt } : null,
+      newRecord: lastLog ? await getNewRecord(db, lift.id, today) : null,
     });
   }
   return sortByRecentUse(overviews);

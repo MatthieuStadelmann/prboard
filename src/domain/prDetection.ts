@@ -1,4 +1,5 @@
 // Rules: docs/requirements.md, section 5.
+import { countDaysBetween } from './dates';
 import { Equipment } from './lifts';
 import { LoggedSet } from './logs';
 import { calculateOneRepMax, OneRepMax } from './oneRepMax';
@@ -140,6 +141,51 @@ export const findRepRecordHolders = (sets: RepRecordSet[]): RepRecordSet[] =>
   REP_RECORD_COUNTS.map((reps) => findPrHolder(sets.filter((set) => set.reps === reps))).filter(
     (holder) => holder !== null,
   );
+
+/** A set that can hold a record: a single for the PR (logged or typed), or a 2, 3 or 5. */
+export type RecordCandidate = RealSingle & { reps: 1 | RepRecordCount };
+
+/** A record the Lifts list shows as new: "New 3RM 125". */
+export type NewRecord = { reps: 1 | RepRecordCount; kg: number };
+
+/** How long a record stays new at most, from the day it was lifted (section 7, N1). */
+export const NEW_RECORD_DAYS = 14;
+
+/**
+ * The record the Lifts list shows as new for a lift (section 7, N1 to N3b), or `null`.
+ *
+ * - Only the lift's **latest log** can hold one: the next session ends a record's
+ *   "new", and it lasts **14 days at most** from the day lifted (the log's date).
+ * - The log must **hold** the record (the PR or a rep record) and **beat an earlier
+ *   one**: a first-ever record is a start, not news. A typed tested 1RM is something
+ *   to beat.
+ * - Several: the **fewest reps** (PR over 2RM over 3RM…).
+ *
+ * @param candidates - The lift's sets at 1, 2, 3 and 5 reps, and its typed tested 1RM.
+ * @param latestLog - The lift's newest log (by date, then saved last), or `null`.
+ * @param today - The calendar day today, '2026-12-08'.
+ * @example
+ * // 5RM 95 on 24 Nov, 5×5 @ 100 on 1 Dec (the latest log), today 8 Dec
+ * findNewRecord(candidates, { id: 'dec1', date: '2026-12-01' }, '2026-12-08') // { reps: 5, kg: 100 }
+ */
+export const findNewRecord = (
+  candidates: RecordCandidate[],
+  latestLog: { id: string; date: string } | null,
+  today: string,
+): NewRecord | null => {
+  if (latestLog === null || countDaysBetween(latestLog.date, today) >= NEW_RECORD_DAYS) {
+    return null;
+  }
+  for (const reps of [1, ...REP_RECORD_COUNTS] as const) {
+    const atReps = candidates.filter((candidate) => candidate.reps === reps);
+    const holder = findPrHolder(atReps);
+    // The holder is the heaviest and keeps a tie, so any set from another log (all
+    // earlier: this is the latest) is a lighter one it beat.
+    const beatsAnEarlierOne = atReps.some((candidate) => candidate.logId !== latestLog.id);
+    if (holder?.logId === latestLog.id && beatsAnEarlierOne) return { reps, kg: holder.kg };
+  }
+  return null;
+};
 
 /** The highest 1RM in the list; on equal kilos, tested beats estimated. `null` if empty. */
 const pickHighestOneRepMax = (oneRepMaxes: OneRepMax[]): OneRepMax | null =>
