@@ -91,10 +91,13 @@ export const OneRepMaxField = ({
             onBlur={onSettleText}
             keyboardType="decimal-pad"
             selectTextOnFocus
+            placeholder={copy.empty}
+            placeholderTextColor={colors.muted}
             accessibilityLabel={copy.setWeight(name)}
             testID={`set-weight-${key}`}
             style={styles.setWeight}
           />
+          <Text style={textStyles.label}>{strings.common.kg}</Text>
           <Text style={styles.times}>{strings.common.times}</Text>
           <Stepper
             value={draft.reps}
@@ -164,6 +167,7 @@ const styles = StyleSheet.create({
   boxValue: { fontFamily: fonts.semibold, fontSize: 20, color: colors.muted },
   unit: { fontFamily: fonts.mono, fontSize: 14, color: colors.muted },
   setLine: { flexDirection: 'row', alignItems: 'center', gap: 8, paddingBottom: 8 },
+  // Its unit sits after it, like "reps" after the stepper: "100 kg × 3 reps".
   setWeight: {
     minWidth: 84,
     minHeight: 40,
