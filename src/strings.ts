@@ -166,7 +166,7 @@ export const strings = {
     oneRepMaxes: {
       step: '2 of 2',
       title: 'Your 1RMs',
-      subtitle: "Best guess is fine. Leave it empty if you don't know.",
+      subtitle: "Leave it empty if you don't know.",
       cta: 'Start using PR Board',
     },
   },
