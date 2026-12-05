@@ -43,6 +43,14 @@ export const strings = {
       noOneRepMax: 'No 1RM yet',
       setOneRepMax: 'Set 1RM',
       openHint: 'Opens the percentages and sessions',
+      /** Local dev builds only: never shipped, so it stays English. */
+      devRestartOnboarding: {
+        link: 'Dev · Back to onboarding',
+        title: 'Erase everything?',
+        body: 'Deletes every lift, 1RM and log on this phone, then opens onboarding.',
+        cancel: 'Cancel',
+        erase: 'Erase',
+      },
     },
     edit: {
       title: 'Edit lifts',
@@ -119,11 +127,15 @@ export const strings = {
       /** Names the set the 1RM comes from, and what saving it does. */
       body: {
         estimated: (set: string) =>
-          `Estimated from ${set}. Save it to see your weights for every %.`,
+          `Estimated from ${set}. Save it to see your weights for every percentage.`,
         tested: (set: string) =>
-          `Your heaviest single, ${set}. Save it to see your weights for every %.`,
+          `Your heaviest single, ${set}. Save it to see your weights for every percentage.`,
       },
-      cta: 'Save as 1RM',
+      /** Says how the 1RM is stored. */
+      cta: {
+        estimated: 'Save as estimated 1RM',
+        tested: 'Save as tested 1RM',
+      },
     },
     newOneRepMax: {
       eyebrow: 'New PR',
@@ -162,7 +174,7 @@ export const strings = {
     oneRepMaxes: {
       step: '2 of 2',
       title: 'Your 1RMs',
-      subtitle: "Best guess is fine. Leave it empty if you don't know.",
+      subtitle: "Leave it empty if you don't know.",
       cta: 'Start using PR Board',
     },
   },

@@ -5,6 +5,7 @@ import { OutlineButton } from '@/components/OutlineButton';
 import { ReadFailure } from '@/components/ReadFailure';
 import { strings } from '@/strings';
 import { colors, fonts, layout, textStyles } from '@/theme';
+import { DevRestartOnboardingLink } from './DevRestartOnboardingLink';
 import { useLiftOverviews } from './hooks/useLiftOverviews';
 import { LiftSummary } from './LiftSummary';
 
@@ -42,6 +43,7 @@ export const LiftsScreen = () => {
             />
           ))}
         </View>
+        {__DEV__ && <DevRestartOnboardingLink />}
       </ScrollView>
     </SafeAreaView>
   );
