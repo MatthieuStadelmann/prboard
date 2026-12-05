@@ -3,14 +3,103 @@
   <head>
     <meta charset="utf-8" />
     <meta name="viewport" content="width=device-width, initial-scale=1" />
-    <title>PR Board · Your strength log, built for the box</title>
+    <title>PR Board: Percentages, Plates &amp; PRs · Free 1RM app for your box</title>
     <meta
       name="description"
-      content="Every percentage of your 1RM with the plates to load, for the strength part of CrossFit® classes. Free. No account, no ads, no tracking."
+      content="Every percentage of your 1RM with the plates to load per side, and an after-class log that spots your PRs. Free. No account, no ads, no tracking."
     />
-    <link rel="icon" href="/icon.png" />
-    <link rel="apple-touch-icon" href="/icon.png" />
+    <link rel="canonical" href="https://prboard.app/" />
+
+    <meta property="og:type" content="website" />
+    <meta property="og:site_name" content="PR Board" />
+    <meta property="og:url" content="https://prboard.app/" />
+    <meta property="og:title" content="PR Board: Percentages, Plates &amp; PRs" />
+    <meta
+      property="og:description"
+      content="Every percentage of your 1RM with the plates to load per side, and an after-class log that spots your PRs. Free. No account, no ads, no tracking."
+    />
+    <meta property="og:image" content="https://prboard.app/og.png" />
+    <meta property="og:image:width" content="1200" />
+    <meta property="og:image:height" content="630" />
+    <meta
+      property="og:image:alt"
+      content="PR Board: the percentage table for a 150 kg back squat, with plates per side."
+    />
+    <meta name="twitter:card" content="summary_large_image" />
+
+    <link rel="icon" type="image/png" sizes="32x32" href="/favicon-32.png" />
+    <link rel="apple-touch-icon" href="/apple-touch-icon.png" />
     <link rel="stylesheet" href="/styles.css" />
+
+    <!-- What the page is, for search engines and AI answer engines. Keep the FAQ text in sync with the page. -->
+    <script type="application/ld+json">
+      {
+        "@context": "https://schema.org",
+        "@graph": [
+          {
+            "@type": "WebSite",
+            "@id": "https://prboard.app/#website",
+            "url": "https://prboard.app/",
+            "name": "PR Board"
+          },
+          {
+            "@type": "MobileApplication",
+            "@id": "https://prboard.app/#app",
+            "name": "PR Board",
+            "url": "https://prboard.app/",
+            "description": "Every percentage of your 1RM with the plates to load per side, and an after-class log that spots your PRs. Free. No account, no ads, no tracking.",
+            "operatingSystem": "iOS, Android",
+            "applicationCategory": "SportsApplication",
+            "isAccessibleForFree": true,
+            "offers": {
+              "@type": "Offer",
+              "price": "0",
+              "priceCurrency": "EUR"
+            },
+            "image": "https://prboard.app/og.png",
+            "sameAs": ["https://github.com/MatthieuStadelmann/prboard"]
+          },
+          {
+            "@type": "FAQPage",
+            "@id": "https://prboard.app/#faq",
+            "mainEntity": [
+              {
+                "@type": "Question",
+                "name": "Is PR Board really free?",
+                "acceptedAnswer": {
+                  "@type": "Answer",
+                  "text": "Yes. No ads, no subscription, no in-app purchases. The code is open source."
+                }
+              },
+              {
+                "@type": "Question",
+                "name": "Where is my data?",
+                "acceptedAnswer": {
+                  "@type": "Answer",
+                  "text": "Only on your phone: there's no server and no account."
+                }
+              },
+              {
+                "@type": "Question",
+                "name": "How is my 1RM estimated?",
+                "acceptedAnswer": {
+                  "@type": "Answer",
+                  "text": "From a set of 2 to 10 reps, with the Epley formula."
+                }
+              },
+              {
+                "@type": "Question",
+                "name": "What counts as a PR?",
+                "acceptedAnswer": {
+                  "@type": "Answer",
+                  "text": "A single heavier than your 1RM, or your best weight for 2, 3 or 5 reps. PR Board suggests it when you log, and you decide if it counts."
+                }
+              }
+            ]
+          }
+        ]
+      }
+    </script>
   </head>
   <body class="landing">
     <div style="color: #1a1915; font-family: 'General Sans', system-ui, sans-serif">
@@ -70,7 +159,7 @@
                 >Coming soon to iPhone and Android</span
               >
             </div>
-            <div class="hero-phone">
+            <div class="hero-phone" aria-hidden="true">
               <div class="hero-phone-crop">
                 <div
                   style="
@@ -637,6 +726,7 @@
               "
             >
               <div
+                aria-hidden="true"
                 style="
                   display: flex;
                   flex-wrap: wrap;
@@ -784,7 +874,7 @@
                 color: #fbfbf8;
               "
             >
-              <div>
+              <div aria-hidden="true">
                 <span
                   style="
                     display: inline-block;
@@ -862,7 +952,7 @@
                 box-sizing: border-box;
               "
             >
-              <div style="display: flex; flex-direction: column; gap: 6px">
+              <div aria-hidden="true" style="display: flex; flex-direction: column; gap: 6px">
                 <span
                   style="
                     font-family: 'Fragment Mono', monospace;
@@ -967,6 +1057,7 @@
               "
             >
               <span
+                aria-hidden="true"
                 style="
                   align-self: flex-start;
                   display: flex;
@@ -1018,7 +1109,7 @@
                 box-sizing: border-box;
               "
             >
-              <div style="display: flex; flex-direction: column; gap: 4px">
+              <div aria-hidden="true" style="display: flex; flex-direction: column; gap: 4px">
                 <span
                   style="font-family: 'Fragment Mono', monospace; font-size: 13px; color: #5e5d57"
                   >120 kg × 5 reps</span
