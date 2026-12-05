@@ -8,7 +8,7 @@ import { colors, fonts, textStyles } from '@/theme';
 const copy = strings.liftDetail;
 
 /**
- * The lift's newest logs: date · note (one line), PR badge, heaviest set. Only the
+ * The lift's newest logs: date · note (one line), the badge, the log's set. Only the
  * rows that exist; none → "No sessions yet" (section 7).
  */
 export const LastSessions = ({
@@ -47,13 +47,21 @@ export const LastSessions = ({
               )}
             </Text>
             <View style={styles.result}>
-              {log.holdsPr && (
-                <Text style={styles.badge} testID={`session-${index}-pr`}>
+              {log.recordReps === 1 && (
+                <Text style={[styles.badge, styles.prBadge]} testID={`session-${index}-pr`}>
                   {copy.pr}
                 </Text>
               )}
+              {log.recordReps !== null && log.recordReps > 1 && (
+                <Text
+                  style={[styles.badge, styles.repRecordBadge]}
+                  testID={`session-${index}-rep-record`}
+                >
+                  {copy.repRecord(log.recordReps)}
+                </Text>
+              )}
               <Text style={styles.set} testID={`session-${index}-set`}>
-                {formatSet(log.heaviestSet, equipment)}
+                {formatSet(log.set, equipment)}
               </Text>
             </View>
           </Pressable>
@@ -82,16 +90,18 @@ const styles = StyleSheet.create({
   dayAndNote: { flex: 1, fontFamily: fonts.mono, fontSize: 14, color: colors.ink },
   note: { fontFamily: fonts.regular, fontSize: 15, color: colors.muted },
   result: { flexDirection: 'row', alignItems: 'center', gap: 8 },
-  // Filled marker red: the one place a session row says "this was a PR".
   badge: {
     fontFamily: fonts.mono,
     fontSize: 12,
     color: colors.board,
-    backgroundColor: colors.pr,
     borderRadius: 10,
     paddingHorizontal: 7,
     paddingVertical: 2,
     overflow: 'hidden',
   },
+  // Filled marker red: the one place a session row says "this was a PR".
+  prBadge: { backgroundColor: colors.pr },
+  // A rep record (2RM, 3RM, 5RM): the same pill in ink, second to the red PR.
+  repRecordBadge: { backgroundColor: colors.ink },
   set: { fontFamily: fonts.semibold, fontSize: 15, color: colors.ink },
 });

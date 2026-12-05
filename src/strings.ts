@@ -83,6 +83,7 @@ export const strings = {
     lastSessions: 'Last sessions',
     noSessions: 'No sessions yet',
     pr: 'PR',
+    repRecord: (reps: number) => `${reps}RM PR`,
   },
   logSession: {
     eyebrow: 'Log session',

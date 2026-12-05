@@ -316,7 +316,7 @@ describe('deleting a log', () => {
 });
 
 describe('listRecentLogs', () => {
-  it('newest date first, same date saved last first, with the heaviest set and the PR badge', async () => {
+  it("newest date first, same date saved last first, with the badge and the log's set", async () => {
     const log = (date: string, note: string, ...pairs: [number, number][]) =>
       saveNewLog(db, { liftId: backSquatId, date, note, sets: sets(...pairs), percent: null });
 
@@ -337,15 +337,15 @@ describe('listRecentLogs', () => {
       expect.objectContaining({
         date: '2026-11-29',
         note: 'saved last',
-        heaviestSet: { weightKg: 115, reps: 2 },
-        holdsPr: false,
+        set: { weightKg: 115, reps: 2 }, // the first 2RM and 3RM: the 2RM shows
+        recordReps: 2,
       }),
+      expect.objectContaining({ id: pr.id, set: { weightKg: 145, reps: 1 }, recordReps: 1 }),
       expect.objectContaining({
-        id: pr.id,
-        heaviestSet: { weightKg: 145, reps: 1 },
-        holdsPr: true,
+        date: '2026-11-26',
+        set: { weightKg: 112.5, reps: 5 }, // the deleted 100 × 5 doesn't count
+        recordReps: 5,
       }),
-      expect.objectContaining({ date: '2026-11-26', heaviestSet: { weightKg: 112.5, reps: 5 } }),
     ]);
   });
 
@@ -367,11 +367,11 @@ describe('the PR is the heaviest single', () => {
 
   const log = (date: string, ...pairs: [number, number][]) =>
     saveNewLog(db, { liftId: deadliftId, date, note: '', percent: null, sets: sets(...pairs) });
-  /** Which logs carry the badge, newest first, as their heaviest set: `['120 × 1']`. */
+  /** Which logs carry the red badge, newest first, as their set: `['120 × 1']`. */
   const badged = async () =>
     (await listRecentLogs(db, deadliftId, 10))
-      .filter((summary) => summary.holdsPr)
-      .map((summary) => `${summary.heaviestSet.weightKg} × ${summary.heaviestSet.reps}`);
+      .filter((summary) => summary.recordReps === 1)
+      .map((summary) => `${summary.set.weightKg} × ${summary.set.reps}`);
 
   it('a saved estimate gets no badge, and a stronger multi-rep set brings no sheet', async () => {
     const first = await log('2026-12-05', [110, 10]);
@@ -413,7 +413,7 @@ describe('the PR is the heaviest single', () => {
 
     await deleteLog(db, best.log.id);
     const rows = await listRecentLogs(db, deadliftId, 10);
-    expect(rows.map((row) => [row.date, row.holdsPr])).toEqual([
+    expect(rows.map((row) => [row.date, row.recordReps === 1])).toEqual([
       ['2026-12-12', false],
       ['2026-12-05', true],
     ]);
@@ -472,5 +472,75 @@ describe('the PR is the heaviest single', () => {
     });
     // Compared with its own 140, it would read "Heavier than your 140 kg single."
     expect(prOffer).toMatchObject({ kind: 'heaviestSingle', previousSingleKg: null });
+  });
+});
+
+// Requirements sections 5 (P10) and 7: a rep record is the heaviest set at 2, 3 or 5
+// reps, worked out from the logs; its log gets the ink badge and shows that set.
+describe('rep records', () => {
+  const log = (date: string, ...pairs: [number, number][]) =>
+    saveNewLog(db, { liftId: backSquatId, date, note: '', percent: null, sets: sets(...pairs) });
+  /** Each row as `'date badge set'`, newest first: `'2026-12-03 5RM 100 × 5'`. */
+  const rows = async () =>
+    (await listRecentLogs(db, backSquatId, 10)).map(
+      ({ date, recordReps, set }) =>
+        `${date} ${recordReps === null ? '-' : `${recordReps}RM`} ${set.weightKg} × ${set.reps}`,
+    );
+
+  it('a 5RM log shows the record set, not its heavier single', async () => {
+    await log('2026-12-01', [95, 5], [95, 5]);
+    await log('2026-12-03', [100, 5], [100, 5], [100, 5], [100, 5], [100, 5], [120, 1]);
+    expect(await rows()).toEqual([
+      '2026-12-03 5RM 100 × 5', // its 120 × 1 is no PR: the typed 140 holds it
+      '2026-12-01 - 95 × 5',
+    ]);
+  });
+
+  it('a log holding several records shows the fewest reps', async () => {
+    await log('2026-12-01', [100, 5], [115, 3], [125, 2]);
+    expect(await rows()).toEqual(['2026-12-01 2RM 125 × 2']);
+  });
+
+  it('the red PR wins over a rep record in the same log', async () => {
+    await log('2026-12-01', [100, 5], [150, 1]);
+    expect(await rows()).toEqual(['2026-12-01 1RM 150 × 1']);
+  });
+
+  it('equal is not a record: the first log keeps it', async () => {
+    await log('2026-12-01', [100, 5]);
+    await log('2026-12-08', [100, 5]);
+    expect(await rows()).toEqual(['2026-12-08 - 100 × 5', '2026-12-01 5RM 100 × 5']);
+  });
+
+  it('4 and 9 reps are never a record', async () => {
+    await log('2026-12-01', [120, 4], [113.5, 9]);
+    expect(await rows()).toEqual(['2026-12-01 - 120 × 4']);
+  });
+
+  it('deleting the record log, or editing it lighter, hands the record back', async () => {
+    await log('2026-12-01', [95, 5]);
+    const best = await log('2026-12-08', [100, 5]);
+    expect(await rows()).toEqual(['2026-12-08 5RM 100 × 5', '2026-12-01 - 95 × 5']);
+
+    await saveEditedLog(db, best.log.id, {
+      date: '2026-12-08',
+      note: '',
+      percent: null,
+      sets: sets([90, 5]),
+    });
+    expect(await rows()).toEqual(['2026-12-08 - 90 × 5', '2026-12-01 5RM 95 × 5']);
+
+    const again = await log('2026-12-15', [102.5, 5]);
+    await deleteLog(db, again.log.id);
+    expect(await rows()).toEqual(['2026-12-08 - 90 × 5', '2026-12-01 5RM 95 × 5']);
+  });
+
+  it('pull-ups: a bodyweight set can hold a record until a belt set beats it', async () => {
+    const pullUps = (date: string, ...pairs: [number, number][]) =>
+      saveNewLog(db, { liftId: pullUpId, date, note: '', percent: null, sets: sets(...pairs) });
+    await pullUps('2026-12-01', [0, 5]);
+    await pullUps('2026-12-08', [16, 3], [16, 5]);
+    const badges = (await listRecentLogs(db, pullUpId, 10)).map((row) => row.recordReps);
+    expect(badges).toEqual([3, null]);
   });
 });

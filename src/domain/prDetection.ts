@@ -104,18 +104,42 @@ export type RealSingle = {
 /**
  * The single holding the PR (the red badge): the heaviest. On a tie the first one
  * keeps it, since equal is not a PR: the earliest date, then the one saved first.
+ * Rep records are picked the same way among the sets at their rep count.
  *
  * @returns The holder, or `null` when there is no single. A typed holder (`logId`
  * `null`) means no log gets the badge.
  */
-export const findPrHolder = (singles: RealSingle[]): RealSingle | null =>
-  singles.reduce<RealSingle | null>((holder, single) => {
+export const findPrHolder = <Single extends RealSingle>(singles: Single[]): Single | null =>
+  singles.reduce<Single | null>((holder, single) => {
     if (holder === null || single.kg > holder.kg) return single;
     if (single.kg < holder.kg) return holder;
     const isEarlier =
       single.date < holder.date || (single.date === holder.date && single.savedAt < holder.savedAt);
     return isEarlier ? single : holder;
   }, null);
+
+/** The rep counts that have a record besides the 1RM (requirements section 5, P12). */
+export const REP_RECORD_COUNTS = [2, 3, 5] as const;
+export type RepRecordCount = (typeof REP_RECORD_COUNTS)[number];
+
+/** A logged set at a record rep count: a candidate for that count's record. */
+export type RepRecordSet = RealSingle & { reps: RepRecordCount; logId: string };
+
+/**
+ * The set holding each rep record (2RM, 3RM, 5RM): the heaviest set at exactly that
+ * rep count, worked out from the logs, nothing stored (section 5, P10). On a tie the
+ * first one keeps it, as for the PR. A set counts only for its own rep count: 145 × 3
+ * is a 3RM, not also a 2RM.
+ *
+ * @returns One holder per rep count that has a set, fewest reps first.
+ * @example
+ * findRepRecordHolders([{ kg: 95, reps: 5, … }, { kg: 100, reps: 5, … }, { kg: 145, reps: 3, … }])
+ * // [the 145 × 3, the 100 × 5]
+ */
+export const findRepRecordHolders = (sets: RepRecordSet[]): RepRecordSet[] =>
+  REP_RECORD_COUNTS.map((reps) => findPrHolder(sets.filter((set) => set.reps === reps))).filter(
+    (holder) => holder !== null,
+  );
 
 /** The highest 1RM in the list; on equal kilos, tested beats estimated. `null` if empty. */
 const pickHighestOneRepMax = (oneRepMaxes: OneRepMax[]): OneRepMax | null =>
