@@ -2,17 +2,17 @@ import type { StaticScreenProps } from '@react-navigation/native';
 import { StyleSheet, Text, View } from 'react-native';
 import { SafeAreaView } from 'react-native-safe-area-context';
 import { BackButton } from '@/components/BackButton';
-import { LiftPicker } from '@/components/LiftPicker';
 import { PrimaryButton } from '@/components/PrimaryButton';
 import type { LiftKey } from '@/domain/lifts';
-import { usePickedLifts } from '@/hooks/usePickedLifts';
 import { strings } from '@/strings';
 import { colors, layout, textStyles } from '@/theme';
+import { usePickedLifts } from './hooks/usePickedLifts';
 import { useSaveVisibleLifts } from './hooks/useSaveVisibleLifts';
+import { LiftPicker } from './LiftPicker';
 
 const copy = strings.lifts.edit;
 
-/** The same six ticks as onboarding, starting from the lifts on the list. */
+/** The six lifts as ticks, starting from the ones on the list. */
 export const EditLiftsScreen = ({ route }: StaticScreenProps<{ visibleKeys: LiftKey[] }>) => {
   const { pickedKeys, toggle } = usePickedLifts(route.params.visibleKeys);
   const { save, isSaving } = useSaveVisibleLifts();

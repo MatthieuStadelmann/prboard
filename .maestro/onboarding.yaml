@@ -3,30 +3,15 @@ appId: app.prboard
 name: Onboarding
 ---
 - runFlow: shared/launch-fresh.yaml
+- assertVisible: 'Your strength log, built for the box.'
+- assertVisible: "Set your 1RMs and you're ready for class. It takes a minute."
 - assertVisible: 'Free. No account, no ads, no tracking.'
 - tapOn: { id: welcome-start }
 
-# All six lifts start ticked.
-- assertVisible: 'Continue · 6 lifts'
-- assertVisible: 'Strict Pull-Up'
-- assertNotVisible: 'Custom lift'
-# At least one lift: none ticked disables the button.
-- tapOn: { id: lift-chip-backSquat }
-- tapOn: { id: lift-chip-frontSquat }
-- tapOn: { id: lift-chip-strictPress }
-- tapOn: { id: lift-chip-benchPress }
-- tapOn: { id: lift-chip-deadlift }
-- tapOn: { id: lift-chip-strictPullUp }
-- assertVisible: { text: 'Pick at least one lift', enabled: false }
-- tapOn: { id: lift-chip-backSquat }
-- tapOn: { id: lift-chip-deadlift }
-- tapOn: { id: lift-chip-strictPullUp }
-- assertVisible: 'Continue · 3 lifts'
-- tapOn: { id: pick-lifts-continue }
-
-# Your 1RMs: only the ticked lifts.
+# Your 1RMs, the only step: all six lifts, no Pick lifts (section 6).
 - assertVisible: 'Your 1RMs'
-- assertNotVisible: 'Front Squat'
+- assertVisible: 'Front Squat'
+- assertVisible: 'Strict Pull-Up'
 # Typed weights are rounded to 0.5 on leaving the field (132.7 → 132.5).
 - tapOn: { id: one-rep-max-backSquat }
 - inputText: '132.7'
@@ -75,13 +60,14 @@ name: Onboarding
 
 - tapOn: { id: one-rep-maxes-finish }
 
-# The Lifts list: the ticked lifts with their 1RMs.
+# The Lifts list: all six, with their 1RMs.
 - assertVisible: { id: lift-row-backSquat-kg, text: '140' }
 - assertVisible: { id: lift-row-backSquat-source, text: 'Tested .*' }
 - assertVisible: { id: lift-row-deadlift-kg, text: '118' }
 - assertVisible: { id: lift-row-deadlift-source, text: 'Estimated .*' }
 - assertVisible: { id: lift-row-strictPullUp-kg, text: 'Bodyweight' }
-- assertNotVisible: { id: lift-row-frontSquat }
+# An empty field keeps the lift, without a 1RM (section 6).
+- assertVisible: { id: lift-row-frontSquat-set-one-rep-max }
 
 # Onboarding is shown once: a relaunch opens on the Lifts list.
 - runFlow: shared/relaunch.yaml

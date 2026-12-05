@@ -28,7 +28,7 @@ const LiftChip = ({
   </Pressable>
 );
 
-/** The six lifts as chips, for Pick lifts (onboarding) and Edit lifts. */
+/** The six lifts as chips: ticked ones show on the Lifts list. */
 export const LiftPicker = ({
   pickedKeys,
   onToggle,

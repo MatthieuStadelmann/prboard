@@ -160,21 +160,14 @@ export const strings = {
   onboarding: {
     welcome: {
       title: 'PR Board',
-      body: 'Your percentages, your plates and your PRs, for the strength part of class.',
+      tagline: 'Your strength log, built for the box.',
+      nextSteps: "Set your 1RMs and you're ready for class. It takes a minute.",
       footnote: 'Free. No account, no ads, no tracking.',
       cta: 'Get started',
     },
-    pickLifts: {
-      step: '1 of 2',
-      title: 'Pick your lifts',
-      subtitle: 'The ones your box programmes. Change them any time.',
-      cta: (count: number) => `Continue · ${count} ${count === 1 ? 'lift' : 'lifts'}`,
-      ctaNone: 'Pick at least one lift',
-    },
     oneRepMaxes: {
-      step: '2 of 2',
       title: 'Your 1RMs',
-      subtitle: "Leave it empty if you don't know.",
+      subtitle: "Leave it empty if you don't know. Lifts you don't do can be hidden later.",
       cta: 'Start using PR Board',
     },
   },
