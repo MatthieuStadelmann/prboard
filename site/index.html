@@ -26,12 +26,21 @@
               justify-content: space-between;
             "
           >
-            <span style="font-weight: 700; font-size: 20px; letter-spacing: -0.01em">PR Board</span>
             <a
-              href="https://github.com/MatthieuStadelmann/prboard"
-              style="font-size: 16px; text-decoration: none"
-              >Code</a
+              href="/"
+              style="
+                font-weight: 700;
+                font-size: 20px;
+                letter-spacing: -0.01em;
+                text-decoration: none;
+              "
+              >PR Board</a
             >
+            <nav class="site-nav" aria-label="Sections">
+              <a href="#features">Features</a>
+              <a href="#faq">FAQ</a>
+              <a class="site-nav-code" href="https://github.com/MatthieuStadelmann/prboard">Code</a>
+            </nav>
           </header>
 
           <!-- 1 · Hero -->
@@ -597,7 +606,7 @@
 
       <!-- 3 · Features -->
       <div style="background: #fbfbf8; padding: 0 32px">
-        <section style="max-width: 1120px; margin: 0 auto; padding: 104px 0 112px">
+        <section id="features" style="max-width: 1120px; margin: 0 auto; padding: 104px 0 112px">
           <h2
             style="
               margin: 0 0 48px;
@@ -608,7 +617,7 @@
               line-height: 1;
             "
           >
-            What it does.
+            Features
           </h2>
           <div style="display: flex; flex-wrap: wrap; gap: 20px">
             <div
@@ -1052,6 +1061,7 @@
       <div style="background: #e6e6e1; padding: 0 32px">
         <!-- 4 · Questions -->
         <section
+          id="faq"
           style="
             max-width: 1120px;
             margin: 0 auto;
