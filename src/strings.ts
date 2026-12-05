@@ -43,6 +43,14 @@ export const strings = {
       noOneRepMax: 'No 1RM yet',
       setOneRepMax: 'Set 1RM',
       openHint: 'Opens the percentages and sessions',
+      /** Local dev builds only: never shipped, so it stays English. */
+      devRestartOnboarding: {
+        link: 'Dev · Back to onboarding',
+        title: 'Erase everything?',
+        body: 'Deletes every lift, 1RM and log on this phone, then opens onboarding.',
+        cancel: 'Cancel',
+        erase: 'Erase',
+      },
     },
     edit: {
       title: 'Edit lifts',
