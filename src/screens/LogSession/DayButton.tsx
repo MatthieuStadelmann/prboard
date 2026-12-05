@@ -24,6 +24,7 @@ export const DayButton = ({
   onChange: (day: string) => void;
 }) => {
   const [isPickerOpen, setIsPickerOpen] = useState(false);
+  const dayText = day === today ? copy.today : formatDay(day);
 
   const open = () => {
     if (Platform.OS === 'android') {
@@ -44,12 +45,14 @@ export const DayButton = ({
     <>
       <Pressable
         accessibilityRole="button"
+        // VoiceOver reads "Date, Today": the label alone hid which day is picked.
         accessibilityLabel={copy.day}
+        accessibilityValue={{ text: dayText }}
         testID="log-day"
         onPress={open}
         style={({ pressed }) => [styles.button, pressed && styles.pressed]}
       >
-        <Text style={styles.label}>{day === today ? copy.today : formatDay(day)}</Text>
+        <Text style={styles.label}>{dayText}</Text>
         <ChevronDownIcon size={16} />
       </Pressable>
       {Platform.OS === 'ios' && (
