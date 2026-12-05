@@ -205,8 +205,13 @@ Run every feature through these before calling it specified:
 
 **Decided**
 
-- On save: if a single beats the current 1RM (tested or estimated), the PR sheet offers to update it.
-- **Only singles can be a 1RM PR.** A 1-rep set heavier than the current 1RM beats it (142 × 1 beats 140). A multi-rep set never does, whatever its Epley estimate (113.5 × 9 → est. 147.5 is not a PR). A single is a tested 1RM, so an estimate never replaces anything through PR detection.
+- **The PR and the 1RM are two numbers** (decided 2026-12-05). The **PR** is your heaviest single: real kilos, from a log (that log carries the red PR badge, section 7) or a typed tested 1RM (section 6, no log carries it). The **1RM** is what the % table runs on, and it may be an estimate.
+- **The % table runs only on 1RMs you saved**: onboarding, the first-log offer, Change on lift detail, the PR sheet. Nothing moves it on its own.
+- On save, the PR sheet comes up after a single that **beats the current 1RM** (tested or estimated): it offers to update it. Or after a **new heaviest single while the 1RM is estimated**, even below it: "New PR: 140 kg. Use it for your %?" Saying yes makes 140 the tested 1RM: a real lift replaces a guess.
+- **A light first single is offered too, and the sheet says so** (P16, decided 2026-12-05). 146.5 estimated, a technique day at 5 × 1 @ 100: the sheet says it's your first tested single, that your estimate (146.5) is higher, and that saving changes your percentage table. Closing the sheet keeps the estimate (no Cancel button, as every sheet).
+- **Every new heaviest single below an estimated 1RM brings the sheet** (decided 2026-12-05). Closed at 100, then 120 × 1 and 135 × 1 on later weeks: a sheet each time, and the badge moves each time.
+- Wording (draft): eyebrow "First tested 1RM" (the first single) or "New PR" (later ones), the kg, "Your first real single." or "Heavier than your 100 kg single.", then "Your estimate is higher: 146.5 kg. Saving it sets your percentages from 100 kg.", button "Save as tested 1RM".
+- **Only singles can be a 1RM PR.** A 1-rep set heavier than the current 1RM beats it (142 × 1 beats 140). A multi-rep set never does, whatever its Epley estimate (113.5 × 9 → est. 147.5 is not a PR), whether the current 1RM is tested or estimated, and it brings up no sheet. To act on a strong multi-rep set, use Change on lift detail.
 - **Not only 1RM PRs: rep PRs too** (decided 2026-12-02). A set can be a PR for its rep count, the way boxes write "3RM PR": 142.5 × 2, heavier than every earlier double, is "PR 142.5 × 2". No formula: it compares real kilos at the same reps. How it's offered and counted: P10–P14.
 - **A rep PR is offered, like a 1RM** (P10): "New 2RM: 142.5?". Declined = it doesn't count (a sloppy rep). So rep records are stored, one per lift and rep count, and a set is compared with the **accepted** records only: decline 142.5 × 2, and 140 × 2 next week is offered. Deleting or editing the log that set a rep record works like a 1RM (below): the record goes, the previous one comes back. Declining is not remembered, as for the 1RM.
 - **The first set at a rep count is offered too** (P11): a first-ever 5×5 @ 95 offers "New 5RM: 95?". Accepted knowingly: the first weeks bring a sheet after most classes.
@@ -214,38 +219,42 @@ Run every feature through these before calling it specified:
 - **A set counts only for its own rep count** (P13). 145 × 3 is a 3RM, not also a 2RM; 120 × 4 is no record (4 isn't on the list), even above a 3RM of 115. So 142.5 × 2 after an earlier 145 × 3 still offers "New 2RM" (Wodify would not: it skips a PR when more weight was moved at more reps).
 - **A rep record never moves the 1RM** (P14). 1RM 140, then 142.5 × 2: "New 2RM: 142.5", the 1RM stays 140 and so does the % table, until a single beats it. On the progress chart that ×2 point sits above the 1RM line.
 - **Several records from one log: one sheet, every record ticked** (P15). A ramp day (5 @ 100, 3 @ 115, 2 @ 125, 1 @ 142) shows one PR sheet listing 1RM 142, 2RM 125, 3RM 115, 5RM 100 (rep order), each with "was …" or "first", all ticked. Untick the one that doesn't count (a sloppy triple), tap Save: the ticked ones are saved. Like schemes pre-filling sets, you only fix the exceptions. Closing the sheet (scrim, swipe) declines all of them. Nothing ticked: Save is disabled, closing is the way out. App killed with the sheet open: all declined, offered again by the next log that beats them.
-- **One record: today's big sheet; two or more: the ticked list.** A 5×5 @ 100 day shows "New 5RM", 100 kg, "Your 5RM was 95 kg.", "Save 5RM" (a first one: no "was" line). The 1RM offers (new, first, mark tested) keep their wording.
-- **Equal is not a PR** (140 × 1 vs a tested 140: nothing). Except when the current 1RM is **estimated**: the sheet offers "Mark 140 as tested?", same kilos, label goes from Estimated to Tested.
+- **One record: today's big sheet; two or more: the ticked list.** A 5×5 @ 100 day shows "New 5RM", 100 kg, "Your 5RM was 95 kg.", "Save 5RM" (a first one: no "was" line). The 1RM offers (new, first, heaviest single) keep their wording.
+- **Equal is not a PR** (140 × 1 vs a tested 140: nothing). Except when the current 1RM is **estimated** and 140 × 1 is a new heaviest single: that's the heaviest-single sheet ("New PR", 140 kg, "You hit your estimate."), same kilos, the table doesn't move, the label goes from Estimated to Tested. No separate "Mark as tested" sheet (P18, decided 2026-12-05).
 - **Several singles beat it: offer only the heaviest** (142 then 145 → "New 1RM: 145"). The lighter ones stay in the log as normal sets and don't enter the 1RM history. The same weight twice is one offer.
 - **Deleting a log that set a 1RM deletes that 1RM entry too**: the 1RM goes back to the previous entry (145 deleted → 140 again), and the % table follows. If it was the only entry, the lift goes back to having no 1RM. The delete confirmation says so: "This log set your 1RM (145). Deleting it brings back 140."
 - **Saving a new log runs PR detection; so does an edit that changes the sets.** Editing a PR log's sets removes the entry it set, then checks again: 145 edited to 142 → offers "New 1RM: 142" (still beats 140); edited to 138 → no sheet, 1RM back to 140. Editing an old 138 × 1 up to 142 × 1 offers the PR. An edit of the **note or date alone** keeps the 1RM the log set (its date follows the log's) and shows no sheet, so fixing a typo can't lose a PR.
 - **A backdated log is compared with today's 1RM**, not the one on its date. Current 145 (29 Nov), log dated 15 Nov with 143 × 1 → not a PR. With 148 × 1 → PR: it becomes current, dated 15 Nov. No PRs are slotted into the past.
 - **Declining the offer is not remembered.** The 1RM stays as it was, and any later save with a single above it offers again (including editing that same log).
 - **A lift with no 1RM is the one exception to singles only**: there's nothing to beat, so the first log offers a first 1RM. It offers the **higher** of the heaviest single (tested) and the best Epley estimate (estimated): 90 × 1 and 90 × 5 → 105 estimated. On a tie, tested wins (99 × 1 and 90 × 3 → 99 tested). Sets above 10 reps give no estimate (section 2): a first log of only 100 × 15 offers nothing. Same as onboarding's "estimate from a set".
-- **The first-1RM sheet names the set** and says what saving does (decided 2026-12-03): "Estimated from 90 × 10. Save it to see your weights for every %." or "Your heaviest single, 100 × 1. Save it…". When several sets give the same 1RM, the first one is named.
+- **The first-1RM sheet names the set** and says what saving does (decided 2026-12-03): "Estimated from 90 × 10. Save it to see your weights for every percentage." or "Your heaviest single, 100 × 1. Save it…". The button says how the 1RM is stored: "Save as estimated 1RM" or "Save as tested 1RM" (2026-12-05). When several sets give the same 1RM, the first one is named.
 
 **Cases**
 
-| Current 1RM          | Log                    | Offer                                      |
-| -------------------- | ---------------------- | ------------------------------------------ |
-| 140 tested           | 142 × 1                | New 1RM: 142 (tested)                      |
-| 140 tested           | 113.5 × 9              | nothing (est. 147.5, but not a single)     |
-| 140 tested           | 140 × 1                | nothing (equal)                            |
-| 140 estimated        | 140 × 1                | Mark 140 as tested                         |
-| 140 tested           | 142 × 1, 145 × 1       | New 1RM: 145 (only the heaviest)           |
-| 140 tested           | 145 × 1, 145 × 1       | New 1RM: 145 (one offer)                   |
-| 145 tested, 29 Nov   | 143 × 1, dated 15 Nov  | nothing (compared with today's 145)        |
-| 145 tested, 29 Nov   | 148 × 1, dated 15 Nov  | New 1RM: 148, dated 15 Nov                 |
-| none                 | 80 × 5, 80 × 5, 80 × 5 | First 1RM: 93 (estimated, 93.33 down)      |
-| none                 | 90 × 1, 90 × 5         | First 1RM: 105 (estimated, the higher)     |
-| none                 | 100 × 1, 90 × 3        | First 1RM: 100 (tested, est. 99 lower)     |
-| none                 | 99 × 1, 90 × 3         | First 1RM: 99 (tested, tie)                |
-| none                 | 100 × 15               | nothing (no estimate above 10 reps)        |
-| none                 | 80 × 5, 70 × 12        | First 1RM: 93 (estimated; 12 reps skipped) |
-| 140, then 145 by log | that log deleted       | 1RM back to 140, confirmation says so      |
-| 140, then 145 by log | that log edited to 142 | entry removed, offers New 1RM: 142         |
-| 140, then 145 by log | that log edited to 138 | entry removed, 1RM back to 140, nothing    |
-| 140, then 145 by log | only its note edited   | 145 stays, no sheet                        |
+| Current 1RM           | Log                    | Offer                                      |
+| --------------------- | ---------------------- | ------------------------------------------ |
+| 140 tested            | 142 × 1                | New 1RM: 142 (tested)                      |
+| 140 tested            | 113.5 × 9              | nothing (est. 147.5, but not a single)     |
+| 146.5 est., no single | 120 × 9                | nothing (est. 156; Change to update)       |
+| 146.5 est., no single | 140 × 1                | New PR: 140, use it for your %? (tested)   |
+| 146.5 est., PR 140    | 135 × 1                | nothing (not the heaviest single)          |
+| 146.5 est., PR 140    | 150 × 1                | New 1RM: 150 (tested), badge moves         |
+| 140 tested            | 140 × 1                | nothing (equal)                            |
+| 140 estimated         | 140 × 1                | New PR: 140, you hit your estimate         |
+| 140 tested            | 142 × 1, 145 × 1       | New 1RM: 145 (only the heaviest)           |
+| 140 tested            | 145 × 1, 145 × 1       | New 1RM: 145 (one offer)                   |
+| 145 tested, 29 Nov    | 143 × 1, dated 15 Nov  | nothing (compared with today's 145)        |
+| 145 tested, 29 Nov    | 148 × 1, dated 15 Nov  | New 1RM: 148, dated 15 Nov                 |
+| none                  | 80 × 5, 80 × 5, 80 × 5 | First 1RM: 93 (estimated, 93.33 down)      |
+| none                  | 90 × 1, 90 × 5         | First 1RM: 105 (estimated, the higher)     |
+| none                  | 100 × 1, 90 × 3        | First 1RM: 100 (tested, est. 99 lower)     |
+| none                  | 99 × 1, 90 × 3         | First 1RM: 99 (tested, tie)                |
+| none                  | 100 × 15               | nothing (no estimate above 10 reps)        |
+| none                  | 80 × 5, 70 × 12        | First 1RM: 93 (estimated; 12 reps skipped) |
+| 140, then 145 by log  | that log deleted       | 1RM back to 140, confirmation says so      |
+| 140, then 145 by log  | that log edited to 142 | entry removed, offers New 1RM: 142         |
+| 140, then 145 by log  | that log edited to 138 | entry removed, 1RM back to 140, nothing    |
+| 140, then 145 by log  | only its note edited   | 145 stays, no sheet                        |
 
 **Cases** (rep records: 2, 3 and 5 reps)
 
@@ -272,7 +281,8 @@ Run every feature through these before calling it specified:
 - **v0 offers six lifts**, the box's CYML list: Back Squat, Front Squat, Strict Press, Bench Press, Deadlift (barbell) and Strict Pull-Up (bodyweight: weight on the belt, no bar). Design gap: the canvas `MinOnboardLifts` shows 13 lifts in three groups (Olympic lifts, push press… come later) and no pull-up.
 - **No custom lifts in v0**: the six only. The canvas "+ Custom lift" button is hidden. First thing to add when other boxes use the app (name + barbell/bodyweight).
 - **Pick lifts opens with all six ticked**; the user unticks what they don't do. At least one lift: with none ticked the button reads "Pick at least one lift" and is disabled.
-- **Skipping a 1RM = leaving its field empty** ("Best guess is fine. Leave it empty if you don't know."). "Start using PR Board" works even with every field empty: those lifts have no 1RM (section 5, **P8**). 1RMs are typed on a number pad (section 2). Design gap: the canvas estimate rounds to 2.5.
+- **A typed 1RM is a lift you did** (P17, decided 2026-12-05): it's saved as tested and counts as your heaviest single, though no log carries its badge. Typed 150, then 145 × 1: no PR, no sheet; 155 × 1: "New 1RM: 155". A guess goes through "estimate from a set", so the screen no longer says "Best guess is fine".
+- **Skipping a 1RM = leaving its field empty** ("Leave it empty if you don't know."). "Start using PR Board" works even with every field empty: those lifts have no 1RM (section 5, **P8**). 1RMs are typed on a number pad (section 2). Design gap: the canvas estimate rounds to 2.5.
 - **Nothing is saved until "Start using PR Board".** If the app is killed halfway, onboarding starts over from Welcome (no drafts, like Log session).
 - **Onboarding is shown once**: after "Start using PR Board" it never comes back (until a reinstall). Changing lifts afterwards: **Edit lifts**, section 7.
 
@@ -285,7 +295,7 @@ Run every feature through these before calling it specified:
 - Detail: % table, bar 20/15 toggle, last 3 sessions.
 - **Edit lifts** on the Lifts list opens the same six-tick screen as onboarding. Ticking brings a lift back, unticking **hides** it: nothing is deleted, its 1RMs and logs come back when it's ticked again. At least one lift stays ticked, so the list is never empty. No renaming in v0 (no custom lifts, section 6).
 - **A hidden lift's data is still exported** (once export exists, section 8): its logs and 1RMs appear in the CSV like any other lift's. A hidden lift with nothing logged has nothing to export.
-- **Last sessions shows what exists**: 1 or 2 logs → 1 or 2 rows, no empty rows. 0 logs → one grey line "No sessions yet" (the Log session button stays). A log that set a 1RM gets the **PR** badge; one that set a rep record gets **"5RM PR"** ("2RM PR", "3RM PR"). A log that set several shows the lowest rep count (1RM over 2RM over 3RM…).
+- **Last sessions shows what exists**: 1 or 2 logs → 1 or 2 rows, no empty rows. 0 logs → one grey line "No sessions yet" (the Log session button stays). **The red PR badge sits on the log holding your heaviest single** (decided 2026-12-05); when that single is a typed 1RM (section 6), no log has it. A heavier single moves it; deleting that log moves it back. A saved estimate never gets it, not even the first 1RM. **Rep records (2RM, 3RM, 5RM) get a second badge**, not red (red is the 1RM only); its look is a design question. A log that holds several shows the lowest rep count (1RM over 2RM over 3RM…).
 - **Each Last sessions row: date, the note, the log's set.** The note is cut to one line with "…" (full note when the log is opened); no note → just the date. **The log's set** is the set of the record it set, matching its badge (5×5 @ 100 setting a 5RM, then 1 @ 120 → 100 × 5); several records → the badge's one; no record → the heaviest set: the highest weight, more reps on a tie (113.5 × 5, 113.5 × 5, 113.5 × 9 → 113.5 × 9). The Progress chart (section 9) draws the same set. Pull-ups: "+16 × 3", bodyweight only: "Bodyweight × 12". Design gap: the canvas shows "5×3 @ 80%" and scheme names ("Heavy single"), which aren't stored.
 
 **Cases** (Last sessions row)
