@@ -1,0 +1,42 @@
+# Requirements section 7: the Lifts list shows a recent record that beat an earlier
+# one ("New PR 145"); a first-ever record is a start and stays quiet.
+appId: app.prboard
+name: What's new on the Lifts list
+---
+- runFlow: shared/onboard-squat-140.yaml
+- assertNotVisible: { id: lift-row-backSquat-new-record }
+
+# 145 × 1 beats the typed 140: new on the list, in the PR's red badge.
+- tapOn: { id: lift-row-backSquat }
+- tapOn: { id: log-session }
+- repeat:
+    times: 25
+    commands:
+      - tapOn: { id: scheme-percent-increase }
+- repeat:
+    times: 4
+    commands:
+      - tapOn: { id: scheme-reps-decrease }
+- repeat:
+    times: 10
+    commands:
+      - tapOn: { id: set-0-weight-increase }
+- assertVisible: { id: set-0-weight-value, text: '145' }
+- tapOn: { id: save-log }
+- tapOn: { id: pr-offer-accept }
+- tapOn: { id: back }
+- assertVisible: { id: lift-row-backSquat-new-record, text: 'New PR 145' }
+
+# A first deadlift log, 100 × 5: the first 5RM is a start, not news.
+- tapOn: { id: lift-row-deadlift }
+- tapOn: { id: log-session }
+- tapOn: { id: scheme-kg }
+- inputText: '100'
+- tapOn: { id: log-summary }
+- tapOn: { id: save-log }
+- tapOn:
+    point: '50%,10%'
+- tapOn: { id: back }
+- assertVisible: { id: lift-row-deadlift }
+- assertNotVisible: { id: lift-row-deadlift-new-record }
+- assertVisible: { id: lift-row-backSquat-new-record, text: 'New PR 145' }

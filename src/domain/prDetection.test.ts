@@ -3,7 +3,9 @@ import { LoggedSet } from './logs';
 import {
   findPrHolder,
   findPrOffer,
+  findNewRecord,
   findRepRecordHolders,
+  RecordCandidate,
   PrOffer,
   RealSingle,
   RepRecordSet,
@@ -159,5 +161,104 @@ describe('findRepRecordHolders', () => {
 
   it('is empty with no set at 2, 3 or 5 reps', () => {
     expect(findRepRecordHolders([])).toEqual([]);
+  });
+});
+
+// Requirements section 7, cases (what's new on the Lifts list, which records are new).
+describe('findNewRecord', () => {
+  type TestLog = { id: string; date: string; sets: [number, number][] };
+  /** The candidates and the latest log of a lift's logs, given oldest first. */
+  const newRecord = (logs: TestLog[], today: string, typedTestedKg?: number) => {
+    const candidates: RecordCandidate[] = logs.flatMap((log, index) =>
+      log.sets
+        .filter(([, reps]) => [1, 2, 3, 5].includes(reps))
+        .map(([kg, reps]) => ({
+          kg,
+          reps: reps as RecordCandidate['reps'],
+          date: log.date,
+          savedAt: `2026-12-20T10:00:0${index}.000Z`,
+          logId: log.id,
+        })),
+    );
+    if (typedTestedKg !== undefined) {
+      candidates.push({
+        kg: typedTestedKg,
+        reps: 1,
+        date: '2026-11-01',
+        savedAt: '2026-11-01T10:00:00.000Z',
+        logId: null,
+      });
+    }
+    const latest = logs.at(-1);
+    return findNewRecord(candidates, latest ? { id: latest.id, date: latest.date } : null, today);
+  };
+  const earlier: TestLog = { id: 'earlier', date: '2026-11-24', sets: [[140, 1]] };
+  const pr: TestLog = { id: 'pr', date: '2026-12-01', sets: [[150, 1]] };
+
+  it.each([
+    ['no deadlift log since', [earlier, pr], '2026-12-08', { reps: 1, kg: 150 }],
+    ['the last day', [earlier, pr], '2026-12-14', { reps: 1, kg: 150 }],
+    ['14 days passed', [earlier, pr], '2026-12-15', null],
+    [
+      'the next session ends it',
+      [earlier, pr, { id: 'next', date: '2026-12-09', sets: [[100, 5]] }],
+      '2026-12-09',
+      null,
+    ],
+    [
+      'a backfilled log dated before does not',
+      [{ id: 'old', date: '2026-11-20', sets: [[100, 5]] }, earlier, pr],
+      '2026-12-08',
+      { reps: 1, kg: 150 },
+    ],
+    [
+      'a second log on the same date, saved after, ends it',
+      [earlier, pr, { id: 'same day', date: '2026-12-01', sets: [[100, 5]] }],
+      '2026-12-02',
+      null,
+    ],
+  ] as [string, TestLog[], string, unknown][])('%s', (_case, logs, today, expected) => {
+    expect(newRecord(logs, today)).toEqual(expected);
+  });
+
+  it.each([
+    ['first 5RM: a start', [[[95, 5]]], null],
+    ['5RM 95, then 100', [[[95, 5]], [[100, 5]]], { reps: 5, kg: 100 }],
+    ['equal is not new', [[[100, 5]], [[100, 5]]], null],
+    ['first single: a start', [[[100, 1]]], null],
+    ['PR 100, then 120', [[[100, 1]], [[120, 1]]], { reps: 1, kg: 120 }],
+    [
+      'a ramp day: the fewest reps',
+      [
+        [
+          [115, 3],
+          [125, 2],
+        ],
+        [
+          [130, 2],
+          [130, 3],
+        ],
+      ],
+      { reps: 2, kg: 130 },
+    ],
+    ['4 reps is no record', [[[100, 4]], [[120, 4]]], null],
+    ['a record held by an older log is not new', [[[150, 1]], [[100, 1]]], null],
+  ] as [string, [number, number][][], unknown][])('%s', (_case, setsPerLog, expected) => {
+    const logs = setsPerLog.map((sets, index) => ({
+      id: `log${index}`,
+      date: `2026-12-0${index + 1}`,
+      sets,
+    }));
+    expect(newRecord(logs, '2026-12-05')).toEqual(expected);
+  });
+
+  it('a typed tested 1RM is something to beat', () => {
+    const logs = [{ id: 'first', date: '2026-12-01', sets: [[155, 1]] as [number, number][] }];
+    expect(newRecord(logs, '2026-12-05', 150)).toEqual({ reps: 1, kg: 155 });
+    expect(newRecord(logs, '2026-12-05')).toBeNull(); // without it: the first single
+  });
+
+  it('a lift never logged has nothing new', () => {
+    expect(newRecord([], '2026-12-05', 150)).toBeNull();
   });
 });

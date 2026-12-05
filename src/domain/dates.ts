@@ -14,3 +14,15 @@ export const fromCalendarDay = (day: string): Date => {
   const [year, month, date] = day.split('-').map(Number);
   return new Date(year, month - 1, date);
 };
+
+/**
+ * Whole calendar days from one day to another: '2026-12-01' → '2026-12-15' is 14.
+ * Counted on the calendar, so a daylight-saving change can't make it 13.
+ */
+export const countDaysBetween = (from: string, to: string): number => {
+  const toUtc = (day: string) => {
+    const [year, month, date] = day.split('-').map(Number);
+    return Date.UTC(year, month - 1, date);
+  };
+  return Math.round((toUtc(to) - toUtc(from)) / 86_400_000);
+};
