@@ -57,14 +57,16 @@ Later, not v0: CSV export, custom lifts, a theme switcher with Fontshare's five 
 
 The screens are designed on a Claude canvas: https://claude.ai/artifact/4H7PR2JWFiJAHYhHaBd64x. Only the page **"v2 · Minimal"** (title "PR Board — v2 Minimal") counts; "v1 · Mono" is an old direction.
 
-| Screen          | Artboard                    |
-| --------------- | --------------------------- |
-| 0 · Welcome     | `MinOnboardWelcome.dc.html` |
-| 0a · Pick lifts | `MinOnboardLifts.dc.html`   |
-| 0b · Set 1RMs   | `MinOnboardMaxes.dc.html`   |
-| 1 · Lifts       | `MinLifts.dc.html`          |
-| 2 · Lift detail | `MinLiftDetail.dc.html`     |
-| 3 · Log session | `MinLogSession.dc.html`     |
-| 3b · PR sheet   | `MinPrSheet.dc.html`        |
+| Screen          | Artboard                  |
+| --------------- | ------------------------- |
+| 0 · Welcome     | `Next.dc.html` (\*)       |
+| 0a · Pick lifts | `MinOnboardLifts.dc.html` |
+| 0b · Set 1RMs   | `MinOnboardMaxes.dc.html` |
+| 1 · Lifts       | `MinLifts.dc.html`        |
+| 2 · Lift detail | `MinLiftDetail.dc.html`   |
+| 3 · Log session | `MinLogSession.dc.html`   |
+| 3b · PR sheet   | `MinPrSheet.dc.html`      |
+
+(\*) Welcome lives on its own canvas, "PR Board — Welcome screen": https://claude.ai/artifact/4LEmYs74GJc5o1A27fPK6j (artboard "D · What happens next"). Its artboard on the v2 canvas didn't survive.
 
 When implementing a screen, Claude reads that artboard's source from the canvas (exact sizes, spacing, colours) rather than working from memory. Screenshots only when something looks off. The canvas is the source of truth: don't copy designs into the repo.

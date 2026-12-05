@@ -7,8 +7,9 @@ import { colors, fonts, layout, MAX_DISPLAY_FONT_SCALE, textStyles } from '@/the
 
 const copy = strings.onboarding.welcome;
 
-// No artboard survived for Welcome: built in the language of the other onboarding
-// screens. The wordmark SVG isn't in the repo yet, so the name is set in General Sans.
+// Artboard "D · What happens next" on the Welcome canvas (see CLAUDE.md). The text sits
+// at the bottom, by the button: the empty wall above is on purpose. The wordmark SVG
+// isn't in the repo yet, so the name is set in General Sans.
 export const WelcomeScreen = () => {
   const navigation = useNavigation();
   return (
@@ -21,7 +22,8 @@ export const WelcomeScreen = () => {
         >
           {copy.title}
         </Text>
-        <Text style={styles.body}>{copy.body}</Text>
+        <Text style={styles.tagline}>{copy.tagline}</Text>
+        <Text style={styles.nextSteps}>{copy.nextSteps}</Text>
       </View>
       <View style={styles.footer}>
         <Text style={[textStyles.footnote, styles.footnote]}>{copy.footnote}</Text>
@@ -39,12 +41,20 @@ const styles = StyleSheet.create({
   screen: { flex: 1, backgroundColor: colors.wall },
   content: {
     flex: 1,
-    justifyContent: 'center',
-    gap: 12,
+    justifyContent: 'flex-end',
+    gap: 14,
     paddingHorizontal: layout.screenPadding,
+    paddingBottom: 48,
   },
   name: { fontFamily: fonts.semibold, fontSize: 56, letterSpacing: -2.5, color: colors.ink },
-  body: { ...textStyles.body, fontSize: 18, lineHeight: 25 },
+  tagline: {
+    fontFamily: fonts.medium,
+    fontSize: 21,
+    lineHeight: 27,
+    letterSpacing: -0.3,
+    color: colors.ink,
+  },
+  nextSteps: { ...textStyles.body, fontSize: 17, lineHeight: 24, marginTop: 6 },
   footer: { gap: 14, paddingHorizontal: layout.screenPadding, paddingBottom: 20 },
   footnote: { textAlign: 'center' },
 });

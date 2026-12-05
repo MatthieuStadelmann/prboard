@@ -160,7 +160,8 @@ export const strings = {
   onboarding: {
     welcome: {
       title: 'PR Board',
-      body: 'Your percentages, your plates and your PRs, for the strength part of class.',
+      tagline: 'Your strength log, built for the box.',
+      nextSteps: "Pick your lifts, set your 1RMs, and you're ready for class. It takes a minute.",
       footnote: 'Free. No account, no ads, no tracking.',
       cta: 'Get started',
     },

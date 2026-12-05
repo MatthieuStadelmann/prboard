@@ -3,6 +3,8 @@ appId: app.prboard
 name: Onboarding
 ---
 - runFlow: shared/launch-fresh.yaml
+- assertVisible: 'Your strength log, built for the box.'
+- assertVisible: "Pick your lifts, set your 1RMs, and you're ready for class. It takes a minute."
 - assertVisible: 'Free. No account, no ads, no tracking.'
 - tapOn: { id: welcome-start }
 
