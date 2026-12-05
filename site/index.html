@@ -3,14 +3,103 @@
   <head>
     <meta charset="utf-8" />
     <meta name="viewport" content="width=device-width, initial-scale=1" />
-    <title>PR Board · Your strength log, built for the box</title>
+    <title>PR Board: Percentages, Plates &amp; PRs · Free 1RM app for your box</title>
     <meta
       name="description"
-      content="Every percentage of your 1RM with the plates to load, for the strength part of CrossFit® classes. Free. No account, no ads, no tracking."
+      content="Every percentage of your 1RM with the plates to load per side, and an after-class log that spots your PRs. Free. No account, no ads, no tracking."
     />
-    <link rel="icon" href="/icon.png" />
-    <link rel="apple-touch-icon" href="/icon.png" />
+    <link rel="canonical" href="https://prboard.app/" />
+
+    <meta property="og:type" content="website" />
+    <meta property="og:site_name" content="PR Board" />
+    <meta property="og:url" content="https://prboard.app/" />
+    <meta property="og:title" content="PR Board: Percentages, Plates &amp; PRs" />
+    <meta
+      property="og:description"
+      content="Every percentage of your 1RM with the plates to load per side, and an after-class log that spots your PRs. Free. No account, no ads, no tracking."
+    />
+    <meta property="og:image" content="https://prboard.app/og.png" />
+    <meta property="og:image:width" content="1200" />
+    <meta property="og:image:height" content="630" />
+    <meta
+      property="og:image:alt"
+      content="PR Board: the percentage table for a 150 kg back squat, with plates per side."
+    />
+    <meta name="twitter:card" content="summary_large_image" />
+
+    <link rel="icon" type="image/png" sizes="32x32" href="/favicon-32.png" />
+    <link rel="apple-touch-icon" href="/apple-touch-icon.png" />
     <link rel="stylesheet" href="/styles.css" />
+
+    <!-- What the page is, for search engines and AI answer engines. Keep the FAQ text in sync with the page. -->
+    <script type="application/ld+json">
+      {
+        "@context": "https://schema.org",
+        "@graph": [
+          {
+            "@type": "WebSite",
+            "@id": "https://prboard.app/#website",
+            "url": "https://prboard.app/",
+            "name": "PR Board"
+          },
+          {
+            "@type": "MobileApplication",
+            "@id": "https://prboard.app/#app",
+            "name": "PR Board",
+            "url": "https://prboard.app/",
+            "description": "Every percentage of your 1RM with the plates to load per side, and an after-class log that spots your PRs. Free. No account, no ads, no tracking.",
+            "operatingSystem": "iOS, Android",
+            "applicationCategory": "SportsApplication",
+            "isAccessibleForFree": true,
+            "offers": {
+              "@type": "Offer",
+              "price": "0",
+              "priceCurrency": "EUR"
+            },
+            "image": "https://prboard.app/og.png",
+            "sameAs": ["https://github.com/MatthieuStadelmann/prboard"]
+          },
+          {
+            "@type": "FAQPage",
+            "@id": "https://prboard.app/#faq",
+            "mainEntity": [
+              {
+                "@type": "Question",
+                "name": "Is PR Board really free?",
+                "acceptedAnswer": {
+                  "@type": "Answer",
+                  "text": "Yes. No ads, no subscription, no in-app purchases. The code is open source."
+                }
+              },
+              {
+                "@type": "Question",
+                "name": "Where is my data?",
+                "acceptedAnswer": {
+                  "@type": "Answer",
+                  "text": "Only on your phone: there's no server and no account."
+                }
+              },
+              {
+                "@type": "Question",
+                "name": "How is my 1RM estimated?",
+                "acceptedAnswer": {
+                  "@type": "Answer",
+                  "text": "From a set of 2 to 10 reps, with the Epley formula."
+                }
+              },
+              {
+                "@type": "Question",
+                "name": "What counts as a PR?",
+                "acceptedAnswer": {
+                  "@type": "Answer",
+                  "text": "A single heavier than your 1RM, or your best weight for 2, 3 or 5 reps. PR Board suggests it when you log, and you decide if it counts."
+                }
+              }
+            ]
+          }
+        ]
+      }
+    </script>
   </head>
   <body class="landing">
     <div style="color: #1a1915; font-family: 'General Sans', system-ui, sans-serif">
@@ -26,12 +115,21 @@
               justify-content: space-between;
             "
           >
-            <span style="font-weight: 700; font-size: 20px; letter-spacing: -0.01em">PR Board</span>
             <a
-              href="https://github.com/MatthieuStadelmann/prboard"
-              style="font-size: 16px; text-decoration: none"
-              >Code</a
+              href="/"
+              style="
+                font-weight: 700;
+                font-size: 20px;
+                letter-spacing: -0.01em;
+                text-decoration: none;
+              "
+              >PR Board</a
             >
+            <nav class="site-nav" aria-label="Sections">
+              <a href="#features">Features</a>
+              <a href="#faq">FAQ</a>
+              <a class="site-nav-code" href="https://github.com/MatthieuStadelmann/prboard">Code</a>
+            </nav>
           </header>
 
           <!-- 1 · Hero -->
@@ -44,8 +142,8 @@
                 Your strength log, built for the box.
               </h1>
               <p class="hero-lead" style="max-width: 500px; line-height: 1.45; color: #5e5d57">
-                Every percentage of your 1RM with the plates to load, for the strength part of
-                CrossFit® classes. Log it after class and PR Board tells you when it's a PR.
+                Every percentage of your 1RM with the plates to load. Log it after class and PR
+                Board tells you when it's a PR.
               </p>
               <span
                 class="hero-cta"
@@ -61,7 +159,7 @@
                 >Coming soon to iPhone and Android</span
               >
             </div>
-            <div class="hero-phone">
+            <div class="hero-phone" aria-hidden="true">
               <div class="hero-phone-crop">
                 <div
                   style="
@@ -597,7 +695,7 @@
 
       <!-- 3 · Features -->
       <div style="background: #fbfbf8; padding: 0 32px">
-        <section style="max-width: 1120px; margin: 0 auto; padding: 104px 0 112px">
+        <section id="features" style="max-width: 1120px; margin: 0 auto; padding: 104px 0 112px">
           <h2
             style="
               margin: 0 0 48px;
@@ -608,7 +706,7 @@
               line-height: 1;
             "
           >
-            What it does.
+            Features
           </h2>
           <div style="display: flex; flex-wrap: wrap; gap: 20px">
             <div
@@ -628,6 +726,7 @@
               "
             >
               <div
+                aria-hidden="true"
                 style="
                   display: flex;
                   flex-wrap: wrap;
@@ -775,7 +874,7 @@
                 color: #fbfbf8;
               "
             >
-              <div>
+              <div aria-hidden="true">
                 <span
                   style="
                     display: inline-block;
@@ -853,7 +952,7 @@
                 box-sizing: border-box;
               "
             >
-              <div style="display: flex; flex-direction: column; gap: 6px">
+              <div aria-hidden="true" style="display: flex; flex-direction: column; gap: 6px">
                 <span
                   style="
                     font-family: 'Fragment Mono', monospace;
@@ -958,6 +1057,7 @@
               "
             >
               <span
+                aria-hidden="true"
                 style="
                   align-self: flex-start;
                   display: flex;
@@ -1009,7 +1109,7 @@
                 box-sizing: border-box;
               "
             >
-              <div style="display: flex; flex-direction: column; gap: 4px">
+              <div aria-hidden="true" style="display: flex; flex-direction: column; gap: 4px">
                 <span
                   style="font-family: 'Fragment Mono', monospace; font-size: 13px; color: #5e5d57"
                   >120 kg × 5 reps</span
@@ -1052,6 +1152,7 @@
       <div style="background: #e6e6e1; padding: 0 32px">
         <!-- 4 · Questions -->
         <section
+          id="faq"
           style="
             max-width: 1120px;
             margin: 0 auto;
@@ -1153,7 +1254,7 @@
                   font-weight: 500;
                 "
               >
-                Where is my data, and what if I lose my phone?<svg
+                Where is my data?<svg
                   width="22"
                   height="22"
                   viewBox="0 0 24 24"
@@ -1176,9 +1277,7 @@
                   color: #5e5d57;
                 "
               >
-                Only on your phone: there's no server and no account. Your phone's own backup
-                (iCloud Backup or Google backup) includes it, so setting up a new phone from that
-                backup brings it back. Switching between iPhone and Android doesn't carry it over.
+                Only on your phone: there's no server and no account.
               </p>
             </details>
             <details style="border-bottom: 1px solid #d2d1ca">
@@ -1219,9 +1318,13 @@
                   color: #5e5d57;
                 "
               >
-                From a set of 2 to 10 reps, with the Epley formula: weight × (1 + reps ÷ 30),
-                rounded down to the nearest 0.5 kg. 120 kg × 5 gives 140 kg. Lift a real single and
-                it replaces the estimate.
+                From a set of 2 to 10 reps, with the
+                <a
+                  href="https://en.wikipedia.org/wiki/One-repetition_maximum#Estimating_1RM"
+                  target="_blank"
+                  rel="noopener"
+                  >Epley formula</a
+                >.
               </p>
             </details>
             <details style="border-bottom: 1px solid #d2d1ca">
@@ -1296,18 +1399,6 @@
             style="color: #b5b4ad; text-decoration: none"
             >Code</a
           >
-          <p
-            style="
-              flex-basis: 100%;
-              margin: 4px 0 0;
-              font-size: 13px;
-              line-height: 1.5;
-              color: #b5b4ad;
-            "
-          >
-            CrossFit® is a registered trademark of CrossFit, LLC. PR Board is not affiliated with or
-            endorsed by CrossFit, LLC.
-          </p>
         </footer>
       </div>
     </div>

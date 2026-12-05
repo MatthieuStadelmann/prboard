@@ -1,0 +1,231 @@
+<!doctype html>
+<!--
+  The share card for prboard.app (site/og.png, 1200×630): what WhatsApp, iMessage and
+  social apps show when someone sends the link.
+  Render (from the repo root; General Sans comes from assets/fonts, see the README):
+  "/Applications/Google Chrome.app/Contents/MacOS/Google Chrome" --headless=new --hide-scrollbars \
+    --force-device-scale-factor=1 --window-size=1200,630 \
+    --screenshot="$PWD/site/og.png" "file://$PWD/scripts/og-image.html"
+-->
+<html lang="en">
+  <head>
+    <meta charset="utf-8" />
+    <style>
+      @font-face {
+        font-family: 'General Sans';
+        src: url('../assets/fonts/GeneralSans-Bold.otf');
+        font-weight: 700;
+      }
+      @font-face {
+        font-family: 'General Sans';
+        src: url('../assets/fonts/GeneralSans-Semibold.otf');
+        font-weight: 600;
+      }
+      @font-face {
+        font-family: 'General Sans';
+        src: url('../assets/fonts/GeneralSans-Regular.otf');
+        font-weight: 400;
+      }
+      @font-face {
+        font-family: 'Fragment Mono';
+        src: url('../site/fonts/FragmentMono-Regular.ttf');
+      }
+
+      * {
+        box-sizing: border-box;
+      }
+
+      body {
+        margin: 0;
+        width: 1200px;
+        height: 630px;
+        overflow: hidden;
+        display: flex;
+        justify-content: space-between;
+        padding: 0 96px 0 80px;
+        background: #e6e6e1;
+        color: #1a1915;
+        font-family: 'General Sans', sans-serif;
+      }
+
+      .pitch {
+        display: flex;
+        flex-direction: column;
+        justify-content: center;
+        gap: 28px;
+      }
+
+      .name {
+        font-weight: 700;
+        font-size: 30px;
+        letter-spacing: -0.01em;
+      }
+
+      h1 {
+        margin: 0;
+        font-weight: 700;
+        font-size: 84px;
+        line-height: 0.98;
+        letter-spacing: -0.045em;
+      }
+
+      .lead {
+        margin: 0;
+        font-size: 30px;
+        color: #5e5d57;
+      }
+
+      .facts {
+        font-family: 'Fragment Mono', monospace;
+        font-size: 22px;
+        color: #5e5d57;
+      }
+
+      .phone {
+        align-self: flex-end;
+        width: 340px;
+        height: 520px;
+        border: 11px solid #1a1915;
+        border-bottom: none;
+        border-radius: 54px 54px 0 0;
+        padding: 40px 16px 0;
+        box-shadow: 0 30px 60px -20px rgba(26, 25, 21, 0.35);
+      }
+
+      .lift {
+        padding: 0 4px;
+        font-weight: 700;
+        font-size: 28px;
+        letter-spacing: -0.02em;
+      }
+
+      .max {
+        margin: 4px 4px 0;
+        font-family: 'Fragment Mono', monospace;
+        font-size: 14px;
+        color: #5e5d57;
+      }
+
+      .table {
+        margin-top: 16px;
+        padding: 0 14px;
+        background: #fbfbf8;
+        border: 1px solid #d2d1ca;
+        border-radius: 16px;
+      }
+
+      .row {
+        display: flex;
+        align-items: center;
+        gap: 12px;
+        height: 58px;
+        border-bottom: 1px solid #e6e6e0;
+      }
+
+      .pct {
+        width: 38px;
+        font-family: 'Fragment Mono', monospace;
+        font-size: 14px;
+        color: #5e5d57;
+      }
+
+      .kg {
+        font-weight: 600;
+        font-size: 21px;
+      }
+
+      .plates {
+        margin-left: auto;
+        display: flex;
+        align-items: center;
+        gap: 2px;
+      }
+
+      .plates i {
+        display: block;
+        border-radius: 2px;
+      }
+
+      /* IWF bumper colours, as in PercentTable.tsx; change plates stay ink. */
+      .p20 {
+        width: 10px;
+        height: 38px;
+        background: #2f5da8;
+      }
+      .p15 {
+        width: 10px;
+        height: 34px;
+        background: #e2b007;
+      }
+      .p10 {
+        width: 10px;
+        height: 28px;
+        background: #2f8a4e;
+      }
+      .p5 {
+        width: 9px;
+        height: 21px;
+        background: #fbfbf8;
+        box-shadow: inset 0 0 0 1.5px #1a1915;
+      }
+      .p2 {
+        width: 7px;
+        height: 16px;
+        background: #1a1915;
+      }
+      .p1 {
+        width: 6px;
+        height: 11px;
+        background: #1a1915;
+      }
+    </style>
+  </head>
+  <body>
+    <div class="pitch">
+      <div class="name">PR Board</div>
+      <h1>Percentages,<br />Plates &amp; PRs.</h1>
+      <p class="lead">Free 1RM app for your box.</p>
+      <div class="facts">No account · No ads · No tracking</div>
+    </div>
+
+    <div class="phone">
+      <div class="lift">Back Squat</div>
+      <div class="max">1RM 150 kg · Tested 12 Nov</div>
+      <div class="table">
+        <div class="row">
+          <span class="pct">70%</span><span class="kg">105 kg</span>
+          <span class="plates"><i class="p20"></i><i class="p20"></i><i class="p2"></i></span>
+        </div>
+        <div class="row">
+          <span class="pct">75%</span><span class="kg">112.5 kg</span>
+          <span class="plates"
+            ><i class="p20"></i><i class="p20"></i><i class="p5"></i><i class="p1"></i
+          ></span>
+        </div>
+        <div class="row">
+          <span class="pct">80%</span><span class="kg">120 kg</span>
+          <span class="plates"><i class="p20"></i><i class="p20"></i><i class="p10"></i></span>
+        </div>
+        <div class="row">
+          <span class="pct">85%</span><span class="kg">127.5 kg</span>
+          <span class="plates"
+            ><i class="p20"></i><i class="p20"></i><i class="p10"></i><i class="p2"></i
+            ><i class="p1"></i
+          ></span>
+        </div>
+        <div class="row">
+          <span class="pct">90%</span><span class="kg">135 kg</span>
+          <span class="plates"
+            ><i class="p20"></i><i class="p20"></i><i class="p15"></i><i class="p2"></i
+          ></span>
+        </div>
+        <div class="row">
+          <span class="pct">95%</span><span class="kg">142.5 kg</span>
+          <span class="plates"
+            ><i class="p20"></i><i class="p20"></i><i class="p20"></i><i class="p1"></i
+          ></span>
+        </div>
+      </div>
+    </div>
+  </body>
+</html>
