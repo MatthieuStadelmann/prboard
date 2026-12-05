@@ -45,7 +45,7 @@ import {
 
 // ── Read ──
 
-/** A row of Last sessions on the lift detail. */
+/** A row of Last sessions on the lift detail, and of History. */
 export type LogSummary = Pick<Log, 'id' | 'date' | 'note'> & {
   /** The log's set (section 7): the set of the record its badge shows, else its heaviest. */
   set: LoggedSet;
@@ -97,13 +97,14 @@ const listRepRecordSets = async (db: Database, liftId: string): Promise<RepRecor
   }));
 
 /**
- * Last sessions: a lift's newest logs (by date, and on the same date the one saved
- * last first), each with its badge and its set (section 7).
+ * Last sessions and History: a lift's logs, newest first (by date, and on the same date
+ * the one saved last first), each with its badge and its set (section 7). No `limit` =
+ * every log (History).
  */
 export const listRecentLogs = async (
   db: Database,
   liftId: string,
-  limit: number,
+  limit?: number,
 ): Promise<LogSummary[]> => {
   const prHolder = findPrHolder(await listRealSingles(db, liftId, null));
   // Fewest reps first, so a log holding several shows the lowest (1RM over 2RM…).

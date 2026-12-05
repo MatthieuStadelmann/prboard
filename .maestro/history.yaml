@@ -1,0 +1,44 @@
+# Requirements section 7 (History): "See all" only past 3 logs, every log under a month
+# header with the year, a row opens the log, deleting from History stays on History.
+appId: app.prboard
+name: History
+---
+- runFlow: shared/onboard-squat-140.yaml
+- tapOn: { id: lift-row-backSquat }
+
+# Three logs: Last sessions shows them all, so no "See all".
+- repeat:
+    times: 3
+    commands:
+      - tapOn: { id: log-session }
+      - tapOn: { id: save-log }
+      - assertNotVisible: { id: pr-offer }
+- assertVisible: { id: session-2 }
+- assertNotVisible: { id: see-all-sessions }
+
+# A fourth: one is older than the three rows, "See all" appears.
+- tapOn: { id: log-session }
+- tapOn: { id: save-log }
+- assertNotVisible: { id: session-3 }
+- tapOn: { id: see-all-sessions }
+
+# History: the lift, one month header with its year, all four logs.
+- assertVisible: 'History'
+- assertVisible: 'Back Squat'
+- assertVisible: { id: history-month-0, text: '[A-Z][a-z]+ 20\d\d' }
+- assertVisible: { id: history-0-3 }
+- assertNotVisible: { id: history-month-1 }
+
+# The oldest row opens its log; deleting it comes back to History with three.
+- tapOn: { id: history-0-3 }
+- assertVisible: 'Edit log'
+- tapOn: { id: delete-log }
+- tapOn: '(?i)^delete$'
+- assertVisible: 'History'
+- assertVisible: { id: history-0-2 }
+- assertNotVisible: { id: history-0-3 }
+
+# Back on the lift detail: three logs, no "See all".
+- tapOn: { id: back }
+- assertVisible: { id: session-2 }
+- assertNotVisible: { id: see-all-sessions }

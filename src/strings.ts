@@ -2,6 +2,20 @@
 import type { LiftKey } from '@/domain/lifts';
 
 const MONTHS = ['Jan', 'Feb', 'Mar', 'Apr', 'May', 'Jun', 'Jul', 'Aug', 'Sep', 'Oct', 'Nov', 'Dec'];
+const MONTH_NAMES = [
+  'January',
+  'February',
+  'March',
+  'April',
+  'May',
+  'June',
+  'July',
+  'August',
+  'September',
+  'October',
+  'November',
+  'December',
+];
 
 export const strings = {
   common: {
@@ -9,6 +23,7 @@ export const strings = {
     kg: 'kg',
     bodyweight: 'Bodyweight',
     months: MONTHS,
+    monthNames: MONTH_NAMES,
     tested: (day: string) => `Tested ${day}`,
     estimated: (day: string) => `Estimated ${day}`,
     decrease: (label: string) => `Less ${label}`,
@@ -84,8 +99,15 @@ export const strings = {
     logSession: 'Log session',
     lastSessions: 'Last sessions',
     noSessions: 'No sessions yet',
+    seeAll: 'See all',
+    seeAllLabel: 'See all sessions',
+  },
+  sessionSummaries: {
     pr: 'PR',
     repRecord: (reps: number) => `${reps}RM PR`,
+  },
+  history: {
+    eyebrow: 'History',
   },
   logSession: {
     eyebrow: 'Log session',

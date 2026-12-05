@@ -352,6 +352,20 @@ describe('listRecentLogs', () => {
   it('a lift with no logs has no rows', async () => {
     expect(await listRecentLogs(db, backSquatId, 3)).toEqual([]);
   });
+
+  it('without a limit, returns every log (History)', async () => {
+    for (const day of ['01', '02', '03', '04', '05']) {
+      await saveNewLog(db, {
+        liftId: backSquatId,
+        date: `2026-11-${day}`,
+        note: '',
+        sets: sets([100, 5]),
+        percent: null,
+      });
+    }
+    const dates = (await listRecentLogs(db, backSquatId)).map((row) => row.date);
+    expect(dates).toEqual(['2026-11-05', '2026-11-04', '2026-11-03', '2026-11-02', '2026-11-01']);
+  });
 });
 
 // Requirements sections 5 and 7: the red badge sits on the heaviest single, the 1RM is

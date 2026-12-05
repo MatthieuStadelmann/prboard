@@ -19,17 +19,21 @@ export const insertLog = async (db: Database, log: LogDetails, now: string): Pro
 export const getLogDetails = (db: Database, logId: string): Promise<LogDetails | null> =>
   db.getFirstAsync<LogDetails>(`${SELECT_LOGS} WHERE id = ? AND deletedAt IS NULL`, [logId]);
 
-/** A lift's newest log rows: by date, and on the same date the one saved last first. */
+/**
+ * A lift's log rows, newest first: by date, and on the same date the one saved last
+ * first. No `limit` = all of them.
+ */
 export const listRecentLogDetails = (
   db: Database,
   liftId: string,
-  limit: number,
+  limit?: number,
 ): Promise<LogDetails[]> =>
   db.getAllAsync<LogDetails>(
     // rowid breaks a tie when two logs are saved in the same millisecond.
     `${SELECT_LOGS} WHERE liftId = ? AND deletedAt IS NULL
      ORDER BY date DESC, createdAt DESC, rowid DESC LIMIT ?`,
-    [liftId, limit],
+    // SQLite reads LIMIT -1 as no limit.
+    [liftId, limit ?? -1],
   );
 
 export const updateLogDetails = async (
