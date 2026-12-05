@@ -33,7 +33,15 @@ The flows wipe the app's data. Don't edit `src/` while they run: Fast Refresh re
 
 ## Release (TestFlight)
 
-`npx testflight` builds the app on EAS and uploads it to TestFlight. It asks for your Expo and Apple logins the first time; the build number goes up by itself (`eas.json`).
+`npx testflight` builds the app on EAS and uploads it to TestFlight; the build number goes up by itself (`eas.json`). EAS talks to Apple with an App Store Connect team API key (Admin), not an Apple login, so it works with a security key as second factor. Keep the `.p8` outside the repo and pass it in the environment:
+
+```sh
+EXPO_ASC_API_KEY_PATH=/path/to/AuthKey_<KEY_ID>.p8 EXPO_ASC_KEY_ID=<KEY_ID> \
+EXPO_ASC_ISSUER_ID=<ISSUER_ID> EXPO_APPLE_TEAM_ID=<TEAM_ID> EXPO_APPLE_TEAM_TYPE=INDIVIDUAL \
+npx testflight
+```
+
+To upload a build that's already done: the same variables with `npx eas-cli submit -p ios --latest`.
 
 The General Sans files must be in `assets/fonts/` on the machine you run it from: they aren't in git, and `.easignore` (used instead of `.gitignore` for the upload) lets them through. Keep `.easignore` in step with `.gitignore`.
 
