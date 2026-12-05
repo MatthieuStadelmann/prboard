@@ -35,12 +35,15 @@ name: Log session
 - tapOn: '(?i)keep editing'
 - assertVisible: { id: save-log }
 
-# Save: the row shows date · note and the heaviest set (more reps win a tie).
+# Save: the row shows date · note and the log's set. 115 × 5 is the first 5-rep set,
+# so the log holds the 5RM and the row shows that set, not the 115 × 6 (section 7).
 - tapOn: { id: log-note }
 - inputText: 'felt heavy, belt'
-- hideKeyboard
+# hideKeyboard is unreliable on iOS: tap outside the note instead.
+- tapOn: { id: log-summary }
 - tapOn: { id: save-log }
-- assertVisible: { id: session-0-set, text: '115 × 6' }
+- assertVisible: { id: session-0-set, text: '115 × 5' }
+- assertVisible: { id: session-0-rep-record, text: '5RM PR' }
 - assertVisible: '.*felt heavy, belt'
 - assertNotVisible: { id: session-0-pr }
 
