@@ -76,7 +76,8 @@ name: PR detection
 - tapOn: { id: save-log }
 - assertVisible: 'First 1RM'
 - assertVisible: { id: pr-offer-kg, text: '93' }
-- assertVisible: 'Estimated from 80 × 5. Save it to see your weights for every %.'
+- assertVisible: 'Estimated from 80 × 5. Save it to see your weights for every percentage.'
+- assertVisible: 'Save as estimated 1RM'
 - tapOn: { id: pr-offer-accept }
 - assertVisible: { id: one-rep-max-kg, text: '93' }
 - assertVisible: { id: one-rep-max-source, text: 'Estimated .*' }

@@ -49,6 +49,7 @@ const describeOffer = ({ offer, equipment, previousKg }: PrOfferParams) => {
         kg: offer.oneRepMax.kg,
         ...copy.firstOneRepMax,
         body: copy.firstOneRepMax.body[offer.oneRepMax.source](formatSet(offer.fromSet, equipment)),
+        cta: copy.firstOneRepMax.cta[offer.oneRepMax.source],
       };
     case 'newOneRepMax':
       return {

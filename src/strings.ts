@@ -119,11 +119,15 @@ export const strings = {
       /** Names the set the 1RM comes from, and what saving it does. */
       body: {
         estimated: (set: string) =>
-          `Estimated from ${set}. Save it to see your weights for every %.`,
+          `Estimated from ${set}. Save it to see your weights for every percentage.`,
         tested: (set: string) =>
-          `Your heaviest single, ${set}. Save it to see your weights for every %.`,
+          `Your heaviest single, ${set}. Save it to see your weights for every percentage.`,
       },
-      cta: 'Save as 1RM',
+      /** Says how the 1RM is stored. */
+      cta: {
+        estimated: 'Save as estimated 1RM',
+        tested: 'Save as tested 1RM',
+      },
     },
     newOneRepMax: {
       eyebrow: 'New PR',
