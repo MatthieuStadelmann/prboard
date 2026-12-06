@@ -1,49 +1,49 @@
-import { sortInLiftOrder, LiftKey, LIFTS, sortByRecentUse } from './lifts';
+import { LiftKey, LIFTS, sortByName, sortInLiftOrder } from './lifts';
 
-/** `{ benchPress: '2026-11-26' }` → all six lifts, the listed ones logged on that date. */
-const liftsLoggedOn = (dates: Partial<Record<LiftKey, string>>) =>
-  LIFTS.map(({ key }) => ({
-    key,
-    lastLog: dates[key] ? { date: dates[key], savedAt: `${dates[key]}T20:00:00.000Z` } : null,
-  }));
+const ENGLISH_NAMES: Record<LiftKey, string> = {
+  backSquat: 'Back Squat',
+  frontSquat: 'Front Squat',
+  strictPress: 'Strict Press',
+  benchPress: 'Bench Press',
+  deadlift: 'Deadlift',
+  strictPullUp: 'Strict Pull-Up',
+};
 
-describe('sortByRecentUse', () => {
-  // Requirements section 7: logged lifts by last log date, then the fixed order.
-  it.each<[string, Partial<Record<LiftKey, string>>, LiftKey[]]>([
-    [
-      'nothing logged: the fixed order',
-      {},
-      ['backSquat', 'frontSquat', 'strictPress', 'benchPress', 'deadlift', 'strictPullUp'],
-    ],
-    [
-      'Bench Thursday, Back Squat Monday',
-      { backSquat: '2026-11-23', benchPress: '2026-11-26' },
-      ['benchPress', 'backSquat', 'frontSquat', 'strictPress', 'deadlift', 'strictPullUp'],
-    ],
-    [
-      'a backdated log ranks by its date',
-      { deadlift: '2026-11-15', strictPress: '2026-11-20' },
-      ['strictPress', 'deadlift', 'backSquat', 'frontSquat', 'benchPress', 'strictPullUp'],
-    ],
-  ])('%s', (_, dates, expected) => {
-    expect(sortByRecentUse(liftsLoggedOn(dates)).map((lift) => lift.key)).toEqual(expected);
+describe('sortByName', () => {
+  // Requirements section 7: alphabetical by the name shown, for now.
+  it('puts the six lifts A to Z', () => {
+    expect(sortByName(LIFTS, (key) => ENGLISH_NAMES[key]).map((lift) => lift.key)).toEqual([
+      'backSquat',
+      'benchPress',
+      'deadlift',
+      'frontSquat',
+      'strictPress',
+      'strictPullUp',
+    ]);
   });
 
-  it('same date: the log saved last comes first', () => {
+  it('sorts by the names it is given, so a translated list follows its own names', () => {
+    const german: Partial<Record<LiftKey, string>> = {
+      backSquat: 'Kniebeuge',
+      deadlift: 'Kreuzheben',
+      benchPress: 'Bankdrücken',
+    };
     const lifts = [
-      { key: 'backSquat' as const, lastLog: { date: '2026-11-29', savedAt: '2026-11-29T19:00Z' } },
-      {
-        key: 'strictPullUp' as const,
-        lastLog: { date: '2026-11-29', savedAt: '2026-11-29T19:05Z' },
-      },
+      { key: 'backSquat' as const },
+      { key: 'deadlift' as const },
+      { key: 'benchPress' as const },
     ];
-    expect(sortByRecentUse(lifts).map((lift) => lift.key)).toEqual(['strictPullUp', 'backSquat']);
+    expect(sortByName(lifts, (key) => german[key]!).map((lift) => lift.key)).toEqual([
+      'benchPress',
+      'backSquat',
+      'deadlift',
+    ]);
   });
 
   it('does not change the array it was given', () => {
-    const lifts = liftsLoggedOn({ strictPullUp: '2026-11-29' });
-    sortByRecentUse(lifts);
-    expect(lifts[0].key).toBe('backSquat');
+    const lifts = [{ key: 'strictPullUp' as const }, { key: 'backSquat' as const }];
+    sortByName(lifts, (key) => ENGLISH_NAMES[key]);
+    expect(lifts[0].key).toBe('strictPullUp');
   });
 });
 

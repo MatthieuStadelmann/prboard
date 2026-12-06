@@ -29,7 +29,18 @@ name: Lifts list and Edit lifts
 - assertVisible: { text: 'Pick at least one lift', enabled: false }
 - tapOn: { id: back }
 
-# Most recently logged first: logging a Deadlift moves it to the top.
+# Alphabetical, for now: Back Squat, Bench Press, Deadlift, Front Squat, Strict Press,
+# Strict Pull-Up.
+- assertVisible:
+    id: lift-row-backSquat
+    above: { id: lift-row-benchPress }
+- assertVisible:
+    id: lift-row-deadlift
+    above: { id: lift-row-frontSquat }
+- assertVisible:
+    id: lift-row-strictPress
+    above: { id: lift-row-strictPullUp }
+# A log doesn't move a lift: Deadlift stays between Bench Press and Front Squat.
 - tapOn: { id: lift-row-deadlift }
 - tapOn: { id: log-session }
 - tapOn: { id: save-log }
@@ -38,4 +49,7 @@ name: Lifts list and Edit lifts
 - tapOn: { id: back }
 - assertVisible:
     id: lift-row-deadlift
-    above: { id: lift-row-backSquat }
+    below: { id: lift-row-benchPress }
+- assertVisible:
+    id: lift-row-deadlift
+    above: { id: lift-row-frontSquat }
