@@ -200,6 +200,22 @@ Run every feature through these before calling it specified:
 **Open questions**
 
 - **S1 · A reopened log's % stepper.** It refills every set from **today's** 1RM: log 3 × 5 @ 81 % of 140 (112.5), PR to 145, reopen, tap the % → every set becomes 117.5, a lift that never happened. Proposed: show the scheme as text on a reopened log ("3 × 5 @ 81 %") and fix sets one by one. Or refill from that day's 1RM, looked up in the `oneRepMaxes` history by the log's date (no new column).
+- **S2 · Logging a session that isn't a % of the 1RM** (raised 2026-12-06, not decided: build nothing before Matthieu answers). On 6 Dec the box ran a special Christmas workout. Matthieu wanted to log what he lifted, but the weights weren't a % of his 1RM, and two things got in the way:
+  1. **The % was shown anyway.** The only scheme is "Sets × reps @ %" (v0, above), so the log screen led with a number that meant nothing that day.
+  2. **Every weight went through the stepper.** Per-set weight is a stepper (section 2: "Steppers stay for nudging"), fine for 112.5 → 115, slow for anything far from the % pre-fill (0.5 kg steps: 112.5 → 140 is 55 taps). The typed kg box exists only for a lift with no 1RM.
+
+  **What Matthieu said** (2026-12-06): he wants to **type a set's weight without the steppers**, on every log. And **some logs have no % at all**: a special class like this one, or lifting at a regular gym outside CrossFit, where nobody prescribes a % of the 1RM. So "no %" is a normal way to log, not a Christmas exception.
+
+  **That day he logged 3 sets, the goal being as heavy as possible.** That is the parked **"Build to heavy"** scheme (above: not in v0; the canvas `MinLogSession` still has its toggle), and it breaks "Every set is filled with the same weight": each set is heavier than the last, so no pre-fill fits and every weight has to be set by hand. Look at that toggle's design before inventing a new one.
+
+  **Still to ask him**, one question at a time with a scenario: the weights and reps of those 3 sets (did reps change too?), and was it one lift; whether a log without % should still pre-fill the sets (with the last weight used? empty?); whether its singles count for PRs (today any single does, P1).
+
+  **Directions to sketch on the Log session canvas** (none decided):
+  - **A scheme switch "@ %" / "kg".** "kg" uses the typed kg box a lift without a 1RM already has (it fills every set); no % is shown or saved, as for a lift without a 1RM. Open: the default when reopening such a log, and whether the switch remembers the last choice.
+  - **Type a set's weight.** Tapping a set's weight opens the number pad (checked like any typed weight, section 2); its steppers stay for small nudges. He asked for this on every log.
+  - **Both together**: the likely answer, since he raised both needs. Sketch them as one screen.
+
+  **Check against the rules above** before proposing: the saved % (none for a kg log), reopening (S1), "Every set is filled with the same weight", the first-1RM offer (P8), the Progress chart (section 9) and "Discard this log?".
 
 ## 5. PR detection
 
