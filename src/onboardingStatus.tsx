@@ -5,7 +5,7 @@ import { hasSetUpLifts } from '@/services/liftService';
 
 type OnboardingStatus = {
   isOnboarded: boolean;
-  /** Called after "Start using PR Board" saved the lifts: the app switches to the Lifts list. */
+  /** Called after "Get started" saved the lifts: the app switches to the Lifts list. */
   markOnboarded: () => void;
   /** Local dev only: after the data was erased, the app switches back to onboarding. */
   restartOnboarding: () => void;

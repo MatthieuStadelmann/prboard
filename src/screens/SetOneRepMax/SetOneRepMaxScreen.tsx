@@ -1,30 +1,28 @@
 import type { StaticScreenProps } from '@react-navigation/native';
-import { StyleSheet, Text, View } from 'react-native';
-import { OneRepMaxField, useOneRepMaxDrafts } from '@/components/OneRepMaxField';
+import { Keyboard, Pressable, StyleSheet, Text } from 'react-native';
 import { PrimaryButton } from '@/components/PrimaryButton';
 import type { LiftKey } from '@/domain/lifts';
 import { strings } from '@/strings';
 import { colors, layout, textStyles } from '@/theme';
-import { useSaveOneRepMax } from './hooks/useSaveOneRepMax';
+import { useSetOneRepMax } from './hooks/useSetOneRepMax';
+import { OneRepMaxField } from './OneRepMaxField';
 
 const copy = strings.setOneRepMax;
 
 /**
- * A bottom sheet over Lift detail: the empty state's "Set 1RM", or "Change". The same
- * field as onboarding (typed, or estimated from a set). No Cancel: the scrim and the
- * swipe down close it.
+ * A bottom sheet over Lift detail: the empty state's "Set 1RM", or "Change". The 1RM is
+ * typed, or estimated from a set. No Cancel: the scrim and the swipe down close it.
+ * Tapping the sheet outside the field closes the number pad (it has no Done key).
  */
 export const SetOneRepMaxScreen = ({
   route,
 }: StaticScreenProps<{ liftId: string; liftKey: LiftKey }>) => {
   const { liftId, liftKey } = route.params;
-  const drafts = useOneRepMaxDrafts([liftKey]);
+  const { drafts, canSave, confirm } = useSetOneRepMax(liftId, liftKey);
   const [row] = drafts.rows;
-  const { save, isSaving } = useSaveOneRepMax(liftId);
-  const { oneRepMax } = row;
 
   return (
-    <View style={styles.sheet}>
+    <Pressable style={styles.sheet} onPress={Keyboard.dismiss} accessible={false}>
       <Text style={textStyles.headerTitle}>{copy.title}</Text>
       <OneRepMaxField
         row={row}
@@ -38,11 +36,11 @@ export const SetOneRepMaxScreen = ({
       />
       <PrimaryButton
         label={copy.cta}
-        disabled={!oneRepMax || isSaving}
+        disabled={!canSave}
         testID="save-one-rep-max"
-        onPress={() => oneRepMax && save(oneRepMax)}
+        onPress={confirm}
       />
-    </View>
+    </Pressable>
   );
 };
 

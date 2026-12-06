@@ -39,6 +39,7 @@ export const LiftDetailScreen = ({ route }: StaticScreenProps<{ liftId: string }
   const barKg =
     oneRepMax && equipment === 'barbell' ? resolveBarKg(oneRepMax.kg, lift.chosenBarKg) : null;
   const openSetOneRepMax = () => navigation.navigate('SetOneRepMax', { liftId, liftKey: key });
+  const openLogSession = () => navigation.navigate('LogSession', { liftId });
 
   return (
     <SafeAreaView style={styles.screen}>
@@ -93,11 +94,17 @@ export const LiftDetailScreen = ({ route }: StaticScreenProps<{ liftId: string }
           <View style={styles.emptyCard} testID="no-one-rep-max">
             <Text style={textStyles.strong}>{copy.noOneRepMax.title}</Text>
             <Text style={textStyles.body}>{copy.noOneRepMax.body}</Text>
-            <View style={styles.emptyAction}>
+            {/* Both ways to a 1RM, under the sentence that names them (section 6). */}
+            <View style={styles.emptyActions}>
               <OutlineButton
                 label={copy.noOneRepMax.cta}
                 testID="set-one-rep-max"
                 onPress={openSetOneRepMax}
+              />
+              <OutlineButton
+                label={copy.logSession}
+                testID="log-session"
+                onPress={openLogSession}
               />
             </View>
           </View>
@@ -110,13 +117,12 @@ export const LiftDetailScreen = ({ route }: StaticScreenProps<{ liftId: string }
           onSeeAll={hasMore ? () => navigation.navigate('History', { liftId }) : undefined}
         />
       </ScrollView>
-      <View style={styles.footer}>
-        <PrimaryButton
-          label={copy.logSession}
-          testID="log-session"
-          onPress={() => navigation.navigate('LogSession', { liftId })}
-        />
-      </View>
+      {/* Without a 1RM, Log session sits in the empty card instead. */}
+      {oneRepMax && (
+        <View style={styles.footer}>
+          <PrimaryButton label={copy.logSession} testID="log-session" onPress={openLogSession} />
+        </View>
+      )}
     </SafeAreaView>
   );
 };
@@ -152,6 +158,7 @@ const styles = StyleSheet.create({
     borderRadius: 24,
     padding: 18,
   },
-  emptyAction: { paddingTop: 8, alignItems: 'flex-start' },
+  // Side by side; under each other when large text makes them too wide.
+  emptyActions: { flexDirection: 'row', flexWrap: 'wrap', gap: 10, paddingTop: 8 },
   footer: { paddingTop: 12, paddingBottom: 20, paddingHorizontal: layout.screenPadding },
 });

@@ -93,7 +93,7 @@ export const strings = {
     emptyBar: 'Empty bar',
     noOneRepMax: {
       title: 'No 1RM yet',
-      body: 'Set one to see your percentages and plates.',
+      body: "Set one to see your percentages and plates. Don't know it? Log a session and PR Board offers one from your sets.",
       cta: 'Set 1RM',
     },
     logSession: 'Log session',
@@ -198,11 +198,6 @@ export const strings = {
       nextSteps: "Set your 1RMs and you're ready for class. It takes a minute.",
       footnote: 'Free. No account, no ads, no tracking.',
       cta: 'Get started',
-    },
-    oneRepMaxes: {
-      title: 'Your 1RMs',
-      subtitle: "Leave it empty if you don't know. Lifts you don't do can be hidden later.",
-      cta: 'Start using PR Board',
     },
   },
 } as const;

@@ -1,9 +1,9 @@
-import { useNavigation } from '@react-navigation/native';
 import { StyleSheet, Text, View } from 'react-native';
 import { SafeAreaView } from 'react-native-safe-area-context';
 import { PrimaryButton } from '@/components/PrimaryButton';
 import { strings } from '@/strings';
 import { colors, fonts, layout, MAX_DISPLAY_FONT_SCALE, textStyles } from '@/theme';
+import { useFinishOnboarding } from './hooks/useFinishOnboarding';
 
 const copy = strings.onboarding.welcome;
 
@@ -11,7 +11,7 @@ const copy = strings.onboarding.welcome;
 // at the bottom, by the button: the empty wall above is on purpose. The wordmark SVG
 // isn't in the repo yet, so the name is set in General Sans.
 export const WelcomeScreen = () => {
-  const navigation = useNavigation();
+  const { finish, isSaving } = useFinishOnboarding();
   return (
     <SafeAreaView style={styles.screen}>
       <View style={styles.content}>
@@ -30,7 +30,8 @@ export const WelcomeScreen = () => {
         <PrimaryButton
           label={copy.cta}
           testID="welcome-start"
-          onPress={() => navigation.navigate('OneRepMaxes')}
+          disabled={isSaving}
+          onPress={finish}
         />
       </View>
     </SafeAreaView>

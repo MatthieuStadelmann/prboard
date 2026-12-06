@@ -11,7 +11,7 @@ const NUDGE_STEP_KG = 0.5;
 const ESTIMATE_MAX_REPS = 10;
 
 /**
- * One lift's 1RM, on "Your 1RMs" (onboarding) and the Set 1RM sheet: the 1RM on the number pad, or "Estimate from a set" (the
+ * One lift's 1RM on the Set 1RM sheet: the 1RM on the number pad, or "Estimate from a set" (the
  * set's weight on the number pad × a reps stepper, the estimate in a stepper to nudge).
  */
 export const OneRepMaxField = ({
