@@ -6,8 +6,8 @@ import { readTypedWeight } from '@/domain/typedWeight';
 import { settleTypedText, TypedWeightError } from '@/utils/typedWeightText';
 
 /**
- * What the user has filled for one lift on "Your 1RMs". Nothing is saved until
- * "Start using PR Board", so this lives in state only.
+ * What the user has filled for one lift on the Set 1RM sheet. Nothing is saved until
+ * "Save 1RM", so this lives in state only.
  *
  * - `typed`: the 1RM itself, on the number pad.
  * - `estimate`: "Estimate from a set": the set's weight (number pad) and reps (1–10),
@@ -59,6 +59,13 @@ export const readDraftOneRepMax = (
   const kg = Math.min(Math.max(nudgedKg, lightestLoadKg(equipment)), MAX_LOAD_KG);
   return { kg, source: kg === estimate.kg ? estimate.source : 'estimated' };
 };
+
+/**
+ * Nothing typed: no 1RM, or no set weight in "estimate from a set". "Save 1RM" waits for
+ * something; anything typed is checked when it's tapped (section 2).
+ */
+export const isEmptyDraft = (draft: OneRepMaxDraft): boolean =>
+  (draft.mode === 'typed' ? draft.text : draft.weightText).trim() === '';
 
 /**
  * The draft once its number-pad text is left: rounded to 0.5, or emptied with the

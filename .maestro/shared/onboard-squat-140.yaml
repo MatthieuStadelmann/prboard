@@ -4,10 +4,16 @@ appId: app.prboard
 ---
 - runFlow: launch-fresh.yaml
 - tapOn: { id: welcome-start }
+- extendedWaitUntil:
+    visible: { id: edit-lifts }
+    timeout: 10000
+- tapOn: { id: lift-row-backSquat }
+- tapOn: { id: set-one-rep-max }
 - tapOn: { id: one-rep-max-backSquat }
 - inputText: '140'
-- tapOn: 'Your 1RMs'
-- tapOn: { id: one-rep-maxes-finish }
+- tapOn: 'Your 1RM'
+- tapOn: { id: save-one-rep-max }
+- tapOn: { id: back }
 - extendedWaitUntil:
     visible: { id: edit-lifts }
     timeout: 10000

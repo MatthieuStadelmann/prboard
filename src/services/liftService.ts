@@ -41,12 +41,12 @@ export const hasSetUpLifts = async (db: Database): Promise<boolean> =>
   (await listLifts(db)).length > 0;
 
 /**
- * Onboarding's last tap ("Start using PR Board"): saves all six lifts (any not in
- * `visibleKeys` hidden, so Edit lifts only flips them) and the 1RMs typed or estimated on
- * "Your 1RMs". One transaction: nothing is saved if anything fails.
+ * Onboarding's "Get started": saves all six lifts (any not in `visibleKeys` hidden, so
+ * Edit lifts only flips them), with any 1RMs given (none from onboarding; tests seed
+ * some). One transaction: nothing is saved if anything fails.
  *
  * @param visibleKeys - The lifts to show, at least one (onboarding shows all six).
- * @param oneRepMaxes - Only the lifts whose field was filled; empty fields are left out.
+ * @param oneRepMaxes - The lifts that start with a 1RM; the others have none.
  * @param today - The phone's local date, '2026-11-29'.
  * @throws If `visibleKeys` is empty, or onboarding already ran (the lifts exist).
  */

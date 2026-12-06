@@ -1,5 +1,6 @@
 import {
   EMPTY_DRAFT,
+  isEmptyDraft,
   NEW_ESTIMATE_DRAFT,
   OneRepMaxDraft,
   readDraftOneRepMax,
@@ -84,5 +85,19 @@ describe('settleDraftText', () => {
       draft: estimate('', 5),
       error: 'belowLightestBar',
     });
+  });
+});
+
+describe('isEmptyDraft', () => {
+  it.each<[string, OneRepMaxDraft, boolean]>([
+    ['an untouched field', EMPTY_DRAFT, true],
+    ['a field cleared to spaces', { mode: 'typed', text: '  ' }, true],
+    ['a typed 1RM', { mode: 'typed', text: '140' }, false],
+    ['a refused 1RM, still typed in', { mode: 'typed', text: '500' }, false],
+    ['a pull-up at bodyweight', { mode: 'typed', text: '0' }, false],
+    ['an estimate without its set weight', estimate('', 5), true],
+    ['an estimate with its set weight', estimate('100', 5), false],
+  ])('%s → %s', (_, draft, expected) => {
+    expect(isEmptyDraft(draft)).toBe(expected);
   });
 });

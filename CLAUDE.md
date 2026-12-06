@@ -19,7 +19,7 @@ These apply to every task. Feature rules (units, plates, rounding, 1RM, schemes,
 
 ## v0 scope
 
-1. Onboarding: welcome → set 1RMs for the six lifts (with "estimate from a set").
+1. Onboarding: welcome → the Lifts list with the six lifts; 1RMs are set from Lift detail (with "estimate from a set").
 2. Lifts: list with 1RM, tested/estimated, most recently used first.
 3. Lift detail: % table 60–95% with plates per side, bar 20/15 toggle, last 3 sessions.
 4. Log session: scheme, sets, note, date (default today), PR sheet.

@@ -13,13 +13,12 @@ import { HistoryScreen } from '@/screens/History/HistoryScreen';
 import { LiftDetailScreen } from '@/screens/LiftDetail/LiftDetailScreen';
 import { LogSessionScreen } from '@/screens/LogSession/LogSessionScreen';
 import { LiftsScreen } from '@/screens/Lifts/LiftsScreen';
-import { OneRepMaxesScreen } from '@/screens/Onboarding/OneRepMaxes/OneRepMaxesScreen';
 import { PrOfferScreen } from '@/screens/PrOffer/PrOfferScreen';
 import { SetOneRepMaxScreen } from '@/screens/SetOneRepMax/SetOneRepMaxScreen';
 import { WelcomeScreen } from '@/screens/Onboarding/Welcome/WelcomeScreen';
 import { buildFontFiles, colors } from '@/theme';
 
-// Two groups, one shown at a time: onboarding until "Start using PR Board", then the
+// Two groups, one shown at a time: onboarding until "Get started", then the
 // app. When the status flips, React Navigation drops the onboarding screens, so the
 // back gesture can't return to them.
 // A native bottom sheet sized to its content, with a scrim: tapping outside or swiping
@@ -41,7 +40,6 @@ const RootStack = createNativeStackNavigator({
       if: useIsNotOnboarded,
       screens: {
         Welcome: WelcomeScreen,
-        OneRepMaxes: OneRepMaxesScreen,
       },
     },
     App: {

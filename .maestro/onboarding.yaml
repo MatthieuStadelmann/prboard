@@ -6,39 +6,67 @@ name: Onboarding
 - assertVisible: 'Your strength log, built for the box.'
 - assertVisible: "Set your 1RMs and you're ready for class. It takes a minute."
 - assertVisible: 'Free. No account, no ads, no tracking.'
-- tapOn: { id: welcome-start }
 
-# Your 1RMs, the only step: all six lifts, no Pick lifts (section 6).
-- assertVisible: 'Your 1RMs'
-- assertVisible: 'Front Squat'
-- assertVisible: 'Strict Pull-Up'
+# "Get started" goes straight to the Lifts list: all six lifts, none with a 1RM.
+- tapOn: { id: welcome-start }
+- extendedWaitUntil:
+    visible: { id: edit-lifts }
+    timeout: 10000
+- assertVisible: { id: lift-row-backSquat-set-one-rep-max }
+- assertVisible: { id: lift-row-frontSquat-set-one-rep-max }
+- assertVisible: { id: lift-row-strictPress-set-one-rep-max }
+- assertVisible: { id: lift-row-benchPress-set-one-rep-max }
+- assertVisible: { id: lift-row-deadlift-set-one-rep-max }
+- assertVisible: { id: lift-row-strictPullUp-set-one-rep-max }
+
+# An empty lift opens Lift detail, which names both ways to a 1RM.
+- tapOn: { id: lift-row-backSquat }
+- assertVisible: { id: no-one-rep-max }
+- assertVisible: "Set one to see your percentages and plates. Don't know it\\? Log a session and PR Board offers one from your sets."
+- assertVisible: { id: log-session }
+
 # Typed weights are rounded to 0.5 on leaving the field (132.7 → 132.5).
+- tapOn: { id: set-one-rep-max }
 - tapOn: { id: one-rep-max-backSquat }
 - inputText: '132.7'
-- tapOn: 'Your 1RMs'
+- tapOn: 'Your 1RM'
 - assertVisible: { id: one-rep-max-backSquat, text: '132.5' }
-# Above 400 and below the 15 kg bar are refused, with the reason.
+# Above 400 and below the 15 kg bar are refused, with the reason. "Save 1RM" tapped
+# with 500 still being typed shows why and keeps the sheet open.
 - tapOn: { id: one-rep-max-backSquat }
 - inputText: '500'
-- tapOn: 'Your 1RMs'
+- tapOn: { id: save-one-rep-max }
 - assertVisible: 'Max 400 kg'
+- assertVisible: { id: save-one-rep-max }
 - tapOn: { id: one-rep-max-backSquat }
 - inputText: '10'
-- tapOn: 'Your 1RMs'
+- tapOn: 'Your 1RM'
 - assertVisible: 'The lightest bar is 15 kg'
+# A typed 1RM is saved as tested.
 - tapOn: { id: one-rep-max-backSquat }
 - inputText: '140'
-- tapOn: 'Your 1RMs'
+- tapOn: 'Your 1RM'
+- tapOn: { id: save-one-rep-max }
+- assertVisible: { id: one-rep-max-kg, text: '140' }
+- assertVisible: { id: one-rep-max-source, text: 'Tested .*' }
+- tapOn: { id: back }
+
 # 0 is fine on pull-ups (bodyweight).
+- tapOn: { id: lift-row-strictPullUp }
+- tapOn: { id: set-one-rep-max }
 - tapOn: { id: one-rep-max-strictPullUp }
 - inputText: '0'
-- tapOn: 'Your 1RMs'
-- assertVisible: { id: one-rep-max-strictPullUp, text: '0' }
+- tapOn: 'Your 1RM'
+- tapOn: { id: save-one-rep-max }
+- tapOn: { id: back }
+
 # Estimate from a set: 101 × 5 → 117.5 (Epley, rounded down); reps stop at 10.
+- tapOn: { id: lift-row-deadlift }
+- tapOn: { id: set-one-rep-max }
 - tapOn: { id: estimate-toggle-deadlift }
 - tapOn: { id: set-weight-deadlift }
 - inputText: '101'
-- tapOn: 'Your 1RMs'
+- tapOn: 'Your 1RM'
 - tapOn: { id: set-reps-deadlift-increase }
 - tapOn: { id: set-reps-deadlift-increase }
 - assertVisible: { id: estimate-deadlift-value, text: '117.5' }
@@ -49,24 +77,22 @@ name: Onboarding
 - assertVisible: { id: set-reps-deadlift-value, text: '10' }
 - assertVisible: { id: set-reps-deadlift-increase, enabled: false }
 # The estimate is a stepper: the user can nudge it.
-- tapOn: { id: set-reps-deadlift-decrease }
-- tapOn: { id: set-reps-deadlift-decrease }
-- tapOn: { id: set-reps-deadlift-decrease }
-- tapOn: { id: set-reps-deadlift-decrease }
-- tapOn: { id: set-reps-deadlift-decrease }
+- repeat:
+    times: 5
+    commands:
+      - tapOn: { id: set-reps-deadlift-decrease }
 - assertVisible: { id: estimate-deadlift-value, text: '117.5' }
 - tapOn: { id: estimate-deadlift-increase }
 - assertVisible: { id: estimate-deadlift-value, text: '118' }
+- tapOn: { id: save-one-rep-max }
+- tapOn: { id: back }
 
-- tapOn: { id: one-rep-maxes-finish }
-
-# The Lifts list: all six, with their 1RMs.
+# The Lifts list: the 1RMs set, the other lifts still without one.
 - assertVisible: { id: lift-row-backSquat-kg, text: '140' }
 - assertVisible: { id: lift-row-backSquat-source, text: 'Tested .*' }
 - assertVisible: { id: lift-row-deadlift-kg, text: '118' }
 - assertVisible: { id: lift-row-deadlift-source, text: 'Estimated .*' }
 - assertVisible: { id: lift-row-strictPullUp-kg, text: 'Bodyweight' }
-# An empty field keeps the lift, without a 1RM (section 6).
 - assertVisible: { id: lift-row-frontSquat-set-one-rep-max }
 
 # Onboarding is shown once: a relaunch opens on the Lifts list.
