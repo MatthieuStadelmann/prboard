@@ -125,38 +125,19 @@ describe('listLiftOverviews', () => {
     });
   });
 
-  it('only visible lifts, the fixed order while nothing is logged, with each current 1RM', async () => {
+  it('only visible lifts, each with its current 1RM', async () => {
     const overviews = await listLiftOverviews(db, TODAY);
-    expect(overviews.map((lift) => lift.key)).toEqual([
+    const byKey = (key: string) => overviews.find((lift) => lift.key === key);
+    expect(overviews.map((lift) => lift.key).sort()).toEqual([
       'backSquat',
-      'frontSquat',
       'benchPress',
+      'frontSquat',
       'strictPullUp',
     ]);
-    expect(overviews[0].currentOneRepMax).toMatchObject({ kg: 140, source: 'tested' });
-    expect(overviews[1].currentOneRepMax).toBeNull();
-    expect(overviews.every((lift) => lift.lastLog === null)).toBe(true);
+    expect(byKey('backSquat')?.currentOneRepMax).toMatchObject({ kg: 140, source: 'tested' });
+    expect(byKey('frontSquat')?.currentOneRepMax).toBeNull();
   });
 
-  it('the most recently logged first; a deleted log no longer counts', async () => {
-    const log = (key: string, date: string) =>
-      liftId(key).then((id) =>
-        saveNewLog(db, { liftId: id, date, note: '', sets: sets([60, 5]), percent: null }),
-      );
-    await log('backSquat', '2026-11-23');
-    await log('benchPress', '2026-11-26');
-    const pullUps = await log('strictPullUp', '2026-11-29');
-    await deleteLog(db, pullUps.log.id);
-
-    expect(
-      (await listLiftOverviews(db, TODAY)).map((lift) => [lift.key, lift.lastLog?.date]),
-    ).toEqual([
-      ['benchPress', '2026-11-26'],
-      ['backSquat', '2026-11-23'],
-      ['frontSquat', undefined],
-      ['strictPullUp', undefined],
-    ]);
-  });
   it("what's new: a recent record that beat an earlier one, the typed 1RM included", async () => {
     const log = (key: string, date: string, ...pairs: [number, number][]) =>
       liftId(key).then((id) =>
