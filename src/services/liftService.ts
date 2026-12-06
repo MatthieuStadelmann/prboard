@@ -11,9 +11,9 @@ import {
   updateChosenBarKg,
   updateLiftHidden,
 } from '@/db/liftsRepository';
-import { LastLog, listLastLogPerLift } from '@/db/logsRepository';
+import { listLastLogPerLift } from '@/db/logsRepository';
 import { addOneRepMax, getCurrentOneRepMax, OneRepMaxEntry } from '@/db/oneRepMaxesRepository';
-import { LiftKey, LIFTS, sortByRecentUse } from '@/domain/lifts';
+import { LiftKey, LIFTS } from '@/domain/lifts';
 import { OneRepMax } from '@/domain/oneRepMax';
 import { BarKg } from '@/domain/plates';
 import { NewRecord } from '@/domain/prDetection';
@@ -23,8 +23,6 @@ import { getNewRecord } from './logService';
 export type LiftOverview = Lift & {
   /** `null` = no 1RM yet: the row prompts to set one. */
   currentOneRepMax: OneRepMaxEntry | null;
-  /** `null` = never logged. */
-  lastLog: Pick<LastLog, 'date' | 'savedAt'> | null;
   /** A recent record that beat an earlier one: the row shows "New 3RM 125". */
   newRecord: NewRecord | null;
 };
@@ -96,8 +94,8 @@ export const updateVisibleLifts = async (db: Database, visibleKeys: LiftKey[]): 
 };
 
 /**
- * The Lifts list: the visible lifts with their current 1RM and what's new, the most
- * recently logged first, never-logged ones after in the fixed order.
+ * The Lifts list: the visible lifts with their current 1RM and what's new. Unsorted:
+ * the list sorts by the names it shows (section 7).
  *
  * @param today - The calendar day today, '2026-12-08': a record is new for 14 days.
  */
@@ -110,11 +108,10 @@ export const listLiftOverviews = async (db: Database, today: string): Promise<Li
     overviews.push({
       ...lift,
       currentOneRepMax: await getCurrentOneRepMax(db, lift.id),
-      lastLog: lastLog ? { date: lastLog.date, savedAt: lastLog.savedAt } : null,
       newRecord: lastLog ? await getNewRecord(db, lift.id, today) : null,
     });
   }
-  return sortByRecentUse(overviews);
+  return overviews;
 };
 
 /** Lift detail: the lift with its current 1RM. */

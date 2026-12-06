@@ -20,7 +20,7 @@ These apply to every task. Feature rules (units, plates, rounding, 1RM, schemes,
 ## v0 scope
 
 1. Onboarding: welcome → the Lifts list with the six lifts; 1RMs are set from Lift detail (with "estimate from a set").
-2. Lifts: list with 1RM, tested/estimated, most recently used first.
+2. Lifts: list with 1RM, tested/estimated, alphabetical for now.
 3. Lift detail: % table 60–95% with plates per side, bar 20/15 toggle, last 3 sessions.
 4. Log session: scheme, sets, note, date (default today), PR sheet.
 5. Progress: rep PRs (2, 3, 5 reps) on the PR sheet, and a progress chart per lift (1RM step line, one point per log). Rules: `docs/requirements.md` sections 5 and 9.
