@@ -1,0 +1,78 @@
+# Requirements section 4: "%" or "kg", and typed set weights (S2). A build logged in
+# kg: 90 × 3, 100 × 3, 105 × 2, as on the Christmas workout of 6 Dec.
+appId: app.prboard
+name: Log session in kg
+---
+- runFlow: shared/onboard-squat-140.yaml
+- tapOn: { id: lift-row-backSquat }
+- tapOn: { id: log-session }
+
+# A lift with a 1RM always opens in "%": 3 × 5 @ 75 % of 140 → 105.
+- assertVisible: { id: weight-mode-percent, selected: true }
+- assertVisible: { id: set-0-weight-value, text: '105' }
+
+# Switching to kg keeps the sets; the box shows the weight the % gave.
+- tapOn: { id: weight-mode-kg }
+- assertVisible: { id: weight-mode-kg, selected: true }
+- assertNotVisible: { id: scheme-percent }
+- assertVisible: { id: scheme-kg, text: '105' }
+- assertVisible: { id: set-2-weight-value, text: '105' }
+- assertVisible: 'Type the weight, then change any set below.'
+
+# The kg box fills every set; the scheme's reps too.
+- tapOn: { id: scheme-kg }
+- inputText: '90'
+- tapOn: { id: log-summary }
+- tapOn: { id: scheme-reps-decrease }
+- tapOn: { id: scheme-reps-decrease }
+- assertVisible: { id: set-2-weight-value, text: '90' }
+- assertVisible: { id: set-2-reps-value, text: '3' }
+
+# A refused box weight goes back to what the box showed before typing, not the 50
+# applied on the way to 500; so do the sets.
+- tapOn: { id: scheme-kg }
+- inputText: '500'
+- tapOn: { id: log-summary }
+- assertVisible: 'Max 400 kg'
+- assertVisible: { id: scheme-kg, text: '90' }
+- assertVisible: { id: set-0-weight-value, text: '90' }
+
+# A set's weight is typed on the number pad.
+- tapOn: { id: set-1-weight-value }
+- inputText: '100'
+- tapOn: { id: log-summary }
+- assertVisible: { id: set-1-weight-value, text: '100' }
+- assertVisible: { id: set-0-weight-value, text: '90' }
+
+# A refused set weight says why under the set, goes back to 90 (not 50), and Save stops.
+- tapOn: { id: set-2-weight-value }
+- inputText: '500'
+- tapOn: { id: save-log }
+- assertVisible: { id: set-2-weight-error, text: 'Max 400 kg' }
+- assertVisible: { id: set-2-weight-value, text: '90' }
+- assertVisible: { id: save-log }
+
+- tapOn: { id: set-2-weight-value }
+- inputText: '105'
+- tapOn: { id: log-summary }
+- assertNotVisible: { id: set-2-weight-error }
+- tapOn: { id: set-2-reps-decrease }
+- assertVisible: { id: set-2-reps-value, text: '2' }
+- tapOn: { id: save-log }
+
+# A kg log saves no %, so it reopens in kg, as it was.
+- tapOn: { id: session-0 }
+- assertVisible: { id: weight-mode-kg, selected: true }
+- assertVisible: { id: scheme-kg, text: '90' }
+- assertVisible: { id: set-1-weight-value, text: '100' }
+- assertVisible: { id: set-2-weight-value, text: '105' }
+- assertVisible: { id: set-2-reps-value, text: '2' }
+
+# Back to "%": the sets stay until the % is changed, which refills them all.
+- tapOn: { id: weight-mode-percent }
+- assertVisible: { id: set-1-weight-value, text: '100' }
+- tapOn: { id: scheme-percent-increase }
+- assertNotVisible: { id: set-1-weight-value, text: '100' }
+- tapOn: { id: back }
+- assertVisible: 'Discard this log?'
+- tapOn: '(?i)^discard$'

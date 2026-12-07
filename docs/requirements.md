@@ -110,7 +110,7 @@ Run every feature through these before calling it specified:
 - A lift can exist without a 1RM. Its empty state on Lift detail offers both ways to get one: "Set 1RM" (typed or estimated from a set), or a first log (section 5, **P8**): "Set one to see your percentages and plates. Don't know it? Log a session and PR Board offers one from your sets."
 - A lift keeps a **history** of 1RMs (value, tested/estimated, date); the current 1RM is the **last entry saved** (not the latest date: a backdated PR, **P6**, is dated in the past but still current; two entries on the same date are no problem). A new PR adds an entry, never overwrites. Enables undo (**P5**) and, later, progress charts and share cards.
 - Steppers make bad input impossible: reps start at **1**, weight at **15** (the lightest bar), or **0** for pull-ups (bodyweight). The estimate function throws on anything else, with a clear message (`weight below the lightest bar: 12`); that's a bug in our code, never shown to the user. A **failed attempt** (150 × 0) is not logged: the app stores only what was done; "missed 150" goes in the note.
-- **Typing a weight** (a 1RM, or the set weight for "estimate from a set"): a **number pad**, since a 0.5 stepper is 280 taps to 140. On leaving the field it's rounded to 0.5 like a load (132.7 → 132.5), then checked: above 400 shows "Max 400 kg", below 15 on a barbell shows "The lightest bar is 15 kg", and the value isn't kept. 0 is fine on pull-ups (bodyweight). Empty = no 1RM. **"Save 1RM" works as soon as something is typed** (decided 2026-12-06): tapping it checks the value, so 500 shows "Max 400 kg" and the sheet stays open, instead of a greyed button that never says why. Tapping the sheet outside the field closes the number pad (it has no Done key). Steppers stay for nudging: per-set weight and reps, reps for an estimate (1 to 10), and the estimate itself.
+- **Typing a weight** (a 1RM, or the set weight for "estimate from a set"): a **number pad**, since a 0.5 stepper is 280 taps to 140. On leaving the field it's rounded to 0.5 like a load (132.7 → 132.5), then checked: above 400 shows "Max 400 kg", below 15 on a barbell shows "The lightest bar is 15 kg", and the value isn't kept. 0 is fine on pull-ups (bodyweight). Empty = no 1RM. **"Save 1RM" works as soon as something is typed** (decided 2026-12-06): tapping it checks the value, so 500 shows "Max 400 kg" and the sheet stays open, instead of a greyed button that never says why. Tapping the sheet outside the field closes the number pad (it has no Done key). Steppers stay for nudging: per-set weight (which can also be typed, section 4) and reps, reps for an estimate (1 to 10), and the estimate itself.
 
 **Cases**
 
@@ -158,16 +158,22 @@ Run every feature through these before calling it specified:
 - Logged after class, from memory: see the product principles in `CLAUDE.md`.
 - **The app stores what was done**: per set, weight and reps, **plus the % you picked** (decided 2026-12-03). The rest of the plan (% ranges, RPE targets, the 12-week cycle) lives on the box's website; the app uses it only to pre-fill weights, then forgets it.
 - **The saved % is the plan, the sets are what you did.** Changing a set never changes it, even when every set is changed by hand (3 × 5 @ 81 % of 140, all sets to 120 → still 81 %). A log with no 1RM (kg box) saves no %. Why: worked back from the first set, the % drifts: 112.5 of 140 reads 80 % though you picked 81 (two % give the same 2.5 kg suggestion), and every reopened log drifts once the 1RM changes.
-  - Reopening shows the saved %. A log saved before the % was stored has none: reopening works it back from the first set and today's 1RM.
+  - Reopening shows the saved %. **A log with no saved % is a kg log and reopens in kg** (decided 2026-12-06). The earlier rule (work a % back from the first set for logs saved before the % was stored) is gone: no such log reached a phone, and it would show a kg log as "82 %".
   - Reopening a log whose lift has no 1RM any more (no stepper): saving keeps the % it had.
   - Changing only the % is a change: leaving asks "Discard this log?", and saving keeps the log's PR, like a note fix.
-- One scheme in v0: **"Sets × reps @ %"** (pre-fills every set with the computed weight). "Build to heavy" is **not in v0** (later). Design gap: the canvas `MinLogSession` still has the Build to heavy toggle.
+- One scheme in v0: **"Sets × reps @ %"** (pre-fills every set with the computed weight), **or the same in kg** (below). "Build to heavy" is **not in v0** (later): a build is logged in kg with typed set weights (decided 2026-12-06: 90 × 3, 100 × 3, 105 × 2 is about eight taps, and builds rarely go up by the same step). Design gap: the canvas `MinLogSession` still has the Build to heavy toggle.
+- **"%" or "kg"** (decided 2026-12-06, S2, from logging the box's Christmas workout on 6 Dec). Not every log is a % of the 1RM: a special class, or lifting at a regular gym where nobody prescribes one. A switch next to the scheme picks how the weight is set: **"%"** (the % stepper) or **"kg"** (the typed kg box below). A kg log saves no %. The label was "@ %" at first, then "% of 1RM"; renamed 2026-12-07 to "%", a unit pick like "Bar 20 | 15" (the "@" was cryptic, "% of 1RM" lopsided next to "kg"). The line below says "of 140 kg".
+  - **Log session opens in "%"** when the lift has a 1RM, every time: the app is built for the box, where most logs are %. A lift with no 1RM has no % and is always in kg (no switch).
+  - **Switching keeps the sets, both ways.** "%" → kg: the box shows the weight the % gave (87.5) and nothing moves. kg → "%": the sets stay until the % stepper is touched, which refills them as always. A stray tap never loses typed weights; the % shown may not match the sets, as after any hand edit.
+  - Switching is a change: leaving asks "Discard this log?".
 - **One lift per log.** Opened from that lift's detail screen; a class with a main lift and pull-ups is two quick logs.
 - **Naming:** a **log** is one lift on one day with its sets. **Workout** is kept for a whole class (several lifts, the WOD) if that comes later: logs would then get an optional link to it. Screen wording ("Log session", "Last sessions") is decided per screen in `strings.ts`.
-- A lift with **no 1RM**: the % box becomes a typed **kg box** (number pad, starting at the bar, 0 for pull-ups) that fills every set. That log can become the first 1RM (**P8**).
+- **The kg box** (kg mode, and always for a lift with **no 1RM**): one weight typed on the number pad that fills every set; it starts at the bar (0 for pull-ups) for a lift with no 1RM. A first log of a lift with no 1RM can become its first 1RM (**P8**).
   - **The sets follow the box as you type**, so Save straight from the number pad saves what's shown. Only a real change refills: focusing the box and leaving it changes nothing, so hand-edited sets survive.
-  - A text that isn't a weight yet ("1" on the way to "140") changes nothing. Leaving the box (or tapping Save) rounds it and checks it like any typed weight (section 2); a refused weight shows the error, the box goes back to the last weight applied, and Save stops so the user sees it.
+  - A text that isn't a weight yet ("1" on the way to "140") changes nothing. Leaving the box (or tapping Save) rounds it and checks it like any typed weight (section 2); a refused weight shows the error, the box (and the sets) go back to the weight it showed before typing, and Save stops so the user sees it. Not the 50 applied on the way to 500 (decided 2026-12-07: a typo shouldn't leave a weight nobody meant).
 - **Each set's weight and reps can be changed** on its own. A missed rep is just fewer reps (planned 5, got 4 → log 4); no "miss" marker, since the plan isn't stored. Design gap: editing reps per set needs work on the canvas.
+  - **A set's weight can be typed** (decided 2026-12-06, S2): tapping it opens the number pad; − + stay beside it for small changes. It follows what's typed and is checked like any typed weight (section 2): leaving it rounds it to 0.5; a refused weight (500) shows the reason under the set, goes back to the weight it had before typing, and Save stops so the user sees it, as for the kg box. Pull-ups type the weight on the belt ("16" shows "+16"). Reps stay a stepper.
+  - **A kg log counts for PRs like any other**: 105 × 2 can be a 2RM PR, a single a 1RM PR.
 - Fields: scheme, sets, note, date (default today).
 - **A log has at least one set**: Save is disabled until there is one. A skipped day isn't logged (no note-only logs).
 - The date defaults to **today**, even after midnight (logging Monday's class at 00:30 shows Tuesday); the user fixes it with the date button. No time-of-day magic. Past dates are allowed; **future dates are not** (the date picker stops at today).
@@ -183,19 +189,24 @@ Run every feature through these before calling it specified:
 
 **Cases** (pre-fill)
 
-| 1RM         | Scheme                   | Bar  | Sets filled with                                             |
-| ----------- | ------------------------ | ---- | ------------------------------------------------------------ |
-| 140         | 3 × 5 @ 81 %             | 20   | 112.5, 112.5, 112.5 (113.4)                                  |
-| 140         | % changed 81 → 82        | 20   | 115, 115, 115 (114.8)                                        |
-| 140         | % changed 82 → 83        | 20   | 115, 115, 115 (116.2: same bar)                              |
-| 140         | set 1 changed to 114     | 20   | 114, 112.5, 112.5 (a logged weight keeps its 0.5 kg step)    |
-| 139         | 1 × 1 @ 100 %            | 20   | 139 (140 would beat the 1RM, section 1)                      |
-| 140         | 3 × 5 @ 81 %, reopened   | 20   | shows 81 % (worked back from 112.5 it would read 80)         |
-| 145 (PR)    | the 81 % log, reopened   | 20   | still 81 %, sets unchanged                                   |
-| +20 pull-up | 2 × 3 @ 80 %             | none | +16.25, +16.25 (not built yet: +16, +16)                     |
-| none        | kg box typed 140         | 20   | 140, 140, 140                                                |
-| none        | kg box 100 focused, left | 20   | unchanged (hand edits kept)                                  |
-| none        | kg box typed 500, Save   | 20   | "Max 400 kg", not saved; box back to 50 (applied on the way) |
+| 1RM         | Scheme                                                 | Bar  | Sets filled with                                                      |
+| ----------- | ------------------------------------------------------ | ---- | --------------------------------------------------------------------- |
+| 140         | 3 × 5 @ 81 %                                           | 20   | 112.5, 112.5, 112.5 (113.4)                                           |
+| 140         | % changed 81 → 82                                      | 20   | 115, 115, 115 (114.8)                                                 |
+| 140         | % changed 82 → 83                                      | 20   | 115, 115, 115 (116.2: same bar)                                       |
+| 140         | set 1 changed to 114                                   | 20   | 114, 112.5, 112.5 (a logged weight keeps its 0.5 kg step)             |
+| 139         | 1 × 1 @ 100 %                                          | 20   | 139 (140 would beat the 1RM, section 1)                               |
+| 140         | 3 × 5 @ 81 %, reopened                                 | 20   | shows 81 % (worked back from 112.5 it would read 80)                  |
+| 145 (PR)    | the 81 % log, reopened                                 | 20   | still 81 %, sets unchanged                                            |
+| +20 pull-up | 2 × 3 @ 80 %                                           | none | +16.25, +16.25 (not built yet: +16, +16)                              |
+| none        | kg box typed 140                                       | 20   | 140, 140, 140                                                         |
+| none        | kg box 100 focused, left                               | 20   | unchanged (hand edits kept)                                           |
+| none        | kg box typed 500, Save                                 | 20   | "Max 400 kg", not saved; box back to 20, as before typing             |
+| 110 (bench) | kg 90, 3 × 3; set 2 typed 100; set 3 typed 105, reps 2 | 20   | 90 × 3, 100 × 3, 105 × 2; no % saved                                  |
+| 140         | 3 × 5 @ 81 %, switched to kg                           | 20   | 112.5 × 5 three times, unchanged; the box shows 112.5                 |
+| 140         | kg, set 2 typed 100, switched to "%"                   | 20   | unchanged until the % stepper is touched, which refills all           |
+| 140         | set 2 typed 500, Save                                  | 20   | "Max 400 kg" under set 2, back to its weight before typing; not saved |
+| 140         | a kg log (no saved %), reopened                        | 20   | opens in kg; the box shows the first set's weight                     |
 
 **Open questions**
 

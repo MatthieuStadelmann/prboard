@@ -22,11 +22,14 @@ export type FillWeightBox = {
   settle: () => void;
 };
 
-/** Sets / Reps / % 1RM steppers. With no 1RM the % box becomes a typed "kg" box. */
+/**
+ * Sets / Reps / % 1RM steppers. In kg (a log that isn't a %, or a lift with no 1RM)
+ * the % box becomes a typed "kg" box.
+ */
 export const SchemeParams = ({
   draft,
   equipment,
-  hasOneRepMax,
+  showsPercent,
   onChangeSetCount,
   onChangeReps,
   onChangePercent,
@@ -34,7 +37,7 @@ export const SchemeParams = ({
 }: {
   draft: LogDraft;
   equipment: Equipment;
-  hasOneRepMax: boolean;
+  showsPercent: boolean;
   onChangeSetCount: (count: number) => void;
   onChangeReps: (reps: number) => void;
   onChangePercent: (percent: number) => void;
@@ -59,7 +62,7 @@ export const SchemeParams = ({
         testID="scheme-reps"
       />
     </SchemeBox>
-    {hasOneRepMax ? (
+    {showsPercent ? (
       <SchemeBox label={copy.scheme.percent}>
         <Stepper
           value={draft.percent}
@@ -71,7 +74,7 @@ export const SchemeParams = ({
       </SchemeBox>
     ) : (
       <SchemeBox label={equipment === 'bodyweight' ? copy.scheme.beltKg : copy.scheme.kg}>
-        {/* No 1RM, no %: one weight for every set, typed on the number pad. */}
+        {/* No %: one weight for every set, typed on the number pad. */}
         <TextInput
           value={fillWeight.text}
           onChangeText={fillWeight.changeText}

@@ -9,6 +9,8 @@ import {
   hasChanged,
   LogDraft,
   PercentBase,
+  switchMode,
+  WeightMode,
 } from '../utils/logDraft';
 
 /**
@@ -28,6 +30,7 @@ export const useLogDraft = (initial: LogDraft, percentBase: PercentBase) => {
       if (percentBase) setDraft((current) => changePercent(current, percent, percentBase));
     },
     changeFillKg: (kg: number) => setDraft((current) => changeFillKg(current, kg)),
+    switchMode: (mode: WeightMode) => setDraft((current) => switchMode(current, mode)),
     changeSchemeReps: (reps: number) => setDraft((current) => changeSchemeReps(current, reps)),
     changeSetCount: (count: number) => setDraft((current) => changeSetCount(current, count)),
     changeSet: (index: number, set: LoggedSet) =>
