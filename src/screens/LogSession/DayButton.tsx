@@ -32,9 +32,7 @@ export const DayButton = ({
         value: fromCalendarDay(day),
         mode: 'date',
         maximumDate: fromCalendarDay(today),
-        onChange: (event, picked) => {
-          if (event.type === 'set' && picked) onChange(toCalendarDay(picked));
-        },
+        onValueChange: (_event, picked) => onChange(toCalendarDay(picked)),
       });
     } else {
       setIsPickerOpen(true);
@@ -71,8 +69,8 @@ export const DayButton = ({
                 maximumDate={fromCalendarDay(today)}
                 accentColor={colors.ink}
                 themeVariant="light"
-                onChange={(event, picked) => {
-                  if (picked) onChange(toCalendarDay(picked));
+                onValueChange={(_event, picked) => {
+                  onChange(toCalendarDay(picked));
                   setIsPickerOpen(false);
                 }}
               />
