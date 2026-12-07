@@ -1,0 +1,13 @@
+# From the Lifts list: sets ${LIFT}'s 1RM to ${KG}, back on the Lifts list.
+appId: app.prboard
+---
+- tapOn: { id: 'lift-row-${LIFT}' }
+- tapOn: { id: set-one-rep-max }
+- tapOn: { id: 'one-rep-max-${LIFT}' }
+- inputText: ${KG}
+- tapOn: 'Your 1RM'
+- tapOn: { id: save-one-rep-max }
+- tapOn: { id: back }
+- extendedWaitUntil:
+    visible: { id: edit-lifts }
+    timeout: 10000
