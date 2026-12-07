@@ -125,6 +125,9 @@ export const strings = {
     summary: (sets: number, reps: number, percent: number, oneRepMax: string, load: string) =>
       `${sets} × ${reps} @ ${percent}% of ${oneRepMax} → ${load}. Change any set below.`,
     summaryNoOneRepMax: 'No 1RM yet: type the weight, then change any set below.',
+    /** kg mode on a lift with a 1RM: a log that isn't a % (section 4). */
+    summaryKg: 'Type the weight, then change any set below.',
+    weightMode: { label: 'How the weight is set', percent: '%', kg: 'kg' },
     setLabel: (n: number) => `Set ${n}`,
     note: 'Note',
     notePlaceholder: 'How did it feel?',

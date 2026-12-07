@@ -11,6 +11,7 @@ import { SafeAreaView } from 'react-native-safe-area-context';
 import { BackButton } from '@/components/BackButton';
 import { OutlineButton } from '@/components/OutlineButton';
 import { PrimaryButton } from '@/components/PrimaryButton';
+import { SegmentedToggle } from '@/components/SegmentedToggle';
 import type { Log } from '@/domain/logs';
 import type { LiftDetails } from '@/services/liftService';
 import { strings } from '@/strings';
@@ -21,14 +22,31 @@ import { SchemeParams } from './SchemeParams';
 import { SetEntry } from './SetEntry';
 
 const copy = strings.logSession;
+const WEIGHT_MODES = [
+  { value: 'percent', label: copy.weightMode.percent, testID: 'weight-mode-percent' },
+  { value: 'kg', label: copy.weightMode.kg, testID: 'weight-mode-kg' },
+] as const;
 
 /**
- * Log session, new or edited: scheme, sets, note, day. Canvas gaps: no "Build to
- * heavy" (not in v0), 1 % steps, weight × reps steppers on every set.
+ * Log session, new or edited: "% | kg", scheme, sets, note, day. Canvas gaps: no
+ * "Build to heavy" (not in v0, a build is logged in kg), no "% | kg" switch, 1 %
+ * steps, a typed weight and reps stepper on every set.
  */
 export const LogSessionForm = ({ lift, log }: { lift: LiftDetails; log: Log | null }) => {
-  const { today, editor, fillWeight, hasOneRepMax, summary, save, canSave, confirmDelete } =
-    useLogSession(lift, log);
+  const {
+    today,
+    editor,
+    fillWeight,
+    setWeights,
+    canSwitchMode,
+    showsPercent,
+    switchMode,
+    changePercent,
+    summary,
+    save,
+    canSave,
+    confirmDelete,
+  } = useLogSession(lift, log);
   const { draft } = editor;
   const { equipment } = lift;
 
@@ -55,13 +73,24 @@ export const LogSessionForm = ({ lift, log }: { lift: LiftDetails; log: Log | nu
           keyboardShouldPersistTaps="handled"
           keyboardDismissMode="on-drag"
         >
+          {/* A lift with no 1RM has no %: always kg, no switch. */}
+          {canSwitchMode && (
+            <View style={styles.modeRow}>
+              <SegmentedToggle
+                options={WEIGHT_MODES}
+                value={draft.mode}
+                onPick={switchMode}
+                accessibilityLabel={copy.weightMode.label}
+              />
+            </View>
+          )}
           <SchemeParams
             draft={draft}
             equipment={equipment}
-            hasOneRepMax={hasOneRepMax}
+            showsPercent={showsPercent}
             onChangeSetCount={editor.changeSetCount}
             onChangeReps={editor.changeSchemeReps}
-            onChangePercent={editor.changePercent}
+            onChangePercent={changePercent}
             fillWeight={fillWeight}
           />
           <Text style={styles.summary} testID="log-summary">
@@ -75,7 +104,14 @@ export const LogSessionForm = ({ lift, log }: { lift: LiftDetails; log: Log | nu
                 set={set}
                 equipment={equipment}
                 isLast={index === draft.sets.length - 1}
-                onChange={(changed) => editor.changeSet(index, changed)}
+                weightText={setWeights.textFor(index)}
+                weightError={setWeights.errorFor(index)}
+                onChangeWeightText={(text) => setWeights.changeText(index, text)}
+                onSettleWeight={() => setWeights.settle(index)}
+                onChange={(changed) => {
+                  setWeights.forgetTypingAt(index);
+                  editor.changeSet(index, changed);
+                }}
               />
             ))}
           </View>
@@ -122,6 +158,7 @@ const styles = StyleSheet.create({
   },
   titleColumn: { flex: 1, gap: 2 },
   content: { paddingTop: 16, paddingHorizontal: layout.screenPadding, paddingBottom: 12 },
+  modeRow: { alignItems: 'flex-start', marginBottom: 12 },
   // A sentence, so General Sans: mono is for labels.
   summary: { ...textStyles.footnote, marginTop: 14, marginBottom: 8 },
   card: {

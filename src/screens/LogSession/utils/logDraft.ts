@@ -5,12 +5,19 @@ import type { Log, LoggedSet } from '@/domain/logs';
 import { lightestLoadKg, type BarKg } from '@/domain/plates';
 
 /**
- * Log session before it's saved. The scheme ("sets × reps @ %") pre-fills `sets`;
- * of the scheme only the % is stored (`pickPercentToSave`). `fillKg` is the weight the
- * scheme puts on every set: from the % when the lift has a 1RM, typed by hand when it
- * doesn't.
+ * How the scheme sets the weight: the % stepper, or the typed kg box (a log that isn't
+ * a % of the 1RM, and always for a lift with no 1RM). Section 4, "%" or "kg".
+ */
+export type WeightMode = 'percent' | 'kg';
+
+/**
+ * Log session before it's saved. The scheme ("sets × reps @ %", or in kg) pre-fills
+ * `sets`; of the scheme only the % is stored (`pickPercentToSave`), and only in
+ * "%". `fillKg` is the weight the scheme puts on every set: from the % in "%",
+ * typed in the kg box in kg.
  */
 export type LogDraft = Pick<Log, 'date' | 'note' | 'sets'> & {
+  mode: WeightMode;
   reps: number;
   percent: number;
   fillKg: number;
@@ -31,12 +38,9 @@ export type PercentBase = { oneRepMaxKg: number; barKg: BarKg | null } | null;
 const fillSets = (count: number, weightKg: number, reps: number): LoggedSet[] =>
   Array.from({ length: count }, () => ({ weightKg, reps }));
 
-const clamp = (value: number, { min, max }: { min: number; max: number }) =>
-  Math.min(Math.max(value, min), max);
-
 /**
- * A new log: 3 × 5 @ 75 %, dated today. With no 1RM the sets start at the bar (0 for
- * pull-ups) and the weight is set by hand.
+ * A new log: 3 × 5 @ 75 %, dated today, always in "%" when the lift has a 1RM. With
+ * no 1RM it's in kg: the sets start at the bar (0 for pull-ups).
  *
  * @param emptyBarKg - The bar a no-1RM lift starts at; ignored for pull-ups.
  */
@@ -57,30 +61,40 @@ export const createLogDraft = ({
     : equipment === 'barbell'
       ? emptyBarKg
       : lightestLoadKg(equipment);
-  return { date: today, note: '', reps, percent, fillKg, sets: fillSets(setCount, fillKg, reps) };
+  return {
+    date: today,
+    note: '',
+    mode: percentBase ? 'percent' : 'kg',
+    reps,
+    percent,
+    fillKg,
+    sets: fillSets(setCount, fillKg, reps),
+  };
 };
 
 /**
- * A saved log, opened to edit, with the % it was saved with. A log saved before the %
- * was stored has none: it's worked back from the first set and today's 1RM (113.5 of
- * 140 → 81 %), within the stepper's range.
+ * A saved log, opened to edit. With a saved % it reopens in "%" at that %; with none
+ * it's a kg log and reopens in kg, the box at the first set's weight. A log whose lift
+ * has no 1RM any more has no % stepper: kg, whatever was saved.
  */
 export const draftFromLog = (log: Log, percentBase: PercentBase): LogDraft => {
   const [first] = log.sets;
-  const percent =
-    log.percent ??
-    (percentBase && percentBase.oneRepMaxKg > 0
-      ? clamp(Math.round((first.weightKg * 100) / percentBase.oneRepMaxKg), SCHEME_LIMITS.percent)
-      : DEFAULT_SCHEME.percent);
   return {
     date: log.date,
     note: log.note,
     sets: log.sets,
+    mode: percentBase && log.percent !== null ? 'percent' : 'kg',
     reps: first.reps,
-    percent,
+    percent: log.percent ?? DEFAULT_SCHEME.percent,
     fillKg: first.weightKg,
   };
 };
+
+/**
+ * "%" ↔ kg. The sets stay as they are, both ways: switching to kg leaves the box at
+ * the weight the % gave; switching to "%" refills nothing until the % is changed.
+ */
+export const switchMode = (draft: LogDraft, mode: WeightMode): LogDraft => ({ ...draft, mode });
 
 const refillWeights = (draft: LogDraft, fillKg: number): LogDraft => ({
   ...draft,
@@ -101,7 +115,7 @@ export const changePercent = (
   percent,
 });
 
-/** No 1RM: the weight typed for every set. Works like a new %. */
+/** The kg box: the weight typed for every set. Works like a new %. */
 export const changeFillKg = (draft: LogDraft, fillKg: number): LogDraft =>
   refillWeights(draft, fillKg);
 
@@ -128,8 +142,8 @@ export const changeSet = (draft: LogDraft, index: number, set: LoggedSet): LogDr
 });
 
 /**
- * The % a log is saved with: the stepper's when the sets came from it. With no 1RM
- * there is no stepper: a new log saves none, an edited one keeps what it had.
+ * The % a log is saved with: the stepper's in "%", none in kg. With no 1RM there is
+ * no stepper: a new log saves none, an edited one keeps what it had.
  *
  * @param savedPercent - The edited log's saved %; `null` for a new log.
  */
@@ -137,11 +151,15 @@ export const pickPercentToSave = (
   draft: LogDraft,
   percentBase: PercentBase,
   savedPercent: number | null,
-): number | null => (percentBase ? draft.percent : savedPercent);
+): number | null => {
+  if (!percentBase) return savedPercent;
+  return draft.mode === 'percent' ? draft.percent : null;
+};
 
 /** Whether leaving should ask "Discard this log?". */
 export const hasChanged = (before: LogDraft, after: LogDraft): boolean =>
   before.date !== after.date ||
+  before.mode !== after.mode ||
   before.note !== after.note ||
   before.percent !== after.percent ||
   before.sets.length !== after.sets.length ||

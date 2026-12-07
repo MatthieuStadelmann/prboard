@@ -1,16 +1,24 @@
 import { useState } from 'react';
+import { Keyboard } from 'react-native';
 import { toCalendarDay } from '@/domain/dates';
 import type { Log } from '@/domain/logs';
 import { resolveBarKg } from '@/domain/percentTable';
 import { formatLoadWithUnit } from '@/format';
 import type { LiftDetails } from '@/services/liftService';
 import { strings } from '@/strings';
-import { createLogDraft, draftFromLog, PercentBase, pickPercentToSave } from '../utils/logDraft';
+import {
+  createLogDraft,
+  draftFromLog,
+  PercentBase,
+  pickPercentToSave,
+  WeightMode,
+} from '../utils/logDraft';
 import { useDeleteLog } from './useDeleteLog';
 import { useDiscardGuard } from './useDiscardGuard';
 import { useFillWeight } from './useFillWeight';
 import { useLogDraft } from './useLogDraft';
 import { useSaveLog } from './useSaveLog';
+import { useSetWeights } from './useSetWeights';
 
 const copy = strings.logSession;
 
@@ -26,8 +34,8 @@ const findPercentBase = (lift: LiftDetails): PercentBase =>
 
 /**
  * Log session's controller: the draft (pre-filled from the scheme, or from the saved
- * log when editing), the typed kg box, the line under the scheme, and Save / Delete
- * behind the "Discard this log?" guard.
+ * log when editing), "%" or kg, the typed kg box and set weights, the line under the
+ * scheme, and Save / Delete behind the "Discard this log?" guard.
  */
 export const useLogSession = (lift: LiftDetails, log: Log | null) => {
   const [today] = useState(() => toCalendarDay(new Date()));
@@ -40,11 +48,17 @@ export const useLogSession = (lift: LiftDetails, log: Log | null) => {
     percentBase,
   );
   const { draft } = editor;
+  const setWeights = useSetWeights({ sets: draft.sets, equipment, onChange: editor.changeSet });
+  // Refilling every set replaces whatever set weight was being typed.
   const fillWeight = useFillWeight({
     fillKg: draft.fillKg,
     equipment,
-    onChange: editor.changeFillKg,
+    onChange: (kg) => {
+      setWeights.forgetTyping();
+      editor.changeFillKg(kg);
+    },
   });
+  const isKg = draft.mode === 'kg';
 
   const { leave } = useDiscardGuard(editor.isChanged);
   const { save, isSaving } = useSaveLog({ liftId: lift.id, logId: log?.id, equipment, leave });
@@ -52,25 +66,45 @@ export const useLogSession = (lift: LiftDetails, log: Log | null) => {
 
   const summary = fillWeight.error
     ? strings.typedWeight[fillWeight.error]
-    : percentBase
-      ? copy.summary(
-          draft.sets.length,
-          draft.reps,
-          draft.percent,
-          formatLoadWithUnit(percentBase.oneRepMaxKg, equipment),
-          formatLoadWithUnit(draft.fillKg, equipment),
-        )
-      : copy.summaryNoOneRepMax;
+    : !percentBase
+      ? copy.summaryNoOneRepMax
+      : isKg
+        ? copy.summaryKg
+        : copy.summary(
+            draft.sets.length,
+            draft.reps,
+            draft.percent,
+            formatLoadWithUnit(percentBase.oneRepMaxKg, equipment),
+            formatLoadWithUnit(draft.fillKg, equipment),
+          );
 
   return {
     today,
     editor,
     fillWeight,
-    hasOneRepMax: percentBase !== null,
+    setWeights,
+    /** The "% | kg" switch: only a lift with a 1RM has a %. */
+    canSwitchMode: percentBase !== null,
+    showsPercent: percentBase !== null && !isKg,
+    switchMode: (mode: WeightMode) => {
+      if (mode === 'kg') fillWeight.show(draft.fillKg);
+      editor.switchMode(mode);
+    },
+    changePercent: (percent: number) => {
+      setWeights.forgetTyping();
+      editor.changePercent(percent);
+    },
     summary,
-    /** Save straight from the kg box's number pad: a refused weight stops it. */
+    /**
+     * Save straight from a number pad: a refused weight stops it (both are checked). The
+     * pad closes either way, so the next digit typed doesn't land after the 90 a refused
+     * 500 went back to.
+     */
     save: () => {
-      if (fillWeight.settle()) {
+      Keyboard.dismiss();
+      const isFillOk = isKg ? fillWeight.settle() : true;
+      const areSetsOk = setWeights.settleAll();
+      if (isFillOk && areSetsOk) {
         save({ ...draft, percent: pickPercentToSave(draft, percentBase, log?.percent ?? null) });
       }
     },
