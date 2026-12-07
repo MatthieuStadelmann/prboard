@@ -1,0 +1,73 @@
+# App Store screenshots, not part of the E2E suite. Use a Release build (no dev
+# link, no warning bars) on a 6.9" simulator (iPhone 17 Pro Max: 1320 × 2868):
+#   npx expo run:ios --configuration Release --device <udid> --no-bundler
+#   xcrun simctl status_bar <udid> override --time 9:41 --batteryState charged \
+#     --batteryLevel 100 --cellularBars 4 --wifiBars 3
+#   maestro --device <udid> test .maestro/store/screenshots.yaml
+# The PNGs land in ~/.maestro/tests/<run>/Store screenshots/takeScreenshot/.
+# Past days are tapped by position on December 2026's first row (1, 3, 5): check
+# them before running in another month.
+appId: app.prboard
+name: Store screenshots
+---
+- runFlow: launch-release.yaml
+- takeScreenshot: 05-welcome
+- tapOn: { id: welcome-start }
+- extendedWaitUntil:
+    visible: { id: edit-lifts }
+    timeout: 10000
+
+# 1RMs for every lift.
+- runFlow: { file: set-one-rep-max.yaml, env: { LIFT: backSquat, KG: '140' } }
+- runFlow: { file: set-one-rep-max.yaml, env: { LIFT: benchPress, KG: '100' } }
+- runFlow: { file: set-one-rep-max.yaml, env: { LIFT: deadlift, KG: '180' } }
+- runFlow: { file: set-one-rep-max.yaml, env: { LIFT: frontSquat, KG: '120' } }
+- runFlow: { file: set-one-rep-max.yaml, env: { LIFT: strictPress, KG: '65' } }
+- runFlow: { file: set-one-rep-max.yaml, env: { LIFT: strictPullUp, KG: '20' } }
+
+# Back Squat history: 1 Dec 3 × 5 @ 75 %, 3 Dec 5 × 3 @ 80 %, 5 Dec 4 × 2 @ 85 %.
+- tapOn: { id: lift-row-backSquat }
+- tapOn: { id: log-session }
+- runFlow: { file: log-past-day.yaml, env: { DAY_X: '19%' } }
+
+- tapOn: { id: log-session }
+- repeat: { times: 2, commands: [tapOn: { id: scheme-sets-increase }] }
+- repeat: { times: 2, commands: [tapOn: { id: scheme-reps-decrease }] }
+- repeat: { times: 5, commands: [tapOn: { id: scheme-percent-increase }] }
+- runFlow: { file: log-past-day.yaml, env: { DAY_X: '40%' } }
+
+- tapOn: { id: log-session }
+- tapOn: { id: scheme-sets-increase }
+- repeat: { times: 3, commands: [tapOn: { id: scheme-reps-decrease }] }
+- repeat: { times: 10, commands: [tapOn: { id: scheme-percent-increase }] }
+- runFlow: { file: log-past-day.yaml, env: { DAY_X: '62%' } }
+
+# Today: 5 × 3 @ 80 %, the last set a bit heavier.
+- tapOn: { id: log-session }
+- repeat: { times: 2, commands: [tapOn: { id: scheme-sets-increase }] }
+- repeat: { times: 2, commands: [tapOn: { id: scheme-reps-decrease }] }
+- repeat: { times: 5, commands: [tapOn: { id: scheme-percent-increase }] }
+- repeat: { times: 5, commands: [tapOn: { id: set-4-weight-increase }] }
+- takeScreenshot: 02-log-session
+
+# Then it becomes a heavy single: 3 × 1 @ 100 %, the last one 145 → New PR.
+- repeat: { times: 2, commands: [tapOn: { id: scheme-sets-decrease }] }
+- repeat: { times: 2, commands: [tapOn: { id: scheme-reps-decrease }] }
+- repeat: { times: 20, commands: [tapOn: { id: scheme-percent-increase }] }
+- tapOn: { id: set-2-weight-value }
+- inputText: '145'
+- tapOn: { id: log-summary }
+- tapOn: { id: save-log }
+- extendedWaitUntil:
+    visible: { id: pr-offer }
+    timeout: 10000
+- takeScreenshot: 03-pr-sheet
+- tapOn: { id: pr-offer-accept }
+- assertVisible: { id: one-rep-max-kg, text: '145' }
+- takeScreenshot: 01-lift-detail
+
+- tapOn: { id: back }
+- extendedWaitUntil:
+    visible: { id: edit-lifts }
+    timeout: 10000
+- takeScreenshot: 04-lifts

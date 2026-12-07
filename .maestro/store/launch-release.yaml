@@ -1,0 +1,9 @@
+# A fresh install of a Release build: it carries its own JavaScript, so no Metro link.
+appId: app.prboard
+---
+- launchApp:
+    clearState: true
+    stopApp: true
+- extendedWaitUntil:
+    visible: { id: welcome-title }
+    timeout: 30000

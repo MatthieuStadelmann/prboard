@@ -1,0 +1,11 @@
+# In Log session: picks a past day in the calendar by position (Maestro can't see
+# the days), then saves. ${DAY_X} is the day's column, on the first row.
+appId: app.prboard
+---
+- tapOn: { id: log-day }
+# The calendar fades in: a tap before it's there is lost.
+- waitForAnimationToEnd
+- tapOn: { point: '${DAY_X},74%' }
+# And fades out: Save would be tapped on the closing calendar.
+- waitForAnimationToEnd
+- tapOn: { id: save-log }
