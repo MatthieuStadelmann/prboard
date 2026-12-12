@@ -96,6 +96,11 @@ export const strings = {
       body: "Set one to see your percentages and plates. Don't know it? Log a session and PR Board offers one from your sets.",
       cta: 'Set 1RM',
     },
+    /** Replaces the % table when the pull-up 1RM is +0: every row would say Bodyweight. */
+    bodyweightOnly: {
+      title: 'Bodyweight at every percentage',
+      body: 'Add weight on the belt and log it to see your weights here.',
+    },
     logSession: 'Log session',
     lastSessions: 'Last sessions',
     noSessions: 'No sessions yet',

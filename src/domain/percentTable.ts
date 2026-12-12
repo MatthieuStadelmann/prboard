@@ -52,3 +52,17 @@ export const buildPercentTable = (oneRepMaxKg: number, barKg: BarKg | null): Per
       platesPerSide: barKg === null ? null : buildPlateBreakdown(kg, barKg),
     };
   });
+
+/**
+ * Whether every row is bodyweight (a pull-up 1RM of +0): the table then has nothing to
+ * tell, and Lift detail shows one card instead of eight "Bodyweight" rows. A table where
+ * only some rows round to 0 is still shown.
+ *
+ * @param rows - From `buildPercentTable`.
+ * @returns `true` if every row's load is 0.
+ * @example
+ * isEveryRowBodyweight(buildPercentTable(0, null)) // true
+ * isEveryRowBodyweight(buildPercentTable(5, null)) // false
+ */
+export const isEveryRowBodyweight = (rows: PercentTableRow[]): boolean =>
+  rows.every((row) => row.kg === 0);

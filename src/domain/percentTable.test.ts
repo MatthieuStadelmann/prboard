@@ -1,5 +1,5 @@
 import { BarKg } from './plates';
-import { buildPercentTable, resolveBarKg } from './percentTable';
+import { buildPercentTable, isEveryRowBodyweight, resolveBarKg } from './percentTable';
 
 describe('buildPercentTable', () => {
   it.each<[string, number, BarKg | null, number[]]>([
@@ -58,5 +58,16 @@ describe('resolveBarKg', () => {
     [140, 15, 15], // the user's choice wins
   ])('1RM %p, chosen %p → bar %p', (oneRepMax, chosen, expected) => {
     expect(resolveBarKg(oneRepMax, chosen)).toBe(expected);
+  });
+});
+
+describe('isEveryRowBodyweight', () => {
+  it.each<[string, number, BarKg | null, boolean]>([
+    ['pull-up 1RM +0', 0, null, true],
+    ['pull-up 1RM +0.5 (every row rounds up to +0.5)', 0.5, null, false],
+    ['pull-up 1RM +5', 5, null, false],
+    ['1RM 25 on the 20 kg bar (empty bars are not bodyweight)', 25, 20, false],
+  ])('%s → %s', (_, oneRepMax, bar, expected) => {
+    expect(isEveryRowBodyweight(buildPercentTable(oneRepMax, bar))).toBe(expected);
   });
 });

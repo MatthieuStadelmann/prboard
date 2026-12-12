@@ -54,3 +54,13 @@ name: Lift detail
 - tapOn: { id: save-one-rep-max }
 - assertNotVisible: { id: bar-20 }
 - assertVisible: { id: percent-row-80-kg, text: "\\+16" }
+
+# A pull-up 1RM of +0: one card instead of eight "Bodyweight" rows.
+- tapOn: { id: change-one-rep-max }
+- tapOn: { id: one-rep-max-strictPullUp }
+- eraseText: 10
+- inputText: '0'
+- tapOn: 'Your 1RM'
+- tapOn: { id: save-one-rep-max }
+- assertVisible: { id: bodyweight-only }
+- assertNotVisible: { id: percent-row-60-kg }
