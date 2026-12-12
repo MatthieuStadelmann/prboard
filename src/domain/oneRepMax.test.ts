@@ -8,11 +8,11 @@ describe('calculateOneRepMax', () => {
     [100, 5, 'barbell', { kg: 116.5, source: 'estimated' }], // 116.67, down
     [101, 5, 'barbell', { kg: 117.5, source: 'estimated' }], // 117.83, down, not 118
     [90, 3, 'barbell', { kg: 99, source: 'estimated' }], // exactly 99
-    [100, 10, 'barbell', { kg: 133, source: 'estimated' }], // 133.33, down
-    [100, 11, 'barbell', null], // above 10 reps: no estimate
+    [100, 8, 'barbell', { kg: 126.5, source: 'estimated' }], // 126.67, down
+    [100, 9, 'barbell', null], // above 8 reps: no estimate
     [100, 15, 'barbell', null], // would claim 150
     [0, 14, 'bodyweight', null], // pull-up AMRAP
-    [400, 10, 'barbell', { kg: 400, source: 'estimated' }], // 533, capped at 400 (O6)
+    [400, 8, 'barbell', { kg: 400, source: 'estimated' }], // 506, capped at 400 (O6)
     [15, 1, 'barbell', { kg: 15, source: 'tested' }], // the lightest bar
     [0, 8, 'bodyweight', { kg: 0, source: 'estimated' }], // pull-up, bodyweight only
     [0, 1, 'bodyweight', { kg: 0, source: 'tested' }],

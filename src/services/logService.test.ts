@@ -388,18 +388,18 @@ describe('the PR is the heaviest single', () => {
       .map((summary) => `${summary.set.weightKg} × ${summary.set.reps}`);
 
   it('a saved estimate gets no badge, and a stronger multi-rep set brings no sheet', async () => {
-    const first = await log('2026-12-05', [110, 10]);
+    const first = await log('2026-12-05', [116, 8]);
     await acceptPrOffer(db, first.log, first.prOffer!);
     expect(await currentKg(db, deadliftId)).toBe(146.5);
 
-    const stronger = await log('2026-12-05', [120, 9]); // est. 156
+    const stronger = await log('2026-12-05', [120, 8]); // est. 152
     expect(stronger.prOffer).toBeNull();
     expect(await currentKg(db, deadliftId)).toBe(146.5);
     expect(await badged()).toEqual([]);
   });
 
   it('every new heaviest single below the estimate is offered, and the badge moves even when closed', async () => {
-    const first = await log('2026-12-05', [110, 10]);
+    const first = await log('2026-12-05', [116, 8]);
     await acceptPrOffer(db, first.log, first.prOffer!);
 
     const technique = await log('2026-12-08', [100, 1], [100, 1]);

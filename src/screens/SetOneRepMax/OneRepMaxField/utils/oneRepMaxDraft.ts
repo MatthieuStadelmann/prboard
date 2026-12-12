@@ -10,7 +10,7 @@ import { settleTypedText, TypedWeightError } from '@/utils/typedWeightText';
  * "Save 1RM", so this lives in state only.
  *
  * - `typed`: the 1RM itself, on the number pad.
- * - `estimate`: "Estimate from a set": the set's weight (number pad) and reps (1–10),
+ * - `estimate`: "Estimate from a set": the set's weight (number pad) and reps (1–8),
  *   plus `nudgeKg`, what the user added or removed with the estimate's stepper.
  */
 export type OneRepMaxDraft =
@@ -31,7 +31,7 @@ export const NEW_ESTIMATE_DRAFT: EstimateDraft = {
 
 /**
  * The estimate from the set before any nudge, or `null` while the set weight is empty
- * or refused. The reps stepper stays within 1–10, so Epley always answers.
+ * or refused. The reps stepper stays within 1–8, so Epley always answers.
  */
 export const estimateFromSet = (draft: EstimateDraft, equipment: Equipment): OneRepMax | null => {
   const weight = readTypedWeight(draft.weightText, equipment);
