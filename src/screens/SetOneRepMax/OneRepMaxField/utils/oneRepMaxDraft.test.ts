@@ -60,7 +60,7 @@ describe('readDraftOneRepMax', () => {
   });
 
   it('keeps a nudged estimate between the lightest load and 400 kg', () => {
-    expect(readDraftOneRepMax(estimate('400', 10, 2.5), 'barbell')?.kg).toBe(400);
+    expect(readDraftOneRepMax(estimate('400', 8, 2.5), 'barbell')?.kg).toBe(400);
     expect(readDraftOneRepMax(estimate('0', 8, -0.5), 'bodyweight')?.kg).toBe(0);
   });
 });

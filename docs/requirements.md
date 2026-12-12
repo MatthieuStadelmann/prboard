@@ -105,12 +105,12 @@ Run every feature through these before calling it specified:
 - Epley: `weight × (1 + reps / 30)`.
 - An estimate rounds **down** to 0.5 kg (`117.83` → `117.5`): an estimate is a guess, and rounding it up would flatter you and make every % row too heavy. No setting: the estimate is shown in a stepper, so the user taps + if they disagree.
 - 1 rep = **tested**, the weight itself. More reps = **estimated**.
-- **No estimate above 10 reps.** Epley, like every formula, falls apart past ~10 reps (100 × 15 would claim 150), so a set of 11+ reps (mostly AMRAPs) gives no estimate at all: it's still logged, it just never becomes a 1RM. Epley stays: no formula is clearly better below 10. In "estimate from a set" the reps stepper goes from 1 to 10.
-- A 1RM is **capped at 400 kg**, tested or estimated (400 × 10 would claim 533). So no % row can go above the 400 kg max.
+- **No estimate above 8 reps** (decided 2026-12-12, was 10). Epley, like every formula, falls apart at high reps (100 × 15 would claim 150), and is usually trusted up to about 8, so a set of 9+ reps (mostly AMRAPs) gives no estimate at all: it's still logged, it just never becomes a 1RM. Epley stays: no formula is clearly better below that. In "estimate from a set" the reps stepper goes from 1 to 8.
+- A 1RM is **capped at 400 kg**, tested or estimated (400 × 8 would claim 506). So no % row can go above the 400 kg max.
 - A lift can exist without a 1RM. Its empty state on Lift detail offers both ways to get one: "Set 1RM" (typed or estimated from a set), or a first log (section 5, **P8**): "Set one to see your percentages and plates. Don't know it? Log a session and PR Board offers one from your sets."
 - A lift keeps a **history** of 1RMs (value, tested/estimated, date); the current 1RM is the **last entry saved** (not the latest date: a backdated PR, **P6**, is dated in the past but still current; two entries on the same date are no problem). A new PR adds an entry, never overwrites. Enables undo (**P5**) and, later, progress charts and share cards.
 - Steppers make bad input impossible: reps start at **1**, weight at **15** (the lightest bar), or **0** for pull-ups (bodyweight). The estimate function throws on anything else, with a clear message (`weight below the lightest bar: 12`); that's a bug in our code, never shown to the user. A **failed attempt** (150 × 0) is not logged: the app stores only what was done; "missed 150" goes in the note.
-- **Typing a weight** (a 1RM, or the set weight for "estimate from a set"): a **number pad**, since a 0.5 stepper is 280 taps to 140. On leaving the field it's rounded to 0.5 like a load (132.7 → 132.5), then checked: above 400 shows "Max 400 kg", below 15 on a barbell shows "The lightest bar is 15 kg", and the value isn't kept. 0 is fine on pull-ups (bodyweight). Empty = no 1RM. **"Save 1RM" works as soon as something is typed** (decided 2026-12-06): tapping it checks the value, so 500 shows "Max 400 kg" and the sheet stays open, instead of a greyed button that never says why. Tapping the sheet outside the field closes the number pad (it has no Done key). Steppers stay for nudging: per-set weight (which can also be typed, section 4) and reps, reps for an estimate (1 to 10), and the estimate itself.
+- **Typing a weight** (a 1RM, or the set weight for "estimate from a set"): a **number pad**, since a 0.5 stepper is 280 taps to 140. On leaving the field it's rounded to 0.5 like a load (132.7 → 132.5), then checked: above 400 shows "Max 400 kg", below 15 on a barbell shows "The lightest bar is 15 kg", and the value isn't kept. 0 is fine on pull-ups (bodyweight). Empty = no 1RM. **"Save 1RM" works as soon as something is typed** (decided 2026-12-06): tapping it checks the value, so 500 shows "Max 400 kg" and the sheet stays open, instead of a greyed button that never says why. Tapping the sheet outside the field closes the number pad (it has no Done key). Steppers stay for nudging: per-set weight (which can also be typed, section 4) and reps, reps for an estimate (1 to 8), and the estimate itself.
 
 **Cases**
 
@@ -119,9 +119,9 @@ Run every feature through these before calling it specified:
 | 140 kg × 1          | `{ kg: 140, source: 'tested' }`                              |
 | 100 kg × 5          | `{ kg: 116.5, source: 'estimated' }` (116.67, down)          |
 | 101 kg × 5          | `{ kg: 117.5, source: 'estimated' }` (117.83, down, not 118) |
-| 100 kg × 10         | `{ kg: 133, source: 'estimated' }` (133.33, down)            |
-| 100 kg × 15         | no estimate (`null`): above 10 reps                          |
-| 400 kg × 10         | `{ kg: 400, source: 'estimated' }` (533, capped at 400)      |
+| 100 kg × 8          | `{ kg: 126.5, source: 'estimated' }` (126.67, down)          |
+| 100 kg × 9          | no estimate (`null`): above 8 reps                           |
+| 400 kg × 8          | `{ kg: 400, source: 'estimated' }` (506, capped at 400)      |
 | pull-up +0 × 8      | `{ kg: 0, source: 'estimated' }` (bodyweight)                |
 | 12 kg × 5 (barbell) | error: below the lightest bar                                |
 | 100 kg × 0          | error: reps below 1                                          |
@@ -181,7 +181,10 @@ Run every feature through these before calling it specified:
 - A saved log can be **edited and deleted** (that's how a duplicate or a typo gets fixed). Editing or deleting a log that set a PR: see **P5**.
 - Leaving with unsaved changes (back gesture, back button) **asks first**: "Discard this log?" Discard / Keep editing. No question if nothing was changed. No drafts in v0: if the app is killed, the unsaved log is lost.
 - The **% stepper moves in 1 % steps** (the design's 5 % steps can't reach 81). Two neighbouring % can give the same weight (140 @ 82 % and 83 % are both 115): the pre-fill is a suggestion on the 2.5 kg step (section 1), and those really are the same bar. A board range ("81–83 %") is not entered: the user picks one number. **RPE alone** (no %) pre-fills nothing: the user sets the weight by hand. Design gap: the canvas stepper uses 5 % steps.
-- **No AMRAP marker** on a set: an AMRAP is stored as weight × reps like any other set (113.5 × 9). Only singles can be a PR (**P1**), so the marker would change nothing.
+- **A set can be marked AMRAP** (decided 2026-12-12, replaces "no AMRAP marker"). The marker says the set was a max effort, which is what makes it a fair 1RM signal (section 5).
+  - **"AMRAP" shows after the set on a Last sessions or History row when that set is the AMRAP** ("95 × 9 AMRAP", Fragment Mono, small, muted; decided 2026-12-12, seen in the simulator), and on the set's toggle in the log. Nothing on the progress chart for now: its point already says × 9.
+  - **One switch, "Last set AMRAP"**, under the sets (decided 2026-12-12, canvas "PR Board — AMRAP"). Only the last set can be AMRAP: at the box it always is (2 × 5 then AMRAP; pull-ups weighted, then AMRAP bodyweight). On, the last set's name reads "AMRAP" instead of "Set 3". Tried and dropped: tapping a set's name (nothing says it can be tapped, under 44 pt) and a chip on every set ("AMRAP" on every row, and still under 44 pt). The marker is still stored per set (`isAmrap`), so another set can be marked later without a migration.
+  - **The switch starts on when the lift's previous log ended on an AMRAP** (decided 2026-12-12): zero taps during a cycle, and it follows the box's pattern by itself. The first log of a lift starts off. A wrong marker does little harm: a normal 5 at 85 % never warns. Adding or removing sets moves the marker to the new last set (3 sets → 4: set 4 is AMRAP). A reopened log shows what was saved.
 - **No felt RPE** per set in v0: "felt like a 9" goes in the note. Canvas option B (`MinLogSessionRpeFelt`) is parked for later.
 - **Every set is filled with the same weight.** Changing the **%** refills every set's weight, including ones edited by hand; reps stay as they are. Changing **one set** changes only that set (112.5 → 114 on set 1 leaves sets 2 and 3 at 112.5). Pull-ups "weighted, then AMRAP bodyweight": set the %, then put the last set to +0.
 - Real board (week 10 of 12, CYML: choose your main lift):
@@ -222,7 +225,13 @@ Run every feature through these before calling it specified:
 - **A light first single is offered too, and the sheet says so** (P16, decided 2026-12-05). 146.5 estimated, a technique day at 5 × 1 @ 100: the sheet says it's your first tested single, that your estimate (146.5) is higher, and that saving changes your percentage table. Closing the sheet keeps the estimate (no Cancel button, as every sheet).
 - **Every new heaviest single below an estimated 1RM brings the sheet** (decided 2026-12-05). Closed at 100, then 120 × 1 and 135 × 1 on later weeks: a sheet each time, and the badge moves each time.
 - Wording (draft): eyebrow "First tested 1RM" (the first single) or "New PR" (later ones), the kg, "Your first real single." or "Heavier than your 100 kg single.", then "Your estimate is higher: 146.5 kg. Saving it sets your percentages from 100 kg.", button "Save as tested 1RM".
-- **Only singles can be a 1RM PR.** A 1-rep set heavier than the current 1RM beats it (142 × 1 beats 140). A multi-rep set never does, whatever its Epley estimate (113.5 × 9 → est. 147.5 is not a PR), whether the current 1RM is tested or estimated, and it brings up no sheet. To act on a strong multi-rep set, use Change on lift detail.
+- **Only singles can be a 1RM PR.** A 1-rep set heavier than the current 1RM beats it (142 × 1 beats 140). A multi-rep set never does, whatever its Epley estimate (113.5 × 8 → est. 143.5 is not a PR), whether the current 1RM is tested or estimated, and it brings up no sheet. To act on a strong multi-rep set, use Change on lift detail. An AMRAP is the exception for the 1RM, not for the PR (next).
+- **An AMRAP is a 1RM signal, not a record** (decided 2026-12-12). The box's last set is an AMRAP at the weight of the 5s, to check the 1RM: 5 or 6 reps at 85 % means it fits, 8 means you've outgrown it (the "+" set of 5/3/1 works the same way). So an AMRAP holds no PR and no record of its own (records stay 1, 2, 3 and 5 reps), but an AMRAP well above what the % predicts **warns that the 1RM may be too low** (decided 2026-12-12). A warning, not an offer: as in 5/3/1, the AMRAP checks the max, it doesn't replace it, and Epley's full estimate would jump the 1RM by more than any program does (120 × 8 on 140 → 152). The user changes the 1RM, or not. **Bodyweight pull-up AMRAPs** (+0 × 12) get the label but never warn: Epley on +0 is 0 and v0 stores no bodyweight (P9); a weighted one (+10 × 7) warns like a barbell AMRAP. Found on 2026-12-11: 3 × 5 @ 100 then 100 × 8 AMRAP showed "5RM PR 100 × 5" and the 8 nowhere; the row still shows the 5 (next), the 8 now carries its label in the log and brings the warning when strong.
+- **An AMRAP never counts toward a rep record, not even the 5RM** (decided 2026-12-12). In the box's program the AMRAP follows two sets of 5 **at the same weight**, which already hold the 5RM there: counting 100 × 8 as a 5 would only tie them (the first keeps it), so it would change which set the row shows, not which record you hold. "5RM PR 100 × 5" is accurate: the badge says 5RM, the set is the 5 that earned it. Revisit if the box programs AMRAP-only days (100 × 8 with no 5s before it).
+- **The warning shows when the AMRAP's estimate, counting at most 8 reps, is at least 3 % above the 1RM** (decided 2026-12-12). Why a % and not a rep count: programs count reps above what the % allows (nSuns, Juggernaut), and 7 reps at 90 % (+14 kg on 140) says far more than 7 at 83 %. A fixed rep minimum misses 125 × 7 at 90 %; a 2.5 kg margin doesn't scale with the 1RM; "beats the 1RM" alone warns after nearly every AMRAP (Epley runs high at 85 %: 120 × 6 → 144); 4 % never fires for a 140 lifter at 83 % (115 × 8 → +3.9 %, as 116.2 is loaded as 115). **9+ reps are read as 8** (you did 10, so you did 8): if those 8 already warn, the AMRAP warns; if not, nothing, since Epley isn't trusted past 8 (105 × 12 at 75 % is normal). The 8-rep estimate is low, which is safe for warning, and the warning shows no number.
+- **The warning sits on Lift detail, under the 1RM** (decided 2026-12-12): "Your AMRAP 120 × 8 says your 1RM may be too low.", **Change** and a dismiss (×). Change opens the Set 1RM sheet with "estimate from a set" filled with the AMRAP (9+ reps filled as 8): 120 × 8 → 152, which the user adjusts. No sheet after saving, no push notification, nothing on the Lifts list.
+  - **It's about the lift's latest AMRAP**, checked against today's 1RM. A 1RM changed to 152 ends it; changed to 145, 120 × 8 still warns (+4.8 %) until dismissed.
+  - **Dismissing is stored on that log** (`amrapWarningDismissedAt`), so it's tied to that AMRAP: editing the same log keeps it dismissed; the next AMRAP that warns brings the warning back.
 - **Not only 1RM PRs: rep PRs too** (decided 2026-12-02). A set can be a PR for its rep count, the way boxes write "3RM PR": 142.5 × 2, heavier than every earlier double, is "PR 142.5 × 2". No formula: it compares real kilos at the same reps. How it's counted: P10, P12–P14.
 - **A rep record is your heaviest set at that rep count, worked out from your logs** (P10, decided 2026-12-05, replaces "offered, declined = doesn't count"), like the red badge (section 7). Nothing is stored and no sheet decides it: 5×5 @ 100 is your 5RM as soon as the log is saved. Equal is not a record, so on a tie the first one keeps it (earliest date, then saved first). Deleting the log, or editing the set lighter, hands it back to the next heaviest set. A sloppy triple you don't want to count: edit the set.
 - **Rep records at 2, 3 and 5 reps** (P12), like SugarWOD; BTWB uses 1/3/5/10, Hevy and Wodify every count. 1 rep is the 1RM, with its own rules. A set of 4, or 6 and more (an AMRAP 113.5 × 9), is never a rep record; it still shows on the progress chart (section 9) with its reps.
@@ -234,16 +243,16 @@ Run every feature through these before calling it specified:
 - **Saving a new log runs PR detection; so does an edit that changes the sets.** Editing a PR log's sets removes the entry it set, then checks again: 145 edited to 142 → offers "New 1RM: 142" (still beats 140); edited to 138 → no sheet, 1RM back to 140. Editing an old 138 × 1 up to 142 × 1 offers the PR. An edit of the **note or date alone** keeps the 1RM the log set (its date follows the log's) and shows no sheet, so fixing a typo can't lose a PR.
 - **A backdated log is compared with today's 1RM**, not the one on its date. Current 145 (29 Nov), log dated 15 Nov with 143 × 1 → not a PR. With 148 × 1 → PR: it becomes current, dated 15 Nov. No PRs are slotted into the past.
 - **Declining the offer is not remembered.** The 1RM stays as it was, and any later save with a single above it offers again (including editing that same log).
-- **A lift with no 1RM is the one exception to singles only**: there's nothing to beat, so the first log offers a first 1RM. It offers the **higher** of the heaviest single (tested) and the best Epley estimate (estimated): 90 × 1 and 90 × 5 → 105 estimated. On a tie, tested wins (99 × 1 and 90 × 3 → 99 tested). Sets above 10 reps give no estimate (section 2): a first log of only 100 × 15 offers nothing. Same as "estimate from a set" on the Set 1RM sheet.
-- **The first-1RM sheet names the set** and says what saving does (decided 2026-12-03): "Estimated from 90 × 10. Save it to see your weights for every percentage." or "Your heaviest single, 100 × 1. Save it…". The button says how the 1RM is stored: "Save as estimated 1RM" or "Save as tested 1RM" (2026-12-05). When several sets give the same 1RM, the first one is named.
+- **A lift with no 1RM is the one exception to singles only**: there's nothing to beat, so the first log offers a first 1RM. It offers the **higher** of the heaviest single (tested) and the best Epley estimate (estimated): 90 × 1 and 90 × 5 → 105 estimated. On a tie, tested wins (99 × 1 and 90 × 3 → 99 tested). Sets above 8 reps give no estimate (section 2): a first log of only 100 × 15 offers nothing. Same as "estimate from a set" on the Set 1RM sheet.
+- **The first-1RM sheet names the set** and says what saving does (decided 2026-12-03): "Estimated from 90 × 8. Save it to see your weights for every percentage." or "Your heaviest single, 100 × 1. Save it…". The button says how the 1RM is stored: "Save as estimated 1RM" or "Save as tested 1RM" (2026-12-05). When several sets give the same 1RM, the first one is named.
 
 **Cases**
 
 | Current 1RM           | Log                    | Offer                                      |
 | --------------------- | ---------------------- | ------------------------------------------ |
 | 140 tested            | 142 × 1                | New 1RM: 142 (tested)                      |
-| 140 tested            | 113.5 × 9              | nothing (est. 147.5, but not a single)     |
-| 146.5 est., no single | 120 × 9                | nothing (est. 156; Change to update)       |
+| 140 tested            | 113.5 × 8              | nothing (est. 143.5, but not a single)     |
+| 146.5 est., no single | 120 × 8                | nothing (est. 152; Change to update)       |
 | 146.5 est., no single | 140 × 1                | New PR: 140, use it for your %? (tested)   |
 | 146.5 est., PR 140    | 135 × 1                | nothing (not the heaviest single)          |
 | 146.5 est., PR 140    | 150 × 1                | New 1RM: 150 (tested), badge moves         |
@@ -257,12 +266,27 @@ Run every feature through these before calling it specified:
 | none                  | 90 × 1, 90 × 5         | First 1RM: 105 (estimated, the higher)     |
 | none                  | 100 × 1, 90 × 3        | First 1RM: 100 (tested, est. 99 lower)     |
 | none                  | 99 × 1, 90 × 3         | First 1RM: 99 (tested, tie)                |
-| none                  | 100 × 15               | nothing (no estimate above 10 reps)        |
+| none                  | 100 × 15               | nothing (no estimate above 8 reps)         |
 | none                  | 80 × 5, 70 × 12        | First 1RM: 93 (estimated; 12 reps skipped) |
 | 140, then 145 by log  | that log deleted       | 1RM back to 140, confirmation says so      |
 | 140, then 145 by log  | that log edited to 142 | entry removed, offers New 1RM: 142         |
 | 140, then 145 by log  | that log edited to 138 | entry removed, 1RM back to 140, nothing    |
 | 140, then 145 by log  | only its note edited   | 145 stays, no sheet                        |
+
+**Cases** (AMRAP warning; the weight is the % pre-fill on a 20 kg bar)
+
+| 1RM | AMRAP             | Estimate (8 reps max)     | Warning?                      |
+| --- | ----------------- | ------------------------- | ----------------------------- |
+| 140 | 120 × 6 (85 %)    | 144, +2.9 %               | no                            |
+| 140 | 120 × 7 (85 %)    | 148, +5.7 %               | yes                           |
+| 140 | 115 × 7 (83 %)    | 141.5, +1.1 %             | no                            |
+| 140 | 115 × 8 (83 %)    | 145.5, +3.9 %             | yes                           |
+| 140 | 125 × 5 (90 %)    | 145.5, +3.9 %             | yes (about 3 expected)        |
+| 140 | 120 × 10 (85 %)   | 152 (read as 8), +8.6 %   | yes                           |
+| 140 | 105 × 12 (75 %)   | 133 (read as 8), −5 %     | no (normal at 75 %)           |
+| 140 | 112.5 × 10 (80 %) | 142.5 (read as 8), +1.8 % | no (Epley past 8 not trusted) |
+| 118 | 100 × 6 (85 %)    | 120, +1.7 %               | no                            |
+| 118 | 100 × 7 (85 %)    | 123, +4.2 %               | yes                           |
 
 **Cases** (rep records: 2, 3 and 5 reps)
 
@@ -368,7 +392,7 @@ Run every feature through these before calling it specified:
 **Decided**
 
 - **The question it answers: "Am I getting stronger?"**
-- **No estimate per log.** The chart never runs Epley on a session's sets: it shows what was lifted and the 1RMs you accepted. Epley stays where it already is ("estimate from a set" on the Set 1RM sheet and the first-log offer, section 5), so an AMRAP 113.5 × 9 never appears as "147.5" on the chart.
+- **No estimate per log.** The chart never runs Epley on a session's sets: it shows what was lifted and the 1RMs you accepted. Epley stays where it already is ("estimate from a set" on the Set 1RM sheet and the first-log offer, section 5), so an AMRAP 113.5 × 8 never appears as "143.5" on the chart.
 - **One chart: the 1RM history as a step line, and one point per log.** The 1RM history alone is too few points (3 in 3 months).
 - **A log's point is the log's set** (section 7: its record's set, else its heaviest set), as lifted, labelled with its reps, with the log's badge ("PR", "5RM PR"). Following the same label shows progress without any formula: the 5s climb 95 → 100 → 105, the 1s are the PR steps.
 - **Its own screen, opened from Lift detail** (G4). Lift detail stays as it is, plus a way in. The Progress screen holds the chart, the rep labels and the lift's records (1RM, 2RM, 3RM, 5RM). The list of logs is History (section 7), not Progress.

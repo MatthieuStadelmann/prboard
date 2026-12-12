@@ -38,7 +38,7 @@ export type PrBaseline = {
  * - While the 1RM is **estimated**, a new heaviest single is offered even at or below
  *   it ("First tested 1RM", "New PR"): the user picks the real lift or keeps the guess.
  * - A lift with no 1RM offers the higher of the heaviest single (tested) and the best
- *   Epley estimate (estimated); on a tie, tested wins. Sets above 10 reps give no
+ *   Epley estimate (estimated); on a tie, tested wins. Sets above 8 reps give no
  *   estimate, so they never count.
  *
  * Editing, deleting and backdating are the caller's job: remove the log's own 1RM
@@ -61,7 +61,7 @@ export const findPrOffer = (
   { oneRepMax: current, heaviestSingleKg }: PrBaseline,
   equipment: Equipment,
 ): PrOffer | null => {
-  // A single gives a tested 1RM (the weight itself), 2 to 10 reps an Epley estimate,
+  // A single gives a tested 1RM (the weight itself), 2 to 8 reps an Epley estimate,
   // more reps nothing.
   const estimates = sets.map((set) => calculateOneRepMax(set.weightKg, set.reps, equipment));
   const candidates = estimates.filter((candidate) => candidate !== null);

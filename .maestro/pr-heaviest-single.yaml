@@ -7,17 +7,17 @@ name: PR is the heaviest single
 - runFlow: shared/onboard-squat-140.yaml
 - tapOn: { id: lift-row-deadlift }
 
-# 110 × 10, the first log: the first 1RM is an estimate (146.5), and gets no badge.
+# 116 × 8, the first log: the first 1RM is an estimate (146.5), and gets no badge.
 - tapOn: { id: log-session }
 - repeat:
-    times: 5
+    times: 3
     commands:
       - tapOn: { id: scheme-reps-increase }
 - tapOn: { id: scheme-kg }
-- inputText: '110'
+- inputText: '116'
 - tapOn: { id: log-summary }
-- assertVisible: { id: set-0-weight-value, text: '110' }
-- assertVisible: { id: set-0-reps-value, text: '10' }
+- assertVisible: { id: set-0-weight-value, text: '116' }
+- assertVisible: { id: set-0-reps-value, text: '8' }
 - tapOn: { id: save-log }
 - assertVisible: 'First 1RM'
 - tapOn: { id: pr-offer-accept }

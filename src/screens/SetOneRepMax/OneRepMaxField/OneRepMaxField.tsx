@@ -1,5 +1,6 @@
 import { Pressable, StyleSheet, Text, TextInput, View } from 'react-native';
 import { Stepper } from '@/components/Stepper';
+import { EPLEY_MAX_REPS } from '@/domain/oneRepMax';
 import { lightestLoadKg, MAX_LOAD_KG } from '@/domain/plates';
 import { formatLoadShort } from '@/format';
 import { strings } from '@/strings';
@@ -8,7 +9,6 @@ import type { OneRepMaxDraftEntry } from './hooks/useOneRepMaxDrafts';
 
 const copy = strings.oneRepMaxField;
 const NUDGE_STEP_KG = 0.5;
-const ESTIMATE_MAX_REPS = 10;
 
 /**
  * One lift's 1RM on the Set 1RM sheet: the 1RM on the number pad, or "Estimate from a set" (the
@@ -103,7 +103,7 @@ export const OneRepMaxField = ({
             value={draft.reps}
             onChange={onChangeReps}
             min={1}
-            max={ESTIMATE_MAX_REPS}
+            max={EPLEY_MAX_REPS}
             label={copy.setReps}
             testID={`set-reps-${key}`}
           />

@@ -42,7 +42,7 @@ describe('findPrOffer', () => {
   // single before the log (logged or typed); a typed tested 1RM counts as one.
   it.each<[OneRepMax | null, number | null, string, PrOffer | null]>([
     [tested(140), 140, '142 × 1', newPr(142)],
-    [tested(140), 140, '113.5 × 9', null], // est. 147.5, but not a single
+    [tested(140), 140, '113.5 × 8', null], // est. 143.5, but not a single
     [tested(140), 140, '140 × 1', null], // equal
     [estimated(140), null, '140 × 1', heaviest(140, null, 140)], // you hit your estimate
     [estimated(140), 140, '140 × 1', null], // equal to an earlier single: not a PR
@@ -51,8 +51,8 @@ describe('findPrOffer', () => {
     [tested(140), 140, '145 × 1, 145 × 1', newPr(145)], // one offer
     [tested(145), 145, '143 × 1', null], // backdated, compared with today's 145
     [tested(145), 145, '148 × 1', newPr(148)], // backdated, beats today's 145
-    // The deadlift of 5 Dec: 146.5 estimated from 110 × 10.
-    [estimated(146.5), null, '120 × 9', null], // est. 156, but not a single: Change
+    // The deadlift of 5 Dec, 146.5 estimated (from 116 × 8 since the 8-rep cap).
+    [estimated(146.5), null, '120 × 8', null], // est. 152, but not a single: Change
     [estimated(146.5), null, '100 × 1, 100 × 1', heaviest(100, null, 146.5)], // technique day
     [estimated(146.5), 100, '120 × 1', heaviest(120, 100, 146.5)], // closed at 100, asked again
     [estimated(146.5), 140, '135 × 1', null], // not the heaviest single
@@ -64,7 +64,7 @@ describe('findPrOffer', () => {
     [null, null, '90 × 1, 90 × 5', first(estimated(105), '90 × 5')], // the estimate is higher
     [null, null, '100 × 1, 90 × 3', first(tested(100), '100 × 1')], // est. 99 is lower
     [null, null, '90 × 3, 99 × 1', first(tested(99), '99 × 1')], // tie: tested wins, wherever it is
-    [null, null, '100 × 15', null], // no estimate above 10 reps
+    [null, null, '100 × 15', null], // no estimate above 8 reps
     [null, null, '70 × 12, 80 × 5', first(estimated(93), '80 × 5')], // the 12 reps are skipped
     [null, null, '', null],
     [tested(140), 140, '', null],
