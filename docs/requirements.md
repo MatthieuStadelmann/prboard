@@ -139,6 +139,7 @@ Run every feature through these before calling it specified:
 - Rows 60, 65, … 95 % (8 rows), each with kg and plates per side.
 - Based on the **current** 1RM (the newest, tested or estimated). The header says which: "Tested 12 Nov" / "Estimated 29 Nov". No other styling for estimates.
 - Rows that land on the same weight are **all shown**, for now (no merging). Happens with a light 1RM on the 20 kg bar, and small pull-up weights.
+- **A pull-up 1RM of +0 shows no table** (decided 2026-12-12): every row would say "Bodyweight", so one card says it once instead: "Bodyweight at every percentage. Add weight on the belt and log it to see your weights here." No buttons (Log session is in the footer, Change above). The rule is "every row is 0", not "1RM is 0": with the 1.25 kg rounding a 1RM of +0.5 also lands every row on 0. A table where only some rows are 0 is shown, those rows reading "Bodyweight".
 - Bar toggle is **remembered per lift**. A lift the user has never toggled defaults to the **15 kg bar when its 1RM is below 20**, else 20. Once the user toggles it, **their choice wins** for that lift, whatever the 1RM does later. Pull-ups have no toggle.
 
 **Cases**
@@ -149,7 +150,7 @@ Run every feature through these before calling it specified:
 | 1RM 25, bar 20, 95 % row | 22.5, per side `[1.25]` (23.75 is a midpoint: down)                                    |
 | 1RM 155, bar 20          | 92.5, 100, 107.5, 115, 125, 132.5, 140, 147.5                                          |
 | pull-up 1RM +5           | +2.5, +3.75 five times, +5, +5 (not built yet: +3, +3, +3.5, +3.5, +4, +4, +4.5, +4.5) |
-| pull-up 1RM +0           | "Bodyweight" on every row                                                              |
+| pull-up 1RM +0           | no table: the "Bodyweight at every percentage" card                                    |
 
 ## 4. Log session
 

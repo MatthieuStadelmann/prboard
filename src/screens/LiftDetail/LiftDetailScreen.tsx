@@ -5,7 +5,7 @@ import { BackButton } from '@/components/BackButton';
 import { OutlineButton } from '@/components/OutlineButton';
 import { PrimaryButton } from '@/components/PrimaryButton';
 import { ReadFailure } from '@/components/ReadFailure';
-import { buildPercentTable, resolveBarKg } from '@/domain/percentTable';
+import { buildPercentTable, isEveryRowBodyweight, resolveBarKg } from '@/domain/percentTable';
 import { formatLoad, formatLoadUnit, formatOneRepMaxSource } from '@/format';
 import { strings } from '@/strings';
 import { colors, layout, MAX_DISPLAY_FONT_SCALE, textStyles } from '@/theme';
@@ -40,6 +40,7 @@ export const LiftDetailScreen = ({ route }: StaticScreenProps<{ liftId: string }
     oneRepMax && equipment === 'barbell' ? resolveBarKg(oneRepMax.kg, lift.chosenBarKg) : null;
   const openSetOneRepMax = () => navigation.navigate('SetOneRepMax', { liftId, liftKey: key });
   const openLogSession = () => navigation.navigate('LogSession', { liftId });
+  const percentRows = oneRepMax && buildPercentTable(oneRepMax.kg, barKg);
 
   return (
     <SafeAreaView style={styles.screen}>
@@ -88,8 +89,14 @@ export const LiftDetailScreen = ({ route }: StaticScreenProps<{ liftId: string }
           )}
         </View>
 
-        {oneRepMax ? (
-          <PercentTable rows={buildPercentTable(oneRepMax.kg, barKg)} equipment={equipment} />
+        {percentRows && isEveryRowBodyweight(percentRows) ? (
+          // A pull-up 1RM of +0: one card instead of eight "Bodyweight" rows (section 3).
+          <View style={styles.emptyCard} testID="bodyweight-only">
+            <Text style={textStyles.strong}>{copy.bodyweightOnly.title}</Text>
+            <Text style={textStyles.body}>{copy.bodyweightOnly.body}</Text>
+          </View>
+        ) : percentRows ? (
+          <PercentTable rows={percentRows} equipment={equipment} />
         ) : (
           <View style={styles.emptyCard} testID="no-one-rep-max">
             <Text style={textStyles.strong}>{copy.noOneRepMax.title}</Text>
