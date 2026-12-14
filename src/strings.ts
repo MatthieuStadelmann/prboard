@@ -64,6 +64,8 @@ export const strings = {
        */
       newRecord: (reps: number, load: string) => `${reps === 1 ? 'PR' : `${reps}RM`} ${load}`,
       /** What VoiceOver reads for that badge: "3RM" alone reads as "three R M". */
+      /** Under the list: App Review wants the privacy policy reachable in the app. */
+      privacyPolicy: 'Privacy policy',
       newRecordLabel: (reps: number, load: string) =>
         reps === 1 ? `New personal record, ${load}` : `New ${reps}-rep record, ${load}`,
       /** Local dev builds only: never shipped, so it stays English. */

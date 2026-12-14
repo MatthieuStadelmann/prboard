@@ -9,6 +9,7 @@ import { colors, fonts, layout, space, textStyles } from '@/theme';
 import { DevRestartOnboardingLink } from './DevRestartOnboardingLink';
 import { useLiftOverviews } from './hooks/useLiftOverviews';
 import { LiftSummary } from './LiftSummary';
+import { PrivacyFooter } from './PrivacyFooter';
 
 const copy = strings.lifts.list;
 
@@ -46,6 +47,7 @@ export const LiftsScreen = () => {
             />
           ))}
         </Card>
+        <PrivacyFooter />
         {__DEV__ && <DevRestartOnboardingLink />}
       </ScrollView>
     </SafeAreaView>
