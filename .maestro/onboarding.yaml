@@ -70,15 +70,16 @@ name: Onboarding
 - tapOn: { id: set-reps-deadlift-increase }
 - tapOn: { id: set-reps-deadlift-increase }
 - assertVisible: { id: estimate-deadlift-value, text: '117.5' }
+# Reps stop at 8: above that there is no estimate (section 2).
 - repeat:
-    times: 6
+    times: 3
     commands:
       - tapOn: { id: set-reps-deadlift-increase }
-- assertVisible: { id: set-reps-deadlift-value, text: '10' }
+- assertVisible: { id: set-reps-deadlift-value, text: '8' }
 - assertVisible: { id: set-reps-deadlift-increase, enabled: false }
 # The estimate is a stepper: the user can nudge it.
 - repeat:
-    times: 5
+    times: 3
     commands:
       - tapOn: { id: set-reps-deadlift-decrease }
 - assertVisible: { id: estimate-deadlift-value, text: '117.5' }
