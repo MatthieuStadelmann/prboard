@@ -16,26 +16,20 @@ export const readsAsBodyweight = (kg: number, equipment: Equipment): boolean =>
 
 /**
  * A load as the lift counts it: the total on a barbell ('113.5'), the weight on the
- * belt for pull-ups ('+16'), 'Bodyweight' for +0.
+ * belt for pull-ups ('16', no "+": section 1), 'Bodyweight' for 0.
  */
-export const formatLoad = (kg: number, equipment: Equipment): string => {
-  if (equipment === 'barbell') return formatKg(kg);
-  return readsAsBodyweight(kg, equipment) ? strings.common.bodyweight : `+${formatKg(kg)}`;
-};
-
-/** A load in a stepper, where 'Bodyweight' doesn't fit: '113.5', '+16', '+0'. */
-export const formatLoadShort = (kg: number, equipment: Equipment): string =>
-  equipment === 'barbell' ? formatKg(kg) : `+${formatKg(kg)}`;
+export const formatLoad = (kg: number, equipment: Equipment): string =>
+  readsAsBodyweight(kg, equipment) ? strings.common.bodyweight : formatKg(kg);
 
 /** The unit after a load: 'kg', or nothing after the word 'Bodyweight' (a pull-up's +0). */
 export const formatLoadUnit = (kg: number, equipment: Equipment): string =>
   readsAsBodyweight(kg, equipment) ? '' : strings.common.kg;
 
-/** A load with its unit, for sentences: '145 kg', '+16 kg', 'Bodyweight'. */
+/** A load with its unit, for sentences: '145 kg', '16 kg', 'Bodyweight'. */
 export const formatLoadWithUnit = (kg: number, equipment: Equipment): string =>
   [formatLoad(kg, equipment), formatLoadUnit(kg, equipment)].filter(Boolean).join(' ');
 
-/** '113.5 × 9', '+16 × 3', 'Bodyweight × 12'. */
+/** '113.5 × 9', '16 × 3', 'Bodyweight × 12'. */
 export const formatSet = (
   set: Pick<LoggedSet, 'weightKg' | 'reps'>,
   equipment: Equipment,

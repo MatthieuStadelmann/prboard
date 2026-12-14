@@ -3,7 +3,7 @@ import { Stepper } from '@/components/Stepper';
 import { TypedWeightErrorMessage } from '@/components/TypedWeightErrorMessage';
 import { EPLEY_MAX_REPS } from '@/domain/oneRepMax';
 import { lightestLoadKg, MAX_LOAD_KG } from '@/domain/plates';
-import { formatLoadShort } from '@/format';
+import { formatKg } from '@/format';
 import { strings } from '@/strings';
 import { colors, fonts, layout, textStyles } from '@/theme';
 import type { OneRepMaxDraftEntry } from './hooks/useOneRepMaxDrafts';
@@ -87,7 +87,7 @@ export const OneRepMaxField = ({
                 min={lightestLoadKg(equipment)}
                 max={MAX_LOAD_KG}
                 step={NUDGE_STEP_KG}
-                display={formatLoadShort(oneRepMax.kg, equipment)}
+                display={formatKg(oneRepMax.kg)}
                 label={name}
                 testID={`estimate-${key}`}
               />

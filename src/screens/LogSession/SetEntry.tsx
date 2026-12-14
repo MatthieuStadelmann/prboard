@@ -65,7 +65,6 @@ export const SetEntry = ({
             text: weightText,
             onChangeText: onChangeWeightText,
             onBlur: onSettleWeight,
-            prefix: equipment === 'bodyweight' ? '+' : undefined,
             isInvalid: weightError !== null,
           }}
           label={copy.stepperLabels.setWeight(index + 1)}
