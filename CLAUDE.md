@@ -45,6 +45,9 @@ Later, not v0: CSV export, custom lifts, a theme switcher with Fontshare's five 
 - Prefer steppers over text inputs for weight and reps. Bottom sheets have no Cancel button (scrim and back gesture close them).
 - Use `ScrollView` only when content can overflow.
 - Two consumers is the bar for extracting a shared hook or component.
+- Look before you write: search `src/components/`, `src/domain/` and `src/utils/` for an existing style or helper first. The second copy is when to extract, not the fifth (the outlined card was copied 5× before `Card`; `hasChanged` re-implemented `haveSameSets`).
+- Don't read data only to guard a call that already handles the empty case (the Lifts list read every lift's last log just to skip `getNewRecord`, which returns `null` with no log).
+- Repositories take `now` from the service, never `new Date()` themselves, so everything one service call writes carries the same timestamp.
 
 ## Git and checks
 
