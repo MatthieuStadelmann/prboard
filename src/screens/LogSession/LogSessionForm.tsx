@@ -10,7 +10,6 @@ import {
 } from 'react-native';
 import { SafeAreaView } from 'react-native-safe-area-context';
 import { Card } from '@/components/Card';
-import { OutlineButton } from '@/components/OutlineButton';
 import { PrimaryButton } from '@/components/PrimaryButton';
 import { ScreenHeader } from '@/components/ScreenHeader';
 import { SegmentedToggle } from '@/components/SegmentedToggle';
@@ -19,6 +18,7 @@ import type { LiftDetails } from '@/services/liftService';
 import { strings } from '@/strings';
 import { colors, fonts, layout, textStyles } from '@/theme';
 import { DayButton } from './DayButton';
+import { DeleteLogButton } from './DeleteLogButton';
 import { useLogSession } from './hooks/useLogSession';
 import { SchemeParams } from './SchemeParams';
 import { SetEntry } from './SetEntry';
@@ -146,7 +146,7 @@ export const LogSessionForm = ({
           </View>
           {log && (
             <View style={styles.deleteRow}>
-              <OutlineButton label={copy.delete} testID="delete-log" onPress={confirmDelete} />
+              <DeleteLogButton onPress={confirmDelete} />
             </View>
           )}
         </ScrollView>
@@ -192,6 +192,6 @@ const styles = StyleSheet.create({
     fontSize: 16,
     color: colors.ink,
   },
-  deleteRow: { marginTop: 20, alignItems: 'flex-start' },
+  deleteRow: { marginTop: 32, alignItems: 'center' },
   footer: { paddingTop: 12, paddingBottom: 20, paddingHorizontal: layout.screenPadding },
 });

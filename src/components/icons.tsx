@@ -52,6 +52,20 @@ export const MinusIcon = (props: IconProps) => (
   <Icon strokeWidth={2} {...props} paths={['M5 12h14']} />
 );
 
+export const TrashIcon = (props: IconProps) => (
+  <Icon
+    strokeWidth={2}
+    {...props}
+    paths={[
+      'M4 7h16',
+      'M10 11v6',
+      'M14 11v6',
+      'M6 7l1 12a2 2 0 0 0 2 2h6a2 2 0 0 0 2-2l1-12',
+      'M9 7V4h6v3',
+    ]}
+  />
+);
+
 export const ExclamationCircleIcon = (props: IconProps) => (
   <Icon
     strokeWidth={2}
