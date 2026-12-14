@@ -1,7 +1,7 @@
 import { Platform, Pressable, StyleSheet, Text, View } from 'react-native';
 import { ChevronRightIcon } from '@/components/icons';
 import { RecordBadge } from '@/components/RecordBadge';
-import { formatLoad, formatLoadUnit, formatOneRepMaxSource } from '@/format';
+import { formatLoad, formatLoadUnit, formatOneRepMaxSource, readsAsBodyweight } from '@/format';
 import { useScaledIconSize } from '@/hooks/useScaledIconSize';
 import type { LiftOverview } from '@/services/liftService';
 import { strings } from '@/strings';
@@ -58,7 +58,12 @@ export const LiftSummary = ({
         </View>
       </View>
       <View style={styles.trailing}>
-        {load ? (
+        {oneRepMax && readsAsBodyweight(oneRepMax.kg, equipment) ? (
+          // The word at the "Set 1RM" size, not the number's (section 7).
+          <Text style={styles.bodyweight} testID={`lift-row-${key}-kg`}>
+            {load}
+          </Text>
+        ) : load ? (
           <View style={styles.oneRepMax}>
             <Text style={styles.kg} testID={`lift-row-${key}-kg`}>
               {load}
@@ -99,5 +104,6 @@ const styles = StyleSheet.create({
     color: colors.ink,
   },
   prompt: { fontFamily: fonts.semibold, fontSize: 15, color: colors.muted },
+  bodyweight: { fontFamily: fonts.semibold, fontSize: 15, color: colors.ink },
   unit: { fontFamily: fonts.mono, fontSize: 14, color: colors.muted },
 });
