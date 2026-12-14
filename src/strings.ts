@@ -91,6 +91,11 @@ export const strings = {
     bar15: '15',
     change: 'Change',
     changeOneRepMax: 'Change 1RM',
+    /** Section 5: an AMRAP well above what the % predicts. No number: the 8-rep estimate is low. */
+    amrapWarning: {
+      text: (set: string) => `Your AMRAP ${set} says your 1RM may be too low.`,
+      dismiss: 'Dismiss',
+    },
     percentTable: { percent: '%', kg: 'kg', perSide: 'per side', onBelt: 'on the belt' },
     emptyBar: 'Empty bar',
     noOneRepMax: {

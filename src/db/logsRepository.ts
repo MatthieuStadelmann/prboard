@@ -51,6 +51,19 @@ export const updateLogDetails = async (
   ]);
 };
 
+/** Stores that the "1RM may be too low" warning for this log's AMRAP was dismissed. */
+export const dismissAmrapWarningOnLog = async (
+  db: Database,
+  logId: string,
+  now: string,
+): Promise<void> => {
+  await db.runAsync('UPDATE logs SET amrapWarningDismissedAt = ?, updatedAt = ? WHERE id = ?', [
+    now,
+    now,
+    logId,
+  ]);
+};
+
 export const softDeleteLog = async (db: Database, logId: string, now: string): Promise<void> => {
   await db.runAsync('UPDATE logs SET deletedAt = ?, updatedAt = ? WHERE id = ?', [now, now, logId]);
 };

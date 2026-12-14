@@ -40,6 +40,10 @@ export const CheckIcon = (props: IconProps) => (
   <Icon strokeWidth={2.25} {...props} paths={['M5 12.5l4.5 4.5L19 7.5']} />
 );
 
+export const CloseIcon = (props: IconProps) => (
+  <Icon strokeWidth={2} {...props} paths={['M6 6l12 12', 'M18 6L6 18']} />
+);
+
 export const PlusIcon = (props: IconProps) => (
   <Icon strokeWidth={2} {...props} paths={['M12 5v14', 'M5 12h14']} />
 );

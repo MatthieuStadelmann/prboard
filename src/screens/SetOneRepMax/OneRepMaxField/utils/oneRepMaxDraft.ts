@@ -1,5 +1,7 @@
 // Rules: docs/requirements.md, sections 2 ("Typing a weight") and 6.
+import { capRepsForEstimate } from '@/domain/amrap';
 import type { Equipment } from '@/domain/lifts';
+import type { LoggedSet } from '@/domain/logs';
 import { calculateOneRepMax, OneRepMax } from '@/domain/oneRepMax';
 import { lightestLoadKg, MAX_LOAD_KG } from '@/domain/plates';
 import { readTypedWeight } from '@/domain/typedWeight';
@@ -33,6 +35,17 @@ export const NEW_ESTIMATE_DRAFT: EstimateDraft = {
   weightText: '',
   reps: 3,
   nudgeKg: 0,
+};
+
+/**
+ * The AMRAP warning's Change: "Estimate from a set" filled with the AMRAP, 9 reps or
+ * more filled as 8 (section 5). 120 × 8 → 152, which the user adjusts.
+ */
+export const estimateDraftFromAmrap = (
+  amrap: Pick<LoggedSet, 'weightKg' | 'reps'>,
+): EstimateDraft => {
+  const counted = capRepsForEstimate(amrap);
+  return { mode: 'estimate', weightText: String(counted.weightKg), reps: counted.reps, nudgeKg: 0 };
 };
 
 /**
