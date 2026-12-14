@@ -24,7 +24,7 @@ export const EditLiftsScreen = ({ route }: StaticScreenProps<{ visibleKeys: Lift
         <BackButton />
       </View>
       <View style={styles.intro}>
-        <Text style={textStyles.title} dynamicTypeRamp="largeTitle">
+        <Text style={textStyles.title} dynamicTypeRamp="largeTitle" accessibilityRole="header">
           {copy.title}
         </Text>
         <Text style={textStyles.body}>{copy.subtitle}</Text>

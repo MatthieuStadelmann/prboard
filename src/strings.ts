@@ -63,6 +63,9 @@ export const strings = {
        * the Lifts list already means new (section 7).
        */
       newRecord: (reps: number, load: string) => `${reps === 1 ? 'PR' : `${reps}RM`} ${load}`,
+      /** What VoiceOver reads for that badge: "3RM" alone reads as "three R M". */
+      newRecordLabel: (reps: number, load: string) =>
+        reps === 1 ? `New personal record, ${load}` : `New ${reps}-rep record, ${load}`,
       /** Local dev builds only: never shipped, so it stays English. */
       devRestartOnboarding: {
         link: 'Dev · Back to onboarding',
@@ -135,6 +138,9 @@ export const strings = {
     /** After the log's set when that set was the AMRAP: "95 × 9 AMRAP". */
     amrap: 'AMRAP',
     repRecord: (reps: number) => `${reps}RM PR`,
+    /** What VoiceOver reads for the badges. */
+    prLabel: 'Personal record',
+    repRecordLabel: (reps: number) => `${reps}-rep record`,
   },
   history: {
     eyebrow: 'History',

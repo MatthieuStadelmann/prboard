@@ -50,11 +50,17 @@ export const SessionSummaries = ({
           </Text>
           <View style={styles.result}>
             {log.recordReps === 1 ? (
-              <RecordBadge reps={1} label={copy.pr} testID={`${testID}-pr`} />
+              <RecordBadge
+                reps={1}
+                label={copy.pr}
+                accessibilityLabel={copy.prLabel}
+                testID={`${testID}-pr`}
+              />
             ) : log.recordReps !== null ? (
               <RecordBadge
                 reps={log.recordReps}
                 label={copy.repRecord(log.recordReps)}
+                accessibilityLabel={copy.repRecordLabel(log.recordReps)}
                 testID={`${testID}-rep-record`}
               />
             ) : null}

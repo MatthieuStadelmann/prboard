@@ -94,7 +94,9 @@ export const PrOfferScreen = ({ route }: StaticScreenProps<PrOfferParams>) => {
 
   return (
     <View style={styles.sheet} testID="pr-offer">
-      <Text style={[textStyles.label, styles.eyebrow]}>{eyebrow}</Text>
+      <Text style={[textStyles.label, styles.eyebrow]} accessibilityRole="header">
+        {eyebrow}
+      </Text>
       <View style={styles.load}>
         <Text
           style={[styles.kg, isBodyweightOnly(kg, equipment) && styles.bodyweight]}

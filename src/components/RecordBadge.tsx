@@ -10,14 +10,18 @@ import { colors, radius, space, textStyles } from '@/theme';
 export const RecordBadge = ({
   reps,
   label,
+  accessibilityLabel,
   testID,
 }: {
   reps: 1 | RepRecordCount;
   label: string;
+  /** Spelled out for VoiceOver: "3-rep record", not "three R M". */
+  accessibilityLabel: string;
   testID?: string;
 }) => (
   <Text
     style={[styles.badge, { backgroundColor: reps === 1 ? colors.pr : colors.repRecord[reps] }]}
+    accessibilityLabel={accessibilityLabel}
     testID={testID}
   >
     {label}

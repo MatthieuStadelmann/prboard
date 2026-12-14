@@ -23,7 +23,9 @@ export const LiftsScreen = () => {
   return (
     <SafeAreaView style={styles.screen} edges={['top', 'left', 'right']}>
       <View style={styles.header}>
-        <Text style={styles.title}>{copy.title}</Text>
+        <Text style={styles.title} accessibilityRole="header">
+          {copy.title}
+        </Text>
         <OutlineButton
           label={copy.edit}
           testID="edit-lifts"

@@ -87,6 +87,7 @@ export const OneRepMaxField = ({
           <View style={styles.beltLine}>
             <Text style={textStyles.footnote}>{copy.beltOnly}</Text>
             <Pressable
+              accessibilityRole="button"
               onPress={onFillBodyweight}
               testID={`bodyweight-${key}`}
               hitSlop={layout.linkHitSlop}

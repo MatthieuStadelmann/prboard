@@ -2,7 +2,7 @@ import { Platform, Pressable, StyleSheet, Text, View } from 'react-native';
 import { ChevronRightIcon } from '@/components/icons';
 import { RecordBadge } from '@/components/RecordBadge';
 import { isBodyweightOnly } from '@/domain/lifts';
-import { formatLoad, formatLoadUnit, formatOneRepMaxSource } from '@/format';
+import { formatLoad, formatLoadUnit, formatLoadWithUnit, formatOneRepMaxSource } from '@/format';
 import { useScaledIconSize } from '@/hooks/useScaledIconSize';
 import type { LiftOverview } from '@/services/liftService';
 import { strings } from '@/strings';
@@ -49,6 +49,10 @@ export const LiftSummary = ({
               label={strings.lifts.list.newRecord(
                 newRecord.reps,
                 formatLoad(newRecord.kg, equipment),
+              )}
+              accessibilityLabel={strings.lifts.list.newRecordLabel(
+                newRecord.reps,
+                formatLoadWithUnit(newRecord.kg, equipment),
               )}
               testID={`lift-row-${key}-new-record`}
             />
