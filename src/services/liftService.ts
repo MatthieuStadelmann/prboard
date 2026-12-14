@@ -11,7 +11,6 @@ import {
   updateChosenBarKg,
   updateLiftHidden,
 } from '@/db/liftsRepository';
-import { listLastLogPerLift } from '@/db/logsRepository';
 import { addOneRepMax, getCurrentOneRepMax, OneRepMaxEntry } from '@/db/oneRepMaxesRepository';
 import { LiftKey, LIFTS } from '@/domain/lifts';
 import { OneRepMax } from '@/domain/oneRepMax';
@@ -71,7 +70,7 @@ export const setUpLifts = async (
       );
       const typed = oneRepMaxes.find((entry) => entry.key === lift.key);
       if (typed) {
-        await addOneRepMax(db, { ...typed.oneRepMax, liftId, date: today, logId: null });
+        await addOneRepMax(db, { ...typed.oneRepMax, liftId, date: today, logId: null }, now);
       }
     }
   });
@@ -100,15 +99,13 @@ export const updateVisibleLifts = async (db: Database, visibleKeys: LiftKey[]): 
  * @param today - The calendar day today, '2026-12-08': a record is new for 14 days.
  */
 export const listLiftOverviews = async (db: Database, today: string): Promise<LiftOverview[]> => {
-  const lastLogs = await listLastLogPerLift(db);
   const overviews: LiftOverview[] = [];
   for (const lift of await listLifts(db)) {
     if (lift.isHidden) continue;
-    const lastLog = lastLogs.find((log) => log.liftId === lift.id);
     overviews.push({
       ...lift,
       currentOneRepMax: await getCurrentOneRepMax(db, lift.id),
-      newRecord: lastLog ? await getNewRecord(db, lift.id, today) : null,
+      newRecord: await getNewRecord(db, lift.id, today),
     });
   }
   return overviews;
@@ -139,7 +136,8 @@ export const saveTypedOneRepMax = (
   liftId: string,
   oneRepMax: OneRepMax,
   date: string,
-): Promise<OneRepMaxEntry> => addOneRepMax(db, { ...oneRepMax, liftId, date, logId: null });
+): Promise<OneRepMaxEntry> =>
+  addOneRepMax(db, { ...oneRepMax, liftId, date, logId: null }, new Date().toISOString());
 
 /**
  * The bar toggle on the lift detail.
@@ -147,4 +145,4 @@ export const saveTypedOneRepMax = (
  * @param barKg - 20 or 15; `null` goes back to the default (requirements section 3).
  */
 export const chooseBar = (db: Database, liftId: string, barKg: BarKg | null): Promise<void> =>
-  updateChosenBarKg(db, liftId, barKg);
+  updateChosenBarKg(db, liftId, barKg, new Date().toISOString());

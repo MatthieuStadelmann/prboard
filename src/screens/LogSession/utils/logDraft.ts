@@ -1,7 +1,7 @@
 // Rules: docs/requirements.md, section 4.
 import type { Equipment } from '@/domain/lifts';
 import { calculatePercentLoad } from '@/domain/loads';
-import type { Log, LoggedSet } from '@/domain/logs';
+import { haveSameSets, type Log, type LoggedSet } from '@/domain/logs';
 import { lightestLoadKg, type BarKg } from '@/domain/plates';
 
 /**
@@ -162,7 +162,4 @@ export const hasChanged = (before: LogDraft, after: LogDraft): boolean =>
   before.mode !== after.mode ||
   before.note !== after.note ||
   before.percent !== after.percent ||
-  before.sets.length !== after.sets.length ||
-  before.sets.some(
-    (set, i) => set.weightKg !== after.sets[i].weightKg || set.reps !== after.sets[i].reps,
-  );
+  !haveSameSets(before.sets, after.sets);

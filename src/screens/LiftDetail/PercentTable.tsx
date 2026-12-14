@@ -6,6 +6,7 @@ import {
   View,
   type ViewStyle,
 } from 'react-native';
+import { Card } from '@/components/Card';
 import type { PercentTableRow } from '@/domain/percentTable';
 import { formatKg, formatLoad } from '@/format';
 import type { Equipment } from '@/domain/lifts';
@@ -83,7 +84,7 @@ export const PercentTable = ({
   const kgColumn = { width: 72 * fontScale };
   const isStacked = fontScale > STACKED_LAYOUT_FONT_SCALE;
   return (
-    <View style={styles.card} testID="percent-table">
+    <Card style={styles.card} testID="percent-table">
       <View style={[isStacked ? styles.rowStacked : styles.row, styles.headerRow, styles.divider]}>
         <View style={styles.loadLine}>
           <Text style={[styles.headerCell, percentColumn]}>{copy.percentTable.percent}</Text>
@@ -127,19 +128,12 @@ export const PercentTable = ({
           )}
         </View>
       ))}
-    </View>
+    </Card>
   );
 };
 
 const styles = StyleSheet.create({
-  card: {
-    borderWidth: 1.5,
-    borderColor: colors.line,
-    backgroundColor: colors.board,
-    borderRadius: 24,
-    paddingVertical: 6,
-    paddingHorizontal: 18,
-  },
+  card: { paddingVertical: 6 },
   // minHeight, not height: a long plate list or a large text size wraps instead of
   // being cut off.
   row: { flexDirection: 'row', alignItems: 'center', minHeight: 34, paddingVertical: 3 },

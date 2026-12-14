@@ -1,0 +1,41 @@
+import type { ReactNode } from 'react';
+import { StyleSheet, Text, View } from 'react-native';
+import { layout, textStyles } from '@/theme';
+import { BackButton } from './BackButton';
+
+/**
+ * The top of a pushed screen: back button, a mono eyebrow over the lift's name, and an
+ * optional control on the right (Log session's day). History and Log session.
+ */
+export const ScreenHeader = ({
+  eyebrow,
+  title,
+  trailing,
+}: {
+  eyebrow: string;
+  title: string;
+  trailing?: ReactNode;
+}) => (
+  <View style={styles.header}>
+    <BackButton />
+    <View style={styles.titleColumn}>
+      <Text style={textStyles.label}>{eyebrow}</Text>
+      <Text style={textStyles.headerTitle} numberOfLines={2}>
+        {title}
+      </Text>
+    </View>
+    {trailing}
+  </View>
+);
+
+const styles = StyleSheet.create({
+  header: {
+    flexDirection: 'row',
+    alignItems: 'center',
+    gap: 14,
+    paddingTop: 16,
+    paddingHorizontal: layout.screenPadding,
+    minHeight: 68,
+  },
+  titleColumn: { flex: 1, gap: 2 },
+});

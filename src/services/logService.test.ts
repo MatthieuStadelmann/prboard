@@ -159,13 +159,17 @@ describe('acceptPrOffer', () => {
   });
 
   it('a single that hits an estimated 1RM adds a tested row with the same kilos', async () => {
-    await addOneRepMax(db, {
-      liftId: pullUpId,
-      kg: 10,
-      source: 'estimated',
-      date: '2026-10-12',
-      logId: null,
-    });
+    await addOneRepMax(
+      db,
+      {
+        liftId: pullUpId,
+        kg: 10,
+        source: 'estimated',
+        date: '2026-10-12',
+        logId: null,
+      },
+      new Date().toISOString(),
+    );
     const { log, prOffer } = await saveNewLog(db, {
       liftId: pullUpId,
       date: '2026-11-29',
@@ -470,13 +474,17 @@ describe('the PR is the heaviest single', () => {
   });
 
   it('an edited log is checked without its own old singles', async () => {
-    await addOneRepMax(db, {
-      liftId: deadliftId,
-      kg: 146.5,
-      source: 'estimated',
-      date: '2026-12-01',
-      logId: null,
-    });
+    await addOneRepMax(
+      db,
+      {
+        liftId: deadliftId,
+        kg: 146.5,
+        source: 'estimated',
+        date: '2026-12-01',
+        logId: null,
+      },
+      new Date().toISOString(),
+    );
     const saved = await log('2026-12-05', [140, 1]);
     const { prOffer } = await saveEditedLog(db, saved.log.id, {
       date: '2026-12-05',

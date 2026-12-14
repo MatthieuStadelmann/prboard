@@ -34,9 +34,9 @@ export const getCurrentOneRepMax = (db: Database, liftId: string): Promise<OneRe
 export const addOneRepMax = async (
   db: Database,
   entry: Omit<OneRepMaxEntry, 'id'>,
+  now: string,
 ): Promise<OneRepMaxEntry> => {
   const id = randomUUID();
-  const now = new Date().toISOString();
   await db.runAsync(
     `INSERT INTO oneRepMaxes (id, liftId, kg, source, date, logId, createdAt, updatedAt)
      VALUES (?, ?, ?, ?, ?, ?, ?, ?)`,
