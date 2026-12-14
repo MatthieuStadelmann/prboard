@@ -172,6 +172,14 @@ export const textStyles = {
     color: colors.ink,
     textDecorationLine: 'underline',
   },
+  /** A link that does something in a form, in a sentence's font: "Use bodyweight". */
+  actionLink: {
+    fontFamily: fonts.medium,
+    fontSize: 15,
+    lineHeight: 24,
+    color: colors.ink,
+    textDecorationLine: 'underline',
+  },
   /** Why a value was refused: "Max 400 kg". General Sans, in error red. */
   error: { fontFamily: fonts.medium, fontSize: 15, lineHeight: 20, color: colors.error },
   /** Big numbers: the 1RM on the lift detail. */

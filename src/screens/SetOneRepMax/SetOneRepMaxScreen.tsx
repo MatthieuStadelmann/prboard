@@ -4,7 +4,7 @@ import { PrimaryButton } from '@/components/PrimaryButton';
 import type { LiftKey } from '@/domain/lifts';
 import type { WeightAndReps } from '@/domain/logs';
 import { strings } from '@/strings';
-import { colors, layout, textStyles } from '@/theme';
+import { colors, layout, space, textStyles } from '@/theme';
 import { useSetOneRepMax } from './hooks/useSetOneRepMax';
 import { OneRepMaxField } from './OneRepMaxField';
 
@@ -51,9 +51,9 @@ export const SetOneRepMaxScreen = ({
 
 const styles = StyleSheet.create({
   sheet: {
-    gap: 12,
-    paddingTop: 24,
-    paddingBottom: 32,
+    gap: space.m,
+    paddingTop: space.xxl,
+    paddingBottom: space.xxxl,
     paddingHorizontal: layout.screenPadding,
     backgroundColor: colors.board,
   },
