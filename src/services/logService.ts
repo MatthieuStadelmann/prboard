@@ -47,8 +47,11 @@ import {
 
 /** A row of Last sessions on the lift detail, and of History. */
 export type LogSummary = Pick<Log, 'id' | 'date' | 'note'> & {
-  /** The log's set (section 7): the set of the record its badge shows, else its heaviest. */
-  set: Pick<LoggedSet, 'weightKg' | 'reps'>;
+  /**
+   * The log's set (section 7): the set of the record its badge shows, else its heaviest.
+   * Its `isAmrap` puts "AMRAP" after it on the row (section 4).
+   */
+  set: LoggedSet;
   /**
    * The badge: the fewest reps among the records the log holds. 1 = it holds the PR,
    * the heaviest single (red); 2, 3 or 5 = a rep record ("5RM PR", ink). `null` = none.
@@ -124,13 +127,17 @@ export const listRecentLogs = async (
   const summaries: LogSummary[] = [];
   for (const log of await listRecentLogDetails(db, liftId, limit)) {
     const record = records.find((holder) => holder.logId === log.id);
+    const sets = await getSets(db, log.id);
+    // The record's own set, so the row knows whether it was the AMRAP.
+    const recordSet =
+      record && sets.find((set) => set.weightKg === record.kg && set.reps === record.reps);
     summaries.push({
       id: log.id,
       date: log.date,
       note: log.note,
       set: record
-        ? { weightKg: record.kg, reps: record.reps }
-        : findHeaviestSet(await getSets(db, log.id)),
+        ? (recordSet ?? { weightKg: record.kg, reps: record.reps, isAmrap: false })
+        : findHeaviestSet(sets),
       recordReps: record?.reps ?? null,
     });
   }

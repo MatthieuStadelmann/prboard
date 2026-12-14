@@ -111,6 +111,8 @@ export const strings = {
   },
   sessionSummaries: {
     pr: 'PR',
+    /** After the log's set when that set was the AMRAP: "95 × 9 AMRAP". */
+    amrap: 'AMRAP',
     repRecord: (reps: number) => `${reps}RM PR`,
   },
   history: {

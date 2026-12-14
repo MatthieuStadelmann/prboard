@@ -13,8 +13,8 @@ const copy = strings.sessionSummaries;
  * A card of logs, one row each: date · note (one line), the badge, the log's set
  * (section 7). Last sessions on the lift detail and each month of History.
  *
- * @param testIDPrefix - Row `n` gets `${testIDPrefix}-${n}`, its badge and set
- *   `…-pr`, `…-rep-record`, `…-set`.
+ * @param testIDPrefix - Row `n` gets `${testIDPrefix}-${n}`, its badge, set and AMRAP
+ *   marker `…-pr`, `…-rep-record`, `…-set`, `…-amrap`.
  */
 export const SessionSummaries = ({
   logs,
@@ -61,6 +61,11 @@ export const SessionSummaries = ({
             <Text style={styles.set} testID={`${testID}-set`}>
               {formatSet(log.set, equipment)}
             </Text>
+            {log.set.isAmrap && (
+              <Text style={styles.amrap} testID={`${testID}-amrap`}>
+                {copy.amrap}
+              </Text>
+            )}
           </View>
         </Pressable>
       );
@@ -77,4 +82,6 @@ const styles = StyleSheet.create({
   note: { fontFamily: fonts.regular, fontSize: 15, color: colors.muted },
   result: { flexDirection: 'row', alignItems: 'center', gap: 8 },
   set: { fontFamily: fonts.semibold, fontSize: 15, color: colors.ink },
+  // After the set it describes: "95 × 9 AMRAP", quiet like a label (section 4).
+  amrap: { fontFamily: fonts.mono, fontSize: 12, color: colors.muted },
 });

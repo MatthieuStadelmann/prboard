@@ -75,3 +75,16 @@ name: Log session
 - assertVisible: 'Delete this log?'
 - tapOn: '(?i)^delete$'
 - assertVisible: 'No sessions yet'
+
+# A row whose set was the AMRAP says so: 105 × 4, 105 × 4, then 105 × 8 AMRAP holds no
+# record count, so the row shows the heaviest set, with "AMRAP" after it (section 4).
+- tapOn: { id: log-session }
+- tapOn: { id: scheme-reps-decrease }
+- tapOn: { id: last-set-amrap }
+- repeat:
+    times: 4
+    commands:
+      - tapOn: { id: set-2-reps-increase }
+- tapOn: { id: save-log }
+- assertVisible: { id: session-0-set, text: '105 × 8' }
+- assertVisible: { id: session-0-amrap, text: 'AMRAP' }
