@@ -105,6 +105,13 @@ export const textStyles = {
    * reads smaller than its size, and 12 sits at the floor. Never for sentences.
    */
   label: { fontFamily: fonts.mono, fontSize: 13, color: colors.muted },
+  /** An underlined mono link in ink: "Change" next to the 1RM, "See all". */
+  link: {
+    fontFamily: fonts.mono,
+    fontSize: 13,
+    color: colors.ink,
+    textDecorationLine: 'underline',
+  },
   /** Why a value was refused: "Max 400 kg". General Sans, in error red. */
   error: { fontFamily: fonts.medium, fontSize: 15, lineHeight: 20, color: colors.error },
   /** Big numbers: the 1RM on the lift detail. */

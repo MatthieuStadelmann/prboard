@@ -1,12 +1,10 @@
 // Rules: docs/requirements.md, section 5 ("An AMRAP is a 1RM signal").
-import type { Equipment } from './lifts';
-import type { LoggedSet } from './logs';
+import { isBodyweightOnly, type Equipment } from './lifts';
+import type { WeightAndReps } from './logs';
 import { calculateOneRepMax, EPLEY_MAX_REPS } from './oneRepMax';
 
 /** The warning shows from this far above the 1RM: 3 %. */
 const WARNING_MARGIN_PERCENT = 3;
-
-type WeightAndReps = Pick<LoggedSet, 'weightKg' | 'reps'>;
 
 /**
  * An AMRAP as Epley reads it: 9 reps or more count as 8 (you did 10, so you did 8),
@@ -34,7 +32,7 @@ export const warnsOneRepMaxTooLow = (
   oneRepMaxKg: number,
   equipment: Equipment,
 ): boolean => {
-  if (equipment === 'bodyweight' && amrap.weightKg === 0) return false;
+  if (isBodyweightOnly(amrap.weightKg, equipment)) return false;
   const counted = capRepsForEstimate(amrap);
   // Reps capped at 8, so Epley always answers.
   const estimate = calculateOneRepMax(counted.weightKg, counted.reps, equipment)!;

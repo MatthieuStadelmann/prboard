@@ -7,6 +7,13 @@
 export type Equipment = 'barbell' | 'bodyweight';
 
 /**
+ * A pull-up with nothing on the belt: the load is the lifter's bodyweight alone, written
+ * as the word "Bodyweight" (section 1). Epley on it is 0, so it never estimates a 1RM.
+ */
+export const isBodyweightOnly = (kg: number, equipment: Equipment): boolean =>
+  equipment === 'bodyweight' && kg === 0;
+
+/**
  * The six lifts of v0 (the box's CYML list), in the fixed order Edit lifts uses. The
  * names live in strings, not here, so they can be translated.
  */

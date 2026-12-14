@@ -5,14 +5,14 @@ import { dismissAmrapWarningOnLog } from '@/db/logsRepository';
 import { getCurrentOneRepMax } from '@/db/oneRepMaxesRepository';
 import { getLatestAmrap } from '@/db/setsRepository';
 import { warnsOneRepMaxTooLow } from '@/domain/amrap';
-import type { LoggedSet } from '@/domain/logs';
+import type { WeightAndReps } from '@/domain/logs';
 
 /** Lift detail's "Your AMRAP 120 × 8 says your 1RM may be too low." */
 export type AmrapWarning = {
   /** The log the AMRAP is in: dismissing is stored there. */
   logId: string;
   /** The AMRAP as logged: 120 × 10 stays 10 here, Change fills it as 8. */
-  set: Pick<LoggedSet, 'weightKg' | 'reps'>;
+  set: WeightAndReps;
 };
 
 /**

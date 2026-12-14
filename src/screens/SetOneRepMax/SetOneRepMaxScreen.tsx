@@ -2,7 +2,7 @@ import type { StaticScreenProps } from '@react-navigation/native';
 import { Keyboard, Pressable, StyleSheet, Text } from 'react-native';
 import { PrimaryButton } from '@/components/PrimaryButton';
 import type { LiftKey } from '@/domain/lifts';
-import type { LoggedSet } from '@/domain/logs';
+import type { WeightAndReps } from '@/domain/logs';
 import { strings } from '@/strings';
 import { colors, layout, textStyles } from '@/theme';
 import { useSetOneRepMax } from './hooks/useSetOneRepMax';
@@ -21,7 +21,7 @@ export const SetOneRepMaxScreen = ({
 }: StaticScreenProps<{
   liftId: string;
   liftKey: LiftKey;
-  amrap?: Pick<LoggedSet, 'weightKg' | 'reps'>;
+  amrap?: WeightAndReps;
 }>) => {
   const { liftId, liftKey, amrap } = route.params;
   const { drafts, canSave, confirm } = useSetOneRepMax(liftId, liftKey, amrap);

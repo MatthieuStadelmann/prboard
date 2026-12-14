@@ -1,4 +1,4 @@
-import { LiftKey, LIFTS, sortByName, sortInLiftOrder } from './lifts';
+import { Equipment, isBodyweightOnly, LiftKey, LIFTS, sortByName, sortInLiftOrder } from './lifts';
 
 const ENGLISH_NAMES: Record<LiftKey, string> = {
   backSquat: 'Back Squat',
@@ -54,5 +54,17 @@ describe('sortInLiftOrder', () => {
       'deadlift',
       'strictPullUp',
     ]);
+  });
+});
+
+describe('isBodyweightOnly', () => {
+  it.each<[number, Equipment, boolean]>([
+    [0, 'bodyweight', true],
+    [0.5, 'bodyweight', false],
+    [16, 'bodyweight', false],
+    [0, 'barbell', false],
+    [20, 'barbell', false],
+  ])('%p (%s) → %p', (kg, equipment, expected) => {
+    expect(isBodyweightOnly(kg, equipment)).toBe(expected);
   });
 });

@@ -7,7 +7,6 @@ import {
   formatMonth,
   formatOneRepMaxSource,
   formatSet,
-  readsAsBodyweight,
 } from './format';
 
 describe('formatLoad', () => {
@@ -80,16 +79,5 @@ describe('formatOneRepMaxSource', () => {
     expect(formatOneRepMaxSource({ kg: 117.5, source: 'estimated', date: '2026-11-29' })).toBe(
       'Estimated 29 Nov',
     );
-  });
-});
-
-describe('readsAsBodyweight', () => {
-  it.each<[number, Equipment, boolean]>([
-    [0, 'bodyweight', true],
-    [0.5, 'bodyweight', false],
-    [16, 'bodyweight', false],
-    [20, 'barbell', false],
-  ])('%p (%s) → %p', (kg, equipment, expected) => {
-    expect(readsAsBodyweight(kg, equipment)).toBe(expected);
   });
 });

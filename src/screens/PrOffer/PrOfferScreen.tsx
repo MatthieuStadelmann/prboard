@@ -2,17 +2,11 @@ import { StaticScreenProps, useNavigation } from '@react-navigation/native';
 import { useState } from 'react';
 import { StyleSheet, Text, View } from 'react-native';
 import { PrimaryButton } from '@/components/PrimaryButton';
-import type { Equipment } from '@/domain/lifts';
+import { isBodyweightOnly, type Equipment } from '@/domain/lifts';
 import type { Log } from '@/domain/logs';
 import type { PrOffer } from '@/domain/prDetection';
 import { useDatabase } from '@/db/useDatabase';
-import {
-  formatLoad,
-  formatLoadUnit,
-  formatLoadWithUnit,
-  formatSet,
-  readsAsBodyweight,
-} from '@/format';
+import { formatLoad, formatLoadUnit, formatLoadWithUnit, formatSet } from '@/format';
 import { acceptPrOffer } from '@/services/logService';
 import { strings } from '@/strings';
 import { colors, fonts, layout, MAX_DISPLAY_FONT_SCALE, textStyles } from '@/theme';
@@ -103,7 +97,7 @@ export const PrOfferScreen = ({ route }: StaticScreenProps<PrOfferParams>) => {
       <Text style={[textStyles.label, styles.eyebrow]}>{eyebrow}</Text>
       <View style={styles.load}>
         <Text
-          style={[styles.kg, readsAsBodyweight(kg, equipment) && styles.bodyweight]}
+          style={[styles.kg, isBodyweightOnly(kg, equipment) && styles.bodyweight]}
           maxFontSizeMultiplier={MAX_DISPLAY_FONT_SCALE}
           adjustsFontSizeToFit
           numberOfLines={1}
