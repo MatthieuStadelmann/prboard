@@ -115,7 +115,20 @@ export const strings = {
       text: (set: string) => `Your AMRAP ${set} says your 1RM may be too low.`,
       dismiss: 'Dismiss',
     },
-    percentTable: { percent: '%', kg: 'kg', perSide: 'per side', onBelt: 'on the belt' },
+    percentTable: {
+      percent: '%',
+      kg: 'kg',
+      perSide: 'per side',
+      onBelt: 'on the belt',
+      /** One VoiceOver stop per row: "80%, 112.5 kg, 20, 20, 5, 1.25 per side". */
+      rowLabel: {
+        plates: (percent: number, load: string, plates: string) =>
+          `${percent}%, ${load}, ${plates} per side`,
+        emptyBar: (percent: number, load: string) => `${percent}%, ${load}, empty bar`,
+        onBelt: (percent: number, load: string) => `${percent}%, ${load} on the belt`,
+        bodyweight: (percent: number) => `${percent}%, bodyweight`,
+      },
+    },
     emptyBar: 'Empty bar',
     noOneRepMax: {
       title: 'No 1RM yet',

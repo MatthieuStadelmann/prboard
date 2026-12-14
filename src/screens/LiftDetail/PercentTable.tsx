@@ -8,8 +8,8 @@ import {
 } from 'react-native';
 import { Card } from '@/components/Card';
 import type { PercentTableRow } from '@/domain/percentTable';
-import { formatKg, formatLoad } from '@/format';
-import type { Equipment } from '@/domain/lifts';
+import { isBodyweightOnly, type Equipment } from '@/domain/lifts';
+import { formatKg, formatLoad, formatLoadWithUnit } from '@/format';
 import { strings } from '@/strings';
 import {
   borderWidths,
@@ -74,6 +74,20 @@ const PlateBreakdown = ({
   </View>
 );
 
+/** What VoiceOver reads for a row, as one stop instead of three. */
+const describeRow = ({ percent, kg, platesPerSide }: PercentTableRow, equipment: Equipment) => {
+  const labels = copy.percentTable.rowLabel;
+  const load = formatLoadWithUnit(kg, equipment);
+  if (platesPerSide === null) {
+    return isBodyweightOnly(kg, equipment)
+      ? labels.bodyweight(percent)
+      : labels.onBelt(percent, load);
+  }
+  return platesPerSide.length > 0
+    ? labels.plates(percent, load, platesPerSide.map(formatKg).join(', '))
+    : labels.emptyBar(percent, load);
+};
+
 /**
  * 60 to 95 % of the 1RM with the plates per side. Pull-ups have no bar: the load is
  * the weight on the belt, and there's no plates column.
@@ -93,7 +107,12 @@ export const PercentTable = ({
   const isStacked = fontScale > STACKED_LAYOUT_FONT_SCALE;
   return (
     <Card style={styles.card} testID="percent-table">
-      <View style={[isStacked ? styles.rowStacked : styles.row, styles.headerRow, styles.divider]}>
+      {/* Each row says its own columns to VoiceOver, so the header would only repeat them. */}
+      <View
+        style={[isStacked ? styles.rowStacked : styles.row, styles.headerRow, styles.divider]}
+        accessibilityElementsHidden
+        importantForAccessibility="no-hide-descendants"
+      >
         <View style={styles.loadLine}>
           <Text style={[styles.headerCell, percentColumn]}>{copy.percentTable.percent}</Text>
           {equipment === 'barbell' ? (
@@ -116,6 +135,8 @@ export const PercentTable = ({
             index < rows.length - 1 && styles.divider,
           ]}
           testID={`percent-row-${row.percent}`}
+          accessible
+          accessibilityLabel={describeRow(row, equipment)}
         >
           <View style={styles.loadLine}>
             <Text style={[styles.percent, percentColumn]}>
