@@ -8,6 +8,7 @@ import { StatusBar } from 'expo-status-bar';
 import { SafeAreaProvider } from 'react-native-safe-area-context';
 import { DATABASE_FILE, prepareDatabase } from '@/db/database';
 import { OnboardingStatusProvider, useIsNotOnboarded, useIsOnboarded } from '@/onboardingStatus';
+import { DayPickerScreen } from '@/screens/DayPicker/DayPickerScreen';
 import { EditLiftsScreen } from '@/screens/EditLifts/EditLiftsScreen';
 import { HistoryScreen } from '@/screens/History/HistoryScreen';
 import { LiftDetailScreen } from '@/screens/LiftDetail/LiftDetailScreen';
@@ -52,6 +53,7 @@ const RootStack = createNativeStackNavigator({
         LogSession: LogSessionScreen,
         SetOneRepMax: { screen: SetOneRepMaxScreen, options: BOTTOM_SHEET },
         PrOffer: { screen: PrOfferScreen, options: BOTTOM_SHEET },
+        DayPicker: { screen: DayPickerScreen, options: BOTTOM_SHEET },
       },
     },
   },

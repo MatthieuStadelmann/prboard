@@ -37,7 +37,13 @@ const findPercentBase = (lift: LiftDetails): PercentBase =>
  * log when editing), "%" or kg, the typed kg box and set weights, the line under the
  * scheme, and Save / Delete behind the "Discard this log?" guard.
  */
-export const useLogSession = (lift: LiftDetails, log: Log | null, startsWithAmrap: boolean) => {
+export const useLogSession = (
+  lift: LiftDetails,
+  log: Log | null,
+  startsWithAmrap: boolean,
+  /** The day picked in the iOS calendar sheet, handed back as a route param. */
+  pickedDay: string | undefined,
+) => {
   const [today] = useState(() => toCalendarDay(new Date()));
   const percentBase = findPercentBase(lift);
   const { equipment } = lift;
@@ -54,6 +60,13 @@ export const useLogSession = (lift: LiftDetails, log: Log | null, startsWithAmra
     percentBase,
   );
   const { draft } = editor;
+  // A new day from the calendar sheet goes into the draft once, when it arrives (set
+  // during render, React's pattern for state that follows a prop: no effect).
+  const [appliedDay, setAppliedDay] = useState(pickedDay);
+  if (pickedDay !== appliedDay) {
+    setAppliedDay(pickedDay);
+    if (pickedDay) editor.changeDate(pickedDay);
+  }
   const setWeights = useSetWeights({ sets: draft.sets, equipment, onChange: editor.changeSet });
   // Refilling every set replaces whatever set weight was being typed.
   const fillWeight = useFillWeight({

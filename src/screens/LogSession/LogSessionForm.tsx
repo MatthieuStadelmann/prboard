@@ -38,10 +38,12 @@ export const LogSessionForm = ({
   lift,
   log,
   startsWithAmrap,
+  pickedDay,
 }: {
   lift: LiftDetails;
   log: Log | null;
   startsWithAmrap: boolean;
+  pickedDay: string | undefined;
 }) => {
   const {
     today,
@@ -56,7 +58,7 @@ export const LogSessionForm = ({
     save,
     canSave,
     confirmDelete,
-  } = useLogSession(lift, log, startsWithAmrap);
+  } = useLogSession(lift, log, startsWithAmrap, pickedDay);
   const { draft } = editor;
   const { equipment } = lift;
 

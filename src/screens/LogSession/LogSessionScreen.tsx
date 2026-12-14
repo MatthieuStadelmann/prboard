@@ -12,12 +12,24 @@ import { LogSessionForm } from './LogSessionForm';
  */
 export const LogSessionScreen = ({
   route,
-}: StaticScreenProps<{ liftId: string; logId?: string }>) => {
-  const { liftId, logId } = route.params;
+}: StaticScreenProps<{
+  liftId: string;
+  logId?: string;
+  /** Set by the iOS calendar sheet when a day is picked (DayPicker). */
+  pickedDay?: string;
+}>) => {
+  const { liftId, logId, pickedDay } = route.params;
   const { data, hasFailed, retry } = useLogSessionData(liftId, logId);
   if (hasFailed) return <ReadFailure onRetry={retry} />;
   if (!data) return <View style={styles.screen} />;
-  return <LogSessionForm lift={data.lift} log={data.log} startsWithAmrap={data.startsWithAmrap} />;
+  return (
+    <LogSessionForm
+      lift={data.lift}
+      log={data.log}
+      startsWithAmrap={data.startsWithAmrap}
+      pickedDay={pickedDay}
+    />
+  );
 };
 
 const styles = StyleSheet.create({
