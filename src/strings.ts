@@ -78,8 +78,8 @@ export const strings = {
     edit: {
       title: 'Edit lifts',
       subtitle: 'Hidden lifts keep their 1RMs and sessions. Tick them to bring them back.',
-      cta: 'Save',
-      ctaNone: 'Pick at least one lift',
+      /** Under the chips when one is left: its tick doesn't come off. */
+      lastOne: 'One lift stays on the list.',
     },
   },
   oneRepMaxField: {

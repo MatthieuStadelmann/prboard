@@ -45,3 +45,16 @@ export const sortByName = <T extends { key: LiftKey }>(
   lifts: readonly T[],
   nameOf: (key: LiftKey) => string,
 ): T[] => [...lifts].sort((a, b) => nameOf(a.key).localeCompare(nameOf(b.key)));
+
+/**
+ * Edit lifts: ticks or unticks a lift, in `LIFTS` order. `null` when unticking would
+ * leave the Lifts list empty: at least one lift stays (section 7).
+ */
+export const toggleVisibleLift = (
+  visibleKeys: readonly LiftKey[],
+  key: LiftKey,
+): LiftKey[] | null => {
+  if (!visibleKeys.includes(key)) return sortInLiftOrder([...visibleKeys, key]);
+  if (visibleKeys.length === 1) return null;
+  return visibleKeys.filter((visible) => visible !== key);
+};

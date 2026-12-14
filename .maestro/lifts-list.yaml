@@ -7,26 +7,33 @@ name: Lifts list and Edit lifts
 - assertVisible: { id: lift-row-frontSquat-source, text: 'No 1RM yet' }
 - assertVisible: { id: lift-row-frontSquat-set-one-rep-max, text: 'Set 1RM' }
 
-# Unticking hides a lift; nothing is deleted.
+# Unticking hides a lift, saved as it's tapped (no Save); nothing is deleted.
 - tapOn: { id: edit-lifts }
 - tapOn: { id: lift-chip-backSquat }
-- tapOn: { id: edit-lifts-save }
+- tapOn: { id: back }
 - assertNotVisible: { id: lift-row-backSquat }
 # Ticking it again brings it back with its 1RM.
 - tapOn: { id: edit-lifts }
 - tapOn: { id: lift-chip-backSquat }
-- tapOn: { id: edit-lifts-save }
+- tapOn: { id: back }
 - assertVisible: { id: lift-row-backSquat-kg, text: '140' }
 
-# At least one lift stays ticked.
+# At least one lift stays ticked: the last one's tick doesn't come off.
 - tapOn: { id: edit-lifts }
 - tapOn: { id: lift-chip-backSquat }
 - tapOn: { id: lift-chip-frontSquat }
 - tapOn: { id: lift-chip-strictPress }
 - tapOn: { id: lift-chip-benchPress }
 - tapOn: { id: lift-chip-deadlift }
-- tapOn: { id: lift-chip-strictPullUp }
-- assertVisible: { text: 'Pick at least one lift', enabled: false }
+- assertVisible: { id: edit-lifts-last-one }
+- assertVisible: { id: lift-chip-strictPullUp, enabled: false }
+# Tick them all back for the rest of the flow.
+- tapOn: { id: lift-chip-backSquat }
+- assertNotVisible: { id: edit-lifts-last-one }
+- tapOn: { id: lift-chip-frontSquat }
+- tapOn: { id: lift-chip-strictPress }
+- tapOn: { id: lift-chip-benchPress }
+- tapOn: { id: lift-chip-deadlift }
 - tapOn: { id: back }
 
 # Alphabetical, for now: Back Squat, Bench Press, Deadlift, Front Squat, Strict Press,
