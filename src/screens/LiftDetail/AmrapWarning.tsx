@@ -3,6 +3,7 @@ import { Card } from '@/components/Card';
 import { CloseIcon } from '@/components/icons';
 import type { Equipment } from '@/domain/lifts';
 import { formatSet } from '@/format';
+import { useScaledIconSize } from '@/hooks/useScaledIconSize';
 import type { AmrapWarning as Warning } from '@/services/amrapService';
 import { strings } from '@/strings';
 import { colors, layout, space, textStyles } from '@/theme';
@@ -23,34 +24,39 @@ export const AmrapWarning = ({
   equipment: Equipment;
   onChange: () => void;
   onDismiss: () => void;
-}) => (
-  <Card style={styles.card} testID="amrap-warning">
-    <View style={styles.row}>
-      <View style={styles.message}>
-        <Text style={styles.text}>{copy.amrapWarning.text(formatSet(warning.set, equipment))}</Text>
+}) => {
+  const { iconSize } = useScaledIconSize(16);
+  return (
+    <Card style={styles.card} testID="amrap-warning">
+      <View style={styles.row}>
+        <View style={styles.message}>
+          <Text style={styles.text}>
+            {copy.amrapWarning.text(formatSet(warning.set, equipment))}
+          </Text>
+          <Pressable
+            accessibilityRole="button"
+            accessibilityLabel={copy.changeOneRepMax}
+            testID="amrap-warning-change"
+            hitSlop={layout.linkHitSlop}
+            onPress={onChange}
+            style={styles.changeButton}
+          >
+            <Text style={textStyles.link}>{copy.change}</Text>
+          </Pressable>
+        </View>
         <Pressable
           accessibilityRole="button"
-          accessibilityLabel={copy.changeOneRepMax}
-          testID="amrap-warning-change"
-          hitSlop={layout.linkHitSlop}
-          onPress={onChange}
-          style={styles.changeButton}
+          accessibilityLabel={copy.amrapWarning.dismiss}
+          testID="amrap-warning-dismiss"
+          onPress={onDismiss}
+          style={styles.dismiss}
         >
-          <Text style={textStyles.link}>{copy.change}</Text>
+          <CloseIcon size={iconSize} color={colors.muted} />
         </Pressable>
       </View>
-      <Pressable
-        accessibilityRole="button"
-        accessibilityLabel={copy.amrapWarning.dismiss}
-        testID="amrap-warning-dismiss"
-        onPress={onDismiss}
-        style={styles.dismiss}
-      >
-        <CloseIcon size={16} color={colors.muted} />
-      </Pressable>
-    </View>
-  </Card>
-);
+    </Card>
+  );
+};
 
 const styles = StyleSheet.create({
   // Canvas "PR Board — AMRAP", LiftWarning; the corner is Card's 24 like the cards around it.

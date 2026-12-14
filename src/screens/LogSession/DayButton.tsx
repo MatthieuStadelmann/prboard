@@ -4,6 +4,7 @@ import { Modal, Platform, Pressable, StyleSheet, Text, View } from 'react-native
 import { ChevronDownIcon } from '@/components/icons';
 import { fromCalendarDay, toCalendarDay } from '@/domain/dates';
 import { formatDay } from '@/format';
+import { useScaledIconSize } from '@/hooks/useScaledIconSize';
 import { strings } from '@/strings';
 import { borderWidths, colors, radius, space, textStyles } from '@/theme';
 
@@ -24,6 +25,7 @@ export const DayButton = ({
   onChange: (day: string) => void;
 }) => {
   const [isPickerOpen, setIsPickerOpen] = useState(false);
+  const { iconSize } = useScaledIconSize(16);
   const dayText = day === today ? copy.today : formatDay(day);
 
   const open = () => {
@@ -51,7 +53,7 @@ export const DayButton = ({
         style={({ pressed }) => [styles.button, pressed && styles.pressed]}
       >
         <Text style={styles.label}>{dayText}</Text>
-        <ChevronDownIcon size={16} />
+        <ChevronDownIcon size={iconSize} />
       </Pressable>
       {Platform.OS === 'ios' && (
         <Modal
