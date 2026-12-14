@@ -2,6 +2,7 @@ import { useEffect, useRef } from 'react';
 import { Pressable, StyleSheet, Text, TextInput, View, type ViewProps } from 'react-native';
 import { useScaledIconSize } from '@/hooks/useScaledIconSize';
 import { strings } from '@/strings';
+import { playSelectionHaptic } from '@/utils/haptics';
 import { borderWidths, colors, layout, radius, space, textStyles } from '@/theme';
 import { MinusIcon, PlusIcon } from './icons';
 
@@ -72,6 +73,7 @@ export const Stepper = ({
     if (next < min || next > max) return stopRepeating();
     latest.current.value = next;
     latest.current.onChange(next);
+    playSelectionHaptic();
   };
   const startRepeating = (delta: number) => {
     stopRepeating();

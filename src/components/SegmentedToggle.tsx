@@ -1,5 +1,6 @@
 import { Pressable, StyleSheet, Text, View } from 'react-native';
 import { borderWidths, colors, radius, space, textStyles } from '@/theme';
+import { playSelectionHaptic } from '@/utils/haptics';
 
 /**
  * Two or three options in a pill, one picked: "Bar 20 | 15" on Lift detail, "% | kg"
@@ -25,7 +26,10 @@ export const SegmentedToggle = <T extends string | number>({
           accessibilityRole="radio"
           accessibilityState={{ selected: isOn }}
           testID={option.testID}
-          onPress={() => onPick(option.value)}
+          onPress={() => {
+            if (!isOn) playSelectionHaptic();
+            onPick(option.value);
+          }}
           style={[styles.option, isOn && styles.optionOn]}
         >
           <Text style={[styles.label, isOn && styles.labelOn]}>{option.label}</Text>
