@@ -1,7 +1,7 @@
 // Rules: docs/requirements.md, section 2 ("one form: your best set", "Typing a weight").
 import { capRepsForEstimate } from '@/domain/amrap';
 import type { Equipment } from '@/domain/lifts';
-import type { LoggedSet } from '@/domain/logs';
+import type { WeightAndReps } from '@/domain/logs';
 import { calculateOneRepMax, OneRepMax } from '@/domain/oneRepMax';
 import { lightestLoadKg, MAX_LOAD_KG } from '@/domain/plates';
 import { readTypedWeight } from '@/domain/typedWeight';
@@ -22,7 +22,7 @@ export const EMPTY_DRAFT: OneRepMaxDraft = { weightText: '', reps: 1, nudgeKg: 0
  * The AMRAP warning's Change: the sheet filled with the AMRAP, 9 reps or more filled as 8
  * (section 5). 120 × 8 → 152, which the user adjusts.
  */
-export const draftFromAmrap = (amrap: Pick<LoggedSet, 'weightKg' | 'reps'>): OneRepMaxDraft => {
+export const draftFromAmrap = (amrap: WeightAndReps): OneRepMaxDraft => {
   const counted = capRepsForEstimate(amrap);
   return { weightText: String(counted.weightKg), reps: counted.reps, nudgeKg: 0 };
 };

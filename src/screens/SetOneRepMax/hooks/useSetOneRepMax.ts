@@ -1,5 +1,5 @@
 import type { LiftKey } from '@/domain/lifts';
-import type { LoggedSet } from '@/domain/logs';
+import type { WeightAndReps } from '@/domain/logs';
 import {
   draftFromAmrap,
   isEmptyDraft,
@@ -19,7 +19,7 @@ import { useSaveOneRepMax } from './useSaveOneRepMax';
 export const useSetOneRepMax = (
   liftId: string,
   liftKey: LiftKey,
-  amrap: Pick<LoggedSet, 'weightKg' | 'reps'> | undefined,
+  amrap: WeightAndReps | undefined,
 ) => {
   const drafts = useOneRepMaxDrafts([liftKey], amrap ? { [liftKey]: draftFromAmrap(amrap) } : {});
   const [{ draft, equipment }] = drafts.rows;
