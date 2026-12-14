@@ -11,6 +11,9 @@ export type LoggedSet = {
   isAmrap: boolean;
 };
 
+/** A set's weight and reps alone: "120 × 8", without the AMRAP marker. */
+export type WeightAndReps = Pick<LoggedSet, 'weightKg' | 'reps'>;
+
 /** One lift on one day, with its sets in order. */
 export type Log = {
   id: string;

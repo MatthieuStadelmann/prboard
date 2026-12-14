@@ -7,6 +7,13 @@ export type LogDetails = Omit<Log, 'sets'>;
 
 const SELECT_LOGS = 'SELECT id, liftId, date, note, percent FROM logs';
 
+/**
+ * Newest log first, the Last sessions order: by date, and on the same date the one saved
+ * last first. rowid breaks a tie when two logs are saved in the same millisecond. Every
+ * "latest log" query uses it, so the warning and the list agree on which log is latest.
+ */
+export const NEWEST_LOG_FIRST = 'logs.date DESC, logs.createdAt DESC, logs.rowid DESC';
+
 export const insertLog = async (db: Database, log: LogDetails, now: string): Promise<void> => {
   await db.runAsync(
     `INSERT INTO logs (id, liftId, date, note, percent, createdAt, updatedAt)
@@ -29,9 +36,8 @@ export const listRecentLogDetails = (
   limit?: number,
 ): Promise<LogDetails[]> =>
   db.getAllAsync<LogDetails>(
-    // rowid breaks a tie when two logs are saved in the same millisecond.
     `${SELECT_LOGS} WHERE liftId = ? AND deletedAt IS NULL
-     ORDER BY date DESC, createdAt DESC, rowid DESC LIMIT ?`,
+     ORDER BY ${NEWEST_LOG_FIRST} LIMIT ?`,
     // SQLite reads LIMIT -1 as no limit.
     [liftId, limit ?? -1],
   );

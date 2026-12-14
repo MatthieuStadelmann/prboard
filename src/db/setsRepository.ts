@@ -2,6 +2,13 @@
 import { randomUUID } from 'expo-crypto';
 import type { LoggedSet } from '@/domain/logs';
 import type { Database } from './database';
+import { NEWEST_LOG_FIRST } from './logsRepository';
+
+/** A set row as SQLite returns it: no boolean type, so `isAmrap` is 0 or 1. */
+type StoredRow<T extends { isAmrap: boolean }> = Omit<T, 'isAmrap'> & { isAmrap: number };
+
+const readAmrapFlag = <T extends { isAmrap: boolean }>(row: StoredRow<T>): T =>
+  ({ ...row, isAmrap: row.isAmrap === 1 }) as T;
 
 /** Saves a log's sets in order: `position` 1, 2, 3… */
 export const insertSets = async (
@@ -21,13 +28,12 @@ export const insertSets = async (
 
 /** A log's sets in order; deleted ones left out. */
 export const getSets = async (db: Database, logId: string): Promise<LoggedSet[]> => {
-  // SQLite has no boolean: isAmrap comes back as 0 or 1.
-  const rows = await db.getAllAsync<Omit<LoggedSet, 'isAmrap'> & { isAmrap: number }>(
+  const rows = await db.getAllAsync<StoredRow<LoggedSet>>(
     `SELECT weightKg, reps, isAmrap FROM sets
      WHERE logId = ? AND deletedAt IS NULL ORDER BY position`,
     [logId],
   );
-  return rows.map((row) => ({ ...row, isAmrap: row.isAmrap === 1 }));
+  return rows.map(readAmrapFlag);
 };
 
 export const softDeleteSets = async (db: Database, logId: string, now: string): Promise<void> => {
@@ -57,14 +63,14 @@ export const listLoggedSetsAt = async (
   liftId: string,
   repCounts: readonly number[],
 ): Promise<DatedSet[]> => {
-  const rows = await db.getAllAsync<Omit<DatedSet, 'isAmrap'> & { isAmrap: number }>(
+  const rows = await db.getAllAsync<StoredRow<DatedSet>>(
     `SELECT sets.logId, sets.weightKg, sets.reps, sets.isAmrap, logs.date, logs.createdAt
      FROM sets JOIN logs ON logs.id = sets.logId
      WHERE logs.liftId = ? AND sets.reps IN (${repCounts.map(() => '?').join(', ')})
        AND sets.deletedAt IS NULL AND logs.deletedAt IS NULL`,
     [liftId, ...repCounts],
   );
-  return rows.map((row) => ({ ...row, isAmrap: row.isAmrap === 1 }));
+  return rows.map(readAmrapFlag);
 };
 
 /** A lift's latest AMRAP set, with when its log's warning was dismissed. */
@@ -86,7 +92,7 @@ export const getLatestAmrap = (db: Database, liftId: string): Promise<LatestAmra
      FROM sets JOIN logs ON logs.id = sets.logId
      WHERE logs.liftId = ? AND sets.isAmrap = 1
        AND sets.deletedAt IS NULL AND logs.deletedAt IS NULL
-     ORDER BY logs.date DESC, logs.createdAt DESC, logs.rowid DESC, sets.position DESC
+     ORDER BY ${NEWEST_LOG_FIRST}, sets.position DESC
      LIMIT 1`,
     [liftId],
   );

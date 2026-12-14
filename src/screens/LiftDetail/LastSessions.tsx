@@ -3,7 +3,7 @@ import { SessionSummaries } from '@/components/SessionSummaries';
 import type { Equipment } from '@/domain/lifts';
 import type { LogSummary } from '@/services/logService';
 import { strings } from '@/strings';
-import { colors, textStyles } from '@/theme';
+import { textStyles } from '@/theme';
 
 const copy = strings.liftDetail;
 
@@ -52,6 +52,5 @@ const styles = StyleSheet.create({
   section: { gap: 8 },
   titleLine: { flexDirection: 'row', alignItems: 'center', justifyContent: 'space-between' },
   title: textStyles.label,
-  // An underlined mono link, like "Change" next to the 1RM.
-  seeAll: { ...textStyles.label, color: colors.ink, textDecorationLine: 'underline' },
+  seeAll: textStyles.link,
 });

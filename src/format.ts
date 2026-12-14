@@ -1,6 +1,6 @@
 // How numbers and dates are written on screen. Words come from strings.ts.
-import type { Equipment } from '@/domain/lifts';
-import type { LoggedSet } from '@/domain/logs';
+import { isBodyweightOnly, type Equipment } from '@/domain/lifts';
+import type { WeightAndReps } from '@/domain/logs';
 import type { OneRepMax } from '@/domain/oneRepMax';
 import { strings } from '@/strings';
 
@@ -8,32 +8,23 @@ import { strings } from '@/strings';
 export const formatKg = (kg: number): string => String(kg);
 
 /**
- * Whether a load is written as the word "Bodyweight" (a pull-up's +0) rather than a
- * number. Big-number slots show the word smaller (section 7).
- */
-export const readsAsBodyweight = (kg: number, equipment: Equipment): boolean =>
-  equipment === 'bodyweight' && kg === 0;
-
-/**
  * A load as the lift counts it: the total on a barbell ('113.5'), the weight on the
  * belt for pull-ups ('16', no "+": section 1), 'Bodyweight' for 0.
  */
 export const formatLoad = (kg: number, equipment: Equipment): string =>
-  readsAsBodyweight(kg, equipment) ? strings.common.bodyweight : formatKg(kg);
+  isBodyweightOnly(kg, equipment) ? strings.common.bodyweight : formatKg(kg);
 
 /** The unit after a load: 'kg', or nothing after the word 'Bodyweight' (a pull-up's +0). */
 export const formatLoadUnit = (kg: number, equipment: Equipment): string =>
-  readsAsBodyweight(kg, equipment) ? '' : strings.common.kg;
+  isBodyweightOnly(kg, equipment) ? '' : strings.common.kg;
 
 /** A load with its unit, for sentences: '145 kg', '16 kg', 'Bodyweight'. */
 export const formatLoadWithUnit = (kg: number, equipment: Equipment): string =>
   [formatLoad(kg, equipment), formatLoadUnit(kg, equipment)].filter(Boolean).join(' ');
 
 /** '113.5 × 9', '16 × 3', 'Bodyweight × 12'. */
-export const formatSet = (
-  set: Pick<LoggedSet, 'weightKg' | 'reps'>,
-  equipment: Equipment,
-): string => `${formatLoad(set.weightKg, equipment)} × ${set.reps}`;
+export const formatSet = (set: WeightAndReps, equipment: Equipment): string =>
+  `${formatLoad(set.weightKg, equipment)} × ${set.reps}`;
 
 /** '2026-11-29' → '29 Nov'. */
 export const formatDay = (day: string): string => {
