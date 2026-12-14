@@ -21,9 +21,10 @@ export const colors = {
    */
   repRecord: { 2: '#A8326E', 3: '#5B3E9E', 5: '#0B5F6B' },
   /**
-   * Error red: error text and the edge of a refused field. Never grey or ink (an error
-   * isn't secondary, nor ordinary text). Darker than the PR red, and errors keep their
-   * own shape (text with an icon, never a filled badge). 5.3:1 on the wall.
+   * Error red: error text, the edge of a refused field, and destructive actions ("Delete
+   * log"). Never grey or ink (an error isn't secondary, nor ordinary text). Darker than
+   * the PR red, and keeps its own shape (text with an icon, never a filled badge). 5.3:1
+   * on the wall.
    */
   error: '#B42318',
 } as const;
