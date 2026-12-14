@@ -342,13 +342,17 @@ describe('listRecentLogs', () => {
       expect.objectContaining({
         date: '2026-11-29',
         note: 'saved last',
-        set: { weightKg: 115, reps: 2 }, // the first 2RM and 3RM: the 2RM shows
+        set: { weightKg: 115, reps: 2, isAmrap: false }, // the first 2RM and 3RM: the 2RM shows
         recordReps: 2,
       }),
-      expect.objectContaining({ id: pr.id, set: { weightKg: 145, reps: 1 }, recordReps: 1 }),
+      expect.objectContaining({
+        id: pr.id,
+        set: { weightKg: 145, reps: 1, isAmrap: false },
+        recordReps: 1,
+      }),
       expect.objectContaining({
         date: '2026-11-26',
-        set: { weightKg: 112.5, reps: 5 }, // the deleted 100 × 5 doesn't count
+        set: { weightKg: 112.5, reps: 5, isAmrap: false }, // the deleted 100 × 5 doesn't count
         recordReps: 5,
       }),
     ]);
@@ -571,6 +575,30 @@ describe('rep records', () => {
 describe('AMRAP', () => {
   const endingOnAmrap = (...pairs: [number, number][]) =>
     sets(...pairs).map((set, index) => ({ ...set, isAmrap: index === pairs.length - 1 }));
+
+  it('a row shows whether its set was the AMRAP', async () => {
+    // 105 × 4, 105 × 4, 105 × 8 AMRAP: no record count, so the row shows the heaviest set.
+    await saveNewLog(db, {
+      liftId: backSquatId,
+      date: '2026-12-10',
+      note: '',
+      percent: 75,
+      sets: endingOnAmrap([105, 4], [105, 4], [105, 8]),
+    });
+    // 120 × 5, 120 × 6 AMRAP: the row shows the 5RM, set 1, not the AMRAP.
+    await saveNewLog(db, {
+      liftId: backSquatId,
+      date: '2026-12-11',
+      note: '',
+      percent: 85,
+      sets: endingOnAmrap([120, 5], [120, 6]),
+    });
+    const rows = await listRecentLogs(db, backSquatId, 3);
+    expect(rows.map((row) => row.set)).toEqual([
+      { weightKg: 120, reps: 5, isAmrap: false },
+      { weightKg: 105, reps: 8, isAmrap: true },
+    ]);
+  });
 
   it('the marker is saved per set and read back', async () => {
     const { log } = await saveNewLog(db, {
