@@ -10,7 +10,7 @@ name: Lift detail
 - assertVisible: { id: one-rep-max-source, text: 'Tested .*' }
 - assertVisible: { id: percent-row-60-kg, text: '85' }
 - assertVisible: { id: percent-row-95-kg, text: '132.5' }
-- assertVisible: 'No sessions yet'
+- assertNotVisible: { id: last-sessions }
 
 # Bar toggle, remembered per lift.
 - tapOn: { id: bar-15 }

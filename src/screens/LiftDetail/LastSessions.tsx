@@ -3,13 +3,14 @@ import { SessionSummaries } from '@/components/SessionSummaries';
 import type { Equipment } from '@/domain/lifts';
 import type { LogSummary } from '@/services/logService';
 import { strings } from '@/strings';
-import { colors, fonts, textStyles } from '@/theme';
+import { colors, textStyles } from '@/theme';
 
 const copy = strings.liftDetail;
 
 /**
- * The lift's newest logs. Only the rows that exist; none → "No sessions yet". "See all"
- * opens History, only when there are older logs (section 7).
+ * The lift's newest logs, only the rows that exist. Lift detail leaves the section out
+ * until the first log (section 7). "See all" opens History, only when there are older
+ * logs.
  */
 export const LastSessions = ({
   logs,
@@ -23,7 +24,7 @@ export const LastSessions = ({
   /** Set only when the lift has more logs than these. */
   onSeeAll?: () => void;
 }) => (
-  <View style={styles.section}>
+  <View style={styles.section} testID="last-sessions">
     <View style={styles.titleLine}>
       <Text style={styles.title}>{copy.lastSessions}</Text>
       {onSeeAll && (
@@ -38,18 +39,12 @@ export const LastSessions = ({
         </Pressable>
       )}
     </View>
-    {logs.length === 0 ? (
-      <Text style={styles.empty} testID="no-sessions">
-        {copy.noSessions}
-      </Text>
-    ) : (
-      <SessionSummaries
-        logs={logs}
-        equipment={equipment}
-        onOpenLog={onOpenLog}
-        testIDPrefix="session"
-      />
-    )}
+    <SessionSummaries
+      logs={logs}
+      equipment={equipment}
+      onOpenLog={onOpenLog}
+      testIDPrefix="session"
+    />
   </View>
 );
 
@@ -59,5 +54,4 @@ const styles = StyleSheet.create({
   title: textStyles.label,
   // An underlined mono link, like "Change" next to the 1RM.
   seeAll: { ...textStyles.label, color: colors.ink, textDecorationLine: 'underline' },
-  empty: { fontFamily: fonts.regular, fontSize: 15, color: colors.muted },
 });
