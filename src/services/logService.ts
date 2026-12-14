@@ -100,13 +100,18 @@ export const didLatestLogEndOnAmrap = async (db: Database, liftId: string): Prom
   return latest ? endsOnAmrap(await getSets(db, latest.id)) : false;
 };
 
-/** The lift's logged sets at 2, 3 and 5 reps: the candidates for its rep records. */
+/**
+ * The lift's logged sets at 2, 3 and 5 reps: the candidates for its rep records. An
+ * AMRAP never counts toward one, not even the 5RM (section 5).
+ */
 const listRepRecordSets = async (db: Database, liftId: string): Promise<RepRecordSet[]> =>
-  (await listLoggedSetsAt(db, liftId, REP_RECORD_COUNTS)).map((set) => ({
-    ...toRealSingle(set),
-    // The query only returns these rep counts.
-    reps: set.reps as RepRecordCount,
-  }));
+  (await listLoggedSetsAt(db, liftId, REP_RECORD_COUNTS))
+    .filter((set) => !set.isAmrap)
+    .map((set) => ({
+      ...toRealSingle(set),
+      // The query only returns these rep counts.
+      reps: set.reps as RepRecordCount,
+    }));
 
 /**
  * Last sessions and History: a lift's logs, newest first (by date, and on the same date

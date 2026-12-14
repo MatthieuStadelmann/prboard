@@ -1,6 +1,7 @@
 import {
   BODYWEIGHT_DRAFT,
   EMPTY_DRAFT,
+  estimateDraftFromAmrap,
   isEmptyDraft,
   NEW_ESTIMATE_DRAFT,
   OneRepMaxDraft,
@@ -107,5 +108,13 @@ describe('isEmptyDraft', () => {
     ['an estimate with its set weight', estimate('100', 5), false],
   ])('%s → %s', (_, draft, expected) => {
     expect(isEmptyDraft(draft)).toBe(expected);
+  });
+});
+
+describe('estimateDraftFromAmrap', () => {
+  it("the AMRAP warning's Change: 120 × 8 → 152 estimated, 120 × 10 filled as 8", () => {
+    const draft = estimateDraftFromAmrap({ weightKg: 120, reps: 10 });
+    expect(draft).toEqual(estimate('120', 8));
+    expect(readDraftOneRepMax(draft, 'barbell')).toEqual({ kg: 152, source: 'estimated' });
   });
 });

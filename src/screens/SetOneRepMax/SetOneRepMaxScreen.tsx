@@ -2,6 +2,7 @@ import type { StaticScreenProps } from '@react-navigation/native';
 import { Keyboard, Pressable, StyleSheet, Text } from 'react-native';
 import { PrimaryButton } from '@/components/PrimaryButton';
 import type { LiftKey } from '@/domain/lifts';
+import type { LoggedSet } from '@/domain/logs';
 import { strings } from '@/strings';
 import { colors, layout, textStyles } from '@/theme';
 import { useSetOneRepMax } from './hooks/useSetOneRepMax';
@@ -11,14 +12,19 @@ const copy = strings.setOneRepMax;
 
 /**
  * A bottom sheet over Lift detail: the empty state's "Set 1RM", or "Change". The 1RM is
- * typed, or estimated from a set. No Cancel: the scrim and the swipe down close it.
+ * typed, or estimated from a set. The AMRAP warning's Change passes `amrap`: the sheet
+ * opens on "Estimate from a set", filled with it. No Cancel: the scrim and the swipe down close it.
  * Tapping the sheet outside the field closes the number pad (it has no Done key).
  */
 export const SetOneRepMaxScreen = ({
   route,
-}: StaticScreenProps<{ liftId: string; liftKey: LiftKey }>) => {
-  const { liftId, liftKey } = route.params;
-  const { drafts, canSave, confirm } = useSetOneRepMax(liftId, liftKey);
+}: StaticScreenProps<{
+  liftId: string;
+  liftKey: LiftKey;
+  amrap?: Pick<LoggedSet, 'weightKg' | 'reps'>;
+}>) => {
+  const { liftId, liftKey, amrap } = route.params;
+  const { drafts, canSave, confirm } = useSetOneRepMax(liftId, liftKey, amrap);
   const [row] = drafts.rows;
 
   return (

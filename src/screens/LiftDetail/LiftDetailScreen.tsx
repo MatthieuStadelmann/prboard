@@ -10,7 +10,9 @@ import { buildPercentTable, isEveryRowBodyweight, resolveBarKg } from '@/domain/
 import { formatLoad, formatLoadUnit, formatOneRepMaxSource, readsAsBodyweight } from '@/format';
 import { strings } from '@/strings';
 import { colors, layout, MAX_DISPLAY_FONT_SCALE, textStyles } from '@/theme';
+import { AmrapWarning } from './AmrapWarning';
 import { BarToggle } from './BarToggle';
+import { useAmrapWarning } from './hooks/useAmrapWarning';
 import { useLastSessions } from './hooks/useLastSessions';
 import { useLiftDetails } from './hooks/useLiftDetails';
 import { LastSessions } from './LastSessions';
@@ -18,16 +20,18 @@ import { PercentTable } from './PercentTable';
 
 const copy = strings.liftDetail;
 
-/** % table with plates, bar toggle and last sessions (sections 3 and 7). */
+/** % table with plates, bar toggle, the AMRAP warning and last sessions (sections 3, 5, 7). */
 export const LiftDetailScreen = ({ route }: StaticScreenProps<{ liftId: string }>) => {
   const { liftId } = route.params;
   const navigation = useNavigation();
   const liftRead = useLiftDetails(liftId);
   const logsRead = useLastSessions(liftId);
-  if (liftRead.hasFailed || logsRead.hasFailed) {
+  const amrapRead = useAmrapWarning(liftId);
+  if (liftRead.hasFailed || logsRead.hasFailed || amrapRead.hasFailed) {
     const retry = () => {
       liftRead.retry();
       logsRead.retry();
+      amrapRead.retry();
     };
     return <ReadFailure onRetry={retry} />;
   }
@@ -41,6 +45,7 @@ export const LiftDetailScreen = ({ route }: StaticScreenProps<{ liftId: string }
     oneRepMax && equipment === 'barbell' ? resolveBarKg(oneRepMax.kg, lift.chosenBarKg) : null;
   const openSetOneRepMax = () => navigation.navigate('SetOneRepMax', { liftId, liftKey: key });
   const openLogSession = () => navigation.navigate('LogSession', { liftId });
+  const { warning: amrapWarning } = amrapRead;
   const percentRows = oneRepMax && buildPercentTable(oneRepMax.kg, barKg);
   // A pull-up 1RM of +0: the word joins the source line instead of a big number (section 7).
   const isBodyweightOneRepMax = !!oneRepMax && readsAsBodyweight(oneRepMax.kg, equipment);
@@ -92,6 +97,17 @@ export const LiftDetailScreen = ({ route }: StaticScreenProps<{ liftId: string }
             </View>
           )}
         </View>
+
+        {amrapWarning && (
+          <AmrapWarning
+            warning={amrapWarning}
+            equipment={equipment}
+            onChange={() =>
+              navigation.navigate('SetOneRepMax', { liftId, liftKey: key, amrap: amrapWarning.set })
+            }
+            onDismiss={amrapRead.dismiss}
+          />
+        )}
 
         {percentRows && isEveryRowBodyweight(percentRows) ? (
           // A pull-up 1RM of +0: one card instead of eight "Bodyweight" rows (section 3).
