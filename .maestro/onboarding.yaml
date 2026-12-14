@@ -27,26 +27,28 @@ name: Onboarding
 
 # Typed weights are rounded to 0.5 on leaving the field (132.7 → 132.5).
 - tapOn: { id: set-one-rep-max }
-- tapOn: { id: one-rep-max-backSquat }
+- tapOn: { id: set-weight-backSquat }
 - inputText: '132.7'
 - tapOn: 'Your 1RM'
-- assertVisible: { id: one-rep-max-backSquat, text: '132.5' }
+- assertVisible: { id: set-weight-backSquat, text: '132.5' }
 # Above 400 and below the 15 kg bar are refused, with the reason. "Save 1RM" tapped
 # with 500 still being typed shows why and keeps the sheet open.
-- tapOn: { id: one-rep-max-backSquat }
+- tapOn: { id: set-weight-backSquat }
 - inputText: '500'
 - tapOn: { id: save-one-rep-max }
 - assertVisible: { id: one-rep-max-error-backSquat, text: 'Max 400 kg' }
 - assertVisible: { id: one-rep-max-error-backSquat-icon }
 - assertVisible: { id: save-one-rep-max }
-- tapOn: { id: one-rep-max-backSquat }
+- tapOn: { id: set-weight-backSquat }
 - inputText: '10'
 - tapOn: 'Your 1RM'
 - assertVisible: 'The lightest bar is 15 kg'
-# A typed 1RM is saved as tested.
-- tapOn: { id: one-rep-max-backSquat }
+# A single is saved as tested (reps start at 1).
+- tapOn: { id: set-weight-backSquat }
 - inputText: '140'
 - tapOn: 'Your 1RM'
+- assertVisible: { id: one-rep-max-result-backSquat, text: '140 kg' }
+- assertVisible: 'Tested 1RM'
 - tapOn: { id: save-one-rep-max }
 - assertVisible: { id: one-rep-max-kg, text: '140' }
 - assertVisible: { id: one-rep-max-source, text: 'Tested .*' }
@@ -55,22 +57,24 @@ name: Onboarding
 # 0 is fine on pull-ups (bodyweight).
 - tapOn: { id: lift-row-strictPullUp }
 - tapOn: { id: set-one-rep-max }
-- tapOn: { id: one-rep-max-strictPullUp }
+- tapOn: { id: set-weight-strictPullUp }
 - inputText: '0'
 - tapOn: 'Your 1RM'
 - tapOn: { id: save-one-rep-max }
 - tapOn: { id: back }
 
-# Estimate from a set: 101 × 5 → 117.5 (Epley, rounded down); reps stop at 10.
+# More reps estimate it: 101 × 5 → 117.5 (Epley, rounded down).
 - tapOn: { id: lift-row-deadlift }
 - tapOn: { id: set-one-rep-max }
-- tapOn: { id: estimate-toggle-deadlift }
 - tapOn: { id: set-weight-deadlift }
 - inputText: '101'
 - tapOn: 'Your 1RM'
-- tapOn: { id: set-reps-deadlift-increase }
-- tapOn: { id: set-reps-deadlift-increase }
-- assertVisible: { id: estimate-deadlift-value, text: '117.5' }
+- repeat:
+    times: 4
+    commands:
+      - tapOn: { id: set-reps-deadlift-increase }
+- assertVisible: 'Estimated 1RM'
+- assertVisible: { id: estimate-deadlift-value, text: '117.5 kg' }
 # Reps stop at 8: above that there is no estimate (section 2).
 - repeat:
     times: 3
@@ -83,9 +87,9 @@ name: Onboarding
     times: 3
     commands:
       - tapOn: { id: set-reps-deadlift-decrease }
-- assertVisible: { id: estimate-deadlift-value, text: '117.5' }
+- assertVisible: { id: estimate-deadlift-value, text: '117.5 kg' }
 - tapOn: { id: estimate-deadlift-increase }
-- assertVisible: { id: estimate-deadlift-value, text: '118' }
+- assertVisible: { id: estimate-deadlift-value, text: '118 kg' }
 - tapOn: { id: save-one-rep-max }
 - tapOn: { id: back }
 

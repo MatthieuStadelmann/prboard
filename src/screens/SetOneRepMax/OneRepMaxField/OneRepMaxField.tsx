@@ -3,104 +3,60 @@ import { Stepper } from '@/components/Stepper';
 import { TypedWeightErrorMessage } from '@/components/TypedWeightErrorMessage';
 import { EPLEY_MAX_REPS } from '@/domain/oneRepMax';
 import { lightestLoadKg, MAX_LOAD_KG } from '@/domain/plates';
-import { formatKg } from '@/format';
+import { formatLoadWithUnit } from '@/format';
 import { strings } from '@/strings';
-import { colors, fonts, layout, textStyles } from '@/theme';
+import { colors, fonts, textStyles } from '@/theme';
 import type { OneRepMaxDraftEntry } from './hooks/useOneRepMaxDrafts';
 
 const copy = strings.oneRepMaxField;
 const NUDGE_STEP_KG = 0.5;
 
 /**
- * One lift's 1RM on the Set 1RM sheet: the 1RM on the number pad, or "Estimate from a set" (the
- * set's weight on the number pad × a reps stepper, the estimate in a stepper to nudge).
+ * One lift's 1RM on the Set 1RM sheet, as one form (section 2): "Your best set", the
+ * weight on the number pad × a reps stepper, then the 1RM it gives. 1 rep → "Tested 1RM",
+ * the weight itself; 2 to 8 → "Estimated 1RM" in a stepper to nudge. The result row
+ * keeps its place, so the sheet doesn't jump when the reps change.
  */
 export const OneRepMaxField = ({
   row,
   name,
-  isLast,
   onChangeText,
   onSettleText,
-  onToggleEstimate,
   onFillBodyweight,
   onChangeReps,
   onNudgeEstimate,
 }: {
   row: OneRepMaxDraftEntry;
   name: string;
-  isLast: boolean;
   onChangeText: (text: string) => void;
   onSettleText: () => void;
-  onToggleEstimate: () => void;
   onFillBodyweight: () => void;
   onChangeReps: (reps: number) => void;
   onNudgeEstimate: (kg: number) => void;
 }) => {
   const { draft, error, key, equipment, oneRepMax } = row;
-  return (
-    <View style={[styles.field, !isLast && styles.divider]}>
-      <View style={styles.mainLine}>
-        <View style={styles.nameColumn}>
-          <Text style={textStyles.strong}>{name}</Text>
-          <Pressable
-            onPress={onToggleEstimate}
-            testID={`estimate-toggle-${key}`}
-            style={styles.link}
-            hitSlop={8}
-          >
-            <Text style={styles.toggle}>
-              {draft.mode === 'typed' ? copy.estimateFromSet : copy.knowMyOneRepMax}
-            </Text>
-          </Pressable>
-        </View>
-        {draft.mode === 'typed' ? (
-          <View style={styles.typedColumn}>
-            <View style={[styles.box, !!error && styles.invalid]}>
-              <TextInput
-                value={draft.text}
-                onChangeText={onChangeText}
-                onBlur={onSettleText}
-                keyboardType="decimal-pad"
-                selectTextOnFocus
-                placeholder={copy.empty}
-                placeholderTextColor={colors.muted}
-                accessibilityLabel={name}
-                testID={`one-rep-max-${key}`}
-                style={styles.boxInput}
-              />
-              <Text style={styles.unit}>{strings.common.kg}</Text>
-            </View>
-            {/* Pull-ups only, under the box it fills; not in "Estimate from a set", where a
-                set at +0 estimates +0 whatever the reps. */}
-            {equipment === 'bodyweight' && (
-              <Pressable onPress={onFillBodyweight} testID={`bodyweight-${key}`} hitSlop={8}>
-                <Text style={styles.toggle}>{copy.useBodyweight}</Text>
-              </Pressable>
-            )}
-          </View>
-        ) : (
-          <View style={[styles.box, styles.boxFilled]}>
-            {oneRepMax ? (
-              <Stepper
-                value={oneRepMax.kg}
-                onChange={onNudgeEstimate}
-                min={lightestLoadKg(equipment)}
-                max={MAX_LOAD_KG}
-                step={NUDGE_STEP_KG}
-                display={formatKg(oneRepMax.kg)}
-                label={name}
-                testID={`estimate-${key}`}
-              />
-            ) : (
-              <Text style={styles.boxValue} testID={`estimate-${key}-value`}>
-                {copy.empty}
-              </Text>
-            )}
-          </View>
-        )}
-      </View>
+  const isEstimate = draft.reps > 1;
+  const isOnBelt = equipment === 'bodyweight';
 
-      {draft.mode === 'estimate' && (
+  const resultLabel = !oneRepMax
+    ? copy.result.none
+    : isEstimate
+      ? copy.result.estimated
+      : copy.result.tested;
+  const hint = !oneRepMax
+    ? copy.hint.none(EPLEY_MAX_REPS)
+    : !isEstimate
+      ? copy.hint.tested
+      : isOnBelt
+        ? copy.hint.estimatedOnBelt
+        : copy.hint.estimated(draft.reps);
+
+  return (
+    <View style={styles.field}>
+      <Text style={textStyles.strong}>{name}</Text>
+
+      <View style={styles.group}>
+        <Text style={textStyles.label}>{copy.bestSet}</Text>
         <View style={styles.setLine}>
           <TextInput
             value={draft.weightText}
@@ -126,65 +82,55 @@ export const OneRepMaxField = ({
           />
           <Text style={textStyles.label}>{copy.setReps}</Text>
         </View>
-      )}
+        {/* Pull-ups count only the belt (section 1); "use bodyweight" fills 0 in the weight. */}
+        {isOnBelt && (
+          <View style={styles.beltLine}>
+            <Text style={textStyles.footnote}>{copy.beltOnly}</Text>
+            <Pressable onPress={onFillBodyweight} testID={`bodyweight-${key}`} hitSlop={8}>
+              <Text style={styles.link}>{copy.useBodyweight}</Text>
+            </Pressable>
+          </View>
+        )}
+        {error && <TypedWeightErrorMessage error={error} testID={`one-rep-max-error-${key}`} />}
+      </View>
 
-      {error && <TypedWeightErrorMessage error={error} testID={`one-rep-max-error-${key}`} />}
+      <View style={styles.divider} />
+
+      <View style={styles.group}>
+        <View style={styles.resultLine}>
+          <Text style={textStyles.label}>{resultLabel}</Text>
+          {oneRepMax && isEstimate ? (
+            <View style={styles.estimateBox}>
+              <Stepper
+                value={oneRepMax.kg}
+                onChange={onNudgeEstimate}
+                min={lightestLoadKg(equipment)}
+                max={MAX_LOAD_KG}
+                step={NUDGE_STEP_KG}
+                display={formatLoadWithUnit(oneRepMax.kg, equipment)}
+                label={name}
+                testID={`estimate-${key}`}
+              />
+            </View>
+          ) : (
+            <Text
+              style={[styles.resultValue, !oneRepMax && styles.resultEmpty]}
+              testID={`one-rep-max-result-${key}`}
+            >
+              {oneRepMax ? formatLoadWithUnit(oneRepMax.kg, equipment) : copy.empty}
+            </Text>
+          )}
+        </View>
+        <Text style={textStyles.footnote}>{hint}</Text>
+      </View>
     </View>
   );
 };
 
 const styles = StyleSheet.create({
-  field: { paddingVertical: 7 },
-  divider: { borderBottomWidth: 1, borderBottomColor: colors.hairline },
-  mainLine: {
-    flexDirection: 'row',
-    alignItems: 'center',
-    justifyContent: 'space-between',
-    gap: 12,
-    minHeight: 58,
-  },
-  nameColumn: { flexShrink: 1 },
-  // Wraps the Bodyweight link under "Estimate from a set" with large text.
-  // The link only as wide as its words, so the slop beside it stays on the text.
-  link: { alignSelf: 'flex-start' },
-  // The kg box, and for pull-ups "use bodyweight" under it, right-aligned with it.
-  typedColumn: { alignItems: 'flex-end', gap: 6 },
-  toggle: {
-    fontFamily: fonts.medium,
-    fontSize: 15,
-    lineHeight: 24,
-    color: colors.ink,
-    textDecorationLine: 'underline',
-  },
-  box: {
-    flexDirection: 'row',
-    alignItems: 'center',
-    gap: 6,
-    minHeight: layout.tapTarget,
-    minWidth: 112,
-    paddingHorizontal: 14,
-    borderRadius: layout.tapTarget / 2,
-    borderWidth: 1.5,
-    borderColor: colors.line,
-    backgroundColor: colors.board,
-  },
-  boxFilled: {
-    backgroundColor: colors.surface,
-    borderColor: colors.surface,
-    paddingHorizontal: 4,
-    justifyContent: 'center',
-  },
-  boxInput: {
-    flex: 1,
-    padding: 0,
-    textAlign: 'right',
-    fontFamily: fonts.semibold,
-    fontSize: 20,
-    color: colors.ink,
-  },
-  boxValue: { fontFamily: fonts.semibold, fontSize: 20, color: colors.muted },
-  unit: { fontFamily: fonts.mono, fontSize: 14, color: colors.muted },
-  setLine: { flexDirection: 'row', alignItems: 'center', gap: 8, paddingBottom: 8 },
+  field: { gap: 12, paddingVertical: 7 },
+  group: { gap: 6 },
+  setLine: { flexDirection: 'row', alignItems: 'center', gap: 8 },
   // Its unit sits after it, like "reps" after the stepper: "100 kg × 3 reps".
   setWeight: {
     minWidth: 84,
@@ -201,6 +147,33 @@ const styles = StyleSheet.create({
     color: colors.ink,
   },
   times: { fontFamily: fonts.regular, fontSize: 16, color: colors.muted },
-  // The field the error is about: the box in "I know my 1RM", the set weight otherwise.
+  // "Weight on the belt only." and the link that fills 0, on one line.
+  beltLine: {
+    flexDirection: 'row',
+    flexWrap: 'wrap',
+    alignItems: 'center',
+    justifyContent: 'space-between',
+    columnGap: 12,
+  },
+  link: {
+    fontFamily: fonts.medium,
+    fontSize: 15,
+    lineHeight: 24,
+    color: colors.ink,
+    textDecorationLine: 'underline',
+  },
+  divider: { height: 1, backgroundColor: colors.hairline },
+  // As tall as the estimate's stepper, so the row doesn't move between 1 and 2 reps.
+  resultLine: {
+    flexDirection: 'row',
+    alignItems: 'center',
+    justifyContent: 'space-between',
+    gap: 12,
+    minHeight: 44,
+  },
+  estimateBox: { borderRadius: 22, backgroundColor: colors.surface, paddingHorizontal: 4 },
+  resultValue: { fontFamily: fonts.semibold, fontSize: 20, color: colors.ink },
+  resultEmpty: { color: colors.muted },
+  // The weight is the field the error is about.
   invalid: { borderWidth: 2, borderColor: colors.error },
 });

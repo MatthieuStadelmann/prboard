@@ -12,8 +12,8 @@ const copy = strings.setOneRepMax;
 
 /**
  * A bottom sheet over Lift detail: the empty state's "Set 1RM", or "Change". The 1RM is
- * typed, or estimated from a set. The AMRAP warning's Change passes `amrap`: the sheet
- * opens on "Estimate from a set", filled with it. No Cancel: the scrim and the swipe down close it.
+ * your best set: a single is the 1RM, more reps estimate it. The AMRAP warning's Change
+ * passes `amrap`: the sheet opens filled with it. No Cancel: the scrim and the swipe down close it.
  * Tapping the sheet outside the field closes the number pad (it has no Done key).
  */
 export const SetOneRepMaxScreen = ({
@@ -33,10 +33,8 @@ export const SetOneRepMaxScreen = ({
       <OneRepMaxField
         row={row}
         name={strings.lifts.names[liftKey]}
-        isLast
         onChangeText={(text) => drafts.changeText(liftKey, text)}
         onSettleText={() => drafts.settleText(liftKey)}
-        onToggleEstimate={() => drafts.toggleEstimate(liftKey)}
         onFillBodyweight={() => drafts.fillBodyweight(liftKey)}
         onChangeReps={(reps) => drafts.changeReps(liftKey, reps)}
         onNudgeEstimate={(kg) => drafts.nudgeEstimate(liftKey, kg)}

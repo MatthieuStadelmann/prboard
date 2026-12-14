@@ -25,7 +25,7 @@ name: Lift detail
 - assertVisible: { id: no-one-rep-max }
 - assertNotVisible: { id: bar-20 }
 - tapOn: { id: set-one-rep-max }
-- tapOn: { id: one-rep-max-frontSquat }
+- tapOn: { id: set-weight-frontSquat }
 - inputText: '100'
 - tapOn: 'Your 1RM'
 - tapOn: { id: save-one-rep-max }
@@ -34,12 +34,13 @@ name: Lift detail
 
 # Changing the 1RM: the table follows.
 - tapOn: { id: change-one-rep-max }
-- tapOn: { id: estimate-toggle-frontSquat }
 - tapOn: { id: set-weight-frontSquat }
 - inputText: '100'
 - tapOn: 'Your 1RM'
-- tapOn: { id: set-reps-frontSquat-increase }
-- tapOn: { id: set-reps-frontSquat-increase }
+- repeat:
+    times: 4
+    commands:
+      - tapOn: { id: set-reps-frontSquat-increase }
 - tapOn: { id: save-one-rep-max }
 - assertVisible: { id: one-rep-max-kg, text: '116.5' }
 - assertVisible: { id: one-rep-max-source, text: 'Estimated .*' }
@@ -48,7 +49,7 @@ name: Lift detail
 - tapOn: { id: back }
 - tapOn: { id: lift-row-strictPullUp }
 - tapOn: { id: set-one-rep-max }
-- tapOn: { id: one-rep-max-strictPullUp }
+- tapOn: { id: set-weight-strictPullUp }
 - inputText: '20'
 - tapOn: 'Your 1RM'
 - tapOn: { id: save-one-rep-max }
@@ -58,7 +59,7 @@ name: Lift detail
 # A pull-up 1RM of +0, with the "Use bodyweight" shortcut: one card instead of eight "Bodyweight" rows.
 - tapOn: { id: change-one-rep-max }
 - tapOn: { id: bodyweight-strictPullUp }
-- assertVisible: { id: one-rep-max-strictPullUp, text: '0' }
+- assertVisible: { id: set-weight-strictPullUp, text: '0' }
 - tapOn: { id: save-one-rep-max }
 - assertVisible: { id: bodyweight-only }
 - assertNotVisible: { id: percent-row-60-kg }

@@ -3,7 +3,7 @@ appId: app.prboard
 ---
 - tapOn: { id: 'lift-row-${LIFT}' }
 - tapOn: { id: set-one-rep-max }
-- tapOn: { id: 'one-rep-max-${LIFT}' }
+- tapOn: { id: 'set-weight-${LIFT}' }
 - inputText: ${KG}
 - tapOn: 'Your 1RM'
 - tapOn: { id: save-one-rep-max }
