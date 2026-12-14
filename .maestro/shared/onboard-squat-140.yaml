@@ -9,7 +9,7 @@ appId: app.prboard
     timeout: 10000
 - tapOn: { id: lift-row-backSquat }
 - tapOn: { id: set-one-rep-max }
-- tapOn: { id: one-rep-max-backSquat }
+- tapOn: { id: set-weight-backSquat }
 - inputText: '140'
 - tapOn: 'Your 1RM'
 - tapOn: { id: save-one-rep-max }

@@ -128,7 +128,7 @@ export const getLiftDetails = async (db: Database, liftId: string): Promise<Lift
 };
 
 /**
- * A 1RM typed on the lift screen (empty state, or "I know my 1RM"). It becomes the
+ * A 1RM from the Set 1RM sheet (a single, or estimated from a set). It becomes the
  * current 1RM; the history keeps the old one.
  */
 export const saveTypedOneRepMax = (

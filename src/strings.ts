@@ -80,12 +80,25 @@ export const strings = {
     },
   },
   oneRepMaxField: {
-    estimateFromSet: 'Estimate from a set',
-    knowMyOneRepMax: 'I know my 1RM',
-    /** Pull-ups, in "I know my 1RM", under the kg box: fills 0 in it. */
-    useBodyweight: 'use bodyweight',
+    bestSet: 'Your best set',
     setWeight: (lift: string) => `${lift} set weight in kg`,
     setReps: 'reps',
+    /** Pull-ups, under the set: the weight counts the belt only (section 1). */
+    beltOnly: 'Weight on the belt only.',
+    /** Pull-ups, next to beltOnly: fills 0 in the weight. */
+    useBodyweight: 'use bodyweight',
+    /** What the set gives, over the 1RM (section 2): 1 rep is tested, more estimated. */
+    result: { none: '1RM', tested: 'Tested 1RM', estimated: 'Estimated 1RM' },
+    hint: {
+      none: (maxReps: number) =>
+        `Type your heaviest single, or a set of up to ${maxReps} reps and PR Board estimates your 1RM.`,
+      tested: 'One rep: saved as your tested 1RM. More reps and PR Board estimates it.',
+      estimated: (reps: number) =>
+        `A guess from ${reps} reps, rounded down. Use\u00a0−\u00a0and\u00a0+ if it feels off.`,
+      /** Pull-ups: Epley on the belt alone runs low (section 2, P9). */
+      estimatedOnBelt:
+        "Your bodyweight isn't counted, so this guesses low. Use\u00a0−\u00a0and\u00a0+ if it feels off.",
+    },
     empty: '—',
   },
   liftDetail: {
