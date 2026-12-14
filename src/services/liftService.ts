@@ -22,7 +22,7 @@ import { getNewRecord } from './logService';
 export type LiftOverview = Lift & {
   /** `null` = no 1RM yet: the row prompts to set one. */
   currentOneRepMax: OneRepMaxEntry | null;
-  /** A recent record that beat an earlier one: the row shows "New 3RM 125". */
+  /** A recent record that beat an earlier one: the row shows "3RM 125". */
   newRecord: NewRecord | null;
 };
 

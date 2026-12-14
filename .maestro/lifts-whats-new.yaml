@@ -1,5 +1,5 @@
 # Requirements section 7: the Lifts list shows a recent record that beat an earlier
-# one ("New PR 145"); a first-ever record is a start and stays quiet.
+# one ("PR 145"); a first-ever record is a start and stays quiet.
 appId: app.prboard
 name: What's new on the Lifts list
 ---
@@ -25,7 +25,7 @@ name: What's new on the Lifts list
 - tapOn: { id: save-log }
 - tapOn: { id: pr-offer-accept }
 - tapOn: { id: back }
-- assertVisible: { id: lift-row-backSquat-new-record, text: 'New PR 145' }
+- assertVisible: { id: lift-row-backSquat-new-record, text: 'PR 145' }
 
 # A first deadlift log, 100 × 5: the first 5RM is a start, not news.
 - tapOn: { id: lift-row-deadlift }
@@ -39,4 +39,4 @@ name: What's new on the Lifts list
 - tapOn: { id: back }
 - assertVisible: { id: lift-row-deadlift }
 - assertNotVisible: { id: lift-row-deadlift-new-record }
-- assertVisible: { id: lift-row-backSquat-new-record, text: 'New PR 145' }
+- assertVisible: { id: lift-row-backSquat-new-record, text: 'PR 145' }
