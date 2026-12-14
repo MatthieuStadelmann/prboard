@@ -3,7 +3,7 @@ import { SessionSummaries } from '@/components/SessionSummaries';
 import type { Equipment } from '@/domain/lifts';
 import type { LogSummary } from '@/services/logService';
 import { strings } from '@/strings';
-import { textStyles } from '@/theme';
+import { layout, space, textStyles } from '@/theme';
 
 const copy = strings.liftDetail;
 
@@ -32,7 +32,7 @@ export const LastSessions = ({
           accessibilityRole="button"
           accessibilityLabel={copy.seeAllLabel}
           testID="see-all-sessions"
-          hitSlop={10}
+          hitSlop={layout.linkHitSlop}
           onPress={onSeeAll}
         >
           <Text style={styles.seeAll}>{copy.seeAll}</Text>
@@ -49,7 +49,7 @@ export const LastSessions = ({
 );
 
 const styles = StyleSheet.create({
-  section: { gap: 8 },
+  section: { gap: space.s },
   titleLine: { flexDirection: 'row', alignItems: 'center', justifyContent: 'space-between' },
   title: textStyles.label,
   seeAll: textStyles.link,

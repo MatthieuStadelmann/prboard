@@ -2,7 +2,7 @@ import { useNavigation } from '@react-navigation/native';
 import { StyleSheet, Text, View } from 'react-native';
 import { SafeAreaView } from 'react-native-safe-area-context';
 import { strings } from '@/strings';
-import { colors, layout, textStyles } from '@/theme';
+import { colors, layout, space, textStyles } from '@/theme';
 import { BackButton } from './BackButton';
 import { OutlineButton } from './OutlineButton';
 
@@ -30,9 +30,13 @@ export const ReadFailure = ({ onRetry }: { onRetry: () => void }) => {
 
 const styles = StyleSheet.create({
   screen: { flex: 1, backgroundColor: colors.wall },
-  header: { paddingTop: 16, paddingHorizontal: layout.screenPadding, minHeight: 68 },
-  body: { gap: 6, paddingTop: 12, paddingHorizontal: layout.screenPadding },
+  header: {
+    paddingTop: space.l,
+    paddingHorizontal: layout.screenPadding,
+    minHeight: layout.headerMinHeight,
+  },
+  body: { gap: space.s, paddingTop: space.m, paddingHorizontal: layout.screenPadding },
   // An error, so never grey.
   message: { ...textStyles.body, color: colors.error },
-  action: { paddingTop: 8, alignItems: 'flex-start' },
+  action: { paddingTop: space.s, alignItems: 'flex-start' },
 });

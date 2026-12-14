@@ -5,7 +5,7 @@ import { ChevronDownIcon } from '@/components/icons';
 import { fromCalendarDay, toCalendarDay } from '@/domain/dates';
 import { formatDay } from '@/format';
 import { strings } from '@/strings';
-import { colors, fonts } from '@/theme';
+import { borderWidths, colors, radius, space, textStyles } from '@/theme';
 
 const copy = strings.logSession;
 
@@ -86,17 +86,17 @@ const styles = StyleSheet.create({
   button: {
     flexDirection: 'row',
     alignItems: 'center',
-    gap: 6,
+    gap: space.s,
     minHeight: 40,
-    paddingVertical: 6,
-    paddingHorizontal: 14,
-    borderRadius: 20,
-    borderWidth: 1.5,
+    paddingVertical: space.s,
+    paddingHorizontal: space.l,
+    borderRadius: radius.pill,
+    borderWidth: borderWidths.outline,
     borderColor: colors.line,
     backgroundColor: colors.board,
   },
   pressed: { backgroundColor: colors.surface },
-  label: { fontFamily: fonts.semibold, fontSize: 15, color: colors.ink },
+  label: textStyles.strongSmall,
   scrim: {
     flex: 1,
     justifyContent: 'flex-end',
@@ -104,10 +104,10 @@ const styles = StyleSheet.create({
   },
   calendar: {
     backgroundColor: colors.board,
-    borderTopLeftRadius: 24,
-    borderTopRightRadius: 24,
-    paddingTop: 12,
-    paddingBottom: 32,
-    paddingHorizontal: 12,
+    borderTopLeftRadius: radius.card,
+    borderTopRightRadius: radius.card,
+    paddingTop: space.m,
+    paddingBottom: space.xxxl,
+    paddingHorizontal: space.m,
   },
 });

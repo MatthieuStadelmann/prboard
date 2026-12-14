@@ -5,7 +5,7 @@ import { Card } from '@/components/Card';
 import { OutlineButton } from '@/components/OutlineButton';
 import { ReadFailure } from '@/components/ReadFailure';
 import { strings } from '@/strings';
-import { colors, fonts, layout, textStyles } from '@/theme';
+import { colors, fonts, layout, space, textStyles } from '@/theme';
 import { DevRestartOnboardingLink } from './DevRestartOnboardingLink';
 import { useLiftOverviews } from './hooks/useLiftOverviews';
 import { LiftSummary } from './LiftSummary';
@@ -58,9 +58,9 @@ const styles = StyleSheet.create({
     flexDirection: 'row',
     alignItems: 'center',
     justifyContent: 'space-between',
-    paddingTop: 16,
-    paddingBottom: 16,
+    paddingTop: space.l,
+    paddingBottom: space.l,
     paddingHorizontal: layout.screenPadding,
   },
-  content: { paddingHorizontal: layout.screenPadding, paddingBottom: 20 },
+  content: { paddingHorizontal: layout.screenPadding, paddingBottom: space.xl },
 });

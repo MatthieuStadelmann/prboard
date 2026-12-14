@@ -82,7 +82,53 @@ export const MAX_DISPLAY_FONT_SCALE = 1.3;
  */
 export const STACKED_LAYOUT_FONT_SCALE = 1.3;
 
-/** The text styles of the minimal design (sizes from the canvas artboards). */
+/**
+ * Spacing: a strict 4-px grid (decided 2026-12-14). Every padding, margin and gap uses
+ * one of these; a value between two steps takes the closer look, never a new number.
+ */
+export const space = {
+  xxs: 2,
+  xs: 4,
+  s: 8,
+  m: 12,
+  l: 16,
+  xl: 20,
+  xxl: 24,
+  xxxl: 32,
+  xxxxl: 48,
+} as const;
+
+/** Corner radii. A pill is round whatever its height (React Native clamps the radius). */
+export const radius = {
+  /** The bars of the plate drawing in the % table. */
+  plate: 2,
+  /** Boxes in a form: the scheme's kg, sets and reps. */
+  field: 20,
+  /** Cards, sheets and the note field. */
+  card: 24,
+  /** Buttons, chips, badges, toggles. */
+  pill: 999,
+} as const;
+
+export const borderWidths = {
+  /** Dividers between rows, the white plate's edge. */
+  hairline: 1,
+  /** Cards, outlined buttons, fields. */
+  outline: 1.5,
+  /** A refused field's edge. */
+  invalid: 2,
+} as const;
+
+/** The line between two rows of a card. */
+export const divider = {
+  borderBottomWidth: borderWidths.hairline,
+  borderBottomColor: colors.hairline,
+} as const;
+
+/**
+ * The text styles of the minimal design (sizes from the canvas artboards). Components
+ * use these, never their own `fontSize`; a new size means a new role here.
+ */
 export const textStyles = {
   /** Screen titles: "Pick your lifts", "Back Squat". */
   title: {
@@ -98,17 +144,39 @@ export const textStyles = {
   body: { fontFamily: fonts.regular, fontSize: 16, lineHeight: 22, color: colors.muted },
   /** Small sentences: the welcome footnote, the log summary (iOS Footnote 13/18). */
   footnote: { fontFamily: fonts.regular, fontSize: 13, lineHeight: 18, color: colors.muted },
+  /** The Welcome screen's next steps: body, one size up. */
+  bodyLarge: { fontFamily: fonts.regular, fontSize: 17, lineHeight: 24, color: colors.muted },
+  /** Secondary sentences and the plates line: "No sessions yet", a log's note. */
+  bodySmall: { fontFamily: fonts.regular, fontSize: 15, lineHeight: 20, color: colors.muted },
+  /** What the user types in a one-line field: the note. No line height, so it centres. */
+  input: { fontFamily: fonts.regular, fontSize: 16, color: colors.ink },
   /** Row names, chip labels, button labels (iOS Headline: 17). */
   strong: { fontFamily: fonts.semibold, fontSize: 17, color: colors.ink },
+  /** Small buttons and chips, a log's set: "Today", "Back Squat", "95 × 9". */
+  strongSmall: { fontFamily: fonts.semibold, fontSize: 15, color: colors.ink },
+  /** A number in a row or a field: the % table's kg, steppers, the scheme's boxes. */
+  value: { fontFamily: fonts.semibold, fontSize: 20, letterSpacing: -0.3, color: colors.ink },
   /**
    * Small monospace labels: "1 of 2", "Set 1", dates, the % column. 13, not 12: mono
    * reads smaller than its size, and 12 sits at the floor. Never for sentences.
    */
   label: { fontFamily: fonts.mono, fontSize: 13, color: colors.muted },
+  /** Mono one size up: dates on log rows, the % column, the unit on a Lifts row. */
+  labelLarge: { fontFamily: fonts.mono, fontSize: 14, color: colors.muted },
+  /** The smallest mono, at the floor: column headers, badges, "AMRAP" after a set. */
+  labelSmall: { fontFamily: fonts.mono, fontSize: 12, color: colors.muted },
   /** An underlined mono link in ink: "Change" next to the 1RM, "See all". */
   link: {
     fontFamily: fonts.mono,
     fontSize: 13,
+    color: colors.ink,
+    textDecorationLine: 'underline',
+  },
+  /** A link that does something in a form, in a sentence's font: "Use bodyweight". */
+  actionLink: {
+    fontFamily: fonts.medium,
+    fontSize: 15,
+    lineHeight: 24,
     color: colors.ink,
     textDecorationLine: 'underline',
   },
@@ -118,10 +186,30 @@ export const textStyles = {
   bigNumber: { fontFamily: fonts.semibold, fontSize: 44, letterSpacing: -1.5, color: colors.ink },
   /** The unit after a big number, in ink so "155 kg" reads as one value. */
   bigNumberUnit: { fontFamily: fonts.mono, fontSize: 18, color: colors.ink },
+  /** The 1RM on a Lifts row. */
+  rowNumber: { fontFamily: fonts.semibold, fontSize: 26, letterSpacing: -0.8, color: colors.ink },
+  /** The PR sheet's number, the app's loudest: bold (brand.md allows 700 for the PR). */
+  prNumber: { fontFamily: fonts.bold, fontSize: 88, letterSpacing: -3.5, color: colors.ink },
+  /** About 0.4 of the PR number, like the lift detail's 18 / 44. */
+  prNumberUnit: { fontFamily: fonts.mono, fontSize: 32, color: colors.ink },
+  /** "PR Board" on the Welcome screen. */
+  brandName: { fontFamily: fonts.semibold, fontSize: 56, letterSpacing: -2.5, color: colors.ink },
+  /** The Welcome screen's promise under the name. */
+  tagline: {
+    fontFamily: fonts.medium,
+    fontSize: 21,
+    lineHeight: 27,
+    letterSpacing: -0.3,
+    color: colors.ink,
+  },
 } as const;
 
-/** Spacing used everywhere: 20 px screen sides, 44 px minimum tap targets. */
+/** Layout sizes used everywhere: screen sides, tap targets, the header row. */
 export const layout = {
-  screenPadding: 20,
+  screenPadding: space.xl,
   tapTarget: 44,
+  /** A screen's header row (back button, title): Lift detail, Edit lifts, errors. */
+  headerMinHeight: 68,
+  /** Around a small text link ("Change", "See all") so it's easy to hit. */
+  linkHitSlop: space.m,
 } as const;

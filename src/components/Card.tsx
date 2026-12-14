@@ -1,6 +1,6 @@
 import type { ReactNode } from 'react';
 import { StyleProp, StyleSheet, View, ViewStyle } from 'react-native';
-import { colors } from '@/theme';
+import { borderWidths, colors, radius, space } from '@/theme';
 
 /**
  * The outlined white card the lists and tables sit in: the Lifts list, Last sessions,
@@ -24,11 +24,11 @@ export const Card = ({
 
 const styles = StyleSheet.create({
   card: {
-    borderWidth: 1.5,
+    borderWidth: borderWidths.outline,
     borderColor: colors.line,
     backgroundColor: colors.board,
-    borderRadius: 24,
-    paddingVertical: 2,
-    paddingHorizontal: 18,
+    borderRadius: radius.card,
+    paddingVertical: space.xxs,
+    paddingHorizontal: space.l,
   },
 });

@@ -5,7 +5,7 @@ import { EPLEY_MAX_REPS } from '@/domain/oneRepMax';
 import { lightestLoadKg, MAX_LOAD_KG } from '@/domain/plates';
 import { formatLoadWithUnit } from '@/format';
 import { strings } from '@/strings';
-import { colors, fonts, textStyles } from '@/theme';
+import { borderWidths, colors, layout, radius, space, textStyles } from '@/theme';
 import type { OneRepMaxDraftEntry } from './hooks/useOneRepMaxDrafts';
 
 const copy = strings.oneRepMaxField;
@@ -86,7 +86,11 @@ export const OneRepMaxField = ({
         {isOnBelt && (
           <View style={styles.beltLine}>
             <Text style={textStyles.footnote}>{copy.beltOnly}</Text>
-            <Pressable onPress={onFillBodyweight} testID={`bodyweight-${key}`} hitSlop={8}>
+            <Pressable
+              onPress={onFillBodyweight}
+              testID={`bodyweight-${key}`}
+              hitSlop={layout.linkHitSlop}
+            >
               <Text style={styles.link}>{copy.useBodyweight}</Text>
             </Pressable>
           </View>
@@ -128,52 +132,48 @@ export const OneRepMaxField = ({
 };
 
 const styles = StyleSheet.create({
-  field: { gap: 12, paddingVertical: 7 },
-  group: { gap: 6 },
-  setLine: { flexDirection: 'row', alignItems: 'center', gap: 8 },
+  field: { gap: space.m, paddingVertical: space.s },
+  group: { gap: space.s },
+  setLine: { flexDirection: 'row', alignItems: 'center', gap: space.s },
   // Its unit sits after it, like "reps" after the stepper: "100 kg × 3 reps".
   setWeight: {
     minWidth: 84,
     minHeight: 40,
     paddingVertical: 0,
-    paddingHorizontal: 10,
-    borderWidth: 1.5,
+    paddingHorizontal: space.s,
+    borderWidth: borderWidths.outline,
     borderColor: colors.line,
     backgroundColor: colors.board,
-    borderRadius: 20,
+    borderRadius: radius.field,
     textAlign: 'center',
-    fontFamily: fonts.semibold,
-    fontSize: 20,
-    color: colors.ink,
+    ...textStyles.value,
   },
-  times: { fontFamily: fonts.regular, fontSize: 16, color: colors.muted },
+  times: textStyles.body,
   // "Weight on the belt only." and the link that fills 0, on one line.
   beltLine: {
     flexDirection: 'row',
     flexWrap: 'wrap',
     alignItems: 'center',
     justifyContent: 'space-between',
-    columnGap: 12,
+    columnGap: space.m,
   },
-  link: {
-    fontFamily: fonts.medium,
-    fontSize: 15,
-    lineHeight: 24,
-    color: colors.ink,
-    textDecorationLine: 'underline',
-  },
-  divider: { height: 1, backgroundColor: colors.hairline },
+  link: textStyles.actionLink,
+  divider: { height: borderWidths.hairline, backgroundColor: colors.hairline },
   // As tall as the estimate's stepper, so the row doesn't move between 1 and 2 reps.
   resultLine: {
     flexDirection: 'row',
     alignItems: 'center',
     justifyContent: 'space-between',
-    gap: 12,
-    minHeight: 44,
+    gap: space.m,
+    minHeight: layout.tapTarget,
   },
-  estimateBox: { borderRadius: 22, backgroundColor: colors.surface, paddingHorizontal: 4 },
-  resultValue: { fontFamily: fonts.semibold, fontSize: 20, color: colors.ink },
+  estimateBox: {
+    borderRadius: radius.pill,
+    backgroundColor: colors.surface,
+    paddingHorizontal: space.xs,
+  },
+  resultValue: textStyles.value,
   resultEmpty: { color: colors.muted },
   // The weight is the field the error is about.
-  invalid: { borderWidth: 2, borderColor: colors.error },
+  invalid: { borderWidth: borderWidths.invalid, borderColor: colors.error },
 });

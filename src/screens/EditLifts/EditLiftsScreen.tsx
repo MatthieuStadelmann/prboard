@@ -5,7 +5,7 @@ import { BackButton } from '@/components/BackButton';
 import { PrimaryButton } from '@/components/PrimaryButton';
 import type { LiftKey } from '@/domain/lifts';
 import { strings } from '@/strings';
-import { colors, layout, textStyles } from '@/theme';
+import { colors, layout, space, textStyles } from '@/theme';
 import { usePickedLifts } from './hooks/usePickedLifts';
 import { useSaveVisibleLifts } from './hooks/useSaveVisibleLifts';
 import { LiftPicker } from './LiftPicker';
@@ -46,8 +46,17 @@ export const EditLiftsScreen = ({ route }: StaticScreenProps<{ visibleKeys: Lift
 
 const styles = StyleSheet.create({
   screen: { flex: 1, backgroundColor: colors.wall },
-  header: { paddingTop: 16, paddingHorizontal: layout.screenPadding, minHeight: 68 },
-  intro: { gap: 8, paddingTop: 16, paddingBottom: 16, paddingHorizontal: layout.screenPadding },
+  header: {
+    paddingTop: space.l,
+    paddingHorizontal: layout.screenPadding,
+    minHeight: layout.headerMinHeight,
+  },
+  intro: {
+    gap: space.s,
+    paddingTop: space.l,
+    paddingBottom: space.l,
+    paddingHorizontal: layout.screenPadding,
+  },
   chips: { flex: 1, paddingHorizontal: layout.screenPadding },
-  footer: { paddingTop: 12, paddingBottom: 20, paddingHorizontal: layout.screenPadding },
+  footer: { paddingTop: space.m, paddingBottom: space.xl, paddingHorizontal: layout.screenPadding },
 });

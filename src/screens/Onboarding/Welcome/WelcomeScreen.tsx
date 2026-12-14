@@ -2,7 +2,7 @@ import { StyleSheet, Text, View } from 'react-native';
 import { SafeAreaView } from 'react-native-safe-area-context';
 import { PrimaryButton } from '@/components/PrimaryButton';
 import { strings } from '@/strings';
-import { colors, fonts, layout, MAX_DISPLAY_FONT_SCALE, textStyles } from '@/theme';
+import { colors, layout, MAX_DISPLAY_FONT_SCALE, space, textStyles } from '@/theme';
 import { useFinishOnboarding } from './hooks/useFinishOnboarding';
 
 const copy = strings.onboarding.welcome;
@@ -43,19 +43,13 @@ const styles = StyleSheet.create({
   content: {
     flex: 1,
     justifyContent: 'flex-end',
-    gap: 14,
+    gap: space.l,
     paddingHorizontal: layout.screenPadding,
-    paddingBottom: 48,
+    paddingBottom: space.xxxxl,
   },
-  name: { fontFamily: fonts.semibold, fontSize: 56, letterSpacing: -2.5, color: colors.ink },
-  tagline: {
-    fontFamily: fonts.medium,
-    fontSize: 21,
-    lineHeight: 27,
-    letterSpacing: -0.3,
-    color: colors.ink,
-  },
-  nextSteps: { ...textStyles.body, fontSize: 17, lineHeight: 24, marginTop: 6 },
-  footer: { gap: 14, paddingHorizontal: layout.screenPadding, paddingBottom: 20 },
+  name: textStyles.brandName,
+  tagline: textStyles.tagline,
+  nextSteps: { ...textStyles.bodyLarge, marginTop: space.xs },
+  footer: { gap: space.l, paddingHorizontal: layout.screenPadding, paddingBottom: space.xl },
   footnote: { textAlign: 'center' },
 });

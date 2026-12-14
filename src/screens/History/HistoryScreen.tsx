@@ -6,7 +6,7 @@ import { ScreenHeader } from '@/components/ScreenHeader';
 import { SessionSummaries } from '@/components/SessionSummaries';
 import { formatMonth } from '@/format';
 import { strings } from '@/strings';
-import { colors, fonts, layout, textStyles } from '@/theme';
+import { colors, layout, space, textStyles } from '@/theme';
 import { useLiftHistory } from './hooks/useLiftHistory';
 
 const copy = strings.history;
@@ -57,9 +57,14 @@ export const HistoryScreen = ({ route }: StaticScreenProps<{ liftId: string }>) 
 
 const styles = StyleSheet.create({
   screen: { flex: 1, backgroundColor: colors.wall },
-  content: { gap: 20, paddingTop: 16, paddingHorizontal: layout.screenPadding, paddingBottom: 20 },
-  month: { gap: 8 },
+  content: {
+    gap: space.xl,
+    paddingTop: space.l,
+    paddingHorizontal: layout.screenPadding,
+    paddingBottom: space.xl,
+  },
+  month: { gap: space.s },
   // Same voice as "Last sessions" on the lift detail.
   monthTitle: textStyles.label,
-  empty: { fontFamily: fonts.regular, fontSize: 15, color: colors.muted },
+  empty: textStyles.bodySmall,
 });

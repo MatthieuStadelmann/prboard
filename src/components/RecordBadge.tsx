@@ -1,6 +1,6 @@
 import { StyleSheet, Text } from 'react-native';
 import type { RepRecordCount } from '@/domain/prDetection';
-import { colors, fonts } from '@/theme';
+import { colors, radius, space, textStyles } from '@/theme';
 
 /**
  * A record's pill: marker red for the PR (1 rep), one marker colour per rep record
@@ -26,12 +26,11 @@ export const RecordBadge = ({
 
 const styles = StyleSheet.create({
   badge: {
-    fontFamily: fonts.mono,
-    fontSize: 12,
+    ...textStyles.labelSmall,
     color: colors.board,
-    borderRadius: 10,
-    paddingHorizontal: 7,
-    paddingVertical: 2,
+    borderRadius: radius.pill,
+    paddingHorizontal: space.s,
+    paddingVertical: space.xxs,
     overflow: 'hidden',
   },
 });

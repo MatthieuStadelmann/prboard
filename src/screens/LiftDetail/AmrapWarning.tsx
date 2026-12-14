@@ -5,7 +5,7 @@ import type { Equipment } from '@/domain/lifts';
 import { formatSet } from '@/format';
 import type { AmrapWarning as Warning } from '@/services/amrapService';
 import { strings } from '@/strings';
-import { colors, fonts, layout, textStyles } from '@/theme';
+import { colors, layout, space, textStyles } from '@/theme';
 
 const copy = strings.liftDetail;
 
@@ -32,7 +32,7 @@ export const AmrapWarning = ({
           accessibilityRole="button"
           accessibilityLabel={copy.changeOneRepMax}
           testID="amrap-warning-change"
-          hitSlop={10}
+          hitSlop={layout.linkHitSlop}
           onPress={onChange}
           style={styles.changeButton}
         >
@@ -54,10 +54,10 @@ export const AmrapWarning = ({
 
 const styles = StyleSheet.create({
   // Canvas "PR Board — AMRAP", LiftWarning; the corner is Card's 24 like the cards around it.
-  card: { paddingVertical: 4, paddingLeft: 16, paddingRight: 4 },
-  row: { flexDirection: 'row', alignItems: 'flex-start', gap: 4 },
-  message: { flex: 1, gap: 6, paddingTop: 10, paddingBottom: 12 },
-  text: { fontFamily: fonts.regular, fontSize: 15, lineHeight: 21, color: colors.ink },
+  card: { paddingVertical: space.xs, paddingLeft: space.l, paddingRight: space.xs },
+  row: { flexDirection: 'row', alignItems: 'flex-start', gap: space.xs },
+  message: { flex: 1, gap: space.s, paddingTop: space.m, paddingBottom: space.m },
+  text: { ...textStyles.bodySmall, color: colors.ink },
   changeButton: { alignSelf: 'flex-start' },
   dismiss: {
     width: layout.tapTarget,

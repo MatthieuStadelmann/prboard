@@ -16,7 +16,7 @@ import { SegmentedToggle } from '@/components/SegmentedToggle';
 import { endsOnAmrap, type Log } from '@/domain/logs';
 import type { LiftDetails } from '@/services/liftService';
 import { strings } from '@/strings';
-import { colors, fonts, layout, textStyles } from '@/theme';
+import { borderWidths, colors, fonts, layout, radius, space, textStyles } from '@/theme';
 import { DayButton } from './DayButton';
 import { DeleteLogButton } from './DeleteLogButton';
 import { useLogSession } from './hooks/useLogSession';
@@ -166,32 +166,30 @@ export const LogSessionForm = ({
 
 const styles = StyleSheet.create({
   screen: { flex: 1, backgroundColor: colors.wall },
-  content: { paddingTop: 16, paddingHorizontal: layout.screenPadding, paddingBottom: 12 },
-  modeRow: { alignItems: 'flex-start', marginBottom: 12 },
+  content: { paddingTop: space.l, paddingHorizontal: layout.screenPadding, paddingBottom: space.m },
+  modeRow: { alignItems: 'flex-start', marginBottom: space.m },
   // A sentence, so General Sans: mono is for labels.
-  summary: { ...textStyles.footnote, marginTop: 14, marginBottom: 8 },
+  summary: { ...textStyles.footnote, marginTop: space.m, marginBottom: space.s },
   amrapRow: {
     flexDirection: 'row',
     alignItems: 'center',
-    gap: 12,
+    gap: space.m,
     minHeight: layout.tapTarget,
-    marginTop: 10,
-    paddingHorizontal: 4,
+    marginTop: space.m,
+    paddingHorizontal: space.xs,
   },
   amrapLabel: { ...textStyles.body, flex: 1, fontFamily: fonts.medium, color: colors.ink },
-  noteField: { gap: 6, marginTop: 12 },
+  noteField: { gap: space.s, marginTop: space.m },
   noteInput: {
     minHeight: 48,
     paddingVertical: 0,
-    paddingHorizontal: 18,
-    borderWidth: 1.5,
+    paddingHorizontal: space.l,
+    borderWidth: borderWidths.outline,
     borderColor: colors.line,
     backgroundColor: colors.board,
-    borderRadius: 24,
-    fontFamily: fonts.regular,
-    fontSize: 16,
-    color: colors.ink,
+    borderRadius: radius.card,
+    ...textStyles.input,
   },
-  deleteRow: { marginTop: 32, alignItems: 'center' },
-  footer: { paddingTop: 12, paddingBottom: 20, paddingHorizontal: layout.screenPadding },
+  deleteRow: { marginTop: space.xxxl, alignItems: 'center' },
+  footer: { paddingTop: space.m, paddingBottom: space.xl, paddingHorizontal: layout.screenPadding },
 });

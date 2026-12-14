@@ -10,7 +10,7 @@ import { buildPercentTable, isEveryRowBodyweight, resolveBarKg } from '@/domain/
 import { isBodyweightOnly } from '@/domain/lifts';
 import { formatLoad, formatLoadUnit, formatOneRepMaxSource } from '@/format';
 import { strings } from '@/strings';
-import { colors, layout, MAX_DISPLAY_FONT_SCALE, textStyles } from '@/theme';
+import { colors, layout, MAX_DISPLAY_FONT_SCALE, space, textStyles } from '@/theme';
 import { AmrapWarning } from './AmrapWarning';
 import { BarToggle } from './BarToggle';
 import { useAmrapWarning } from './hooks/useAmrapWarning';
@@ -72,7 +72,7 @@ export const LiftDetailScreen = ({ route }: StaticScreenProps<{ liftId: string }
                   accessibilityRole="button"
                   accessibilityLabel={copy.changeOneRepMax}
                   testID="change-one-rep-max"
-                  hitSlop={10}
+                  hitSlop={layout.linkHitSlop}
                   onPress={openSetOneRepMax}
                 >
                   <Text style={styles.change}>{copy.change}</Text>
@@ -164,25 +164,25 @@ const styles = StyleSheet.create({
     flexDirection: 'row',
     alignItems: 'center',
     justifyContent: 'space-between',
-    paddingTop: 16,
+    paddingTop: space.l,
     paddingHorizontal: layout.screenPadding,
-    minHeight: 68,
+    minHeight: layout.headerMinHeight,
   },
-  content: { gap: 16, paddingHorizontal: layout.screenPadding, paddingBottom: 20 },
+  content: { gap: space.l, paddingHorizontal: layout.screenPadding, paddingBottom: space.xl },
   titleBlock: {
     flexDirection: 'row',
     alignItems: 'flex-end',
     justifyContent: 'space-between',
-    gap: 12,
-    paddingTop: 12,
+    gap: space.m,
+    paddingTop: space.m,
   },
-  nameColumn: { flexShrink: 1, gap: 10 },
-  sourceLine: { flexDirection: 'row', alignItems: 'center', gap: 10 },
+  nameColumn: { flexShrink: 1, gap: space.s },
+  sourceLine: { flexDirection: 'row', alignItems: 'center', gap: space.s },
   source: textStyles.label,
   change: textStyles.link,
-  oneRepMax: { flexDirection: 'row', alignItems: 'baseline', gap: 4 },
-  emptyCard: { gap: 6, paddingVertical: 18 },
+  oneRepMax: { flexDirection: 'row', alignItems: 'baseline', gap: space.xs },
+  emptyCard: { gap: space.s, paddingVertical: space.l },
   // Side by side; under each other when large text makes them too wide.
-  emptyActions: { flexDirection: 'row', flexWrap: 'wrap', gap: 10, paddingTop: 8 },
-  footer: { paddingTop: 12, paddingBottom: 20, paddingHorizontal: layout.screenPadding },
+  emptyActions: { flexDirection: 'row', flexWrap: 'wrap', gap: space.m, paddingTop: space.s },
+  footer: { paddingTop: space.m, paddingBottom: space.xl, paddingHorizontal: layout.screenPadding },
 });
