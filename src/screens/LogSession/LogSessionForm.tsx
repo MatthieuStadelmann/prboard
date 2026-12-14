@@ -3,6 +3,7 @@ import {
   Platform,
   ScrollView,
   StyleSheet,
+  Switch,
   Text,
   TextInput,
   View,
@@ -13,7 +14,7 @@ import { OutlineButton } from '@/components/OutlineButton';
 import { PrimaryButton } from '@/components/PrimaryButton';
 import { ScreenHeader } from '@/components/ScreenHeader';
 import { SegmentedToggle } from '@/components/SegmentedToggle';
-import type { Log } from '@/domain/logs';
+import { endsOnAmrap, type Log } from '@/domain/logs';
 import type { LiftDetails } from '@/services/liftService';
 import { strings } from '@/strings';
 import { colors, fonts, layout, textStyles } from '@/theme';
@@ -33,7 +34,15 @@ const WEIGHT_MODES = [
  * "Build to heavy" (not in v0, a build is logged in kg), no "% | kg" switch, 1 %
  * steps, a typed weight and reps stepper on every set.
  */
-export const LogSessionForm = ({ lift, log }: { lift: LiftDetails; log: Log | null }) => {
+export const LogSessionForm = ({
+  lift,
+  log,
+  startsWithAmrap,
+}: {
+  lift: LiftDetails;
+  log: Log | null;
+  startsWithAmrap: boolean;
+}) => {
   const {
     today,
     editor,
@@ -47,7 +56,7 @@ export const LogSessionForm = ({ lift, log }: { lift: LiftDetails; log: Log | nu
     save,
     canSave,
     confirmDelete,
-  } = useLogSession(lift, log);
+  } = useLogSession(lift, log, startsWithAmrap);
   const { draft } = editor;
   const { equipment } = lift;
 
@@ -111,6 +120,19 @@ export const LogSessionForm = ({ lift, log }: { lift: LiftDetails; log: Log | nu
               />
             ))}
           </Card>
+          {/* One switch for the last set: at the box the AMRAP is always the last (section 4). */}
+          <View style={styles.amrapRow}>
+            <Text style={styles.amrapLabel}>{copy.lastSetAmrap}</Text>
+            <Switch
+              value={endsOnAmrap(draft.sets)}
+              onValueChange={editor.markLastSetAmrap}
+              trackColor={{ false: colors.line, true: colors.ink }}
+              ios_backgroundColor={colors.line}
+              thumbColor={colors.board}
+              accessibilityLabel={copy.lastSetAmrap}
+              testID="last-set-amrap"
+            />
+          </View>
           <View style={styles.noteField}>
             <Text style={textStyles.label}>{copy.note}</Text>
             <TextInput
@@ -148,6 +170,15 @@ const styles = StyleSheet.create({
   modeRow: { alignItems: 'flex-start', marginBottom: 12 },
   // A sentence, so General Sans: mono is for labels.
   summary: { ...textStyles.footnote, marginTop: 14, marginBottom: 8 },
+  amrapRow: {
+    flexDirection: 'row',
+    alignItems: 'center',
+    gap: 12,
+    minHeight: layout.tapTarget,
+    marginTop: 10,
+    paddingHorizontal: 4,
+  },
+  amrapLabel: { ...textStyles.body, flex: 1, fontFamily: fonts.medium, color: colors.ink },
   noteField: { gap: 6, marginTop: 12 },
   noteInput: {
     minHeight: 48,

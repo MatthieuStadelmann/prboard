@@ -1,7 +1,7 @@
 // Rules: docs/requirements.md, section 4.
 import type { Equipment } from '@/domain/lifts';
 import { calculatePercentLoad } from '@/domain/loads';
-import { haveSameSets, type Log, type LoggedSet } from '@/domain/logs';
+import { endsOnAmrap, haveSameSets, type Log, type LoggedSet } from '@/domain/logs';
 import { lightestLoadKg, type BarKg } from '@/domain/plates';
 
 /**
@@ -36,24 +36,32 @@ const DEFAULT_SCHEME = { setCount: 3, reps: 5, percent: 75 };
 export type PercentBase = { oneRepMaxKg: number; barKg: BarKg | null } | null;
 
 const fillSets = (count: number, weightKg: number, reps: number): LoggedSet[] =>
-  Array.from({ length: count }, () => ({ weightKg, reps }));
+  Array.from({ length: count }, () => ({ weightKg, reps, isAmrap: false }));
+
+/** Only the last set can be the AMRAP (section 4): every other set is unmarked. */
+const withLastSetAmrap = (sets: LoggedSet[], isOn: boolean): LoggedSet[] =>
+  sets.map((set, index) => ({ ...set, isAmrap: isOn && index === sets.length - 1 }));
 
 /**
  * A new log: 3 × 5 @ 75 %, dated today, always in "%" when the lift has a 1RM. With
  * no 1RM it's in kg: the sets start at the bar (0 for pull-ups).
  *
  * @param emptyBarKg - The bar a no-1RM lift starts at; ignored for pull-ups.
+ * @param startsWithAmrap - The lift's latest log ended on an AMRAP: "Last set AMRAP"
+ *   starts on (section 4).
  */
 export const createLogDraft = ({
   today,
   percentBase,
   equipment,
   emptyBarKg,
+  startsWithAmrap,
 }: {
   today: string;
   percentBase: PercentBase;
   equipment: Equipment;
   emptyBarKg: BarKg;
+  startsWithAmrap: boolean;
 }): LogDraft => {
   const { setCount, reps, percent } = DEFAULT_SCHEME;
   const fillKg = percentBase
@@ -68,7 +76,7 @@ export const createLogDraft = ({
     reps,
     percent,
     fillKg,
-    sets: fillSets(setCount, fillKg, reps),
+    sets: withLastSetAmrap(fillSets(setCount, fillKg, reps), startsWithAmrap),
   };
 };
 
@@ -126,13 +134,24 @@ export const changeSchemeReps = (draft: LogDraft, reps: number): LogDraft => ({
   sets: draft.sets.map((set) => ({ ...set, reps })),
 });
 
-/** More sets are added at the scheme's weight and reps; fewer drops the last ones. */
+/**
+ * More sets are added at the scheme's weight and reps; fewer drops the last ones. The
+ * AMRAP marker moves to the new last set (3 sets → 4: set 4 is the AMRAP).
+ */
 export const changeSetCount = (draft: LogDraft, count: number): LogDraft => ({
   ...draft,
-  sets:
+  sets: withLastSetAmrap(
     count <= draft.sets.length
       ? draft.sets.slice(0, count)
       : [...draft.sets, ...fillSets(count - draft.sets.length, draft.fillKg, draft.reps)],
+    endsOnAmrap(draft.sets),
+  ),
+});
+
+/** "Last set AMRAP": marks or unmarks the last set; weights and reps stay. */
+export const markLastSetAmrap = (draft: LogDraft, isOn: boolean): LogDraft => ({
+  ...draft,
+  sets: withLastSetAmrap(draft.sets, isOn),
 });
 
 /** One set's own weight or reps: only that set changes. */

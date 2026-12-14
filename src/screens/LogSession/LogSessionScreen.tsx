@@ -17,7 +17,7 @@ export const LogSessionScreen = ({
   const { data, hasFailed, retry } = useLogSessionData(liftId, logId);
   if (hasFailed) return <ReadFailure onRetry={retry} />;
   if (!data) return <View style={styles.screen} />;
-  return <LogSessionForm lift={data.lift} log={data.log} />;
+  return <LogSessionForm lift={data.lift} log={data.log} startsWithAmrap={data.startsWithAmrap} />;
 };
 
 const styles = StyleSheet.create({

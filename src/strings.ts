@@ -136,6 +136,9 @@ export const strings = {
     summaryKg: 'Type the weight, then change any set below.',
     weightMode: { label: 'How the weight is set', percent: '%', kg: 'kg' },
     setLabel: (n: number) => `Set ${n}`,
+    /** The last set's name when it's the AMRAP, instead of "Set 3". */
+    amrap: 'AMRAP',
+    lastSetAmrap: 'Last set AMRAP',
     note: 'Note',
     notePlaceholder: 'How did it feel?',
     save: 'Save session',

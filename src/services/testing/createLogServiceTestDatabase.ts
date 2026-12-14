@@ -8,7 +8,7 @@ import { acceptPrOffer, saveNewLog } from '../logService';
 
 /** `sets([145, 1], [140, 3])` → a log's sets. */
 export const sets = (...pairs: [number, number][]): LoggedSet[] =>
-  pairs.map(([weightKg, reps]) => ({ weightKg, reps }));
+  pairs.map(([weightKg, reps]) => ({ weightKg, reps, isAmrap: false }));
 
 /**
  * The starting point of the log service tests: Back Squat with 140 tested (typed in

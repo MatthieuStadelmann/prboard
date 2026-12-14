@@ -53,6 +53,8 @@ const MIGRATIONS = [
   `,
   // 2: the % picked in the scheme (requirements section 4). Older logs get NULL.
   `ALTER TABLE logs ADD COLUMN percent INTEGER CHECK (percent BETWEEN 1 AND 100);`,
+  // 3: a set done as AMRAP (requirements section 4). Older sets weren't marked: 0.
+  `ALTER TABLE sets ADD COLUMN isAmrap INTEGER NOT NULL DEFAULT 0 CHECK (isAmrap IN (0, 1));`,
 ];
 
 /** The database version the app expects: one per migration. */

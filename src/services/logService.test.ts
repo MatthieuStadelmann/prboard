@@ -6,6 +6,7 @@ import { saveTypedOneRepMax, setUpLifts } from './liftService';
 import {
   acceptPrOffer,
   deleteLog,
+  didLatestLogEndOnAmrap,
   getLog,
   listRecentLogs,
   previewLogDeletion,
@@ -102,7 +103,7 @@ describe('saveNewLog', () => {
     expect(prOffer).toEqual({
       kind: 'firstOneRepMax',
       oneRepMax: { kg: 17.5, source: 'estimated' },
-      fromSet: { weightKg: 16, reps: 3 },
+      fromSet: { weightKg: 16, reps: 3, isAmrap: false },
     });
   });
 
@@ -564,5 +565,53 @@ describe('rep records', () => {
     await pullUps('2026-12-08', [16, 3], [16, 5]);
     const badges = (await listRecentLogs(db, pullUpId, 10)).map((row) => row.recordReps);
     expect(badges).toEqual([3, null]);
+  });
+});
+
+describe('AMRAP', () => {
+  const endingOnAmrap = (...pairs: [number, number][]) =>
+    sets(...pairs).map((set, index) => ({ ...set, isAmrap: index === pairs.length - 1 }));
+
+  it('the marker is saved per set and read back', async () => {
+    const { log } = await saveNewLog(db, {
+      liftId: backSquatId,
+      date: '2026-12-10',
+      note: '',
+      percent: 85,
+      sets: endingOnAmrap([120, 5], [120, 5], [120, 8]),
+    });
+    const saved = await getLog(db, log.id);
+    expect(saved?.sets.map((set) => set.isAmrap)).toEqual([false, false, true]);
+  });
+
+  it("a new log follows the lift's latest log, by date", async () => {
+    expect(await didLatestLogEndOnAmrap(db, backSquatId)).toBe(false); // no log yet
+    await saveNewLog(db, {
+      liftId: backSquatId,
+      date: '2026-12-10',
+      note: '',
+      percent: 85,
+      sets: endingOnAmrap([120, 5], [120, 8]),
+    });
+    expect(await didLatestLogEndOnAmrap(db, backSquatId)).toBe(true);
+
+    // Backdated without an AMRAP: the 10 Dec log is still the latest.
+    await saveNewLog(db, {
+      liftId: backSquatId,
+      date: '2026-12-03',
+      note: '',
+      percent: 80,
+      sets: sets([112.5, 5]),
+    });
+    expect(await didLatestLogEndOnAmrap(db, backSquatId)).toBe(true);
+
+    await saveNewLog(db, {
+      liftId: backSquatId,
+      date: '2026-12-12',
+      note: '',
+      percent: 80,
+      sets: sets([112.5, 5]),
+    });
+    expect(await didLatestLogEndOnAmrap(db, backSquatId)).toBe(false);
   });
 });

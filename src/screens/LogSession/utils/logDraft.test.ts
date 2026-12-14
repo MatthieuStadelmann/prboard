@@ -9,6 +9,7 @@ import {
   draftFromLog,
   hasChanged,
   LogDraft,
+  markLastSetAmrap,
   pickPercentToSave,
   switchMode,
 } from './logDraft';
@@ -22,6 +23,7 @@ const newSquatLog = () =>
     percentBase: squat,
     equipment: 'barbell',
     emptyBarKg: 20,
+    startsWithAmrap: false,
   });
 
 describe('createLogDraft', () => {
@@ -34,18 +36,24 @@ describe('createLogDraft', () => {
       percent: 75,
       fillKg: 105,
       sets: [
-        { weightKg: 105, reps: 5 },
-        { weightKg: 105, reps: 5 },
-        { weightKg: 105, reps: 5 },
+        { weightKg: 105, reps: 5, isAmrap: false },
+        { weightKg: 105, reps: 5, isAmrap: false },
+        { weightKg: 105, reps: 5, isAmrap: false },
       ],
     });
   });
 
   it('starts in kg at the bar with no 1RM, at +0 for pull-ups (section 4)', () => {
     const base = { today: '2026-12-01', percentBase: null, emptyBarKg: 15 as const };
-    expect(createLogDraft({ ...base, equipment: 'barbell' }).mode).toBe('kg');
-    expect(weights(createLogDraft({ ...base, equipment: 'barbell' }))).toEqual([15, 15, 15]);
-    expect(weights(createLogDraft({ ...base, equipment: 'bodyweight' }))).toEqual([0, 0, 0]);
+    expect(createLogDraft({ ...base, equipment: 'barbell', startsWithAmrap: false }).mode).toBe(
+      'kg',
+    );
+    expect(
+      weights(createLogDraft({ ...base, equipment: 'barbell', startsWithAmrap: false })),
+    ).toEqual([15, 15, 15]);
+    expect(
+      weights(createLogDraft({ ...base, equipment: 'bodyweight', startsWithAmrap: false })),
+    ).toEqual([0, 0, 0]);
   });
 });
 
@@ -62,12 +70,12 @@ describe('changePercent', () => {
 
   it('refills sets changed by hand, and keeps the reps', () => {
     let draft = changePercent(newSquatLog(), 81, squat);
-    draft = changeSet(draft, 0, { weightKg: 115, reps: 4 });
+    draft = changeSet(draft, 0, { weightKg: 115, reps: 4, isAmrap: false });
     draft = changePercent(draft, 82, squat);
     expect(draft.sets).toEqual([
-      { weightKg: 115, reps: 4 },
-      { weightKg: 115, reps: 5 },
-      { weightKg: 115, reps: 5 },
+      { weightKg: 115, reps: 4, isAmrap: false },
+      { weightKg: 115, reps: 5, isAmrap: false },
+      { weightKg: 115, reps: 5, isAmrap: false },
     ]);
   });
 
@@ -77,6 +85,7 @@ describe('changePercent', () => {
       percentBase: { oneRepMaxKg: 20, barKg: null },
       equipment: 'bodyweight',
       emptyBarKg: 20,
+      startsWithAmrap: false,
     });
     draft = changeSetCount(draft, 2);
     draft = changePercent(draft, 80, { oneRepMaxKg: 20, barKg: null });
@@ -89,6 +98,7 @@ describe('changeSet', () => {
     const draft = changeSet(changePercent(newSquatLog(), 81, squat), 0, {
       weightKg: 114,
       reps: 5,
+      isAmrap: false,
     });
     expect(weights(draft)).toEqual([114, 112.5, 112.5]);
   });
@@ -96,20 +106,26 @@ describe('changeSet', () => {
 
 describe('changeSchemeReps', () => {
   it('gives every set the reps and keeps the weights', () => {
-    const draft = changeSchemeReps(changeSet(newSquatLog(), 2, { weightKg: 100, reps: 9 }), 3);
+    const draft = changeSchemeReps(
+      changeSet(newSquatLog(), 2, { weightKg: 100, reps: 9, isAmrap: false }),
+      3,
+    );
     expect(draft.sets).toEqual([
-      { weightKg: 105, reps: 3 },
-      { weightKg: 105, reps: 3 },
-      { weightKg: 100, reps: 3 },
+      { weightKg: 105, reps: 3, isAmrap: false },
+      { weightKg: 105, reps: 3, isAmrap: false },
+      { weightKg: 100, reps: 3, isAmrap: false },
     ]);
   });
 });
 
 describe('changeSetCount', () => {
   it('adds sets at the scheme weight and reps', () => {
-    const draft = changeSetCount(changeSet(newSquatLog(), 2, { weightKg: 100, reps: 9 }), 4);
-    expect(draft.sets[3]).toEqual({ weightKg: 105, reps: 5 });
-    expect(draft.sets[2]).toEqual({ weightKg: 100, reps: 9 });
+    const draft = changeSetCount(
+      changeSet(newSquatLog(), 2, { weightKg: 100, reps: 9, isAmrap: false }),
+      4,
+    );
+    expect(draft.sets[3]).toEqual({ weightKg: 105, reps: 5, isAmrap: false });
+    expect(draft.sets[2]).toEqual({ weightKg: 100, reps: 9, isAmrap: false });
   });
 
   it('drops the last sets', () => {
@@ -130,8 +146,8 @@ describe('draftFromLog', () => {
     date: '2026-11-29',
     note: 'felt heavy',
     sets: [
-      { weightKg: 113.5, reps: 5 },
-      { weightKg: 113.5, reps: 9 },
+      { weightKg: 113.5, reps: 5, isAmrap: false },
+      { weightKg: 113.5, reps: 9, isAmrap: false },
     ],
     percent: null,
   };
@@ -148,7 +164,11 @@ describe('draftFromLog', () => {
   });
 
   it('reopens a log with a saved % in "%"', () => {
-    const savedAt81: Log = { ...log, percent: 81, sets: [{ weightKg: 112.5, reps: 5 }] };
+    const savedAt81: Log = {
+      ...log,
+      percent: 81,
+      sets: [{ weightKg: 112.5, reps: 5, isAmrap: false }],
+    };
     expect(draftFromLog(savedAt81, squat)).toMatchObject({ mode: 'percent', percent: 81 });
   });
 
@@ -157,12 +177,20 @@ describe('draftFromLog', () => {
   });
 
   it('shows the % it was saved with, not one worked back (112.5 of 140 would read 80)', () => {
-    const savedAt81: Log = { ...log, percent: 81, sets: [{ weightKg: 112.5, reps: 5 }] };
+    const savedAt81: Log = {
+      ...log,
+      percent: 81,
+      sets: [{ weightKg: 112.5, reps: 5, isAmrap: false }],
+    };
     expect(draftFromLog(savedAt81, squat).percent).toBe(81);
   });
 
   it('keeps the saved % after a PR moved the 1RM (81 % of 140, now 145)', () => {
-    const savedAt81: Log = { ...log, percent: 81, sets: [{ weightKg: 112.5, reps: 5 }] };
+    const savedAt81: Log = {
+      ...log,
+      percent: 81,
+      sets: [{ weightKg: 112.5, reps: 5, isAmrap: false }],
+    };
     expect(draftFromLog(savedAt81, { oneRepMaxKg: 145, barKg: 20 }).percent).toBe(81);
   });
 });
@@ -171,7 +199,7 @@ describe('pickPercentToSave', () => {
   it('saves the stepper % when the sets came from it, even if every set was changed by hand', () => {
     const at81 = changePercent(newSquatLog(), 81, squat);
     const allTo120 = [0, 1, 2].reduce(
-      (draft, index) => changeSet(draft, index, { weightKg: 120, reps: 5 }),
+      (draft, index) => changeSet(draft, index, { weightKg: 120, reps: 5, isAmrap: false }),
       at81,
     );
     expect(weights(allTo120)).toEqual([120, 120, 120]);
@@ -201,7 +229,11 @@ describe('switchMode', () => {
   });
 
   it('kg → "%" keeps typed weights until the % is changed', () => {
-    const typed = changeSet(switchMode(newSquatLog(), 'kg'), 1, { weightKg: 100, reps: 5 });
+    const typed = changeSet(switchMode(newSquatLog(), 'kg'), 1, {
+      weightKg: 100,
+      reps: 5,
+      isAmrap: false,
+    });
     const back = switchMode(typed, 'percent');
     expect(weights(back)).toEqual([105, 100, 105]);
     expect(weights(changePercent(back, 80, squat))).toEqual([112.5, 112.5, 112.5]);
@@ -215,16 +247,17 @@ describe('switchMode', () => {
         percentBase: bench,
         equipment: 'barbell',
         emptyBarKg: 20,
+        startsWithAmrap: false,
       }),
       'kg',
     );
     draft = changeSchemeReps(changeFillKg(draft, 90), 3);
-    draft = changeSet(draft, 1, { weightKg: 100, reps: 3 });
-    draft = changeSet(draft, 2, { weightKg: 105, reps: 2 });
+    draft = changeSet(draft, 1, { weightKg: 100, reps: 3, isAmrap: false });
+    draft = changeSet(draft, 2, { weightKg: 105, reps: 2, isAmrap: false });
     expect(draft.sets).toEqual([
-      { weightKg: 90, reps: 3 },
-      { weightKg: 100, reps: 3 },
-      { weightKg: 105, reps: 2 },
+      { weightKg: 90, reps: 3, isAmrap: false },
+      { weightKg: 100, reps: 3, isAmrap: false },
+      { weightKg: 105, reps: 2, isAmrap: false },
     ]);
     expect(pickPercentToSave(draft, bench, null)).toBeNull();
   });
@@ -236,7 +269,9 @@ describe('hasChanged', () => {
     expect(hasChanged(draft, { ...draft })).toBe(false);
     expect(hasChanged(draft, { ...draft, note: 'belt' })).toBe(true);
     expect(hasChanged(draft, { ...draft, date: '2026-11-30' })).toBe(true);
-    expect(hasChanged(draft, changeSet(draft, 0, { weightKg: 105, reps: 4 }))).toBe(true);
+    expect(hasChanged(draft, changeSet(draft, 0, { weightKg: 105, reps: 4, isAmrap: false }))).toBe(
+      true,
+    );
     expect(hasChanged(draft, changeSetCount(draft, 2))).toBe(true);
     expect(hasChanged(draft, switchMode(draft, 'kg'))).toBe(true);
   });
@@ -246,5 +281,48 @@ describe('hasChanged', () => {
     const at83 = changePercent(at82, 83, squat);
     expect(weights(at83)).toEqual(weights(at82));
     expect(hasChanged(at82, at83)).toBe(true);
+  });
+});
+
+describe('Last set AMRAP', () => {
+  const marks = (draft: LogDraft) => draft.sets.map((set) => set.isAmrap);
+
+  it('a new log starts on when the latest log ended on an AMRAP, else off', () => {
+    const following = createLogDraft({
+      today: '2026-12-01',
+      percentBase: squat,
+      equipment: 'barbell',
+      emptyBarKg: 20,
+      startsWithAmrap: true,
+    });
+    expect(marks(following)).toEqual([false, false, true]);
+    expect(marks(newSquatLog())).toEqual([false, false, false]);
+  });
+
+  it('marks only the last set, and unmarks it; weights and reps stay', () => {
+    const on = markLastSetAmrap(changePercent(newSquatLog(), 85, squat), true);
+    expect(marks(on)).toEqual([false, false, true]);
+    expect(weights(on)).toEqual([120, 120, 120]);
+    expect(marks(markLastSetAmrap(on, false))).toEqual([false, false, false]);
+  });
+
+  it('moves to the new last set when sets are added or removed', () => {
+    const on = markLastSetAmrap(newSquatLog(), true);
+    expect(marks(changeSetCount(on, 4))).toEqual([false, false, false, true]);
+    expect(marks(changeSetCount(on, 2))).toEqual([false, true]);
+    expect(marks(changeSetCount(newSquatLog(), 4))).toEqual([false, false, false, false]);
+  });
+
+  it('stays through a new %, new reps and a set changed by hand', () => {
+    let draft = markLastSetAmrap(newSquatLog(), true);
+    draft = changePercent(draft, 85, squat);
+    draft = changeSchemeReps(draft, 3);
+    draft = changeSet(draft, 2, { ...draft.sets[2], reps: 8 });
+    expect(marks(draft)).toEqual([false, false, true]);
+  });
+
+  it('switching it is a change: leaving asks "Discard this log?"', () => {
+    const start = newSquatLog();
+    expect(hasChanged(start, markLastSetAmrap(start, true))).toBe(true);
   });
 });

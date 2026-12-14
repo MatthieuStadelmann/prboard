@@ -35,6 +35,11 @@ name: Log session
 - tapOn: '(?i)keep editing'
 - assertVisible: { id: save-log }
 
+# "Last set AMRAP": the last set's name reads AMRAP (section 4).
+- tapOn: { id: last-set-amrap }
+- assertVisible: { id: set-2-label, text: 'AMRAP' }
+- assertVisible: { id: set-1-label, text: 'Set 2' }
+
 # Save: the row shows date · note and the log's set. 115 × 5 is the first 5-rep set,
 # so the log holds the 5RM and the row shows that set, not the 115 × 6 (section 7).
 - tapOn: { id: log-note }
@@ -47,15 +52,20 @@ name: Log session
 - assertVisible: '.*felt heavy, belt'
 - assertNotVisible: { id: session-0-pr }
 
+# The latest log ended on an AMRAP: a new log starts with the switch on.
 # Leaving without changes doesn't ask.
 - tapOn: { id: log-session }
+- assertVisible: { id: set-2-label, text: 'AMRAP' }
 - tapOn: { id: back }
 - assertNotVisible: 'Discard this log?'
 
 # A saved log can be edited.
 - tapOn: { id: session-0 }
 - assertVisible: 'Edit log'
+- assertVisible: { id: set-2-label, text: 'AMRAP' }
+# One set fewer: the marker moves to the new last set.
 - tapOn: { id: scheme-sets-decrease }
+- assertVisible: { id: set-1-label, text: 'AMRAP' }
 - tapOn: { id: save-log }
 - assertVisible: { id: session-0-set, text: '115 × 5' }
 
