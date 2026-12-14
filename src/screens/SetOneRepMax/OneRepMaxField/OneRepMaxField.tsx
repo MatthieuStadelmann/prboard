@@ -1,5 +1,6 @@
 import { Pressable, StyleSheet, Text, TextInput, View } from 'react-native';
 import { Stepper } from '@/components/Stepper';
+import { TypedWeightErrorMessage } from '@/components/TypedWeightErrorMessage';
 import { EPLEY_MAX_REPS } from '@/domain/oneRepMax';
 import { lightestLoadKg, MAX_LOAD_KG } from '@/domain/plates';
 import { formatLoadShort } from '@/format';
@@ -54,7 +55,7 @@ export const OneRepMaxField = ({
         </View>
         {draft.mode === 'typed' ? (
           <View style={styles.typedColumn}>
-            <View style={styles.box}>
+            <View style={[styles.box, !!error && styles.invalid]}>
               <TextInput
                 value={draft.text}
                 onChangeText={onChangeText}
@@ -111,7 +112,7 @@ export const OneRepMaxField = ({
             placeholderTextColor={colors.muted}
             accessibilityLabel={copy.setWeight(name)}
             testID={`set-weight-${key}`}
-            style={styles.setWeight}
+            style={[styles.setWeight, !!error && styles.invalid]}
           />
           <Text style={textStyles.label}>{strings.common.kg}</Text>
           <Text style={styles.times}>{strings.common.times}</Text>
@@ -127,11 +128,7 @@ export const OneRepMaxField = ({
         </View>
       )}
 
-      {error && (
-        <Text style={styles.error} testID={`one-rep-max-error-${key}`}>
-          {strings.typedWeight[error]}
-        </Text>
-      )}
+      {error && <TypedWeightErrorMessage error={error} testID={`one-rep-max-error-${key}`} />}
     </View>
   );
 };
@@ -204,6 +201,6 @@ const styles = StyleSheet.create({
     color: colors.ink,
   },
   times: { fontFamily: fonts.regular, fontSize: 16, color: colors.muted },
-  // The only error signal (red is for PRs): General Sans, larger than a label.
-  error: { fontFamily: fonts.medium, fontSize: 15, color: colors.ink, paddingBottom: 8 },
+  // The field the error is about: the box in "I know my 1RM", the set weight otherwise.
+  invalid: { borderWidth: 2, borderColor: colors.error },
 });

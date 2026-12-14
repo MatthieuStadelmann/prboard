@@ -13,13 +13,19 @@ export const colors = {
   inactive: '#B5B4AD',
   hairline: '#E6E6E0',
   surface: '#DEDDD7',
-  /** Marker red. One job: marking PRs. Never on buttons or errors. */
+  /** Marker red. One job: marking PRs. Never on buttons; errors have their own red. */
   pr: '#C8261B',
   /**
    * The rep-record badges, one marker per rep count, warmer the closer to the red PR:
    * magenta, violet, teal. One job each. Board text on them: 6.1:1 or more.
    */
   repRecord: { 2: '#A8326E', 3: '#5B3E9E', 5: '#0B5F6B' },
+  /**
+   * Error red: error text and the edge of a refused field. Never grey or ink (an error
+   * isn't secondary, nor ordinary text). Darker than the PR red, and errors keep their
+   * own shape (text with an icon, never a filled badge). 5.3:1 on the wall.
+   */
+  error: '#B42318',
 } as const;
 
 /**
@@ -98,6 +104,8 @@ export const textStyles = {
    * reads smaller than its size, and 12 sits at the floor. Never for sentences.
    */
   label: { fontFamily: fonts.mono, fontSize: 13, color: colors.muted },
+  /** Why a value was refused: "Max 400 kg". General Sans, in error red. */
+  error: { fontFamily: fonts.medium, fontSize: 15, lineHeight: 20, color: colors.error },
   /** Big numbers: the 1RM on the lift detail. */
   bigNumber: { fontFamily: fonts.semibold, fontSize: 44, letterSpacing: -1.5, color: colors.ink },
   /** The unit after a big number, in ink so "155 kg" reads as one value. */
