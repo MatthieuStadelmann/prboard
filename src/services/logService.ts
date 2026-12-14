@@ -29,7 +29,7 @@ import {
   listLoggedSetsAt,
   softDeleteSets,
 } from '@/db/setsRepository';
-import { findHeaviestSet, haveSameSets, Log, LoggedSet } from '@/domain/logs';
+import { endsOnAmrap, findHeaviestSet, haveSameSets, Log, LoggedSet } from '@/domain/logs';
 import {
   findNewRecord,
   findPrHolder,
@@ -48,7 +48,7 @@ import {
 /** A row of Last sessions on the lift detail, and of History. */
 export type LogSummary = Pick<Log, 'id' | 'date' | 'note'> & {
   /** The log's set (section 7): the set of the record its badge shows, else its heaviest. */
-  set: LoggedSet;
+  set: Pick<LoggedSet, 'weightKg' | 'reps'>;
   /**
    * The badge: the fewest reps among the records the log holds. 1 = it holds the PR,
    * the heaviest single (red); 2, 3 or 5 = a rep record ("5RM PR", ink). `null` = none.
@@ -86,6 +86,15 @@ const listRealSingles = async (
 export const getLog = async (db: Database, logId: string): Promise<Log | null> => {
   const details = await getLogDetails(db, logId);
   return details ? { ...details, sets: await getSets(db, logId) } : null;
+};
+
+/**
+ * Whether the lift's latest log (the Last sessions order) ended on an AMRAP: a new log
+ * then starts with "Last set AMRAP" on (section 4). `false` for a lift with no log.
+ */
+export const didLatestLogEndOnAmrap = async (db: Database, liftId: string): Promise<boolean> => {
+  const [latest] = await listRecentLogDetails(db, liftId, 1);
+  return latest ? endsOnAmrap(await getSets(db, latest.id)) : false;
 };
 
 /** The lift's logged sets at 2, 3 and 5 reps: the candidates for its rep records. */

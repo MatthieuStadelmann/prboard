@@ -43,8 +43,16 @@ export const SetEntry = ({
   return (
     <View style={!isLast && styles.divider} testID={`set-${index}`}>
       <View style={[styles.row, isStacked && styles.rowStacked]}>
-        <Text style={[textStyles.label, styles.setLabel, isStacked && styles.setLabelStacked]}>
-          {copy.setLabel(index + 1)}
+        <Text
+          style={[
+            textStyles.label,
+            styles.setLabel,
+            isStacked && styles.setLabelStacked,
+            set.isAmrap && styles.amrapLabel,
+          ]}
+          testID={`set-${index}-label`}
+        >
+          {set.isAmrap ? copy.amrap : copy.setLabel(index + 1)}
         </Text>
         <Stepper
           value={set.weightKg}
@@ -85,6 +93,8 @@ const styles = StyleSheet.create({
   rowStacked: { flexWrap: 'wrap', paddingVertical: 8 },
   setLabel: { flex: 1 },
   setLabelStacked: { flexBasis: '100%' },
+  // "AMRAP" in ink, the other set names muted (canvas "PR Board — AMRAP").
+  amrapLabel: { color: colors.ink },
   times: { ...textStyles.body, paddingHorizontal: 2 },
   // Like the Set 1RM sheet's error: the only error signal (red is for PRs).
   error: { fontFamily: fonts.medium, fontSize: 15, color: colors.ink, paddingBottom: 8 },

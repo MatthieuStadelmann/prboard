@@ -36,8 +36,10 @@ export const formatLoadWithUnit = (kg: number, equipment: Equipment): string =>
   [formatLoad(kg, equipment), formatLoadUnit(kg, equipment)].filter(Boolean).join(' ');
 
 /** '113.5 × 9', '+16 × 3', 'Bodyweight × 12'. */
-export const formatSet = (set: LoggedSet, equipment: Equipment): string =>
-  `${formatLoad(set.weightKg, equipment)} × ${set.reps}`;
+export const formatSet = (
+  set: Pick<LoggedSet, 'weightKg' | 'reps'>,
+  equipment: Equipment,
+): string => `${formatLoad(set.weightKg, equipment)} × ${set.reps}`;
 
 /** '2026-11-29' → '29 Nov'. */
 export const formatDay = (day: string): string => {

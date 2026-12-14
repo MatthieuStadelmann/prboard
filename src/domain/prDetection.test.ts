@@ -17,7 +17,7 @@ const toSets = (text: string): LoggedSet[] =>
     ? []
     : text.split(',').map((set) => {
         const [weightKg, reps] = set.split('×').map(Number);
-        return { weightKg, reps };
+        return { weightKg, reps, isAmrap: false };
       });
 
 const tested = (kg: number): OneRepMax => ({ kg, source: 'tested' });

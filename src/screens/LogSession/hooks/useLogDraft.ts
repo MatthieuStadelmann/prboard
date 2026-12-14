@@ -8,6 +8,7 @@ import {
   changeSetCount,
   hasChanged,
   LogDraft,
+  markLastSetAmrap,
   PercentBase,
   switchMode,
   WeightMode,
@@ -35,6 +36,7 @@ export const useLogDraft = (initial: LogDraft, percentBase: PercentBase) => {
     changeSetCount: (count: number) => setDraft((current) => changeSetCount(current, count)),
     changeSet: (index: number, set: LoggedSet) =>
       setDraft((current) => changeSet(current, index, set)),
+    markLastSetAmrap: (isOn: boolean) => setDraft((current) => markLastSetAmrap(current, isOn)),
     changeNote: (note: string) => setDraft((current) => ({ ...current, note })),
     changeDate: (date: string) => setDraft((current) => ({ ...current, date })),
   };

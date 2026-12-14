@@ -37,14 +37,20 @@ const findPercentBase = (lift: LiftDetails): PercentBase =>
  * log when editing), "%" or kg, the typed kg box and set weights, the line under the
  * scheme, and Save / Delete behind the "Discard this log?" guard.
  */
-export const useLogSession = (lift: LiftDetails, log: Log | null) => {
+export const useLogSession = (lift: LiftDetails, log: Log | null, startsWithAmrap: boolean) => {
   const [today] = useState(() => toCalendarDay(new Date()));
   const percentBase = findPercentBase(lift);
   const { equipment } = lift;
   const editor = useLogDraft(
     log
       ? draftFromLog(log, percentBase)
-      : createLogDraft({ today, percentBase, equipment, emptyBarKg: lift.chosenBarKg ?? 20 }),
+      : createLogDraft({
+          today,
+          percentBase,
+          equipment,
+          emptyBarKg: lift.chosenBarKg ?? 20,
+          startsWithAmrap,
+        }),
     percentBase,
   );
   const { draft } = editor;

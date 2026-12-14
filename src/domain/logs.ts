@@ -4,6 +4,11 @@
 export type LoggedSet = {
   weightKg: number;
   reps: number;
+  /**
+   * Done as many reps as possible: a max effort, so a 1RM signal (sections 4 and 5).
+   * Only the last set can be marked today, but it's stored per set.
+   */
+  isAmrap: boolean;
 };
 
 /** One lift on one day, with its sets in order. */
@@ -29,7 +34,7 @@ export type Log = {
  * @param sets - A log's sets; a log always has at least one.
  * @throws If `sets` is empty: that's a bug, Save is disabled without a set.
  * @example
- * findHeaviestSet([{ weightKg: 113.5, reps: 5 }, { weightKg: 113.5, reps: 9 }]) // 113.5 × 9
+ * findHeaviestSet([{ weightKg: 113.5, reps: 5, … }, { weightKg: 113.5, reps: 9, … }]) // 113.5 × 9
  */
 export const findHeaviestSet = (sets: LoggedSet[]): LoggedSet => {
   if (sets.length === 0) throw new Error('A log has at least one set');
@@ -40,9 +45,18 @@ export const findHeaviestSet = (sets: LoggedSet[]): LoggedSet => {
   });
 };
 
-/** Same sets in the same order: an edit that leaves them alone doesn't re-run PR detection. */
+/**
+ * Same sets in the same order, AMRAP marker included: an edit that leaves them alone
+ * doesn't re-run PR detection.
+ */
 export const haveSameSets = (before: LoggedSet[], after: LoggedSet[]): boolean =>
   before.length === after.length &&
   before.every(
-    (set, index) => set.weightKg === after[index].weightKg && set.reps === after[index].reps,
+    (set, index) =>
+      set.weightKg === after[index].weightKg &&
+      set.reps === after[index].reps &&
+      set.isAmrap === after[index].isAmrap,
   );
+
+/** Whether a log's last set was the AMRAP: the next log of the lift starts with the switch on. */
+export const endsOnAmrap = (sets: LoggedSet[]): boolean => sets.at(-1)?.isAmrap ?? false;

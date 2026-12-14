@@ -2,18 +2,23 @@ import { useEffect, useState } from 'react';
 import type { Log } from '@/domain/logs';
 import { useDatabase } from '@/db/useDatabase';
 import { LiftDetails, getLiftDetails } from '@/services/liftService';
-import { getLog } from '@/services/logService';
+import { didLatestLogEndOnAmrap, getLog } from '@/services/logService';
 
 /**
- * What Log session starts from: the lift (its 1RM and bar fill the sets) and, when
- * editing, the saved log. Read once: re-reading on focus would wipe what the user typed.
+ * What Log session starts from: the lift (its 1RM and bar fill the sets), when
+ * editing the saved log, and for a new log whether the lift's latest log ended on an
+ * AMRAP ("Last set AMRAP" then starts on). Read once: re-reading on focus would wipe what the user typed.
  *
  * @returns `data`: `null` while reading. `hasFailed` and `retry` for the "Couldn't
  *   read" screen (also when the lift or the log is gone).
  */
 export const useLogSessionData = (liftId: string, logId: string | undefined) => {
   const db = useDatabase();
-  const [data, setData] = useState<{ lift: LiftDetails; log: Log | null } | null>(null);
+  const [data, setData] = useState<{
+    lift: LiftDetails;
+    log: Log | null;
+    startsWithAmrap: boolean;
+  } | null>(null);
   const [hasFailed, setHasFailed] = useState(false);
   const [attempt, setAttempt] = useState(0);
 
@@ -23,7 +28,9 @@ export const useLogSessionData = (liftId: string, logId: string | undefined) => 
       const lift = await getLiftDetails(db, liftId);
       const log = logId ? await getLog(db, logId) : null;
       if (logId && !log) throw new Error(`No log ${logId}`);
-      return { lift, log };
+      // An edited log shows what was saved: only a new log follows the latest one.
+      const startsWithAmrap = logId ? false : await didLatestLogEndOnAmrap(db, liftId);
+      return { lift, log, startsWithAmrap };
     };
     read().then(
       (loaded) => {

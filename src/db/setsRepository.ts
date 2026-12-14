@@ -12,19 +12,23 @@ export const insertSets = async (
 ): Promise<void> => {
   for (const [index, set] of sets.entries()) {
     await db.runAsync(
-      `INSERT INTO sets (id, logId, position, weightKg, reps, createdAt, updatedAt)
-       VALUES (?, ?, ?, ?, ?, ?, ?)`,
-      [randomUUID(), logId, index + 1, set.weightKg, set.reps, now, now],
+      `INSERT INTO sets (id, logId, position, weightKg, reps, isAmrap, createdAt, updatedAt)
+       VALUES (?, ?, ?, ?, ?, ?, ?, ?)`,
+      [randomUUID(), logId, index + 1, set.weightKg, set.reps, set.isAmrap ? 1 : 0, now, now],
     );
   }
 };
 
 /** A log's sets in order; deleted ones left out. */
-export const getSets = (db: Database, logId: string): Promise<LoggedSet[]> =>
-  db.getAllAsync<LoggedSet>(
-    'SELECT weightKg, reps FROM sets WHERE logId = ? AND deletedAt IS NULL ORDER BY position',
+export const getSets = async (db: Database, logId: string): Promise<LoggedSet[]> => {
+  // SQLite has no boolean: isAmrap comes back as 0 or 1.
+  const rows = await db.getAllAsync<Omit<LoggedSet, 'isAmrap'> & { isAmrap: number }>(
+    `SELECT weightKg, reps, isAmrap FROM sets
+     WHERE logId = ? AND deletedAt IS NULL ORDER BY position`,
     [logId],
   );
+  return rows.map((row) => ({ ...row, isAmrap: row.isAmrap === 1 }));
+};
 
 export const softDeleteSets = async (db: Database, logId: string, now: string): Promise<void> => {
   await db.runAsync(
