@@ -26,7 +26,9 @@ export const LastSessions = ({
 }) => (
   <View style={styles.section} testID="last-sessions">
     <View style={styles.titleLine}>
-      <Text style={styles.title}>{copy.lastSessions}</Text>
+      <Text style={styles.title} accessibilityRole="header">
+        {copy.lastSessions}
+      </Text>
       {onSeeAll && (
         <Pressable
           accessibilityRole="button"

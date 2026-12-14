@@ -1,5 +1,5 @@
 import { StaticScreenProps, useNavigation } from '@react-navigation/native';
-import { useState } from 'react';
+import { useEffect, useState } from 'react';
 import { StyleSheet, Text, View } from 'react-native';
 import { PrimaryButton } from '@/components/PrimaryButton';
 import { isBodyweightOnly, type Equipment } from '@/domain/lifts';
@@ -10,6 +10,7 @@ import { formatLoad, formatLoadUnit, formatLoadWithUnit, formatSet } from '@/for
 import { acceptPrOffer } from '@/services/logService';
 import { strings } from '@/strings';
 import { colors, layout, MAX_DISPLAY_FONT_SCALE, space, textStyles } from '@/theme';
+import { playSuccessHaptic } from '@/utils/haptics';
 import { showWriteFailure } from '@/utils/showWriteFailure';
 
 const copy = strings.prOffer;
@@ -39,6 +40,13 @@ const useAcceptPrOffer = ({ log, offer }: PrOfferParams) => {
     }
   };
   return { accept, isSaving };
+};
+
+/** The sheet opens with a success tap: a PR is the moment the app is for. */
+const useSuccessHapticOnOpen = () => {
+  useEffect(() => {
+    playSuccessHaptic();
+  }, []);
 };
 
 /** What the sheet says for each kind of offer (section 5). */
@@ -88,13 +96,16 @@ const describeOffer = ({ offer, equipment, previousKg }: PrOfferParams) => {
  * sheet (scrim or swipe, no Cancel); it isn't remembered.
  */
 export const PrOfferScreen = ({ route }: StaticScreenProps<PrOfferParams>) => {
+  useSuccessHapticOnOpen();
   const { accept, isSaving } = useAcceptPrOffer(route.params);
   const { kg, eyebrow, body, cta } = describeOffer(route.params);
   const { equipment } = route.params;
 
   return (
     <View style={styles.sheet} testID="pr-offer">
-      <Text style={[textStyles.label, styles.eyebrow]}>{eyebrow}</Text>
+      <Text style={[textStyles.label, styles.eyebrow]} accessibilityRole="header">
+        {eyebrow}
+      </Text>
       <View style={styles.load}>
         <Text
           style={[styles.kg, isBodyweightOnly(kg, equipment) && styles.bodyweight]}

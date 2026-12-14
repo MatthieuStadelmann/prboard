@@ -210,6 +210,9 @@ export const layout = {
   tapTarget: 44,
   /** A screen's header row (back button, title): Lift detail, Edit lifts, errors. */
   headerMinHeight: 68,
-  /** Around a small text link ("Change", "See all") so it's easy to hit. */
-  linkHitSlop: space.m,
+  /**
+   * Around a small text link ("Change", "See all"): a 13 pt mono line is about 17 tall,
+   * so 16 above and below make the 44 pt minimum (HIG).
+   */
+  linkHitSlop: space.l,
 } as const;

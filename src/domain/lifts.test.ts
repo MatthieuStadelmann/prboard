@@ -1,4 +1,12 @@
-import { Equipment, isBodyweightOnly, LiftKey, LIFTS, sortByName, sortInLiftOrder } from './lifts';
+import {
+  Equipment,
+  isBodyweightOnly,
+  LiftKey,
+  LIFTS,
+  sortByName,
+  sortInLiftOrder,
+  toggleVisibleLift,
+} from './lifts';
 
 const ENGLISH_NAMES: Record<LiftKey, string> = {
   backSquat: 'Back Squat',
@@ -66,5 +74,19 @@ describe('isBodyweightOnly', () => {
     [20, 'barbell', false],
   ])('%p (%s) → %p', (kg, equipment, expected) => {
     expect(isBodyweightOnly(kg, equipment)).toBe(expected);
+  });
+});
+
+describe('toggleVisibleLift', () => {
+  it('ticks a hidden lift back in its LIFTS place', () => {
+    expect(toggleVisibleLift(['deadlift'], 'backSquat')).toEqual(['backSquat', 'deadlift']);
+  });
+
+  it('unticks a lift', () => {
+    expect(toggleVisibleLift(['backSquat', 'deadlift'], 'backSquat')).toEqual(['deadlift']);
+  });
+
+  it('refuses to untick the last lift: the list is never empty', () => {
+    expect(toggleVisibleLift(['deadlift'], 'deadlift')).toBeNull();
   });
 });

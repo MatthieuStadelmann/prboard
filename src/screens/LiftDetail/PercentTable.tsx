@@ -7,9 +7,13 @@ import {
   type ViewStyle,
 } from 'react-native';
 import { Card } from '@/components/Card';
-import type { PercentTableRow } from '@/domain/percentTable';
-import { formatKg, formatLoad } from '@/format';
-import type { Equipment } from '@/domain/lifts';
+import {
+  mergeSameWeightRows,
+  type PercentRange,
+  type PercentTableRow,
+} from '@/domain/percentTable';
+import { isBodyweightOnly, type Equipment } from '@/domain/lifts';
+import { formatKg, formatLoad, formatLoadWithUnit } from '@/format';
 import { strings } from '@/strings';
 import {
   borderWidths,
@@ -74,9 +78,26 @@ const PlateBreakdown = ({
   </View>
 );
 
+/** What VoiceOver reads for a row, as one stop instead of three. */
+const describeRow = (
+  { fromPercent, toPercent, kg, platesPerSide }: PercentRange,
+  equipment: Equipment,
+) => {
+  const labels = copy.percentTable.rowLabel;
+  const range = labels.range(fromPercent, toPercent);
+  const load = formatLoadWithUnit(kg, equipment);
+  if (platesPerSide === null) {
+    return isBodyweightOnly(kg, equipment) ? labels.bodyweight(range) : labels.onBelt(range, load);
+  }
+  return platesPerSide.length > 0
+    ? labels.plates(range, load, platesPerSide.map(formatKg).join(', '))
+    : labels.emptyBar(range, load);
+};
+
 /**
  * 60 to 95 % of the 1RM with the plates per side. Pull-ups have no bar: the load is
- * the weight on the belt, and there's no plates column.
+ * the weight on the belt, and there's no plates column. Rows on the same weight are one
+ * row with a range, "60–85%  20  Empty bar" (section 3).
  */
 export const PercentTable = ({
   rows,
@@ -88,12 +109,20 @@ export const PercentTable = ({
   // The columns grow with the text size, so "142.5" never breaks mid-number; from
   // xxxLarge the plates move under the kg instead of squeezing beside it.
   const { fontScale } = useWindowDimensions();
-  const percentColumn = { width: 48 * fontScale };
+  const ranges = mergeSameWeightRows(rows);
+  // "60–85%" needs more room than "60%".
+  const hasRange = ranges.some((range) => range.fromPercent !== range.toPercent);
+  const percentColumn = { width: (hasRange ? 72 : 48) * fontScale };
   const kgColumn = { width: 72 * fontScale };
   const isStacked = fontScale > STACKED_LAYOUT_FONT_SCALE;
   return (
     <Card style={styles.card} testID="percent-table">
-      <View style={[isStacked ? styles.rowStacked : styles.row, styles.headerRow, styles.divider]}>
+      {/* Each row says its own columns to VoiceOver, so the header would only repeat them. */}
+      <View
+        style={[isStacked ? styles.rowStacked : styles.row, styles.headerRow, styles.divider]}
+        accessibilityElementsHidden
+        importantForAccessibility="no-hide-descendants"
+      >
         <View style={styles.loadLine}>
           <Text style={[styles.headerCell, percentColumn]}>{copy.percentTable.percent}</Text>
           {equipment === 'barbell' ? (
@@ -108,22 +137,24 @@ export const PercentTable = ({
           </Text>
         )}
       </View>
-      {rows.map((row, index) => (
+      {ranges.map((row, index) => (
         <View
-          key={row.percent}
+          key={row.fromPercent}
           style={[
             isStacked ? styles.rowStacked : styles.row,
-            index < rows.length - 1 && styles.divider,
+            index < ranges.length - 1 && styles.divider,
           ]}
-          testID={`percent-row-${row.percent}`}
+          testID={`percent-row-${row.fromPercent}`}
+          accessible
+          accessibilityLabel={describeRow(row, equipment)}
         >
           <View style={styles.loadLine}>
             <Text style={[styles.percent, percentColumn]}>
-              {strings.common.percent(row.percent)}
+              {copy.percentTable.range(row.fromPercent, row.toPercent)}
             </Text>
             <Text
               style={[styles.kg, row.platesPerSide && kgColumn]}
-              testID={`percent-row-${row.percent}-kg`}
+              testID={`percent-row-${row.fromPercent}-kg`}
             >
               {formatLoad(row.kg, equipment)}
             </Text>

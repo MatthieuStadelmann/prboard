@@ -25,18 +25,19 @@ name: What's new on the Lifts list
 - tapOn: { id: save-log }
 - tapOn: { id: pr-offer-accept }
 - tapOn: { id: back }
-- assertVisible: { id: lift-row-backSquat-new-record, text: 'PR 145' }
+# On iOS, Maestro reads a badge's VoiceOver label, not its visible text ("5RM PR").
+- assertVisible: { id: lift-row-backSquat-new-record, text: 'New personal record, 145 kg' }
 
 # A first deadlift log, 100 × 5: the first 5RM is a start, not news.
 - tapOn: { id: lift-row-deadlift }
 - tapOn: { id: log-session }
 - tapOn: { id: scheme-kg }
 - inputText: '100'
-- tapOn: { id: log-summary }
+- tapOn: { id: set-0-label }
 - tapOn: { id: save-log }
 - tapOn:
     point: '50%,10%'
 - tapOn: { id: back }
 - assertVisible: { id: lift-row-deadlift }
 - assertNotVisible: { id: lift-row-deadlift-new-record }
-- assertVisible: { id: lift-row-backSquat-new-record, text: 'PR 145' }
+- assertVisible: { id: lift-row-backSquat-new-record, text: 'New personal record, 145 kg' }

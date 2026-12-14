@@ -66,3 +66,31 @@ export const buildPercentTable = (oneRepMaxKg: number, barKg: BarKg | null): Per
  */
 export const isEveryRowBodyweight = (rows: PercentTableRow[]): boolean =>
   rows.every((row) => row.kg === 0);
+
+/** Rows of the % table that land on the same weight, shown as one: "60–85%  20". */
+export type PercentRange = Omit<PercentTableRow, 'percent'> & {
+  fromPercent: number;
+  /** Equal to `fromPercent` when the row stands alone. */
+  toPercent: number;
+};
+
+/**
+ * Merges neighbouring rows that land on the same weight into one range (decided
+ * 2026-12-14): a light 1RM on the 20 kg bar read "Empty bar" six times. The loads only
+ * go up the table, so equal rows are always neighbours.
+ *
+ * @param rows - From `buildPercentTable`.
+ * @example
+ * mergeSameWeightRows(buildPercentTable(25, 20))
+ * // [{ fromPercent: 60, toPercent: 85, kg: 20, platesPerSide: [] },
+ * //  { fromPercent: 90, toPercent: 95, kg: 22.5, platesPerSide: [1.25] }]
+ */
+export const mergeSameWeightRows = (rows: PercentTableRow[]): PercentRange[] =>
+  rows.reduce<PercentRange[]>((ranges, { percent, kg, platesPerSide }) => {
+    const last = ranges.at(-1);
+    if (last && last.kg === kg) {
+      last.toPercent = percent;
+      return ranges;
+    }
+    return [...ranges, { fromPercent: percent, toPercent: percent, kg, platesPerSide }];
+  }, []);

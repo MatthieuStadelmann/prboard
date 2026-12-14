@@ -87,6 +87,7 @@ export const OneRepMaxField = ({
           <View style={styles.beltLine}>
             <Text style={textStyles.footnote}>{copy.beltOnly}</Text>
             <Pressable
+              accessibilityRole="button"
               onPress={onFillBodyweight}
               testID={`bodyweight-${key}`}
               hitSlop={layout.linkHitSlop}
@@ -112,7 +113,7 @@ export const OneRepMaxField = ({
                 max={MAX_LOAD_KG}
                 step={NUDGE_STEP_KG}
                 display={formatLoadWithUnit(oneRepMax.kg, equipment)}
-                label={name}
+                label={copy.estimateLabel}
                 testID={`estimate-${key}`}
               />
             </View>

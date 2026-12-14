@@ -79,7 +79,7 @@ export const LiftDetailScreen = ({ route }: StaticScreenProps<{ liftId: string }
                 </Pressable>
               </View>
             )}
-            <Text style={textStyles.title} dynamicTypeRamp="largeTitle">
+            <Text style={textStyles.title} dynamicTypeRamp="largeTitle" accessibilityRole="header">
               {strings.lifts.names[key]}
             </Text>
           </View>

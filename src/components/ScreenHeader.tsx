@@ -20,7 +20,7 @@ export const ScreenHeader = ({
     <BackButton />
     <View style={styles.titleColumn}>
       <Text style={textStyles.label}>{eyebrow}</Text>
-      <Text style={textStyles.headerTitle} numberOfLines={2}>
+      <Text style={textStyles.headerTitle} numberOfLines={2} accessibilityRole="header">
         {title}
       </Text>
     </View>

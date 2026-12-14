@@ -12,6 +12,7 @@ import { SafeAreaView } from 'react-native-safe-area-context';
 import { Card } from '@/components/Card';
 import { PrimaryButton } from '@/components/PrimaryButton';
 import { ScreenHeader } from '@/components/ScreenHeader';
+import { TypedWeightErrorMessage } from '@/components/TypedWeightErrorMessage';
 import { SegmentedToggle } from '@/components/SegmentedToggle';
 import { endsOnAmrap, type Log } from '@/domain/logs';
 import type { LiftDetails } from '@/services/liftService';
@@ -38,10 +39,12 @@ export const LogSessionForm = ({
   lift,
   log,
   startsWithAmrap,
+  pickedDay,
 }: {
   lift: LiftDetails;
   log: Log | null;
   startsWithAmrap: boolean;
+  pickedDay: string | undefined;
 }) => {
   const {
     today,
@@ -56,7 +59,7 @@ export const LogSessionForm = ({
     save,
     canSave,
     confirmDelete,
-  } = useLogSession(lift, log, startsWithAmrap);
+  } = useLogSession(lift, log, startsWithAmrap, pickedDay);
   const { draft } = editor;
   const { equipment } = lift;
 
@@ -98,9 +101,18 @@ export const LogSessionForm = ({
             onChangePercent={changePercent}
             fillWeight={fillWeight}
           />
-          <Text style={styles.summary} testID="log-summary">
-            {summary}
-          </Text>
+          {/* "77% of 140 kg" in %; in kg, why a typed weight was refused, if it was. */}
+          <View style={styles.schemeNote}>
+            {fillWeight.error ? (
+              <TypedWeightErrorMessage error={fillWeight.error} testID="scheme-kg-error" />
+            ) : (
+              summary && (
+                <Text style={textStyles.footnote} testID="log-summary">
+                  {summary}
+                </Text>
+              )
+            )}
+          </View>
           <Card>
             {draft.sets.map((set, index) => (
               <SetEntry
@@ -168,8 +180,7 @@ const styles = StyleSheet.create({
   screen: { flex: 1, backgroundColor: colors.wall },
   content: { paddingTop: space.l, paddingHorizontal: layout.screenPadding, paddingBottom: space.m },
   modeRow: { alignItems: 'flex-start', marginBottom: space.m },
-  // A sentence, so General Sans: mono is for labels.
-  summary: { ...textStyles.footnote, marginTop: space.m, marginBottom: space.s },
+  schemeNote: { marginTop: space.m, marginBottom: space.s },
   amrapRow: {
     flexDirection: 'row',
     alignItems: 'center',

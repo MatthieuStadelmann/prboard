@@ -56,7 +56,7 @@ name: Store screenshots
 - repeat: { times: 20, commands: [tapOn: { id: scheme-percent-increase }] }
 - tapOn: { id: set-2-weight-value }
 - inputText: '145'
-- tapOn: { id: log-summary }
+- tapOn: { id: set-0-label }
 - tapOn: { id: save-log }
 - extendedWaitUntil:
     visible: { id: pr-offer }

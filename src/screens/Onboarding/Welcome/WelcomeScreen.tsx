@@ -17,6 +17,7 @@ export const WelcomeScreen = () => {
       <View style={styles.content}>
         <Text
           style={styles.name}
+          accessibilityRole="header"
           maxFontSizeMultiplier={MAX_DISPLAY_FONT_SCALE}
           testID="welcome-title"
         >

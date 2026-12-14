@@ -63,6 +63,11 @@ export const strings = {
        * the Lifts list already means new (section 7).
        */
       newRecord: (reps: number, load: string) => `${reps === 1 ? 'PR' : `${reps}RM`} ${load}`,
+      /** What VoiceOver reads for that badge: "3RM" alone reads as "three R M". */
+      /** Under the list: App Review wants the privacy policy reachable in the app. */
+      privacyPolicy: 'Privacy policy',
+      newRecordLabel: (reps: number, load: string) =>
+        reps === 1 ? `New personal record, ${load}` : `New ${reps}-rep record, ${load}`,
       /** Local dev builds only: never shipped, so it stays English. */
       devRestartOnboarding: {
         link: 'Dev · Back to onboarding',
@@ -75,8 +80,8 @@ export const strings = {
     edit: {
       title: 'Edit lifts',
       subtitle: 'Hidden lifts keep their 1RMs and sessions. Tick them to bring them back.',
-      cta: 'Save',
-      ctaNone: 'Pick at least one lift',
+      /** Under the chips when one is left: its tick doesn't come off. */
+      lastOne: 'One lift stays on the list.',
     },
   },
   oneRepMaxField: {
@@ -89,6 +94,8 @@ export const strings = {
     useBodyweight: 'use bodyweight',
     /** What the set gives, over the 1RM (section 2): 1 rep is tested, more estimated. */
     result: { none: '1RM', tested: 'Tested 1RM', estimated: 'Estimated 1RM' },
+    /** The estimate's stepper, for VoiceOver ("1RM" reads as "one R M"). */
+    estimateLabel: 'Estimated one-rep max',
     hint: {
       none: (maxReps: number) =>
         `Type your heaviest single, or a set of up to ${maxReps} reps and PR Board estimates your 1RM.`,
@@ -112,7 +119,24 @@ export const strings = {
       text: (set: string) => `Your AMRAP ${set} says your 1RM may be too low.`,
       dismiss: 'Dismiss',
     },
-    percentTable: { percent: '%', kg: 'kg', perSide: 'per side', onBelt: 'on the belt' },
+    percentTable: {
+      percent: '%',
+      kg: 'kg',
+      perSide: 'per side',
+      onBelt: 'on the belt',
+      /** One VoiceOver stop per row: "80%, 112.5 kg, 20, 20, 5, 1.25 per side". */
+      /** Rows on the same weight are one: "60–85%" (section 3). */
+      range: (from: number, to: number) => (from === to ? `${from}%` : `${from}–${to}%`),
+      rowLabel: {
+        /** The range as VoiceOver should say it: "60 to 85%". */
+        range: (from: number, to: number) => (from === to ? `${from}%` : `${from} to ${to}%`),
+        plates: (range: string, load: string, plates: string) =>
+          `${range}, ${load}, ${plates} per side`,
+        emptyBar: (range: string, load: string) => `${range}, ${load}, empty bar`,
+        onBelt: (range: string, load: string) => `${range}, ${load} on the belt`,
+        bodyweight: (range: string) => `${range}, bodyweight`,
+      },
+    },
     emptyBar: 'Empty bar',
     noOneRepMax: {
       title: 'No 1RM yet',
@@ -135,6 +159,9 @@ export const strings = {
     /** After the log's set when that set was the AMRAP: "95 × 9 AMRAP". */
     amrap: 'AMRAP',
     repRecord: (reps: number) => `${reps}RM PR`,
+    /** What VoiceOver reads for the badges. */
+    prLabel: 'Personal record',
+    repRecordLabel: (reps: number) => `${reps}-rep record`,
   },
   history: {
     eyebrow: 'History',
@@ -152,11 +179,8 @@ export const strings = {
       setWeight: (n: number) => `weight, set ${n}`,
       setReps: (n: number) => `reps, set ${n}`,
     },
-    summary: (sets: number, reps: number, percent: number, oneRepMax: string, load: string) =>
-      `${sets} × ${reps} @ ${percent}% of ${oneRepMax} → ${load}. Change any set below.`,
-    summaryNoOneRepMax: 'No 1RM yet: type the weight, then change any set below.',
-    /** kg mode on a lift with a 1RM: a log that isn't a % (section 4). */
-    summaryKg: 'Type the weight, then change any set below.',
+    /** Under the scheme in "%": which 1RM the % is of (section 4). No line in kg. */
+    summary: (percent: number, oneRepMax: string) => `${percent}% of ${oneRepMax}`,
     weightMode: { label: 'How the weight is set', percent: '%', kg: 'kg' },
     setLabel: (n: number) => `Set ${n}`,
     /** The last set's name when it's the AMRAP, instead of "Set 3". */

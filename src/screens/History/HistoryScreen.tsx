@@ -33,7 +33,11 @@ export const HistoryScreen = ({ route }: StaticScreenProps<{ liftId: string }>) 
         contentContainerStyle={styles.content}
         renderItem={({ item, index }) => (
           <View style={styles.month}>
-            <Text style={styles.monthTitle} testID={`history-month-${index}`}>
+            <Text
+              style={styles.monthTitle}
+              accessibilityRole="header"
+              testID={`history-month-${index}`}
+            >
               {formatMonth(item.month)}
             </Text>
             <SessionSummaries

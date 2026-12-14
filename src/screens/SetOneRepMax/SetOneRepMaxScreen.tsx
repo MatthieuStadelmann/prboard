@@ -29,7 +29,9 @@ export const SetOneRepMaxScreen = ({
 
   return (
     <Pressable style={styles.sheet} onPress={Keyboard.dismiss} accessible={false}>
-      <Text style={textStyles.headerTitle}>{copy.title}</Text>
+      <Text style={textStyles.headerTitle} accessibilityRole="header">
+        {copy.title}
+      </Text>
       <OneRepMaxField
         row={row}
         name={strings.lifts.names[liftKey]}

@@ -8,17 +8,21 @@ import { borderWidths, colors, layout, radius, space, textStyles } from '@/theme
 const LiftChip = ({
   name,
   isPicked,
+  isLocked,
   onToggle,
   testID,
 }: {
   name: string;
   isPicked: boolean;
+  /** The last ticked lift: it can't come off. */
+  isLocked: boolean;
   onToggle: () => void;
   testID?: string;
 }) => (
   <Pressable
     accessibilityRole="checkbox"
-    accessibilityState={{ checked: isPicked }}
+    accessibilityState={{ checked: isPicked, disabled: isLocked }}
+    disabled={isLocked}
     testID={testID}
     onPress={onToggle}
     style={({ pressed }) => [styles.chip, isPicked && styles.chipPicked, pressed && styles.pressed]}
@@ -42,6 +46,7 @@ export const LiftPicker = ({
         key={key}
         name={strings.lifts.names[key]}
         isPicked={pickedKeys.includes(key)}
+        isLocked={pickedKeys.length === 1 && pickedKeys.includes(key)}
         onToggle={() => onToggle(key)}
         testID={`lift-chip-${key}`}
       />
