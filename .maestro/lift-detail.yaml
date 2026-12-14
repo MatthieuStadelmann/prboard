@@ -53,7 +53,7 @@ name: Lift detail
 - tapOn: 'Your 1RM'
 - tapOn: { id: save-one-rep-max }
 - assertNotVisible: { id: bar-20 }
-- assertVisible: { id: percent-row-80-kg, text: "\\+16" }
+- assertVisible: { id: percent-row-80-kg, text: '16' }
 
 # A pull-up 1RM of +0, with the "Use bodyweight" shortcut: one card instead of eight "Bodyweight" rows.
 - tapOn: { id: change-one-rep-max }

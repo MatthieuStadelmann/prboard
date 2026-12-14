@@ -40,8 +40,6 @@ export const Stepper = ({
     text: string;
     onChangeText: (text: string) => void;
     onBlur: () => void;
-    /** Shown before the field: "+" for the weight on a pull-up belt. */
-    prefix?: string;
     /** The typed text was refused: the line under it turns to the error colour. */
     isInvalid?: boolean;
   };
@@ -100,7 +98,6 @@ export const Stepper = ({
       {button(-step, canDecrease, 'decrease', strings.common.decrease(label))}
       {typed ? (
         <View style={styles.typedValue}>
-          {typed.prefix && <Text style={styles.prefix}>{typed.prefix}</Text>}
           <TextInput
             value={typed.text}
             onChangeText={typed.onChangeText}
@@ -133,7 +130,6 @@ const styles = StyleSheet.create({
   },
   pressed: { backgroundColor: colors.surface },
   typedValue: { flexDirection: 'row', alignItems: 'center' },
-  prefix: { fontFamily: fonts.semibold, fontSize: 20, color: colors.ink },
   // A line under it, so the number reads as something to tap and type.
   input: {
     minWidth: 56,

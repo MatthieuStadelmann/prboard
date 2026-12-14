@@ -2,7 +2,6 @@ import type { Equipment } from '@/domain/lifts';
 import {
   formatDay,
   formatLoad,
-  formatLoadShort,
   formatLoadUnit,
   formatLoadWithUnit,
   formatMonth,
@@ -11,20 +10,12 @@ import {
   readsAsBodyweight,
 } from './format';
 
-describe('formatLoadShort', () => {
-  it('writes the belt weight with a plus, +0 included', () => {
-    expect(formatLoadShort(113.5, 'barbell')).toBe('113.5');
-    expect(formatLoadShort(16, 'bodyweight')).toBe('+16');
-    expect(formatLoadShort(0, 'bodyweight')).toBe('+0');
-  });
-});
-
 describe('formatLoad', () => {
   it.each<[number, Equipment, string]>([
     [113.5, 'barbell', '113.5'],
     [140, 'barbell', '140'],
-    [16, 'bodyweight', '+16'],
-    [0.5, 'bodyweight', '+0.5'],
+    [16, 'bodyweight', '16'], // section 1: no "+" on the belt weight
+    [0.5, 'bodyweight', '0.5'],
     [0, 'bodyweight', 'Bodyweight'], // section 1: 0 is written "Bodyweight"
   ])('%p (%s) → %p', (kg, equipment, expected) => {
     expect(formatLoad(kg, equipment)).toBe(expected);
@@ -44,7 +35,7 @@ describe('formatLoadUnit', () => {
 describe('formatLoadWithUnit', () => {
   it.each<[number, Equipment, string]>([
     [145, 'barbell', '145 kg'],
-    [16, 'bodyweight', '+16 kg'],
+    [16, 'bodyweight', '16 kg'],
     [0, 'bodyweight', 'Bodyweight'],
   ])('%p (%s) → %p', (kg, equipment, expected) => {
     expect(formatLoadWithUnit(kg, equipment)).toBe(expected);
@@ -55,7 +46,7 @@ describe('formatSet', () => {
   // Requirements section 7, Last sessions rows.
   it.each<[number, number, Equipment, string]>([
     [113.5, 9, 'barbell', '113.5 × 9'],
-    [16, 3, 'bodyweight', '+16 × 3'],
+    [16, 3, 'bodyweight', '16 × 3'],
     [0, 12, 'bodyweight', 'Bodyweight × 12'],
   ])('%p × %p (%s) → %p', (weightKg, reps, equipment, expected) => {
     expect(formatSet({ weightKg, reps }, equipment)).toBe(expected);

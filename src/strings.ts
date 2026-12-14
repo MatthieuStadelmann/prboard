@@ -131,7 +131,7 @@ export const strings = {
     editEyebrow: 'Edit log',
     today: 'Today',
     day: 'Date',
-    scheme: { sets: 'Sets', reps: 'Reps', percent: '% 1RM', kg: 'kg', beltKg: '+ kg' },
+    scheme: { sets: 'Sets', reps: 'Reps', percent: '% 1RM', kg: 'kg', beltKg: 'kg on belt' },
     stepperLabels: {
       sets: 'sets',
       reps: 'reps',
