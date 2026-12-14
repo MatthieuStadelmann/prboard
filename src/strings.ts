@@ -175,11 +175,8 @@ export const strings = {
       setWeight: (n: number) => `weight, set ${n}`,
       setReps: (n: number) => `reps, set ${n}`,
     },
-    summary: (sets: number, reps: number, percent: number, oneRepMax: string, load: string) =>
-      `${sets} × ${reps} @ ${percent}% of ${oneRepMax} → ${load}. Change any set below.`,
-    summaryNoOneRepMax: 'No 1RM yet: type the weight, then change any set below.',
-    /** kg mode on a lift with a 1RM: a log that isn't a % (section 4). */
-    summaryKg: 'Type the weight, then change any set below.',
+    /** Under the scheme in "%": which 1RM the % is of (section 4). No line in kg. */
+    summary: (percent: number, oneRepMax: string) => `${percent}% of ${oneRepMax}`,
     weightMode: { label: 'How the weight is set', percent: '%', kg: 'kg' },
     setLabel: (n: number) => `Set ${n}`,
     /** The last set's name when it's the AMRAP, instead of "Set 3". */

@@ -83,19 +83,11 @@ export const useLogSession = (
   const { save, isSaving } = useSaveLog({ liftId: lift.id, logId: log?.id, equipment, leave });
   const { confirmDelete } = useDeleteLog({ logId: log?.id, equipment, leave });
 
-  const summary = fillWeight.error
-    ? strings.typedWeight[fillWeight.error]
-    : !percentBase
-      ? copy.summaryNoOneRepMax
-      : isKg
-        ? copy.summaryKg
-        : copy.summary(
-            draft.sets.length,
-            draft.reps,
-            draft.percent,
-            formatLoadWithUnit(percentBase.oneRepMaxKg, equipment),
-            formatLoadWithUnit(draft.fillKg, equipment),
-          );
+  // "77% of 140 kg": the sets already show the weight; in kg there's nothing to add.
+  const summary =
+    percentBase && !isKg
+      ? copy.summary(draft.percent, formatLoadWithUnit(percentBase.oneRepMaxKg, equipment))
+      : null;
 
   return {
     today,

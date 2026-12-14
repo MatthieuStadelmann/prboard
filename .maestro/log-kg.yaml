@@ -17,12 +17,13 @@ name: Log session in kg
 - assertNotVisible: { id: scheme-percent }
 - assertVisible: { id: scheme-kg, text: '105' }
 - assertVisible: { id: set-2-weight-value, text: '105' }
-- assertVisible: 'Type the weight, then change any set below.'
+# In kg there's no line under the scheme: the sets show the weight.
+- assertNotVisible: { id: log-summary }
 
 # The kg box fills every set; the scheme's reps too.
 - tapOn: { id: scheme-kg }
 - inputText: '90'
-- tapOn: { id: log-summary }
+- tapOn: { id: set-0-label }
 - tapOn: { id: scheme-reps-decrease }
 - tapOn: { id: scheme-reps-decrease }
 - assertVisible: { id: set-2-weight-value, text: '90' }
@@ -32,15 +33,15 @@ name: Log session in kg
 # applied on the way to 500; so do the sets.
 - tapOn: { id: scheme-kg }
 - inputText: '500'
-- tapOn: { id: log-summary }
-- assertVisible: 'Max 400 kg'
+- tapOn: { id: set-0-label }
+- assertVisible: { id: scheme-kg-error, text: 'Max 400 kg' }
 - assertVisible: { id: scheme-kg, text: '90' }
 - assertVisible: { id: set-0-weight-value, text: '90' }
 
 # A set's weight is typed on the number pad.
 - tapOn: { id: set-1-weight-value }
 - inputText: '100'
-- tapOn: { id: log-summary }
+- tapOn: { id: set-0-label }
 - assertVisible: { id: set-1-weight-value, text: '100' }
 - assertVisible: { id: set-0-weight-value, text: '90' }
 
@@ -55,7 +56,7 @@ name: Log session in kg
 
 - tapOn: { id: set-2-weight-value }
 - inputText: '105'
-- tapOn: { id: log-summary }
+- tapOn: { id: set-0-label }
 - assertNotVisible: { id: set-2-weight-error }
 - assertNotVisible: { id: set-2-weight-error-icon }
 - tapOn: { id: set-2-reps-decrease }
