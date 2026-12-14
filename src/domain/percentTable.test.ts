@@ -1,5 +1,10 @@
 import { BarKg } from './plates';
-import { buildPercentTable, isEveryRowBodyweight, resolveBarKg } from './percentTable';
+import {
+  buildPercentTable,
+  isEveryRowBodyweight,
+  mergeSameWeightRows,
+  resolveBarKg,
+} from './percentTable';
 
 describe('buildPercentTable', () => {
   it.each<[string, number, BarKg | null, number[]]>([
@@ -69,5 +74,47 @@ describe('isEveryRowBodyweight', () => {
     ['1RM 25 on the 20 kg bar (empty bars are not bodyweight)', 25, 20, false],
   ])('%s → %s', (_, oneRepMax, bar, expected) => {
     expect(isEveryRowBodyweight(buildPercentTable(oneRepMax, bar))).toBe(expected);
+  });
+});
+
+describe('mergeSameWeightRows', () => {
+  const ranges = (oneRepMaxKg: number, barKg: BarKg | null) =>
+    mergeSameWeightRows(buildPercentTable(oneRepMaxKg, barKg)).map(
+      ({ fromPercent, toPercent, kg }) => [fromPercent, toPercent, kg],
+    );
+
+  it('shows a light 1RM on the 20 kg bar as two rows, not "Empty bar" six times', () => {
+    expect(ranges(25, 20)).toEqual([
+      [60, 85, 20],
+      [90, 95, 22.5],
+    ]);
+  });
+
+  it('keeps the plates of the merged weight', () => {
+    const [emptyBar, last] = mergeSameWeightRows(buildPercentTable(25, 20));
+    expect(emptyBar.platesPerSide).toEqual([]);
+    expect(last.platesPerSide).toEqual([1.25]);
+  });
+
+  it('leaves a table with no equal weights as eight rows', () => {
+    expect(ranges(155, 20)).toEqual([
+      [60, 60, 92.5],
+      [65, 65, 100],
+      [70, 70, 107.5],
+      [75, 75, 115],
+      [80, 80, 125],
+      [85, 85, 132.5],
+      [90, 90, 140],
+      [95, 95, 147.5],
+    ]);
+  });
+
+  it('merges small pull-up weights the same way', () => {
+    expect(ranges(5, null)).toEqual([
+      [60, 65, 3],
+      [70, 75, 3.5],
+      [80, 85, 4],
+      [90, 95, 4.5],
+    ]);
   });
 });

@@ -125,12 +125,16 @@ export const strings = {
       perSide: 'per side',
       onBelt: 'on the belt',
       /** One VoiceOver stop per row: "80%, 112.5 kg, 20, 20, 5, 1.25 per side". */
+      /** Rows on the same weight are one: "60–85%" (section 3). */
+      range: (from: number, to: number) => (from === to ? `${from}%` : `${from}–${to}%`),
       rowLabel: {
-        plates: (percent: number, load: string, plates: string) =>
-          `${percent}%, ${load}, ${plates} per side`,
-        emptyBar: (percent: number, load: string) => `${percent}%, ${load}, empty bar`,
-        onBelt: (percent: number, load: string) => `${percent}%, ${load} on the belt`,
-        bodyweight: (percent: number) => `${percent}%, bodyweight`,
+        /** The range as VoiceOver should say it: "60 to 85%". */
+        range: (from: number, to: number) => (from === to ? `${from}%` : `${from} to ${to}%`),
+        plates: (range: string, load: string, plates: string) =>
+          `${range}, ${load}, ${plates} per side`,
+        emptyBar: (range: string, load: string) => `${range}, ${load}, empty bar`,
+        onBelt: (range: string, load: string) => `${range}, ${load} on the belt`,
+        bodyweight: (range: string) => `${range}, bodyweight`,
       },
     },
     emptyBar: 'Empty bar',

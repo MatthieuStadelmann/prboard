@@ -142,19 +142,19 @@ Run every feature through these before calling it specified:
 
 - Rows 60, 65, … 95 % (8 rows), each with kg and plates per side.
 - Based on the **current** 1RM (the newest, tested or estimated). The header says which: "Tested 12 Nov" / "Estimated 29 Nov". No other styling for estimates.
-- Rows that land on the same weight are **all shown**, for now (no merging). Happens with a light 1RM on the 20 kg bar, and small pull-up weights.
+- Rows that land on the same weight are **merged into one row with a % range** (decided 2026-12-14, was "all shown"): a light 1RM on the 20 kg bar read "Empty bar" six times, now "60–85% 20 Empty bar". Small pull-up weights merge the same way. The loads only go up the table, so equal rows are always neighbours. VoiceOver reads "60 to 85%, 20 kg, empty bar".
 - **A pull-up 1RM of +0 shows no table** (decided 2026-12-12): every row would say "Bodyweight", so one card says it once instead: "Bodyweight at every percentage. Add weight on the belt and log it to see your weights here." No buttons (Log session is in the footer, Change above). The rule is "every row is 0", not "1RM is 0": with the 1.25 kg rounding a 1RM of +0.5 also lands every row on 0. A table where only some rows are 0 is shown, those rows reading "Bodyweight".
 - Bar toggle is **remembered per lift**. A lift the user has never toggled defaults to the **15 kg bar when its 1RM is below 20**, else 20. Once the user toggles it, **their choice wins** for that lift, whatever the 1RM does later. Pull-ups have no toggle.
 
 **Cases**
 
-| Input                    | Expected rows 60 → 95 %                                                                |
-| ------------------------ | -------------------------------------------------------------------------------------- |
-| 1RM 25, bar 20           | 20 six times (all "Empty bar"), 22.5, 22.5                                             |
-| 1RM 25, bar 20, 95 % row | 22.5, per side `[1.25]` (23.75 is a midpoint: down)                                    |
-| 1RM 155, bar 20          | 92.5, 100, 107.5, 115, 125, 132.5, 140, 147.5                                          |
-| pull-up 1RM +5           | +2.5, +3.75 five times, +5, +5 (not built yet: +3, +3, +3.5, +3.5, +4, +4, +4.5, +4.5) |
-| pull-up 1RM +0           | no table: the "Bodyweight at every percentage" card                                    |
+| Input                    | Expected rows 60 → 95 %                             |
+| ------------------------ | --------------------------------------------------- |
+| 1RM 25, bar 20           | 60–85%: 20 ("Empty bar"); 90–95%: 22.5              |
+| 1RM 25, bar 20, 95 % row | 22.5, per side `[1.25]` (23.75 is a midpoint: down) |
+| 1RM 155, bar 20          | 92.5, 100, 107.5, 115, 125, 132.5, 140, 147.5       |
+| pull-up 1RM +5           | 60–65%: +3; 70–75%: +3.5; 80–85%: +4; 90–95%: +4.5  |
+| pull-up 1RM +0           | no table: the "Bodyweight at every percentage" card |
 
 ## 4. Log session
 
