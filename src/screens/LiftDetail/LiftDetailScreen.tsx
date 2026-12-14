@@ -2,6 +2,7 @@ import { StaticScreenProps, useNavigation } from '@react-navigation/native';
 import { Pressable, ScrollView, StyleSheet, Text, View } from 'react-native';
 import { SafeAreaView } from 'react-native-safe-area-context';
 import { BackButton } from '@/components/BackButton';
+import { Card } from '@/components/Card';
 import { OutlineButton } from '@/components/OutlineButton';
 import { PrimaryButton } from '@/components/PrimaryButton';
 import { ReadFailure } from '@/components/ReadFailure';
@@ -94,14 +95,14 @@ export const LiftDetailScreen = ({ route }: StaticScreenProps<{ liftId: string }
 
         {percentRows && isEveryRowBodyweight(percentRows) ? (
           // A pull-up 1RM of +0: one card instead of eight "Bodyweight" rows (section 3).
-          <View style={styles.emptyCard} testID="bodyweight-only">
+          <Card style={styles.emptyCard} testID="bodyweight-only">
             <Text style={textStyles.strong}>{copy.bodyweightOnly.title}</Text>
             <Text style={textStyles.body}>{copy.bodyweightOnly.body}</Text>
-          </View>
+          </Card>
         ) : percentRows ? (
           <PercentTable rows={percentRows} equipment={equipment} />
         ) : (
-          <View style={styles.emptyCard} testID="no-one-rep-max">
+          <Card style={styles.emptyCard} testID="no-one-rep-max">
             <Text style={textStyles.strong}>{copy.noOneRepMax.title}</Text>
             <Text style={textStyles.body}>{copy.noOneRepMax.body}</Text>
             {/* Both ways to a 1RM, under the sentence that names them (section 6). */}
@@ -117,7 +118,7 @@ export const LiftDetailScreen = ({ route }: StaticScreenProps<{ liftId: string }
                 onPress={openLogSession}
               />
             </View>
-          </View>
+          </Card>
         )}
 
         <LastSessions
@@ -160,14 +161,7 @@ const styles = StyleSheet.create({
   source: textStyles.label,
   change: { ...textStyles.label, color: colors.ink, textDecorationLine: 'underline' },
   oneRepMax: { flexDirection: 'row', alignItems: 'baseline', gap: 4 },
-  emptyCard: {
-    gap: 6,
-    borderWidth: 1.5,
-    borderColor: colors.line,
-    backgroundColor: colors.board,
-    borderRadius: 24,
-    padding: 18,
-  },
+  emptyCard: { gap: 6, paddingVertical: 18 },
   // Side by side; under each other when large text makes them too wide.
   emptyActions: { flexDirection: 'row', flexWrap: 'wrap', gap: 10, paddingTop: 8 },
   footer: { paddingTop: 12, paddingBottom: 20, paddingHorizontal: layout.screenPadding },
