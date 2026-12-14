@@ -1,4 +1,5 @@
 import { Pressable, StyleSheet, Text, View } from 'react-native';
+import { Card } from '@/components/Card';
 import { RecordBadge } from '@/components/RecordBadge';
 import type { Equipment } from '@/domain/lifts';
 import { formatDay, formatSet } from '@/format';
@@ -26,7 +27,7 @@ export const SessionSummaries = ({
   onOpenLog: (logId: string) => void;
   testIDPrefix: string;
 }) => (
-  <View style={styles.card}>
+  <Card>
     {logs.map((log, index) => {
       const testID = `${testIDPrefix}-${index}`;
       return (
@@ -64,18 +65,10 @@ export const SessionSummaries = ({
         </Pressable>
       );
     })}
-  </View>
+  </Card>
 );
 
 const styles = StyleSheet.create({
-  card: {
-    borderWidth: 1.5,
-    borderColor: colors.line,
-    backgroundColor: colors.board,
-    borderRadius: 24,
-    paddingVertical: 2,
-    paddingHorizontal: 18,
-  },
   row: { flexDirection: 'row', alignItems: 'center', gap: 12, minHeight: 38 },
   divider: { borderBottomWidth: 1, borderBottomColor: colors.hairline },
   pressed: { opacity: 0.6 },

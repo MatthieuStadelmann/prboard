@@ -8,9 +8,10 @@ import {
   View,
 } from 'react-native';
 import { SafeAreaView } from 'react-native-safe-area-context';
-import { BackButton } from '@/components/BackButton';
+import { Card } from '@/components/Card';
 import { OutlineButton } from '@/components/OutlineButton';
 import { PrimaryButton } from '@/components/PrimaryButton';
+import { ScreenHeader } from '@/components/ScreenHeader';
 import { SegmentedToggle } from '@/components/SegmentedToggle';
 import type { Log } from '@/domain/logs';
 import type { LiftDetails } from '@/services/liftService';
@@ -56,16 +57,11 @@ export const LogSessionForm = ({ lift, log }: { lift: LiftDetails; log: Log | nu
         style={styles.screen}
         behavior={Platform.OS === 'ios' ? 'padding' : undefined}
       >
-        <View style={styles.header}>
-          <BackButton />
-          <View style={styles.titleColumn}>
-            <Text style={textStyles.label}>{log ? copy.editEyebrow : copy.eyebrow}</Text>
-            <Text style={textStyles.headerTitle} numberOfLines={2}>
-              {strings.lifts.names[lift.key]}
-            </Text>
-          </View>
-          <DayButton day={draft.date} today={today} onChange={editor.changeDate} />
-        </View>
+        <ScreenHeader
+          eyebrow={log ? copy.editEyebrow : copy.eyebrow}
+          title={strings.lifts.names[lift.key]}
+          trailing={<DayButton day={draft.date} today={today} onChange={editor.changeDate} />}
+        />
 
         {/* Ten sets and a note don't fit on any phone. */}
         <ScrollView
@@ -96,7 +92,7 @@ export const LogSessionForm = ({ lift, log }: { lift: LiftDetails; log: Log | nu
           <Text style={styles.summary} testID="log-summary">
             {summary}
           </Text>
-          <View style={styles.card}>
+          <Card>
             {draft.sets.map((set, index) => (
               <SetEntry
                 key={index}
@@ -114,7 +110,7 @@ export const LogSessionForm = ({ lift, log }: { lift: LiftDetails; log: Log | nu
                 }}
               />
             ))}
-          </View>
+          </Card>
           <View style={styles.noteField}>
             <Text style={textStyles.label}>{copy.note}</Text>
             <TextInput
@@ -148,27 +144,10 @@ export const LogSessionForm = ({ lift, log }: { lift: LiftDetails; log: Log | nu
 
 const styles = StyleSheet.create({
   screen: { flex: 1, backgroundColor: colors.wall },
-  header: {
-    flexDirection: 'row',
-    alignItems: 'center',
-    gap: 14,
-    paddingTop: 16,
-    paddingHorizontal: layout.screenPadding,
-    minHeight: 68,
-  },
-  titleColumn: { flex: 1, gap: 2 },
   content: { paddingTop: 16, paddingHorizontal: layout.screenPadding, paddingBottom: 12 },
   modeRow: { alignItems: 'flex-start', marginBottom: 12 },
   // A sentence, so General Sans: mono is for labels.
   summary: { ...textStyles.footnote, marginTop: 14, marginBottom: 8 },
-  card: {
-    borderWidth: 1.5,
-    borderColor: colors.line,
-    backgroundColor: colors.board,
-    borderRadius: 24,
-    paddingVertical: 2,
-    paddingHorizontal: 18,
-  },
   noteField: { gap: 6, marginTop: 12 },
   noteInput: {
     minHeight: 48,

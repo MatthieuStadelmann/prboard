@@ -248,7 +248,11 @@ export const acceptPrOffer = (
   log: Pick<Log, 'id' | 'liftId' | 'date'>,
   offer: PrOffer,
 ): Promise<OneRepMaxEntry> =>
-  addOneRepMax(db, { ...offer.oneRepMax, liftId: log.liftId, date: log.date, logId: log.id });
+  addOneRepMax(
+    db,
+    { ...offer.oneRepMax, liftId: log.liftId, date: log.date, logId: log.id },
+    new Date().toISOString(),
+  );
 
 // ── Delete ──
 

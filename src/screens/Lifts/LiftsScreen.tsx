@@ -1,6 +1,7 @@
 import { useNavigation } from '@react-navigation/native';
 import { ScrollView, StyleSheet, Text, View } from 'react-native';
 import { SafeAreaView } from 'react-native-safe-area-context';
+import { Card } from '@/components/Card';
 import { OutlineButton } from '@/components/OutlineButton';
 import { ReadFailure } from '@/components/ReadFailure';
 import { strings } from '@/strings';
@@ -33,7 +34,7 @@ export const LiftsScreen = () => {
       </View>
       {/* Six lifts fit most phones, but not a small one with a large text size. */}
       <ScrollView contentContainerStyle={styles.content}>
-        <View style={styles.card}>
+        <Card>
           {overviews.map((lift, index) => (
             <LiftSummary
               key={lift.id}
@@ -42,7 +43,7 @@ export const LiftsScreen = () => {
               onPress={() => navigation.navigate('LiftDetail', { liftId: lift.id })}
             />
           ))}
-        </View>
+        </Card>
         {__DEV__ && <DevRestartOnboardingLink />}
       </ScrollView>
     </SafeAreaView>
@@ -62,12 +63,4 @@ const styles = StyleSheet.create({
     paddingHorizontal: layout.screenPadding,
   },
   content: { paddingHorizontal: layout.screenPadding, paddingBottom: 20 },
-  card: {
-    borderWidth: 1.5,
-    borderColor: colors.line,
-    backgroundColor: colors.board,
-    borderRadius: 24,
-    paddingVertical: 2,
-    paddingHorizontal: 18,
-  },
 });

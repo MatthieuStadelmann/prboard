@@ -85,10 +85,11 @@ export const updateChosenBarKg = async (
   db: Database,
   liftId: string,
   barKg: BarKg | null,
+  now: string,
 ): Promise<void> => {
   await db.runAsync('UPDATE lifts SET chosenBarKg = ?, updatedAt = ? WHERE id = ?', [
     barKg,
-    new Date().toISOString(),
+    now,
     liftId,
   ]);
 };

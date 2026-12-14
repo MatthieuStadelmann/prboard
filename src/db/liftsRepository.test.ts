@@ -68,9 +68,9 @@ describe('liftsRepository', () => {
 
   it('saves the bar choice and can go back to the default', async () => {
     const id = await insertLift(db, { key: 'backSquat', isHidden: false }, NOW);
-    await updateChosenBarKg(db, id, 15);
+    await updateChosenBarKg(db, id, 15, NOW);
     expect((await getLift(db, id))?.chosenBarKg).toBe(15);
-    await updateChosenBarKg(db, id, null);
+    await updateChosenBarKg(db, id, null, NOW);
     expect((await getLift(db, id))?.chosenBarKg).toBeNull();
   });
 });
