@@ -52,7 +52,8 @@ name: Log session
 - assertVisible: { id: session-0-set, text: '115 × 5' }
 # On iOS, Maestro reads a badge's VoiceOver label, not its visible text ("5RM PR").
 - assertVisible: { id: session-0-rep-record, text: '5-rep record' }
-- assertVisible: '.*felt heavy, belt'
+# The row is a button: iOS reads it as one label, date · note, badge, set.
+- assertVisible: { id: session-0, text: '.*felt heavy, belt.*' }
 - assertNotVisible: { id: session-0-pr }
 
 # The latest log ended on an AMRAP: a new log starts with the switch on.
