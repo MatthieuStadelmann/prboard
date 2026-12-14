@@ -42,6 +42,8 @@ export const Stepper = ({
     onBlur: () => void;
     /** Shown before the field: "+" for the weight on a pull-up belt. */
     prefix?: string;
+    /** The typed text was refused: the line under it turns to the error colour. */
+    isInvalid?: boolean;
   };
   testID?: string;
 }) => {
@@ -107,7 +109,7 @@ export const Stepper = ({
             selectTextOnFocus
             accessibilityLabel={label}
             testID={testID && `${testID}-value`}
-            style={[styles.value, styles.input]}
+            style={[styles.value, styles.input, typed.isInvalid && styles.inputInvalid]}
           />
         </View>
       ) : (
@@ -140,6 +142,7 @@ const styles = StyleSheet.create({
     borderBottomWidth: 1.5,
     borderBottomColor: colors.line,
   },
+  inputInvalid: { borderBottomWidth: 2, borderBottomColor: colors.error },
   value: {
     minWidth: 36,
     textAlign: 'center',

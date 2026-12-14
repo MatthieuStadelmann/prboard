@@ -19,7 +19,7 @@ export const ReadFailure = ({ onRetry }: { onRetry: () => void }) => {
       <View style={styles.header}>{navigation.canGoBack() && <BackButton />}</View>
       <View style={styles.body} testID="read-failure">
         <Text style={textStyles.strong}>{copy.title}</Text>
-        <Text style={textStyles.body}>{copy.body}</Text>
+        <Text style={styles.message}>{copy.body}</Text>
         <View style={styles.action}>
           <OutlineButton label={copy.retry} testID="retry-read" onPress={onRetry} />
         </View>
@@ -32,5 +32,7 @@ const styles = StyleSheet.create({
   screen: { flex: 1, backgroundColor: colors.wall },
   header: { paddingTop: 16, paddingHorizontal: layout.screenPadding, minHeight: 68 },
   body: { gap: 6, paddingTop: 12, paddingHorizontal: layout.screenPadding },
+  // An error, so never grey.
+  message: { ...textStyles.body, color: colors.error },
   action: { paddingTop: 8, alignItems: 'flex-start' },
 });

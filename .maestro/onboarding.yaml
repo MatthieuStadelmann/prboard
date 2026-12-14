@@ -36,7 +36,8 @@ name: Onboarding
 - tapOn: { id: one-rep-max-backSquat }
 - inputText: '500'
 - tapOn: { id: save-one-rep-max }
-- assertVisible: 'Max 400 kg'
+- assertVisible: { id: one-rep-max-error-backSquat, text: 'Max 400 kg' }
+- assertVisible: { id: one-rep-max-error-backSquat-icon }
 - assertVisible: { id: save-one-rep-max }
 - tapOn: { id: one-rep-max-backSquat }
 - inputText: '10'

@@ -23,6 +23,7 @@ The app is the PR board on the box wall: whiteboard cards on a concrete wall, ma
 | repRecord.2 | `#A8326E` | marker magenta: the 2RM badge. Nothing else.                  |
 | repRecord.3 | `#5B3E9E` | marker violet: the 3RM badge. Nothing else.                   |
 | repRecord.5 | `#0B5F6B` | marker teal: the 5RM badge. Nothing else.                     |
+| error       | `#B42318` | error red: error text, the edge of a refused field.           |
 
 Plate colours in the plate breakdown follow the bumpers on the box floor (IWF): 20 blue, 15 yellow, 10 green, 5 white (outlined). Change plates stay ink. They're data, not brand colours, and stay in `PercentTable.tsx`.
 

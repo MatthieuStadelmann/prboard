@@ -49,6 +49,7 @@ name: Log session in kg
 - inputText: '500'
 - tapOn: { id: save-log }
 - assertVisible: { id: set-2-weight-error, text: 'Max 400 kg' }
+- assertVisible: { id: set-2-weight-error-icon }
 - assertVisible: { id: set-2-weight-value, text: '90' }
 - assertVisible: { id: save-log }
 
@@ -56,6 +57,7 @@ name: Log session in kg
 - inputText: '105'
 - tapOn: { id: log-summary }
 - assertNotVisible: { id: set-2-weight-error }
+- assertNotVisible: { id: set-2-weight-error-icon }
 - tapOn: { id: set-2-reps-decrease }
 - assertVisible: { id: set-2-reps-value, text: '2' }
 - tapOn: { id: save-log }

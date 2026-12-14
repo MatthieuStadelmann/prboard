@@ -3,15 +3,17 @@
 import Svg, { Path } from 'react-native-svg';
 import { colors } from '@/theme';
 
-type IconProps = { size?: number; color?: string; strokeWidth?: number };
+type IconProps = { size?: number; color?: string; strokeWidth?: number; testID?: string };
 
 const Icon = ({
   size = 24,
   color = colors.ink,
   strokeWidth = 1.75,
+  testID,
   paths,
 }: IconProps & { paths: string[] }) => (
   <Svg
+    testID={testID}
     width={size}
     height={size}
     viewBox="0 0 24 24"
@@ -44,4 +46,12 @@ export const PlusIcon = (props: IconProps) => (
 
 export const MinusIcon = (props: IconProps) => (
   <Icon strokeWidth={2} {...props} paths={['M5 12h14']} />
+);
+
+export const ExclamationCircleIcon = (props: IconProps) => (
+  <Icon
+    strokeWidth={2}
+    {...props}
+    paths={['M12 3a9 9 0 1 0 0 18a9 9 0 1 0 0-18z', 'M12 7.5v5.5', 'M12 16.5v.01']}
+  />
 );
