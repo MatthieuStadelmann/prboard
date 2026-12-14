@@ -1,5 +1,5 @@
 import { useEffect, useRef } from 'react';
-import { Pressable, StyleSheet, Text, TextInput, View } from 'react-native';
+import { Pressable, StyleSheet, Text, TextInput, View, type ViewProps } from 'react-native';
 import { useScaledIconSize } from '@/hooks/useScaledIconSize';
 import { strings } from '@/strings';
 import { borderWidths, colors, layout, radius, space, textStyles } from '@/theme';
@@ -23,7 +23,8 @@ const HIT_SLOP = {
  * `min` / `max`. Holding a button keeps stepping (75 → 100 % without 25 taps).
  * `label` names the value for screen readers ("reps" → "Less reps"). With `typed`, the
  * value is a number-pad field too (a set's weight: 112.5 → 140 is one typing, not 55
- * taps); its text and checks belong to the caller.
+ * taps); its text and checks belong to the caller. Without it, VoiceOver adjusts the
+ * value with a swipe up or down.
  */
 export const Stepper = ({
   value,
@@ -100,8 +101,22 @@ export const Stepper = ({
     </Pressable>
   );
 
+  // Without typing, VoiceOver gets one adjustable element ("reps, 5"; swipe up or down)
+  // instead of three stops: −, a bare "5", +. A typed weight keeps its own field.
+  const adjustable: ViewProps = typed
+    ? {}
+    : {
+        accessible: true,
+        accessibilityRole: 'adjustable',
+        accessibilityLabel: label,
+        accessibilityValue: { text: display },
+        accessibilityActions: [{ name: 'increment' }, { name: 'decrement' }],
+        onAccessibilityAction: ({ nativeEvent }) =>
+          stepBy(nativeEvent.actionName === 'increment' ? step : -step),
+      };
+
   return (
-    <View style={styles.row} testID={testID}>
+    <View style={styles.row} testID={testID} {...adjustable}>
       {button(-step, canDecrease, 'decrease', strings.common.decrease(label))}
       {typed ? (
         <View style={styles.typedValue}>

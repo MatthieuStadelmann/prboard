@@ -113,7 +113,7 @@ export const OneRepMaxField = ({
                 max={MAX_LOAD_KG}
                 step={NUDGE_STEP_KG}
                 display={formatLoadWithUnit(oneRepMax.kg, equipment)}
-                label={name}
+                label={copy.estimateLabel}
                 testID={`estimate-${key}`}
               />
             </View>

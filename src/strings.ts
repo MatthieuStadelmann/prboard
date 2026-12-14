@@ -92,6 +92,8 @@ export const strings = {
     useBodyweight: 'use bodyweight',
     /** What the set gives, over the 1RM (section 2): 1 rep is tested, more estimated. */
     result: { none: '1RM', tested: 'Tested 1RM', estimated: 'Estimated 1RM' },
+    /** The estimate's stepper, for VoiceOver ("1RM" reads as "one R M"). */
+    estimateLabel: 'Estimated one-rep max',
     hint: {
       none: (maxReps: number) =>
         `Type your heaviest single, or a set of up to ${maxReps} reps and PR Board estimates your 1RM.`,
