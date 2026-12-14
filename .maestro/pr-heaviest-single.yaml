@@ -15,7 +15,7 @@ name: PR is the heaviest single
       - tapOn: { id: scheme-reps-increase }
 - tapOn: { id: scheme-kg }
 - inputText: '116'
-- tapOn: { id: log-summary }
+- tapOn: { id: set-0-label }
 - assertVisible: { id: set-0-weight-value, text: '116' }
 - assertVisible: { id: set-0-reps-value, text: '8' }
 - tapOn: { id: save-log }
@@ -37,7 +37,8 @@ name: PR is the heaviest single
 - assertVisible: { id: one-rep-max-kg, text: '146.5' }
 - assertNotVisible: { id: session-0-pr }
 - assertNotVisible: { id: session-1-pr }
-- assertVisible: { id: session-0-rep-record, text: '5RM PR' }
+# On iOS, Maestro reads a badge's VoiceOver label, not its visible text ("5RM PR").
+- assertVisible: { id: session-0-rep-record, text: '5-rep record' }
 
 # A technique single (75 % × 1): the first real one. Offered below the estimate;
 # closing the sheet keeps 146.5, and the badge still goes on that log.
@@ -56,4 +57,4 @@ name: PR is the heaviest single
 - assertVisible: { id: one-rep-max-kg, text: '146.5' }
 - assertVisible: { id: session-0-pr }
 - assertNotVisible: { id: session-1-pr }
-- assertVisible: { id: session-1-rep-record, text: '5RM PR' }
+- assertVisible: { id: session-1-rep-record, text: '5-rep record' }

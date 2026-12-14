@@ -13,6 +13,8 @@ name: Log session
     commands:
       - tapOn: { id: scheme-percent-increase }
 - assertVisible: { id: scheme-percent-value, text: '81' }
+# The line under the scheme names the 1RM the % is of.
+- assertVisible: { id: log-summary, text: '81% of 140 kg' }
 - assertVisible: { id: set-0-weight-value, text: '112.5' }
 - assertVisible: { id: set-2-weight-value, text: '112.5' }
 
@@ -45,10 +47,11 @@ name: Log session
 - tapOn: { id: log-note }
 - inputText: 'felt heavy, belt'
 # hideKeyboard is unreliable on iOS: tap outside the note instead.
-- tapOn: { id: log-summary }
+- tapOn: { id: set-0-label }
 - tapOn: { id: save-log }
 - assertVisible: { id: session-0-set, text: '115 × 5' }
-- assertVisible: { id: session-0-rep-record, text: '5RM PR' }
+# On iOS, Maestro reads a badge's VoiceOver label, not its visible text ("5RM PR").
+- assertVisible: { id: session-0-rep-record, text: '5-rep record' }
 - assertVisible: '.*felt heavy, belt'
 - assertNotVisible: { id: session-0-pr }
 
