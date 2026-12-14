@@ -137,12 +137,15 @@ export const LiftDetailScreen = ({ route }: StaticScreenProps<{ liftId: string }
           </Card>
         )}
 
-        <LastSessions
-          logs={logs}
-          equipment={equipment}
-          onOpenLog={(logId) => navigation.navigate('LogSession', { liftId, logId })}
-          onSeeAll={hasMore ? () => navigation.navigate('History', { liftId }) : undefined}
-        />
+        {/* No heading over nothing: the section comes with the first log (section 7). */}
+        {logs.length > 0 && (
+          <LastSessions
+            logs={logs}
+            equipment={equipment}
+            onOpenLog={(logId) => navigation.navigate('LogSession', { liftId, logId })}
+            onSeeAll={hasMore ? () => navigation.navigate('History', { liftId }) : undefined}
+          />
+        )}
       </ScrollView>
       {/* Without a 1RM, Log session sits in the empty card instead. */}
       {oneRepMax && (
