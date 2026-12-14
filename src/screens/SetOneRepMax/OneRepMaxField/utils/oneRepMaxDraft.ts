@@ -21,6 +21,12 @@ export type EstimateDraft = Extract<OneRepMaxDraft, { mode: 'estimate' }>;
 
 export const EMPTY_DRAFT: OneRepMaxDraft = { mode: 'typed', text: '' };
 
+/**
+ * The pull-up "Bodyweight" link in "I know my 1RM": a shortcut for typing 0. The box
+ * stays editable; it saves as a tested +0 like a typed 0 (section 2).
+ */
+export const BODYWEIGHT_DRAFT: OneRepMaxDraft = { mode: 'typed', text: '0' };
+
 /** Opening "Estimate from a set": an empty weight and 3 reps, like the canvas. */
 export const NEW_ESTIMATE_DRAFT: EstimateDraft = {
   mode: 'estimate',

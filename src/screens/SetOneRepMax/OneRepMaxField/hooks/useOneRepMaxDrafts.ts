@@ -2,6 +2,7 @@ import { useState } from 'react';
 import { Equipment, LiftKey, LIFTS } from '@/domain/lifts';
 import { OneRepMax } from '@/domain/oneRepMax';
 import {
+  BODYWEIGHT_DRAFT,
   EMPTY_DRAFT,
   estimateFromSet,
   NEW_ESTIMATE_DRAFT,
@@ -56,6 +57,10 @@ export const useOneRepMaxDrafts = (visibleKeys: LiftKey[]) => {
       error: null,
     }));
 
+  /** Pull-ups' "Bodyweight" link: fills 0 in "I know my 1RM"; typing another number replaces it. */
+  const fillBodyweight = (key: LiftKey) =>
+    update(key, () => ({ draft: BODYWEIGHT_DRAFT, error: null }));
+
   /** A new rep count makes a new estimate, so the nudge starts over. */
   const changeReps = (key: LiftKey, reps: number) =>
     update(key, (current) =>
@@ -86,5 +91,13 @@ export const useOneRepMaxDrafts = (visibleKeys: LiftKey[]) => {
     };
   });
 
-  return { rows, changeText, settleText, toggleEstimate, changeReps, nudgeEstimate };
+  return {
+    rows,
+    changeText,
+    settleText,
+    toggleEstimate,
+    fillBodyweight,
+    changeReps,
+    nudgeEstimate,
+  };
 };
