@@ -41,22 +41,30 @@ export const OneRepMaxField = ({
       <View style={styles.mainLine}>
         <View style={styles.nameColumn}>
           <Text style={textStyles.strong}>{name}</Text>
-          <View style={styles.links}>
-            <Pressable onPress={onToggleEstimate} testID={`estimate-toggle-${key}`} hitSlop={8}>
-              <Text style={styles.toggle}>
-                {draft.mode === 'typed' ? copy.estimateFromSet : copy.knowMyOneRepMax}
-              </Text>
-            </Pressable>
-            {/* Pull-ups only, "I know my 1RM" only: a set at +0 estimates +0 whatever the reps. */}
-            {draft.mode === 'typed' && equipment === 'bodyweight' && (
-              <>
-                <Text style={styles.linkSeparator}>{strings.common.separator}</Text>
-                <Pressable onPress={onFillBodyweight} testID={`bodyweight-${key}`} hitSlop={8}>
-                  <Text style={styles.toggle}>{copy.useBodyweight}</Text>
-                </Pressable>
-              </>
-            )}
-          </View>
+          <Pressable
+            onPress={onToggleEstimate}
+            testID={`estimate-toggle-${key}`}
+            style={styles.link}
+            hitSlop={8}
+          >
+            <Text style={styles.toggle}>
+              {draft.mode === 'typed' ? copy.estimateFromSet : copy.knowMyOneRepMax}
+            </Text>
+          </Pressable>
+          {/* Pull-ups only, "I know my 1RM" only: a set at +0 estimates +0 whatever the reps. */}
+          {draft.mode === 'typed' && equipment === 'bodyweight' && (
+            <View style={styles.orLine}>
+              <Text style={styles.or}>{copy.orUseBodyweight.or}</Text>
+              {/* No slop above: it would overlap the link on the line before. */}
+              <Pressable
+                onPress={onFillBodyweight}
+                testID={`bodyweight-${key}`}
+                hitSlop={{ top: 0, bottom: 8, left: 8, right: 8 }}
+              >
+                <Text style={styles.toggle}>{copy.orUseBodyweight.link}</Text>
+              </Pressable>
+            </View>
+          )}
         </View>
         {draft.mode === 'typed' ? (
           <View style={styles.box}>
@@ -145,8 +153,11 @@ const styles = StyleSheet.create({
   },
   nameColumn: { flexShrink: 1 },
   // Wraps the Bodyweight link under "Estimate from a set" with large text.
-  links: { flexDirection: 'row', flexWrap: 'wrap', alignItems: 'center' },
-  linkSeparator: { fontFamily: fonts.medium, fontSize: 15, lineHeight: 24, color: colors.muted },
+  // The link only as wide as its words, so the slop beside it stays on the text.
+  link: { alignSelf: 'flex-start' },
+  // "or use bodyweight" under "Estimate from a set": only "use bodyweight" is the link.
+  orLine: { flexDirection: 'row', alignItems: 'center', gap: 4 },
+  or: { fontFamily: fonts.medium, fontSize: 15, lineHeight: 24, color: colors.muted },
   toggle: {
     fontFamily: fonts.medium,
     fontSize: 15,
