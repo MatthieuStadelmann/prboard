@@ -8,12 +8,19 @@ import { strings } from '@/strings';
 export const formatKg = (kg: number): string => String(kg);
 
 /**
+ * Whether a load is written as the word "Bodyweight" (a pull-up's +0) rather than a
+ * number. Big-number slots show the word smaller (section 7).
+ */
+export const readsAsBodyweight = (kg: number, equipment: Equipment): boolean =>
+  equipment === 'bodyweight' && kg === 0;
+
+/**
  * A load as the lift counts it: the total on a barbell ('113.5'), the weight on the
  * belt for pull-ups ('+16'), 'Bodyweight' for +0.
  */
 export const formatLoad = (kg: number, equipment: Equipment): string => {
   if (equipment === 'barbell') return formatKg(kg);
-  return kg === 0 ? strings.common.bodyweight : `+${formatKg(kg)}`;
+  return readsAsBodyweight(kg, equipment) ? strings.common.bodyweight : `+${formatKg(kg)}`;
 };
 
 /** A load in a stepper, where 'Bodyweight' doesn't fit: '113.5', '+16', '+0'. */
@@ -22,7 +29,7 @@ export const formatLoadShort = (kg: number, equipment: Equipment): string =>
 
 /** The unit after a load: 'kg', or nothing after the word 'Bodyweight' (a pull-up's +0). */
 export const formatLoadUnit = (kg: number, equipment: Equipment): string =>
-  equipment === 'bodyweight' && kg === 0 ? '' : strings.common.kg;
+  readsAsBodyweight(kg, equipment) ? '' : strings.common.kg;
 
 /** A load with its unit, for sentences: '145 kg', '+16 kg', 'Bodyweight'. */
 export const formatLoadWithUnit = (kg: number, equipment: Equipment): string =>

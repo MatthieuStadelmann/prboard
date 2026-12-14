@@ -6,7 +6,13 @@ import type { Equipment } from '@/domain/lifts';
 import type { Log } from '@/domain/logs';
 import type { PrOffer } from '@/domain/prDetection';
 import { useDatabase } from '@/db/useDatabase';
-import { formatLoad, formatLoadUnit, formatLoadWithUnit, formatSet } from '@/format';
+import {
+  formatLoad,
+  formatLoadUnit,
+  formatLoadWithUnit,
+  formatSet,
+  readsAsBodyweight,
+} from '@/format';
 import { acceptPrOffer } from '@/services/logService';
 import { strings } from '@/strings';
 import { colors, fonts, layout, MAX_DISPLAY_FONT_SCALE, textStyles } from '@/theme';
@@ -97,7 +103,7 @@ export const PrOfferScreen = ({ route }: StaticScreenProps<PrOfferParams>) => {
       <Text style={[textStyles.label, styles.eyebrow]}>{eyebrow}</Text>
       <View style={styles.load}>
         <Text
-          style={styles.kg}
+          style={[styles.kg, readsAsBodyweight(kg, equipment) && styles.bodyweight]}
           maxFontSizeMultiplier={MAX_DISPLAY_FONT_SCALE}
           adjustsFontSizeToFit
           numberOfLines={1}
@@ -134,6 +140,11 @@ const styles = StyleSheet.create({
     fontFamily: fonts.bold,
     fontSize: 88,
     letterSpacing: -3.5,
+  },
+  // The word "Bodyweight" (+0) at the lift detail's big-number size: at 88 it fills the sheet.
+  bodyweight: {
+    fontSize: textStyles.bigNumber.fontSize,
+    letterSpacing: textStyles.bigNumber.letterSpacing,
   },
   // About 0.4 of the number, like the lift detail's 18 / 44.
   unit: { ...textStyles.bigNumberUnit, fontSize: 32 },

@@ -6,7 +6,7 @@ import { OutlineButton } from '@/components/OutlineButton';
 import { PrimaryButton } from '@/components/PrimaryButton';
 import { ReadFailure } from '@/components/ReadFailure';
 import { buildPercentTable, isEveryRowBodyweight, resolveBarKg } from '@/domain/percentTable';
-import { formatLoad, formatLoadUnit, formatOneRepMaxSource } from '@/format';
+import { formatLoad, formatLoadUnit, formatOneRepMaxSource, readsAsBodyweight } from '@/format';
 import { strings } from '@/strings';
 import { colors, layout, MAX_DISPLAY_FONT_SCALE, textStyles } from '@/theme';
 import { BarToggle } from './BarToggle';
@@ -41,6 +41,8 @@ export const LiftDetailScreen = ({ route }: StaticScreenProps<{ liftId: string }
   const openSetOneRepMax = () => navigation.navigate('SetOneRepMax', { liftId, liftKey: key });
   const openLogSession = () => navigation.navigate('LogSession', { liftId });
   const percentRows = oneRepMax && buildPercentTable(oneRepMax.kg, barKg);
+  // A pull-up 1RM of +0: the word joins the source line instead of a big number (section 7).
+  const isBodyweightOneRepMax = !!oneRepMax && readsAsBodyweight(oneRepMax.kg, equipment);
 
   return (
     <SafeAreaView style={styles.screen}>
@@ -57,6 +59,7 @@ export const LiftDetailScreen = ({ route }: StaticScreenProps<{ liftId: string }
               <View style={styles.sourceLine}>
                 <Text style={styles.source} testID="one-rep-max-source">
                   {formatOneRepMaxSource(oneRepMax)}
+                  {isBodyweightOneRepMax && strings.common.separator + strings.common.bodyweight}
                 </Text>
                 <Pressable
                   accessibilityRole="button"
@@ -73,7 +76,7 @@ export const LiftDetailScreen = ({ route }: StaticScreenProps<{ liftId: string }
               {strings.lifts.names[key]}
             </Text>
           </View>
-          {oneRepMax && (
+          {oneRepMax && !isBodyweightOneRepMax && (
             <View style={styles.oneRepMax}>
               <Text
                 style={textStyles.bigNumber}
