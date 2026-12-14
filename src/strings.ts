@@ -255,7 +255,6 @@ export const strings = {
     welcome: {
       title: 'PR Board',
       tagline: 'Your strength log, built for the box.',
-      nextSteps: "Set your 1RMs and you're ready for class. It takes a minute.",
       footnote: 'Free. No account, no ads, no tracking.',
       cta: 'Get started',
     },

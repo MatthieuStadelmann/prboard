@@ -4,7 +4,6 @@ name: Onboarding
 ---
 - runFlow: shared/launch-fresh.yaml
 - assertVisible: 'Your strength log, built for the box.'
-- assertVisible: "Set your 1RMs and you're ready for class. It takes a minute."
 - assertVisible: 'Free. No account, no ads, no tracking.'
 
 # "Get started" goes straight to the Lifts list: all six lifts, none with a 1RM.
