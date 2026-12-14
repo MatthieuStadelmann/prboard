@@ -8,8 +8,8 @@ import { strings } from '@/strings';
 import { colors, fonts, textStyles } from '@/theme';
 
 /**
- * One lift: its name, where its 1RM comes from (and a recent record: "New 3RM 125",
- * section 7), and the 1RM itself. The chevron says
+ * One lift: its name (and a recent record beside it: "3RM 125", section 7, N3), where
+ * its 1RM comes from, and the 1RM itself. The chevron says
  * the row opens the lift (iOS convention); a lift without a 1RM prompts to set one
  * (section 2) instead of showing a grey dash that reads as disabled.
  */
@@ -40,11 +40,8 @@ export const LiftSummary = ({
       ]}
     >
       <View style={styles.nameColumn}>
-        <Text style={styles.name}>{strings.lifts.names[key]}</Text>
-        <View style={styles.labelLine}>
-          <Text style={textStyles.label} testID={`lift-row-${key}-source`}>
-            {oneRepMax ? formatOneRepMaxSource(oneRepMax) : strings.lifts.list.noOneRepMax}
-          </Text>
+        <View style={styles.nameLine}>
+          <Text style={styles.name}>{strings.lifts.names[key]}</Text>
           {newRecord && (
             <RecordBadge
               reps={newRecord.reps}
@@ -56,6 +53,9 @@ export const LiftSummary = ({
             />
           )}
         </View>
+        <Text style={textStyles.label} testID={`lift-row-${key}-source`}>
+          {oneRepMax ? formatOneRepMaxSource(oneRepMax) : strings.lifts.list.noOneRepMax}
+        </Text>
       </View>
       <View style={styles.trailing}>
         {oneRepMax && readsAsBodyweight(oneRepMax.kg, equipment) ? (
@@ -92,8 +92,14 @@ const styles = StyleSheet.create({
   divider: { borderBottomWidth: 1, borderBottomColor: colors.hairline },
   pressed: { opacity: 0.6 },
   nameColumn: { flexShrink: 1, gap: 4 },
-  // Wraps the badge under the label on a narrow phone or with large text.
-  labelLine: { flexDirection: 'row', flexWrap: 'wrap', alignItems: 'center', gap: 6 },
+  // Wraps the badge under the name on a narrow phone or with large text.
+  nameLine: {
+    flexDirection: 'row',
+    flexWrap: 'wrap',
+    alignItems: 'center',
+    columnGap: 8,
+    rowGap: 4,
+  },
   name: { fontFamily: fonts.semibold, fontSize: 17, color: colors.ink },
   trailing: { flexDirection: 'row', alignItems: 'center', gap: 10 },
   oneRepMax: { flexDirection: 'row', alignItems: 'baseline', gap: 4 },

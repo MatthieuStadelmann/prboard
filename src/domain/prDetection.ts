@@ -145,7 +145,7 @@ export const findRepRecordHolders = (sets: RepRecordSet[]): RepRecordSet[] =>
 /** A set that can hold a record: a single for the PR (logged or typed), or a 2, 3 or 5. */
 export type RecordCandidate = RealSingle & { reps: 1 | RepRecordCount };
 
-/** A record the Lifts list shows as new: "New 3RM 125". */
+/** A record the Lifts list shows as new: "3RM 125". */
 export type NewRecord = { reps: 1 | RepRecordCount; kg: number };
 
 /** How long a record stays new at most, from the day it was lifted (section 7, N1). */

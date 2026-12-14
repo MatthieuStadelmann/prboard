@@ -58,8 +58,11 @@ export const strings = {
       noOneRepMax: 'No 1RM yet',
       setOneRepMax: 'Set 1RM',
       openHint: 'Opens the percentages and sessions',
-      /** A recent record on the row's label line: "New PR 150", "New 3RM 125". */
-      newRecord: (reps: number, load: string) => `New ${reps === 1 ? 'PR' : `${reps}RM`} ${load}`,
+      /**
+       * A recent record beside the lift's name: "PR 150", "3RM 125". No "New": colour on
+       * the Lifts list already means new (section 7).
+       */
+      newRecord: (reps: number, load: string) => `${reps === 1 ? 'PR' : `${reps}RM`} ${load}`,
       /** Local dev builds only: never shipped, so it stays English. */
       devRestartOnboarding: {
         link: 'Dev · Back to onboarding',
