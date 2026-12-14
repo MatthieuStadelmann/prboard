@@ -79,6 +79,8 @@ export const strings = {
   oneRepMaxField: {
     estimateFromSet: 'Estimate from a set',
     knowMyOneRepMax: 'I know my 1RM',
+    /** Pull-ups, in "I know my 1RM", under the kg box: fills 0 in it. */
+    useBodyweight: 'use bodyweight',
     setWeight: (lift: string) => `${lift} set weight in kg`,
     setReps: 'reps',
     empty: '—',

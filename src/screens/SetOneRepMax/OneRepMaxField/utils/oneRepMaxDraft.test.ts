@@ -1,4 +1,5 @@
 import {
+  BODYWEIGHT_DRAFT,
   EMPTY_DRAFT,
   isEmptyDraft,
   NEW_ESTIMATE_DRAFT,
@@ -17,6 +18,13 @@ const estimate = (weightText: string, reps: number, nudgeKg = 0): OneRepMaxDraft
 describe('readDraftOneRepMax', () => {
   it('skips the lift when the field is empty (section 6)', () => {
     expect(readDraftOneRepMax(EMPTY_DRAFT, 'barbell')).toBeNull();
+  });
+
+  it('saves the pull-up Bodyweight shortcut as a tested +0', () => {
+    expect(readDraftOneRepMax(BODYWEIGHT_DRAFT, 'bodyweight')).toEqual({
+      kg: 0,
+      source: 'tested',
+    });
   });
 
   it('saves a typed 1RM as tested', () => {
