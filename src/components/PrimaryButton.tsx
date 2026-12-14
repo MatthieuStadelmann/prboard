@@ -1,5 +1,5 @@
 import { Pressable, StyleSheet, Text } from 'react-native';
-import { colors, fonts } from '@/theme';
+import { colors, radius, space, textStyles } from '@/theme';
 
 /** The full-width ink pill at the bottom of a screen: "Continue", "Save session". */
 export const PrimaryButton = ({
@@ -32,15 +32,15 @@ export const PrimaryButton = ({
 const styles = StyleSheet.create({
   button: {
     minHeight: 56,
-    paddingVertical: 12,
-    paddingHorizontal: 20,
-    borderRadius: 28,
+    paddingVertical: space.m,
+    paddingHorizontal: space.xl,
+    borderRadius: radius.pill,
     backgroundColor: colors.ink,
     alignItems: 'center',
     justifyContent: 'center',
   },
   pressed: { opacity: 0.85 },
   disabled: { backgroundColor: colors.surface },
-  label: { fontFamily: fonts.semibold, fontSize: 17, color: colors.board },
+  label: { ...textStyles.strong, color: colors.board },
   labelDisabled: { color: colors.muted },
 });

@@ -2,7 +2,7 @@ import { useNavigation } from '@react-navigation/native';
 import { Pressable, StyleSheet } from 'react-native';
 import { useScaledIconSize } from '@/hooks/useScaledIconSize';
 import { strings } from '@/strings';
-import { colors, layout } from '@/theme';
+import { borderWidths, colors, layout, radius } from '@/theme';
 import { ChevronLeftIcon } from './icons';
 
 /** The round outlined back button of every pushed screen. */
@@ -26,8 +26,8 @@ const styles = StyleSheet.create({
   button: {
     width: layout.tapTarget,
     height: layout.tapTarget,
-    borderRadius: layout.tapTarget / 2,
-    borderWidth: 1.5,
+    borderRadius: radius.pill,
+    borderWidth: borderWidths.outline,
     borderColor: colors.line,
     backgroundColor: colors.board,
     alignItems: 'center',

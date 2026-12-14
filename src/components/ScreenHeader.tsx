@@ -1,6 +1,6 @@
 import type { ReactNode } from 'react';
 import { StyleSheet, Text, View } from 'react-native';
-import { layout, textStyles } from '@/theme';
+import { layout, space, textStyles } from '@/theme';
 import { BackButton } from './BackButton';
 
 /**
@@ -32,10 +32,10 @@ const styles = StyleSheet.create({
   header: {
     flexDirection: 'row',
     alignItems: 'center',
-    gap: 14,
-    paddingTop: 16,
+    gap: space.m,
+    paddingTop: space.l,
     paddingHorizontal: layout.screenPadding,
-    minHeight: 68,
+    minHeight: layout.headerMinHeight,
   },
-  titleColumn: { flex: 1, gap: 2 },
+  titleColumn: { flex: 1, gap: space.xxs },
 });

@@ -6,7 +6,7 @@ import { formatLoad, formatLoadUnit, formatOneRepMaxSource } from '@/format';
 import { useScaledIconSize } from '@/hooks/useScaledIconSize';
 import type { LiftOverview } from '@/services/liftService';
 import { strings } from '@/strings';
-import { colors, fonts, textStyles } from '@/theme';
+import { colors, divider, space, textStyles } from '@/theme';
 
 /**
  * One lift: its name (and a recent record beside it: "3RM 125", section 7, N3), where
@@ -88,29 +88,24 @@ const styles = StyleSheet.create({
     alignItems: 'center',
     justifyContent: 'space-between',
     minHeight: 68,
-    gap: 12,
+    gap: space.m,
   },
-  divider: { borderBottomWidth: 1, borderBottomColor: colors.hairline },
+  divider,
   pressed: { opacity: 0.6 },
-  nameColumn: { flexShrink: 1, gap: 4 },
+  nameColumn: { flexShrink: 1, gap: space.xs },
   // Wraps the badge under the name on a narrow phone or with large text.
   nameLine: {
     flexDirection: 'row',
     flexWrap: 'wrap',
     alignItems: 'center',
-    columnGap: 8,
-    rowGap: 4,
+    columnGap: space.s,
+    rowGap: space.xs,
   },
-  name: { fontFamily: fonts.semibold, fontSize: 17, color: colors.ink },
-  trailing: { flexDirection: 'row', alignItems: 'center', gap: 10 },
-  oneRepMax: { flexDirection: 'row', alignItems: 'baseline', gap: 4 },
-  kg: {
-    fontFamily: fonts.semibold,
-    fontSize: 26,
-    letterSpacing: -0.8,
-    color: colors.ink,
-  },
-  prompt: { fontFamily: fonts.semibold, fontSize: 15, color: colors.muted },
-  bodyweight: { fontFamily: fonts.semibold, fontSize: 15, color: colors.ink },
-  unit: { fontFamily: fonts.mono, fontSize: 14, color: colors.muted },
+  name: textStyles.strong,
+  trailing: { flexDirection: 'row', alignItems: 'center', gap: space.s },
+  oneRepMax: { flexDirection: 'row', alignItems: 'baseline', gap: space.xs },
+  kg: textStyles.rowNumber,
+  prompt: { ...textStyles.strongSmall, color: colors.muted },
+  bodyweight: textStyles.strongSmall,
+  unit: textStyles.labelLarge,
 });

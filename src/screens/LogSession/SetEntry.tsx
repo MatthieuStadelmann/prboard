@@ -5,7 +5,7 @@ import type { Equipment } from '@/domain/lifts';
 import type { LoggedSet } from '@/domain/logs';
 import { lightestLoadKg, MAX_LOAD_KG } from '@/domain/plates';
 import { strings } from '@/strings';
-import { colors, STACKED_LAYOUT_FONT_SCALE, textStyles } from '@/theme';
+import { colors, divider, space, STACKED_LAYOUT_FONT_SCALE, textStyles } from '@/theme';
 import type { TypedWeightError } from '@/utils/typedWeightText';
 import { SCHEME_LIMITS } from './utils/logDraft';
 
@@ -87,12 +87,12 @@ export const SetEntry = ({
 };
 
 const styles = StyleSheet.create({
-  row: { flexDirection: 'row', alignItems: 'center', minHeight: 52, gap: 2 },
-  divider: { borderBottomWidth: 1, borderBottomColor: colors.hairline },
-  rowStacked: { flexWrap: 'wrap', paddingVertical: 8 },
+  row: { flexDirection: 'row', alignItems: 'center', minHeight: 52, gap: space.xxs },
+  divider,
+  rowStacked: { flexWrap: 'wrap', paddingVertical: space.s },
   setLabel: { flex: 1 },
   setLabelStacked: { flexBasis: '100%' },
   // "AMRAP" in ink, the other set names muted (canvas "PR Board — AMRAP").
   amrapLabel: { color: colors.ink },
-  times: { ...textStyles.body, paddingHorizontal: 2 },
+  times: { ...textStyles.body, paddingHorizontal: space.xxs },
 });

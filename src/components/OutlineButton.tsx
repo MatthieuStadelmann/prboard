@@ -1,5 +1,5 @@
 import { Pressable, StyleSheet, Text } from 'react-native';
-import { colors, fonts, layout } from '@/theme';
+import { borderWidths, colors, layout, radius, space, textStyles } from '@/theme';
 
 /** The quiet button: an outlined pill ("Edit", "Set 1RM"). */
 export const OutlineButton = ({
@@ -24,15 +24,15 @@ export const OutlineButton = ({
 const styles = StyleSheet.create({
   button: {
     minHeight: layout.tapTarget,
-    paddingVertical: 8,
-    paddingHorizontal: 18,
-    borderRadius: layout.tapTarget / 2,
-    borderWidth: 1.5,
+    paddingVertical: space.s,
+    paddingHorizontal: space.l,
+    borderRadius: radius.pill,
+    borderWidth: borderWidths.outline,
     borderColor: colors.line,
     backgroundColor: colors.board,
     alignItems: 'center',
     justifyContent: 'center',
   },
   pressed: { backgroundColor: colors.surface },
-  label: { fontFamily: fonts.semibold, fontSize: 15, color: colors.ink },
+  label: textStyles.strongSmall,
 });

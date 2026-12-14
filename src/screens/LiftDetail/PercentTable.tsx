@@ -11,7 +11,15 @@ import type { PercentTableRow } from '@/domain/percentTable';
 import { formatKg, formatLoad } from '@/format';
 import type { Equipment } from '@/domain/lifts';
 import { strings } from '@/strings';
-import { colors, fonts, STACKED_LAYOUT_FONT_SCALE } from '@/theme';
+import {
+  borderWidths,
+  colors,
+  divider,
+  radius,
+  space,
+  STACKED_LAYOUT_FONT_SCALE,
+  textStyles,
+} from '@/theme';
 
 const copy = strings.liftDetail;
 
@@ -133,30 +141,25 @@ export const PercentTable = ({
 };
 
 const styles = StyleSheet.create({
-  card: { paddingVertical: 6 },
+  card: { paddingVertical: space.xs },
   // minHeight, not height: a long plate list or a large text size wraps instead of
   // being cut off.
-  row: { flexDirection: 'row', alignItems: 'center', minHeight: 34, paddingVertical: 3 },
+  row: { flexDirection: 'row', alignItems: 'center', minHeight: 34, paddingVertical: space.xs },
   // From xxxLarge: the load line, then the plates under it, indented to the kg.
-  rowStacked: { gap: 4, paddingVertical: 6 },
+  rowStacked: { gap: space.xs, paddingVertical: space.s },
   loadLine: { flexDirection: 'row', alignItems: 'center' },
   headerRow: { minHeight: 32 },
-  divider: { borderBottomWidth: 1, borderBottomColor: colors.hairline },
-  headerCell: { fontFamily: fonts.mono, fontSize: 12, color: colors.muted },
-  percent: { fontFamily: fonts.mono, fontSize: 14, color: colors.muted },
-  kg: {
-    fontFamily: fonts.semibold,
-    fontSize: 20,
-    letterSpacing: -0.3,
-    color: colors.ink,
-  },
-  plates: { flex: 1, flexDirection: 'row', alignItems: 'center', gap: 10 },
+  divider,
+  headerCell: textStyles.labelSmall,
+  percent: textStyles.labelLarge,
+  kg: textStyles.value,
+  plates: { flex: 1, flexDirection: 'row', alignItems: 'center', gap: space.s },
   // `flex: 1` would collapse the plates to no height in a column.
   platesStacked: { flex: 0 },
-  plateBars: { flexDirection: 'row', alignItems: 'center', gap: 2, minWidth: 40 },
+  plateBars: { flexDirection: 'row', alignItems: 'center', gap: space.xxs, minWidth: 40 },
   // Wide enough for the colour to read; the border keeps the white 5 kg visible.
-  plateBar: { width: 7, borderRadius: 2 },
-  whitePlate: { borderWidth: 1, borderColor: colors.ink },
+  plateBar: { width: 7, borderRadius: radius.plate },
+  whitePlate: { borderWidth: borderWidths.hairline, borderColor: colors.ink },
   // The most glanced-at text in the app, read mid-class: larger than a footnote.
-  plateLabel: { flexShrink: 1, fontFamily: fonts.regular, fontSize: 15, color: colors.ink },
+  plateLabel: { ...textStyles.bodySmall, flexShrink: 1, color: colors.ink },
 });

@@ -1,5 +1,5 @@
 import { Pressable, StyleSheet, Text, View } from 'react-native';
-import { colors, fonts } from '@/theme';
+import { borderWidths, colors, radius, space, textStyles } from '@/theme';
 
 /**
  * Two or three options in a pill, one picked: "Bar 20 | 15" on Lift detail, "% | kg"
@@ -38,21 +38,21 @@ export const SegmentedToggle = <T extends string | number>({
 const styles = StyleSheet.create({
   group: {
     flexDirection: 'row',
-    gap: 4,
-    padding: 4,
-    borderWidth: 1.5,
+    gap: space.xs,
+    padding: space.xs,
+    borderWidth: borderWidths.outline,
     borderColor: colors.line,
     backgroundColor: colors.board,
-    borderRadius: 24,
+    borderRadius: radius.pill,
   },
   option: {
     minHeight: 36,
-    paddingVertical: 6,
-    paddingHorizontal: 14,
-    borderRadius: 18,
+    paddingVertical: space.s,
+    paddingHorizontal: space.l,
+    borderRadius: radius.pill,
     justifyContent: 'center',
   },
   optionOn: { backgroundColor: colors.ink },
-  label: { fontFamily: fonts.semibold, fontSize: 15, color: colors.ink },
+  label: textStyles.strongSmall,
   labelOn: { color: colors.board },
 });

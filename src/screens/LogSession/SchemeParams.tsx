@@ -3,7 +3,7 @@ import { StyleSheet, Text, TextInput, View } from 'react-native';
 import { Stepper } from '@/components/Stepper';
 import type { Equipment } from '@/domain/lifts';
 import { strings } from '@/strings';
-import { colors, fonts, textStyles } from '@/theme';
+import { borderWidths, colors, radius, space, textStyles } from '@/theme';
 import { LogDraft, SCHEME_LIMITS } from './utils/logDraft';
 
 const copy = strings.logSession;
@@ -91,25 +91,23 @@ export const SchemeParams = ({
 );
 
 const styles = StyleSheet.create({
-  row: { flexDirection: 'row', gap: 8 },
+  row: { flexDirection: 'row', gap: space.s },
   box: {
     flex: 1,
     alignItems: 'center',
-    gap: 2,
-    paddingTop: 10,
-    paddingBottom: 2,
-    borderWidth: 1.5,
+    gap: space.xxs,
+    paddingTop: space.s,
+    paddingBottom: space.xxs,
+    borderWidth: borderWidths.outline,
     borderColor: colors.line,
     backgroundColor: colors.board,
-    borderRadius: 20,
+    borderRadius: radius.field,
   },
   fillInput: {
     minHeight: 44,
     minWidth: 80,
     padding: 0,
     textAlign: 'center',
-    fontFamily: fonts.semibold,
-    fontSize: 20,
-    color: colors.ink,
+    ...textStyles.value,
   },
 });

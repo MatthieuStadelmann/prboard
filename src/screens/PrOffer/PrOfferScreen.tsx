@@ -9,7 +9,7 @@ import { useDatabase } from '@/db/useDatabase';
 import { formatLoad, formatLoadUnit, formatLoadWithUnit, formatSet } from '@/format';
 import { acceptPrOffer } from '@/services/logService';
 import { strings } from '@/strings';
-import { colors, fonts, layout, MAX_DISPLAY_FONT_SCALE, textStyles } from '@/theme';
+import { colors, layout, MAX_DISPLAY_FONT_SCALE, space, textStyles } from '@/theme';
 import { showWriteFailure } from '@/utils/showWriteFailure';
 
 const copy = strings.prOffer;
@@ -119,28 +119,20 @@ export const PrOfferScreen = ({ route }: StaticScreenProps<PrOfferParams>) => {
 
 const styles = StyleSheet.create({
   sheet: {
-    gap: 8,
-    paddingTop: 28,
-    paddingBottom: 32,
+    gap: space.s,
+    paddingTop: space.xxxl,
+    paddingBottom: space.xxxl,
     paddingHorizontal: layout.screenPadding,
     backgroundColor: colors.board,
   },
   eyebrow: { color: colors.pr },
-  load: { flexDirection: 'row', alignItems: 'baseline', gap: 6 },
-  // The app's loudest number: bold (brand.md allows 700 for the name and the PR).
-  kg: {
-    ...textStyles.bigNumber,
-    flexShrink: 1,
-    fontFamily: fonts.bold,
-    fontSize: 88,
-    letterSpacing: -3.5,
-  },
+  load: { flexDirection: 'row', alignItems: 'baseline', gap: space.xs },
+  kg: { ...textStyles.prNumber, flexShrink: 1 },
   // The word "Bodyweight" (+0) at the lift detail's big-number size: at 88 it fills the sheet.
   bodyweight: {
     fontSize: textStyles.bigNumber.fontSize,
     letterSpacing: textStyles.bigNumber.letterSpacing,
   },
-  // About 0.4 of the number, like the lift detail's 18 / 44.
-  unit: { ...textStyles.bigNumberUnit, fontSize: 32 },
-  action: { paddingTop: 16 },
+  unit: textStyles.prNumberUnit,
+  action: { paddingTop: space.l },
 });

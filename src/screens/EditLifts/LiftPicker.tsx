@@ -2,7 +2,7 @@ import { Pressable, StyleSheet, Text, View } from 'react-native';
 import { CheckIcon } from '@/components/icons';
 import { LiftKey, LIFTS } from '@/domain/lifts';
 import { strings } from '@/strings';
-import { colors, fonts, layout } from '@/theme';
+import { borderWidths, colors, layout, radius, space, textStyles } from '@/theme';
 
 /** A lift to tick or untick: an outlined pill, filled ink with a check when picked. */
 const LiftChip = ({
@@ -50,21 +50,21 @@ export const LiftPicker = ({
 );
 
 const styles = StyleSheet.create({
-  chips: { flexDirection: 'row', flexWrap: 'wrap', gap: 6 },
+  chips: { flexDirection: 'row', flexWrap: 'wrap', gap: space.s },
   chip: {
     minHeight: layout.tapTarget,
-    paddingVertical: 8,
-    paddingHorizontal: 16,
-    borderRadius: layout.tapTarget / 2,
-    borderWidth: 1.5,
+    paddingVertical: space.s,
+    paddingHorizontal: space.l,
+    borderRadius: radius.pill,
+    borderWidth: borderWidths.outline,
     borderColor: colors.line,
     backgroundColor: colors.board,
     flexDirection: 'row',
     alignItems: 'center',
-    gap: 6,
+    gap: space.s,
   },
   chipPicked: { backgroundColor: colors.ink, borderColor: colors.ink },
   pressed: { opacity: 0.7 },
-  name: { fontFamily: fonts.semibold, fontSize: 15, color: colors.ink },
+  name: textStyles.strongSmall,
   namePicked: { color: colors.board },
 });

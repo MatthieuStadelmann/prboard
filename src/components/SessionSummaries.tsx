@@ -5,7 +5,7 @@ import type { Equipment } from '@/domain/lifts';
 import { formatDay, formatSet } from '@/format';
 import type { LogSummary } from '@/services/logService';
 import { strings } from '@/strings';
-import { colors, fonts } from '@/theme';
+import { colors, divider, space, textStyles } from '@/theme';
 
 const copy = strings.sessionSummaries;
 
@@ -74,14 +74,14 @@ export const SessionSummaries = ({
 );
 
 const styles = StyleSheet.create({
-  row: { flexDirection: 'row', alignItems: 'center', gap: 12, minHeight: 38 },
-  divider: { borderBottomWidth: 1, borderBottomColor: colors.hairline },
+  row: { flexDirection: 'row', alignItems: 'center', gap: space.m, minHeight: 38 },
+  divider,
   pressed: { opacity: 0.6 },
   // The date is mono like every date; the note is the user's own words, so General Sans.
-  dayAndNote: { flex: 1, fontFamily: fonts.mono, fontSize: 14, color: colors.ink },
-  note: { fontFamily: fonts.regular, fontSize: 15, color: colors.muted },
-  result: { flexDirection: 'row', alignItems: 'center', gap: 8 },
-  set: { fontFamily: fonts.semibold, fontSize: 15, color: colors.ink },
+  dayAndNote: { ...textStyles.labelLarge, flex: 1, color: colors.ink },
+  note: textStyles.bodySmall,
+  result: { flexDirection: 'row', alignItems: 'center', gap: space.s },
+  set: textStyles.strongSmall,
   // After the set it describes: "95 × 9 AMRAP", quiet like a label (section 4).
-  amrap: { fontFamily: fonts.mono, fontSize: 12, color: colors.muted },
+  amrap: textStyles.labelSmall,
 });

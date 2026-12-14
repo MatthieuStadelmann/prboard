@@ -2,7 +2,7 @@ import { useEffect } from 'react';
 import { AccessibilityInfo, Platform, StyleSheet, Text, View } from 'react-native';
 import { useScaledIconSize } from '@/hooks/useScaledIconSize';
 import { strings } from '@/strings';
-import { colors, textStyles } from '@/theme';
+import { colors, space, textStyles } from '@/theme';
 import type { TypedWeightError } from '@/utils/typedWeightText';
 import { ExclamationCircleIcon } from './icons';
 
@@ -36,6 +36,6 @@ export const TypedWeightErrorMessage = ({
 };
 
 const styles = StyleSheet.create({
-  row: { flexDirection: 'row', alignItems: 'center', gap: 6, paddingBottom: 8 },
+  row: { flexDirection: 'row', alignItems: 'center', gap: space.s, paddingBottom: space.s },
   message: { ...textStyles.error, flexShrink: 1 },
 });

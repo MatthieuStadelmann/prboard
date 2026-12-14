@@ -2,7 +2,7 @@ import { Pressable, StyleSheet, Text } from 'react-native';
 import { TrashIcon } from '@/components/icons';
 import { useScaledIconSize } from '@/hooks/useScaledIconSize';
 import { strings } from '@/strings';
-import { colors, fonts, layout } from '@/theme';
+import { colors, layout, space, textStyles } from '@/theme';
 
 /**
  * "Delete log" at the end of the edit form: a text button in error red with a trash icon,
@@ -28,10 +28,10 @@ const styles = StyleSheet.create({
   button: {
     flexDirection: 'row',
     alignItems: 'center',
-    gap: 8,
+    gap: space.s,
     minHeight: layout.tapTarget,
-    paddingHorizontal: 16,
+    paddingHorizontal: space.l,
   },
   pressed: { opacity: 0.6 },
-  label: { fontFamily: fonts.semibold, fontSize: 15, color: colors.error },
+  label: { ...textStyles.strongSmall, color: colors.error },
 });

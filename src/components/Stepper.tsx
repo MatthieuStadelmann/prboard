@@ -2,14 +2,21 @@ import { useEffect, useRef } from 'react';
 import { Pressable, StyleSheet, Text, TextInput, View } from 'react-native';
 import { useScaledIconSize } from '@/hooks/useScaledIconSize';
 import { strings } from '@/strings';
-import { colors, fonts, layout } from '@/theme';
+import { borderWidths, colors, layout, radius, space, textStyles } from '@/theme';
 import { MinusIcon, PlusIcon } from './icons';
 
 const REPEAT_EVERY_MS = 70;
 
 // The buttons are 32 wide to keep three steppers on a row; the slop brings the
 // touch area to 44 × 52, over the 44 pt (iOS) and 48 dp (Android) minimums.
-const HIT_SLOP = { top: 4, bottom: 4, left: 6, right: 6 };
+const BUTTON_WIDTH = 32;
+// Sideways, up to a full tap target: the button is narrower than one.
+const HIT_SLOP = {
+  top: space.xs,
+  bottom: space.xs,
+  left: (layout.tapTarget - BUTTON_WIDTH) / 2,
+  right: (layout.tapTarget - BUTTON_WIDTH) / 2,
+};
 
 /**
  * − value +, for nudging a number (reps, sets, %, a set's weight). The buttons stop at
@@ -122,9 +129,9 @@ export const Stepper = ({
 const styles = StyleSheet.create({
   row: { flexDirection: 'row', alignItems: 'center' },
   button: {
-    width: 32,
+    width: BUTTON_WIDTH,
     height: layout.tapTarget,
-    borderRadius: layout.tapTarget / 2,
+    borderRadius: radius.pill,
     alignItems: 'center',
     justifyContent: 'center',
   },
@@ -135,15 +142,13 @@ const styles = StyleSheet.create({
     minWidth: 56,
     minHeight: 36,
     padding: 0,
-    borderBottomWidth: 1.5,
+    borderBottomWidth: borderWidths.outline,
     borderBottomColor: colors.line,
   },
-  inputInvalid: { borderBottomWidth: 2, borderBottomColor: colors.error },
+  inputInvalid: { borderBottomWidth: borderWidths.invalid, borderBottomColor: colors.error },
   value: {
     minWidth: 36,
     textAlign: 'center',
-    fontFamily: fonts.semibold,
-    fontSize: 20,
-    color: colors.ink,
+    ...textStyles.value,
   },
 });
