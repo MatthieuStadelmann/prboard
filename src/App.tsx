@@ -29,6 +29,9 @@ const BOTTOM_SHEET = {
   sheetAllowedDetents: 'fitToContents',
   sheetGrabberVisible: true,
   sheetCornerRadius: 24,
+  // The whiteboard down to the bottom edge: the stack's wall colour showed as a grey
+  // band under the content, by the home indicator.
+  contentStyle: { backgroundColor: colors.board },
 } as const;
 
 const RootStack = createNativeStackNavigator({
