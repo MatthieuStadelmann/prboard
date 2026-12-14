@@ -4,9 +4,9 @@ import { colors } from '@/theme';
 
 /**
  * The outlined white card the lists and tables sit in: the Lifts list, Last sessions,
- * History's months, the % table, Log session's sets.
+ * History's months, the % table, Log session's sets, Lift detail's empty states.
  *
- * @param style - Only to change the padding (the % table has more room above and below).
+ * @param style - Only for padding and gap (the % table and the empty states have more room).
  */
 export const Card = ({
   children,
