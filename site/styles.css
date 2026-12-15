@@ -1,6 +1,7 @@
 /* Rebrand "the plates are the palette" (canvas "PR Board — A little more nerdy", page
-   "Rebrand · Plate colours"). ABC Areal can't be served from this public repo (licence),
-   so Arial stands in for it (Areal is an Arial revival) and Fragment Mono for Areal Semi Mono. */
+   "Rebrand · Plate colours"). ABC Areal's licence forbids public repos, so its files aren't
+   in git: the Pages deploy copies them into site/fonts from a private repo (see
+   .github/workflows/pages.yml). Without them, Arial and Fragment Mono stand in. */
 :root {
   --ink: #1a1915;
   --muted: #5e5d57;
@@ -12,10 +13,39 @@
   --plate-20: #0052ff;
   --plate-15: #ffe500;
   --plate-10: #00b140;
-  --sans: Arial, Helvetica, sans-serif;
-  --mono: 'Fragment Mono', ui-monospace, Menlo, monospace;
+  --sans: 'ABC Areal', Arial, Helvetica, sans-serif;
+  --mono: 'ABC Areal Semi Mono', 'Fragment Mono', ui-monospace, Menlo, monospace;
   --radius: 24px;
   color-scheme: light;
+}
+
+@font-face {
+  font-family: 'ABC Areal';
+  src: url('/fonts/ABCAreal-Regular.woff2') format('woff2');
+  font-weight: 400;
+  font-display: swap;
+}
+
+@font-face {
+  font-family: 'ABC Areal';
+  src: url('/fonts/ABCAreal-Medium.woff2') format('woff2');
+  font-weight: 500;
+  font-display: swap;
+}
+
+/* Only the PR number is bold. */
+@font-face {
+  font-family: 'ABC Areal';
+  src: url('/fonts/ABCAreal-Bold.woff2') format('woff2');
+  font-weight: 700;
+  font-display: swap;
+}
+
+@font-face {
+  font-family: 'ABC Areal Semi Mono';
+  src: url('/fonts/ABCArealSemiMono-Regular.woff2') format('woff2');
+  font-weight: 400;
+  font-display: swap;
 }
 
 @font-face {

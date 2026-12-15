@@ -24,6 +24,15 @@ jobs:
       url: ${{ steps.deployment.outputs.page_url }}
     steps:
       - uses: actions/checkout@v4
+      # ABC Areal's licence forbids public repos, so its web fonts live in a private repo,
+      # read with a read-only deploy key, and only ever reach the built site.
+      - uses: actions/checkout@v4
+        with:
+          repository: MatthieuStadelmann/prboard-fonts
+          ssh-key: ${{ secrets.FONTS_DEPLOY_KEY }}
+          path: private-fonts
+      - name: Add ABC Areal to the site
+        run: cp private-fonts/web/*.woff2 site/fonts/
       - uses: actions/configure-pages@v5
       - uses: actions/upload-pages-artifact@v3
         with:
