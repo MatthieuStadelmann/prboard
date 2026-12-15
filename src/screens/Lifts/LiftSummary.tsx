@@ -1,17 +1,19 @@
 import { Platform, Pressable, StyleSheet, Text, View } from 'react-native';
 import { ChevronRightIcon } from '@/components/icons';
+import { RecordBadge } from '@/components/RecordBadge';
 import { isBodyweightOnly } from '@/domain/lifts';
 import { formatLoad, formatLoadUnit, formatLoadWithUnit } from '@/format';
 import { useScaledIconSize } from '@/hooks/useScaledIconSize';
 import type { LiftOverview } from '@/services/liftService';
 import { strings } from '@/strings';
 import { colors, radius, space, textStyles } from '@/theme';
+import { OneRepMaxPlates } from './OneRepMaxPlates';
 
 /**
- * One lift, on its own grey card: its name, a recent record under it in the record's colour ("New 3RM · 125 kg",
- * section 7, N3) and the 1RM. Nothing new → one line. The chevron says
- * the row opens the lift (iOS convention); a lift without a 1RM prompts to set one
- * (section 2) instead of showing a grey dash that reads as disabled.
+ * One lift, on its own grey card: its name, a recent record as a pill ("New 3RM", section
+ * 7, N3), the 1RM as its plates, and the 1RM. The chevron says the row opens the lift
+ * (iOS convention); a lift without a 1RM prompts to set one (section 2) instead of
+ * showing a grey dash that reads as disabled.
  */
 export const LiftSummary = ({ lift, onPress }: { lift: LiftOverview; onPress?: () => void }) => {
   const { currentOneRepMax: oneRepMax, equipment, key, newRecord } = lift;
@@ -30,19 +32,21 @@ export const LiftSummary = ({ lift, onPress }: { lift: LiftOverview; onPress?: (
       <View style={styles.nameColumn}>
         <Text style={styles.name}>{strings.lifts.names[key]}</Text>
         {newRecord && (
-          <Text
-            style={[textStyles.label, { color: newRecord.reps === 1 ? colors.pr : colors.ink }]}
-            accessibilityLabel={strings.lifts.list.newRecordLabel(
-              newRecord.reps,
-              formatLoadWithUnit(newRecord.kg, equipment),
-            )}
-            testID={`lift-row-${key}-new-record`}
-          >
-            {strings.lifts.list.newRecord(
-              newRecord.reps,
-              formatLoadWithUnit(newRecord.kg, equipment),
-            )}
-          </Text>
+          // A pill like Last sessions' badges: filled red for the PR, outlined for a rep record.
+          <View style={styles.badge}>
+            <RecordBadge
+              reps={newRecord.reps}
+              label={strings.lifts.list.newRecord(newRecord.reps)}
+              accessibilityLabel={strings.lifts.list.newRecordLabel(
+                newRecord.reps,
+                formatLoadWithUnit(newRecord.kg, equipment),
+              )}
+              testID={`lift-row-${key}-new-record`}
+            />
+          </View>
+        )}
+        {oneRepMax && equipment === 'barbell' && (
+          <OneRepMaxPlates oneRepMaxKg={oneRepMax.kg} chosenBarKg={lift.chosenBarKg} />
         )}
       </View>
       <View style={styles.trailing}>
@@ -86,6 +90,8 @@ const styles = StyleSheet.create({
   pressed: { opacity: 0.6 },
   nameColumn: { flexShrink: 1, gap: space.xs },
   name: textStyles.strong,
+  // As wide as its text, not the column.
+  badge: { alignSelf: 'flex-start' },
   trailing: { flexDirection: 'row', alignItems: 'center', gap: space.s },
   // The unit sits raised at the number's top, small, as on the brand sketch.
   oneRepMax: { flexDirection: 'row', alignItems: 'flex-start', gap: space.xxs },

@@ -13,8 +13,8 @@ import { PrivacyFooter } from './PrivacyFooter';
 const copy = strings.lifts.list;
 
 // Canvas "PR Board — A little more nerdy", artboard "Lifts · each 1RM as its plates":
-// one grey card per lift, the count after the name. Not its plate strip, date line and
-// record pills: requirements section 7 keeps the list calm.
+// one grey card per lift, the count after the name, the 1RM's plates, record pills. Not
+// its date line (requirements section 7).
 export const LiftsScreen = () => {
   const navigation = useNavigation();
   const { overviews, hasFailed, retry } = useLiftOverviews();
