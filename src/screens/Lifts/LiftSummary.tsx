@@ -5,23 +5,15 @@ import { formatLoad, formatLoadUnit, formatLoadWithUnit } from '@/format';
 import { useScaledIconSize } from '@/hooks/useScaledIconSize';
 import type { LiftOverview } from '@/services/liftService';
 import { strings } from '@/strings';
-import { colors, divider, space, textStyles } from '@/theme';
+import { colors, radius, space, textStyles } from '@/theme';
 
 /**
- * One lift: its name, a recent record under it in the record's colour ("New 3RM · 125 kg",
+ * One lift, on its own grey card: its name, a recent record under it in the record's colour ("New 3RM · 125 kg",
  * section 7, N3) and the 1RM. Nothing new → one line. The chevron says
  * the row opens the lift (iOS convention); a lift without a 1RM prompts to set one
  * (section 2) instead of showing a grey dash that reads as disabled.
  */
-export const LiftSummary = ({
-  lift,
-  isLast,
-  onPress,
-}: {
-  lift: LiftOverview;
-  isLast: boolean;
-  onPress?: () => void;
-}) => {
+export const LiftSummary = ({ lift, onPress }: { lift: LiftOverview; onPress?: () => void }) => {
   const { currentOneRepMax: oneRepMax, equipment, key, newRecord } = lift;
   const { iconSize } = useScaledIconSize(18);
   const load = oneRepMax && formatLoad(oneRepMax.kg, equipment);
@@ -33,11 +25,7 @@ export const LiftSummary = ({
       onPress={onPress}
       // Android's own press feedback is the ripple; iOS rows dim.
       android_ripple={{ color: colors.surface }}
-      style={({ pressed }) => [
-        styles.row,
-        !isLast && styles.divider,
-        pressed && Platform.OS === 'ios' && styles.pressed,
-      ]}
+      style={({ pressed }) => [styles.row, pressed && Platform.OS === 'ios' && styles.pressed]}
     >
       <View style={styles.nameColumn}>
         <Text style={styles.name}>{strings.lifts.names[key]}</Text>
@@ -86,17 +74,23 @@ const styles = StyleSheet.create({
     flexDirection: 'row',
     alignItems: 'center',
     justifyContent: 'space-between',
-    minHeight: 68,
+    minHeight: 76,
     gap: space.m,
+    paddingVertical: space.m,
+    paddingHorizontal: space.l,
+    borderRadius: radius.card,
+    backgroundColor: colors.card,
+    // Keeps the Android ripple inside the rounded corners.
+    overflow: 'hidden',
   },
-  divider,
   pressed: { opacity: 0.6 },
   nameColumn: { flexShrink: 1, gap: space.xs },
   name: textStyles.strong,
   trailing: { flexDirection: 'row', alignItems: 'center', gap: space.s },
-  oneRepMax: { flexDirection: 'row', alignItems: 'baseline', gap: space.xs },
+  // The unit sits raised at the number's top, small, as on the brand sketch.
+  oneRepMax: { flexDirection: 'row', alignItems: 'flex-start', gap: space.xxs },
   kg: textStyles.rowNumber,
   prompt: { ...textStyles.strongSmall, color: colors.muted },
   bodyweight: textStyles.strongSmall,
-  unit: textStyles.labelLarge,
+  unit: { ...textStyles.label, color: colors.ink },
 });

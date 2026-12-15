@@ -21,7 +21,7 @@ White pages and Dinamo's light grey cards, ink for type and outlines. The colour
 | pr       | `#C8261B` | marker red: PR badge, PR sheet label, the logo (and the 25 kg plate). Nothing else. |
 | error    | `#B42318` | error red: error text, the edge of a refused field.                                 |
 
-Plate colours in the plate breakdown follow the bumpers on the box floor (IWF): 20 blue `#0052FF`, 15 yellow `#FFE500`, 10 green `#00B140`, 5 white; yellow and white get an ink edge. Change plates stay ink. The app suggests no 25s (docs/requirements.md), but when the brand shows one it's the PR red. They're data, not brand colours, and stay in `PercentTable.tsx`.
+Plate colours in the plate breakdown follow the bumpers on the box floor (IWF): 20 blue `#0052FF`, 15 yellow `#FFE500`, 10 green `#00B140`, 5 white; yellow and white get an ink edge. Change plates stay ink. The app suggests no 25s (docs/requirements.md), but when the brand shows one it's the PR red. They're data, not brand colours, and live in `src/screens/LiftDetail/plateLook.ts`. On Lift detail they're numbered chips in the % table, and the 1RM is drawn loaded on the bar under the big number.
 
 ## Type (from 2026-12-15)
 

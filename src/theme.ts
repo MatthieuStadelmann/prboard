@@ -107,8 +107,8 @@ export const space = {
 
 /** Corner radii. A pill is round whatever its height (React Native clamps the radius). */
 export const radius = {
-  /** The bars of the plate drawing in the % table. */
-  plate: 2,
+  /** Plates: the % table's chips and Lift detail's loaded bar. */
+  plate: 6,
   /** Boxes in a form: the scheme's kg, sets and reps. */
   field: 20,
   /** Cards, sheets and the note field. */

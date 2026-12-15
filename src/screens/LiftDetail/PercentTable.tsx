@@ -15,42 +15,15 @@ import {
 import { isBodyweightOnly, type Equipment } from '@/domain/lifts';
 import { formatKg, formatLoad, formatLoadWithUnit } from '@/format';
 import { strings } from '@/strings';
-import {
-  borderWidths,
-  colors,
-  divider,
-  radius,
-  space,
-  STACKED_LAYOUT_FONT_SCALE,
-  textStyles,
-} from '@/theme';
+import { colors, divider, radius, space, STACKED_LAYOUT_FONT_SCALE, textStyles } from '@/theme';
+import { buildPlateStyle, isBumper, plateTextColor } from './plateLook';
 
 const copy = strings.liftDetail;
 
-// Plate heights from the canvas, so the bar sketch reads heavy → light at a glance.
-const PLATE_HEIGHTS: Record<number, number> = {
-  20: 24,
-  15: 20,
-  10: 17,
-  5: 13,
-  2.5: 10,
-  1.25: 8,
-  1: 7,
-  0.5: 6,
-};
-
-// Bumper colours as on the box floor (IWF), bright like new bumpers: you read "blue,
-// green" and know what to load. Change plates (2.5 and under) are metal, so they stay
-// ink: a red 2.5 would also clash with the PR red. The light ones (yellow 15s, white
-// 5s) get an ink edge to show on the grey card.
-const PLATE_COLORS: Record<number, string> = {
-  20: '#0052FF',
-  15: '#FFE500',
-  10: '#00B140',
-  5: colors.paper,
-};
-
-/** The plates on one side, drawn as bars, then written out: "20 · 10 · 2.5". */
+/**
+ * The plates on one side as chips, heaviest first, each in its bumper colour with its
+ * number on it ("20", "10", "2.5"), so colour and number say the same thing.
+ */
 const PlateBreakdown = ({
   platesPerSide,
   style,
@@ -59,23 +32,20 @@ const PlateBreakdown = ({
   style?: StyleProp<ViewStyle>;
 }) => (
   <View style={[styles.plates, style]}>
-    <View style={styles.plateBars}>
-      {platesPerSide.map((plate, index) => (
+    {platesPerSide.length > 0 ? (
+      platesPerSide.map((plate, index) => (
         <View
           key={index}
-          style={[
-            styles.plateBar,
-            { height: PLATE_HEIGHTS[plate], backgroundColor: PLATE_COLORS[plate] ?? colors.ink },
-            (plate === 5 || plate === 15) && styles.lightPlate,
-          ]}
-        />
-      ))}
-    </View>
-    <Text style={styles.plateLabel}>
-      {platesPerSide.length > 0
-        ? platesPerSide.map(formatKg).join(strings.common.separator)
-        : copy.emptyBar}
-    </Text>
+          style={[styles.chip, !isBumper(plate) && styles.changeChip, buildPlateStyle(plate)]}
+        >
+          <Text style={[styles.chipNumber, { color: plateTextColor(plate) }]}>
+            {formatKg(plate)}
+          </Text>
+        </View>
+      ))
+    ) : (
+      <Text style={styles.emptyBar}>{copy.emptyBar}</Text>
+    )}
   </View>
 );
 
@@ -185,13 +155,20 @@ const styles = StyleSheet.create({
   headerCell: textStyles.labelSmall,
   percent: textStyles.labelLarge,
   kg: textStyles.value,
-  plates: { flex: 1, flexDirection: 'row', alignItems: 'center', gap: space.s },
+  // Wraps on a long list or a large text size instead of running off the card.
+  plates: { flex: 1, flexDirection: 'row', flexWrap: 'wrap', alignItems: 'center', gap: space.xs },
   // `flex: 1` would collapse the plates to no height in a column.
   platesStacked: { flex: 0 },
-  plateBars: { flexDirection: 'row', alignItems: 'center', gap: space.xxs, minWidth: 40 },
-  // Wide enough for the colour to read; the edge keeps the white and yellow visible.
-  plateBar: { width: 7, borderRadius: radius.plate },
-  lightPlate: { borderWidth: borderWidths.hairline, borderColor: colors.ink },
-  // The most glanced-at text in the app, read mid-class: larger than a footnote.
-  plateLabel: { ...textStyles.bodySmall, flexShrink: 1, color: colors.ink },
+  chip: {
+    minWidth: 28,
+    minHeight: 22,
+    paddingHorizontal: space.xs,
+    borderRadius: radius.plate,
+    alignItems: 'center',
+    justifyContent: 'center',
+  },
+  // Metal change plates are thinner than bumpers: a shorter chip.
+  changeChip: { minHeight: 18 },
+  chipNumber: textStyles.labelSmall,
+  emptyBar: { ...textStyles.bodySmall, color: colors.ink },
 });
