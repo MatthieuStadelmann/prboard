@@ -821,30 +821,8 @@ body.landing {
 }
 
 .faq-intro .section-title {
-  margin-top: 48px;
   font-size: 88px;
   line-height: 0.95;
-}
-
-/* The app icon (option B): "PR" sitting bottom-left on red. */
-.app-icon {
-  width: 92px;
-  height: 92px;
-  border-radius: 20px;
-  overflow: hidden;
-  background: var(--pr);
-  color: var(--white);
-  display: flex;
-  align-items: flex-end;
-}
-
-.app-icon span {
-  margin: 0 0 7px 6px;
-  font-weight: 500;
-  font-size: 59px;
-  line-height: 0.72;
-  letter-spacing: -0.045em;
-  white-space: nowrap;
 }
 
 .faq {
