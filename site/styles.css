@@ -1,11 +1,27 @@
-/* Palette from brand.md ("Board on concrete"). */
+/* Rebrand "the plates are the palette" (canvas "PR Board — A little more nerdy", page
+   "Rebrand · Plate colours"). ABC Areal can't be served from this public repo (licence),
+   so Arial stands in for it (Areal is an Arial revival) and Fragment Mono for Areal Semi Mono. */
 :root {
   --ink: #1a1915;
-  --wall: #e6e6e1;
-  --board: #fbfbf8;
   --muted: #5e5d57;
+  --white: #ffffff;
+  --card: #ebebeb;
   --line: #d2d1ca;
+  --steel: #b5b4ad;
+  --pr: #c8261b;
+  --plate-20: #0052ff;
+  --plate-15: #ffe500;
+  --plate-10: #00b140;
+  --sans: Arial, Helvetica, sans-serif;
+  --mono: 'Fragment Mono', ui-monospace, Menlo, monospace;
+  --radius: 24px;
   color-scheme: light;
+}
+
+@font-face {
+  font-family: 'Fragment Mono';
+  src: url('/fonts/FragmentMono-Regular.ttf') format('truetype');
+  font-display: swap;
 }
 
 * {
@@ -15,71 +31,103 @@
 body {
   margin: 0;
   padding: 2rem 1rem 4rem;
-  background: var(--wall);
+  background: var(--white);
   color: var(--ink);
-  font-family:
-    system-ui,
-    -apple-system,
-    'Segoe UI',
-    Roboto,
-    sans-serif;
+  font-family: var(--sans);
   font-size: 1.0625rem;
   line-height: 1.55;
-}
-
-main {
-  max-width: 40rem;
-  margin: 0 auto;
-  padding: 1.5rem 1.5rem 2rem;
-  background: var(--board);
-  border: 1px solid var(--line);
-  border-radius: 12px;
-}
-
-h1 {
-  margin: 0 0 0.25rem;
-  font-size: 1.75rem;
-  line-height: 1.2;
-}
-
-h2 {
-  margin: 2rem 0 0.5rem;
-  font-size: 1.125rem;
 }
 
 a {
   color: var(--ink);
 }
 
+/* Legal pages and 404: one grey card. */
+main {
+  max-width: 40rem;
+  margin: 0 auto;
+  padding: 1.5rem 1.5rem 2rem;
+  background: var(--card);
+  border-radius: var(--radius);
+}
+
+h1 {
+  margin: 0 0 0.25rem;
+  font-size: 2rem;
+  font-weight: 500;
+  line-height: 1.15;
+  letter-spacing: -0.03em;
+}
+
+h2 {
+  margin: 2rem 0 0.5rem;
+  font-size: 1.125rem;
+  font-weight: 500;
+}
+
 .meta {
   margin: 0 0 1.5rem;
   color: var(--muted);
-  font-family: ui-monospace, Menlo, monospace;
+  font-family: var(--mono);
   font-size: 0.875rem;
 }
 
 nav {
   max-width: 40rem;
   margin: 1rem auto 0;
-  color: var(--muted);
-  font-size: 0.9375rem;
+  padding: 0 1.5rem;
+  font-family: var(--mono);
+  font-size: 0.875rem;
 }
 
 nav a {
-  color: var(--muted);
   margin-right: 1rem;
+  text-decoration: none;
 }
 
-/* Landing page (design: the "F" artboard on the PR Board landing canvas). */
-@font-face {
-  font-family: 'Fragment Mono';
-  src: url('/fonts/FragmentMono-Regular.ttf') format('truetype');
-  font-display: swap;
+nav a:hover {
+  text-decoration: underline;
+  text-underline-offset: 4px;
 }
+
+/* ---------- Landing page ---------- */
 
 body.landing {
   padding: 0;
-  background: none;
+}
+
+.mono {
+  font-family: var(--mono);
+  font-size: 13px;
+  font-weight: 400;
+  letter-spacing: 0;
+}
+
+.muted {
+  color: var(--muted);
+}
+
+/* A count after a name, as in the app ("PR Board 6"). */
+.count {
+  font-family: var(--mono);
+  font-size: 13px;
+  font-weight: 400;
+  letter-spacing: 0;
+  vertical-align: top;
+}
+
+.band {
+  padding: 0 32px;
+}
+
+.band-ink {
+  background: var(--ink);
+  color: var(--white);
+}
+
+.wrap {
+  max-width: 1120px;
+  margin: 0 auto;
 }
 
 /* First screen: at least one viewport tall, facts band on its bottom edge. The hero
@@ -92,15 +140,27 @@ body.landing {
   min-height: 100svh;
 }
 
-.first-screen-wall {
+.first-screen-top {
   flex: 1;
   display: flex;
   flex-direction: column;
+  padding: 28px 32px 0;
 }
 
-/* In a flex column, margin: 0 auto would shrink the header to its content. */
-.first-screen-wall > header {
+.site-header {
   width: 100%;
+  max-width: 1120px;
+  margin: 0 auto;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+}
+
+.site-name {
+  font-weight: 500;
+  font-size: 22px;
+  letter-spacing: -0.03em;
+  text-decoration: none;
 }
 
 /* Section links in the header. Smooth scroll unless the visitor asked for less motion. */
@@ -110,25 +170,19 @@ body.landing {
   }
 }
 
-/* Resets the bare nav rules above, which style the legal pages' back links. */
 .site-nav {
   display: flex;
   gap: 32px;
   max-width: none;
   margin: 0;
-  color: var(--ink);
-  font-size: 16px;
+  padding: 0;
+  font-family: var(--mono);
+  font-size: 13px;
 }
 
 .site-nav a {
   margin-right: 0;
-  color: var(--ink);
   text-decoration: none;
-}
-
-.site-nav a:hover {
-  text-decoration: underline;
-  text-underline-offset: 4px;
 }
 
 @media (max-width: 760px) {
@@ -155,16 +209,29 @@ body.landing {
 }
 
 .hero-title {
-  font-size: 68px;
+  margin: 0;
+  font-size: 72px;
+  font-weight: 500;
+  line-height: 0.98;
+  letter-spacing: -0.045em;
 }
 
 .hero-lead {
+  max-width: 500px;
   margin: 24px 0 36px;
   font-size: 21px;
+  line-height: 1.45;
+  color: var(--muted);
 }
 
+/* Not a link yet: the store badges replace it at launch. */
 .hero-cta {
+  display: inline-block;
   padding: 16px 26px;
+  border-radius: 999px;
+  background: var(--ink);
+  color: var(--white);
+  font-size: 17px;
 }
 
 .hero-phone {
@@ -199,7 +266,7 @@ body.landing {
   }
 
   .hero-title {
-    font-size: 44px;
+    font-size: 46px;
   }
 
   .hero-lead {
@@ -209,6 +276,8 @@ body.landing {
 
   .hero-cta {
     padding: 14px 20px;
+    font-size: 16px;
+    white-space: nowrap;
   }
 
   .hero-phone {
@@ -236,8 +305,540 @@ body.landing {
   }
 }
 
+/* The phone mockup: the Lift detail artboard at its real 390 px width, scaled to 300. */
+.phone {
+  width: 390px;
+  height: 858px;
+  transform: scale(0.7692);
+  transform-origin: 0 0;
+  border: 13px solid var(--ink);
+  border-bottom: none;
+  border-radius: 62px 62px 0 0;
+  background: var(--white);
+  padding-top: 34px;
+  display: flex;
+  flex-direction: column;
+  gap: 16px;
+}
+
+.phone-top {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  min-height: 56px;
+  padding: 8px 20px 0;
+}
+
+.phone-lift {
+  display: flex;
+  flex-direction: column;
+  gap: 4px;
+  padding: 0 20px;
+}
+
+.phone-lift-name {
+  font-weight: 500;
+  font-size: 34px;
+  line-height: 38px;
+  letter-spacing: -1px;
+}
+
+.phone-bar {
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+  padding: 0 20px;
+}
+
+.phone-table {
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+  padding: 0 12px;
+}
+
+.phone-table-head {
+  display: flex;
+  align-items: baseline;
+  justify-content: space-between;
+  padding: 0 8px;
+  font-size: 15px;
+}
+
+.row-between {
+  display: flex;
+  align-items: baseline;
+  justify-content: space-between;
+}
+
+/* A number with its unit set small at the top right, as in the app. */
+.figure {
+  display: flex;
+  align-items: flex-start;
+  gap: 6px;
+  font-weight: 500;
+  letter-spacing: -0.045em;
+}
+
+.figure .unit {
+  font-family: var(--mono);
+  font-weight: 400;
+  letter-spacing: 0;
+}
+
+.figure-xl {
+  font-size: 72px;
+  line-height: 76px;
+}
+
+.figure-xl .unit {
+  font-size: 17px;
+  line-height: 32px;
+}
+
+.figure-l {
+  font-size: 56px;
+  line-height: 60px;
+}
+
+.figure-l .unit {
+  font-size: 15px;
+  line-height: 26px;
+}
+
+/* The PR number is the only bold text. */
+.figure-pr {
+  font-weight: 700;
+}
+
+/* Outlined pill switch: Bar 20 | 15, % | kg. */
+.switch {
+  display: inline-flex;
+  gap: 2px;
+  padding: 3px;
+  border: 1px solid var(--ink);
+  border-radius: 999px;
+  font-family: var(--mono);
+  font-size: 13px;
+}
+
+.switch span {
+  padding: 6px 14px;
+  border-radius: 999px;
+}
+
+.switch .on {
+  background: var(--ink);
+  color: var(--white);
+}
+
+/* % table: grey card, rows split by white hairlines, plates per side as chips. */
+.percent-table {
+  background: var(--card);
+  border-radius: var(--radius);
+  padding: 2px 16px;
+}
+
+.percent-row {
+  display: flex;
+  align-items: center;
+  min-height: 34px;
+  border-bottom: 1px solid var(--white);
+}
+
+.percent-row:last-child {
+  border-bottom: 0;
+}
+
+.percent-row .pct {
+  width: 40px;
+  font-family: var(--mono);
+  font-size: 13px;
+  color: var(--muted);
+}
+
+.percent-row .kg {
+  width: 64px;
+  font-family: var(--mono);
+  font-size: 17px;
+}
+
+.chips {
+  flex: 1;
+  display: flex;
+  align-items: center;
+  gap: 3px;
+}
+
+.chip {
+  min-width: 28px;
+  height: 22px;
+  padding: 0 5px;
+  border-radius: 6px;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  font-family: var(--mono);
+  font-size: 12px;
+}
+
+.chip-20 {
+  background: var(--plate-20);
+  color: var(--white);
+}
+
+.chip-15 {
+  background: var(--plate-15);
+  border: 1px solid var(--ink);
+}
+
+.chip-10 {
+  background: var(--plate-10);
+}
+
+.chip-5 {
+  background: var(--white);
+  border: 1px solid var(--ink);
+}
+
+.chip-change {
+  height: 18px;
+  background: var(--ink);
+  color: var(--white);
+}
+
+/* A loaded bar, drawn. Bumpers share one height; 5s and change plates are smaller.
+   Yellow and white plates get an ink edge. */
+.bar {
+  display: flex;
+  align-items: center;
+}
+
+.bar i {
+  display: block;
+  flex-shrink: 0;
+  border-radius: 3px;
+}
+
+.bar .shaft {
+  flex: 1;
+  height: 5px;
+  border-radius: 0;
+  background: var(--steel);
+}
+
+.bar .collar {
+  background: var(--ink);
+}
+
+.plate-20 {
+  background: var(--plate-20);
+}
+
+.plate-15 {
+  background: var(--plate-15);
+  box-shadow: inset 0 0 0 1.5px var(--ink);
+}
+
+.plate-10 {
+  background: var(--plate-10);
+}
+
+.plate-5 {
+  background: var(--white);
+  box-shadow: inset 0 0 0 1.5px var(--ink);
+}
+
+.plate-change {
+  background: var(--ink);
+}
+
+.phone .bar {
+  height: 76px;
+  gap: 2px;
+}
+
+.phone .bar .bumper {
+  width: 14px;
+  height: 76px;
+}
+
+.phone .bar .plate-5 {
+  width: 12px;
+  height: 44px;
+}
+
+.phone .bar .collar {
+  width: 6px;
+  height: 18px;
+}
+
+/* Facts band (in place of a press strip). */
+.facts {
+  padding: 26px 0;
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: center;
+  gap: 12px 44px;
+  font-family: var(--mono);
+  font-size: 15px;
+  color: var(--steel);
+}
+
+/* Section heads: a big name with its count. */
+.section-title {
+  margin: 0;
+  font-size: 56px;
+  font-weight: 500;
+  line-height: 1;
+  letter-spacing: -0.045em;
+}
+
+.features {
+  padding: 104px 0 112px;
+}
+
+.features .section-title {
+  margin-bottom: 48px;
+}
+
+.cards {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 20px;
+}
+
+.card {
+  flex: 1 1 300px;
+  min-width: 0;
+  min-height: 280px;
+  padding: 28px;
+  border-radius: var(--radius);
+  background: var(--card);
+  display: flex;
+  flex-direction: column;
+  justify-content: space-between;
+  gap: 28px;
+}
+
+.card-wide {
+  flex: 2 1 560px;
+}
+
+.card h3 {
+  margin: 0 0 6px;
+  font-size: 22px;
+  font-weight: 500;
+  letter-spacing: -0.02em;
+}
+
+.card p {
+  margin: 0;
+  font-size: 17px;
+  line-height: 1.45;
+  color: var(--muted);
+}
+
+/* Plate calculator card: 112.5 kg on a 20 kg bar, one side. */
+.calc {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: 24px;
+}
+
+.calc .switch {
+  margin-top: 20px;
+}
+
+.calc-bar {
+  gap: 3px;
+}
+
+.calc-bar .shaft {
+  flex: none;
+  width: 56px;
+  height: 10px;
+  border-radius: 2px 0 0 2px;
+}
+
+/* Collars in steel grey here, so they don't read as change plates. */
+.calc-bar .collar {
+  width: 8px;
+  height: 34px;
+  border-radius: 2px;
+  background: var(--muted);
+}
+
+.calc-bar .bumper {
+  width: 24px;
+  height: 168px;
+  border-radius: 4px;
+}
+
+.calc-bar .plate-5 {
+  width: 18px;
+  height: 96px;
+  border-radius: 4px;
+  box-shadow: inset 0 0 0 2px var(--ink);
+}
+
+.calc-bar .plate-change {
+  width: 10px;
+  height: 48px;
+  border-radius: 4px;
+}
+
+.calc-bar .sleeve {
+  width: 72px;
+  height: 14px;
+  border-radius: 0 3px 3px 0;
+  background: var(--steel);
+}
+
+/* Automatic PRs card: the red "New PR" marquee runs along its top edge. */
+.card-pr {
+  padding-top: 0;
+  overflow: hidden;
+}
+
+.marquee {
+  margin: 0 -28px;
+  overflow: hidden;
+  white-space: nowrap;
+  background: var(--pr);
+  color: var(--white);
+}
+
+.marquee span {
+  display: inline-block;
+  padding: 10px 0;
+  font-weight: 500;
+  font-size: 22px;
+  letter-spacing: -0.02em;
+  animation: marquee 14s linear infinite;
+}
+
+@keyframes marquee {
+  from {
+    transform: translateX(0);
+  }
+  to {
+    transform: translateX(-50%);
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .marquee span {
+    animation: none;
+  }
+}
+
+.pr-label {
+  display: block;
+  margin-top: 24px;
+  color: var(--pr);
+}
+
+/* Workout log card: the sets as white pills, the one that was different outlined. */
+.log {
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+}
+
+.log-head {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  margin-bottom: 4px;
+}
+
+.log-head .switch span {
+  padding: 3px 12px;
+}
+
+.set {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  padding: 7px 16px;
+  border-radius: 999px;
+  background: var(--white);
+}
+
+.set b {
+  font-family: var(--mono);
+  font-size: 15px;
+  font-weight: 400;
+}
+
+.set-changed {
+  box-shadow: inset 0 0 0 1px var(--ink);
+}
+
+/* FAQ */
+.faq-section {
+  padding: 104px 0 120px;
+  display: flex;
+  flex-wrap: wrap;
+  gap: 48px 64px;
+}
+
+.faq-intro {
+  flex: 1 1 380px;
+}
+
+.faq-intro .section-title {
+  margin-top: 48px;
+  font-size: 88px;
+  line-height: 0.95;
+}
+
+/* The app icon (option B): "PR" sitting bottom-left on red. */
+.app-icon {
+  width: 92px;
+  height: 92px;
+  border-radius: 20px;
+  overflow: hidden;
+  background: var(--pr);
+  color: var(--white);
+  display: flex;
+  align-items: flex-end;
+}
+
+.app-icon span {
+  margin: 0 0 7px 6px;
+  font-weight: 500;
+  font-size: 59px;
+  line-height: 0.72;
+  letter-spacing: -0.045em;
+  white-space: nowrap;
+}
+
+.faq {
+  flex: 1 1 520px;
+  min-width: 0;
+  border-top: 1px solid var(--ink);
+}
+
+.faq details {
+  border-bottom: 1px solid var(--ink);
+}
+
 .faq summary {
+  min-height: 88px;
+  padding: 24px 0;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 24px;
+  cursor: pointer;
   list-style: none;
+  font-size: 22px;
+  font-weight: 500;
+  letter-spacing: -0.01em;
 }
 
 .faq summary::-webkit-details-marker {
@@ -245,9 +846,46 @@ body.landing {
 }
 
 .faq summary svg {
+  flex-shrink: 0;
   transition: transform 0.2s;
 }
 
 .faq details[open] summary svg {
   transform: rotate(45deg);
+}
+
+.faq details p {
+  margin: 0;
+  padding: 0 48px 28px 0;
+  font-size: 18px;
+  line-height: 1.55;
+  color: var(--muted);
+}
+
+.site-footer {
+  padding: 28px 0 32px;
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 24px;
+  font-size: 15px;
+}
+
+.site-footer .site-name {
+  margin-right: auto;
+  font-size: 18px;
+  color: var(--white);
+}
+
+.site-footer a:not(.site-name) {
+  color: var(--steel);
+  font-family: var(--mono);
+  font-size: 13px;
+  text-decoration: none;
+}
+
+.site-footer a:hover,
+.site-nav a:hover {
+  text-decoration: underline;
+  text-underline-offset: 4px;
 }
