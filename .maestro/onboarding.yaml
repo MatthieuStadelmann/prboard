@@ -94,9 +94,7 @@ name: Onboarding
 
 # The Lifts list: the 1RMs set, the other lifts still without one.
 - assertVisible: { id: lift-row-backSquat-kg, text: '140' }
-- assertVisible: { id: lift-row-backSquat-source, text: 'Tested .*' }
 - assertVisible: { id: lift-row-deadlift-kg, text: '118' }
-- assertVisible: { id: lift-row-deadlift-source, text: 'Estimated .*' }
 - assertVisible: { id: lift-row-strictPullUp-kg, text: 'Bodyweight' }
 - assertVisible: { id: lift-row-frontSquat-set-one-rep-max }
 

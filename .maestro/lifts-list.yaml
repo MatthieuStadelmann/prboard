@@ -4,7 +4,7 @@ name: Lifts list and Edit lifts
 ---
 - runFlow: shared/onboard-squat-140.yaml
 - assertVisible: { id: lift-row-backSquat-kg, text: '140' }
-- assertVisible: { id: lift-row-frontSquat-source, text: 'No 1RM yet' }
+- assertNotVisible: { text: 'No 1RM yet' }
 - assertVisible: { id: lift-row-frontSquat-set-one-rep-max, text: 'Set 1RM' }
 # App Review (5.1.1): the privacy policy is reachable in the app, under the list.
 - assertVisible: { id: privacy-policy, text: 'Privacy policy' }

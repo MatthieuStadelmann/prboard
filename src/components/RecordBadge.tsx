@@ -4,8 +4,7 @@ import { colors, radius, space, textStyles } from '@/theme';
 
 /**
  * A record's pill: marker red for the PR (1 rep), one marker colour per rep record
- * (2RM, 3RM, 5RM; brand.md). On session rows ("5RM PR") and the Lifts list
- * ("3RM 125").
+ * (2RM, 3RM, 5RM; brand.md). On session rows ("5RM PR").
  */
 export const RecordBadge = ({
   reps,

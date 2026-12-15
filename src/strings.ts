@@ -55,14 +55,13 @@ export const strings = {
     list: {
       title: 'PR Board',
       edit: 'Edit',
-      noOneRepMax: 'No 1RM yet',
       setOneRepMax: 'Set 1RM',
       openHint: 'Opens the percentages and sessions',
       /**
-       * A recent record beside the lift's name: "New PR 150", "New 3RM 125". "New" says
-       * why it's there: without it, colour alone didn't (section 7, N3).
+       * A recent record under the lift's name: "New PR · 150 kg", "New 3RM · 125 kg". "New"
+       * says why it's there: colour alone didn't (section 7, N3).
        */
-      newRecord: (reps: number, load: string) => `New ${reps === 1 ? 'PR' : `${reps}RM`} ${load}`,
+      newRecord: (reps: number, load: string) => `New ${reps === 1 ? 'PR' : `${reps}RM`} · ${load}`,
       /** Under the list: App Review wants the privacy policy reachable in the app. */
       privacyPolicy: 'Privacy policy',
       /** What VoiceOver reads for that badge: "3RM" alone reads as "three R M". */
