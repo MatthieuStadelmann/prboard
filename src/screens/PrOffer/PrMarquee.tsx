@@ -1,5 +1,5 @@
 import { useEffect, useState } from 'react';
-import { AccessibilityInfo, Animated, Easing, ScrollView, StyleSheet, Text } from 'react-native';
+import { AccessibilityInfo, Animated, Easing, StyleSheet, Text, View } from 'react-native';
 import { strings } from '@/strings';
 import { colors, MAX_DISPLAY_FONT_SCALE, space, textStyles } from '@/theme';
 
@@ -7,6 +7,8 @@ import { colors, MAX_DISPLAY_FONT_SCALE, space, textStyles } from '@/theme';
 const COPIES = 6;
 // Slow enough to read in passing.
 const POINTS_PER_SECOND = 40;
+// Room for every copy of the longest phrase at the largest text size (about 6 × 900).
+const TRACK_WIDTH = 6000;
 
 /** On until we hear otherwise: iOS Reduce Motion, and Android's "Remove animations". */
 const useReduceMotion = () => {
@@ -53,12 +55,7 @@ export const PrMarquee = ({ text }: { text: string }) => {
 
   const phrase = text + strings.common.separator;
   return (
-    // A horizontal ScrollView (not scrollable) lets the copies be as wide as their text: in
-    // a plain row each one is measured against the band and a long phrase gets cut ("…").
-    <ScrollView
-      horizontal
-      scrollEnabled={false}
-      showsHorizontalScrollIndicator={false}
+    <View
       style={styles.band}
       accessibilityElementsHidden
       importantForAccessibility="no-hide-descendants"
@@ -78,12 +75,15 @@ export const PrMarquee = ({ text }: { text: string }) => {
           </Text>
         ))}
       </Animated.View>
-    </ScrollView>
+    </View>
   );
 };
 
 const styles = StyleSheet.create({
-  band: { flexGrow: 0, backgroundColor: colors.pr },
-  track: { flexDirection: 'row', paddingVertical: space.s },
-  text: { ...textStyles.headerTitle, color: colors.paper },
+  band: { overflow: 'hidden', backgroundColor: colors.pr },
+  // Wider than all the copies together, so each one is as wide as its text: measured
+  // against the band, a long phrase would be cut ("…"). Not a ScrollView: in the PR sheet
+  // iOS ties the sheet to its scroll view, and after the sheet closed no screen opened.
+  track: { flexDirection: 'row', width: TRACK_WIDTH, paddingVertical: space.s },
+  text: { ...textStyles.headerTitle, color: colors.paper, flexShrink: 0 },
 });
