@@ -21,8 +21,8 @@ import type { HiddenLiftNotice, LiftCardFrame } from './types';
 const copy = strings.lifts.list;
 
 // Canvas "PR Board — A little more nerdy", artboard "Lifts · each 1RM as its plates":
-// one grey card per lift, the count after the name, the 1RM's plates, record pills. Not
-// its date line (requirements section 7). Canvas "PR Board — Edit lifts at scale": the
+// one grey card per lift, the count after the name, record pills. Not its plate strip
+// or its date line (requirements section 7). Canvas "PR Board — Edit lifts at scale": the
 // "+ Add lift" card (B1), the long-press menu (H2) and the Undo bar (H3).
 export const LiftsScreen = ({
   route,
