@@ -83,7 +83,7 @@ const styles = StyleSheet.create({
   row: { flexDirection: 'row', alignItems: 'center', gap: space.m, minHeight: 38 },
   divider,
   pressed: { opacity: 0.6 },
-  // The date is mono like every date; the note is the user's own words, so General Sans.
+  // The date is mono like every date; the note is the user's own words, so Areal.
   dayAndNote: { ...textStyles.labelLarge, flex: 1, color: colors.ink },
   note: textStyles.bodySmall,
   result: { flexDirection: 'row', alignItems: 'center', gap: space.s },
