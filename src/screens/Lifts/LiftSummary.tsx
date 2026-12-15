@@ -8,12 +8,11 @@ import { useScaledIconSize } from '@/hooks/useScaledIconSize';
 import type { LiftOverview } from '@/services/liftService';
 import { strings } from '@/strings';
 import { colors, layout, radius, space, textStyles } from '@/theme';
-import { OneRepMaxPlates } from './OneRepMaxPlates';
 import type { LiftCardFrame } from './types';
 
 /**
  * One lift, on its own grey card: its name, a recent record as a pill ("New 3RM", section
- * 7, N3), the 1RM as its plates, and the 1RM. The chevron says the row opens the lift
+ * 7, N3), and the 1RM. No plates: the list's only colour is news (section 7). The chevron says the row opens the lift
  * (iOS convention); a lift without a 1RM prompts to set one (section 2) instead of
  * showing a grey dash that reads as disabled. A long-press opens its menu, and VoiceOver
  * gets "Hide" as an action (section 7). Without handlers it's a still copy (the one the
@@ -73,9 +72,6 @@ export const LiftSummary = ({
               testID={`lift-row-${key}-new-record`}
             />
           </View>
-        )}
-        {oneRepMax && equipment === 'barbell' && (
-          <OneRepMaxPlates oneRepMaxKg={oneRepMax.kg} chosenBarKg={lift.chosenBarKg} />
         )}
       </View>
       <View style={styles.trailing}>
