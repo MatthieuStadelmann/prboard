@@ -4,7 +4,10 @@ import { LiftKey, LIFTS } from '@/domain/lifts';
 import { strings } from '@/strings';
 import { borderWidths, colors, layout, radius, space, textStyles } from '@/theme';
 
-/** A lift to tick or untick: an outlined pill, filled ink with a check when picked. */
+/**
+ * A lift to tick or untick: an outlined pill, filled ink with a check when picked. The
+ * locked one takes the disabled look of `PrimaryButton`, so it doesn't read as tappable.
+ */
 const LiftChip = ({
   name,
   isPicked,
@@ -25,10 +28,17 @@ const LiftChip = ({
     disabled={isLocked}
     testID={testID}
     onPress={onToggle}
-    style={({ pressed }) => [styles.chip, isPicked && styles.chipPicked, pressed && styles.pressed]}
+    style={({ pressed }) => [
+      styles.chip,
+      isPicked && styles.chipPicked,
+      isLocked && styles.chipLocked,
+      pressed && styles.pressed,
+    ]}
   >
-    {isPicked && <CheckIcon size={16} color={colors.board} />}
-    <Text style={[styles.name, isPicked && styles.namePicked]}>{name}</Text>
+    {isPicked && <CheckIcon size={16} color={isLocked ? colors.muted : colors.board} />}
+    <Text style={[styles.name, isPicked && styles.namePicked, isLocked && styles.nameLocked]}>
+      {name}
+    </Text>
   </Pressable>
 );
 
@@ -72,4 +82,6 @@ const styles = StyleSheet.create({
   pressed: { opacity: 0.7 },
   name: textStyles.strongSmall,
   namePicked: { color: colors.board },
+  chipLocked: { backgroundColor: colors.surface, borderColor: colors.surface },
+  nameLocked: { color: colors.muted },
 });

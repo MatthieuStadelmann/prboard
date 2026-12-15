@@ -1,5 +1,5 @@
 import type { StaticScreenProps } from '@react-navigation/native';
-import { StyleSheet, Text, View } from 'react-native';
+import { ScrollView, StyleSheet, Text, View } from 'react-native';
 import { SafeAreaView } from 'react-native-safe-area-context';
 import { BackButton } from '@/components/BackButton';
 import type { LiftKey } from '@/domain/lifts';
@@ -20,21 +20,24 @@ export const EditLiftsScreen = ({ route }: StaticScreenProps<{ visibleKeys: Lift
       <View style={styles.header}>
         <BackButton />
       </View>
-      <View style={styles.intro}>
-        <Text style={textStyles.title} dynamicTypeRamp="largeTitle" accessibilityRole="header">
-          {copy.title}
-        </Text>
-        <Text style={textStyles.body}>{copy.subtitle}</Text>
-      </View>
-      <View style={styles.chips}>
-        <LiftPicker pickedKeys={visibleKeys} onToggle={toggle} />
-        {/* Why the last tick doesn't come off. */}
-        {isLastOne && (
-          <Text style={textStyles.footnote} testID="edit-lifts-last-one">
-            {copy.lastOne}
+      {/* Six chips fit most phones, but not a small one with a large text size. */}
+      <ScrollView contentContainerStyle={styles.content}>
+        <View style={styles.intro}>
+          <Text style={textStyles.title} dynamicTypeRamp="largeTitle" accessibilityRole="header">
+            {copy.title}
           </Text>
-        )}
-      </View>
+          <Text style={textStyles.body}>{copy.subtitle}</Text>
+        </View>
+        <View style={styles.chips}>
+          <LiftPicker pickedKeys={visibleKeys} onToggle={toggle} />
+          {/* Why the last tick doesn't come off. */}
+          {isLastOne && (
+            <Text style={textStyles.footnote} testID="edit-lifts-last-one">
+              {copy.lastOne}
+            </Text>
+          )}
+        </View>
+      </ScrollView>
     </SafeAreaView>
   );
 };
@@ -46,6 +49,7 @@ const styles = StyleSheet.create({
     paddingHorizontal: layout.screenPadding,
     minHeight: layout.headerMinHeight,
   },
+  content: { paddingBottom: space.xl },
   intro: {
     gap: space.s,
     paddingTop: space.l,
