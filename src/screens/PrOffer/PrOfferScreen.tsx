@@ -1,6 +1,6 @@
 import { StaticScreenProps, useNavigation } from '@react-navigation/native';
 import { useEffect, useState } from 'react';
-import { StyleSheet, Text, View } from 'react-native';
+import { StyleSheet, Text, useWindowDimensions, View } from 'react-native';
 import { LoadedBar } from '@/components/LoadedBar';
 import { PrimaryButton } from '@/components/PrimaryButton';
 import { isBodyweightOnly, type Equipment, type LiftKey } from '@/domain/lifts';
@@ -15,6 +15,7 @@ import { strings } from '@/strings';
 import { colors, layout, MAX_DISPLAY_FONT_SCALE, space, textStyles } from '@/theme';
 import { playSuccessHaptic } from '@/utils/haptics';
 import { PrMarquee } from './PrMarquee';
+import { hasRoomForPrDrawings } from './utils/prSheetLayout';
 import { showWriteFailure } from '@/utils/showWriteFailure';
 
 const copy = strings.prOffer;
@@ -108,11 +109,16 @@ export const PrOfferScreen = ({ route }: StaticScreenProps<PrOfferParams>) => {
   const { kg, eyebrow, body, cta } = describeOffer(route.params);
   const { equipment, liftKey, chosenBarKg } = route.params;
   const barKg = equipment === 'barbell' ? resolveBarKg(kg, chosenBarKg) : null;
+  const { fontScale } = useWindowDimensions();
+  const hasDrawings = hasRoomForPrDrawings(fontScale);
 
   return (
     <View style={styles.sheet} testID="pr-offer">
-      <PrMarquee text={eyebrow + strings.common.separator + strings.lifts.names[liftKey]} />
-      <View style={styles.content}>
+      {hasDrawings && (
+        <PrMarquee text={eyebrow + strings.common.separator + strings.lifts.names[liftKey]} />
+      )}
+      {/* Without the band, the text starts where it did before it (32 from the top). */}
+      <View style={[styles.content, !hasDrawings && styles.contentWithoutBand]}>
         <Text style={[textStyles.label, styles.eyebrow]} accessibilityRole="header">
           {eyebrow}
         </Text>
@@ -131,7 +137,7 @@ export const PrOfferScreen = ({ route }: StaticScreenProps<PrOfferParams>) => {
           </Text>
         </View>
         {body !== '' && <Text style={textStyles.body}>{body}</Text>}
-        {barKg !== null && (
+        {hasDrawings && barKg !== null && (
           <View style={styles.loadedBar}>
             <LoadedBar totalKg={kg} barKg={barKg} />
           </View>
@@ -167,6 +173,7 @@ const styles = StyleSheet.create({
     letterSpacing: textStyles.bigNumber.letterSpacing,
   },
   unit: textStyles.prNumberUnit,
+  contentWithoutBand: { paddingTop: space.s },
   loadedBar: { paddingTop: space.m },
   action: { paddingTop: space.l },
 });

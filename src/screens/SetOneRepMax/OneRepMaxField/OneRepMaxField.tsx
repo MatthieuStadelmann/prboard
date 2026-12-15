@@ -159,7 +159,8 @@ const styles = StyleSheet.create({
     columnGap: space.m,
   },
   link: textStyles.actionLink,
-  divider: { height: borderWidths.hairline, backgroundColor: colors.paper },
+  // On the white sheet, not a grey card: the card grey, so it shows.
+  divider: { height: borderWidths.hairline, backgroundColor: colors.card },
   // As tall as the estimate's stepper, so the row doesn't move between 1 and 2 reps.
   resultLine: {
     flexDirection: 'row',
