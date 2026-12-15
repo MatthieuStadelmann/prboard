@@ -1,9 +1,12 @@
 import { StaticScreenProps, useNavigation } from '@react-navigation/native';
 import { useEffect, useState } from 'react';
 import { StyleSheet, Text, View } from 'react-native';
+import { LoadedBar } from '@/components/LoadedBar';
 import { PrimaryButton } from '@/components/PrimaryButton';
-import { isBodyweightOnly, type Equipment } from '@/domain/lifts';
+import { isBodyweightOnly, type Equipment, type LiftKey } from '@/domain/lifts';
 import type { Log } from '@/domain/logs';
+import { resolveBarKg } from '@/domain/percentTable';
+import type { BarKg } from '@/domain/plates';
 import type { PrOffer } from '@/domain/prDetection';
 import { useDatabase } from '@/db/useDatabase';
 import { formatLoad, formatLoadUnit, formatLoadWithUnit, formatSet } from '@/format';
@@ -11,6 +14,7 @@ import { acceptPrOffer } from '@/services/logService';
 import { strings } from '@/strings';
 import { colors, layout, MAX_DISPLAY_FONT_SCALE, space, textStyles } from '@/theme';
 import { playSuccessHaptic } from '@/utils/haptics';
+import { PrMarquee } from './PrMarquee';
 import { showWriteFailure } from '@/utils/showWriteFailure';
 
 const copy = strings.prOffer;
@@ -18,7 +22,10 @@ const copy = strings.prOffer;
 type PrOfferParams = {
   log: Pick<Log, 'id' | 'liftId' | 'date'>;
   offer: PrOffer;
+  liftKey: LiftKey;
   equipment: Equipment;
+  /** The lift's bar choice: the new 1RM is drawn on the bar its table will use. */
+  chosenBarKg: BarKg | null;
   /** The 1RM before this log, for "Your 1RM was 140 kg." */
   previousKg: number | null;
 };
@@ -99,42 +106,57 @@ export const PrOfferScreen = ({ route }: StaticScreenProps<PrOfferParams>) => {
   useSuccessHapticOnOpen();
   const { accept, isSaving } = useAcceptPrOffer(route.params);
   const { kg, eyebrow, body, cta } = describeOffer(route.params);
-  const { equipment } = route.params;
+  const { equipment, liftKey, chosenBarKg } = route.params;
+  const barKg = equipment === 'barbell' ? resolveBarKg(kg, chosenBarKg) : null;
 
   return (
     <View style={styles.sheet} testID="pr-offer">
-      <Text style={[textStyles.label, styles.eyebrow]} accessibilityRole="header">
-        {eyebrow}
-      </Text>
-      <View style={styles.load}>
-        <Text
-          style={[styles.kg, isBodyweightOnly(kg, equipment) && styles.bodyweight]}
-          maxFontSizeMultiplier={MAX_DISPLAY_FONT_SCALE}
-          adjustsFontSizeToFit
-          numberOfLines={1}
-          testID="pr-offer-kg"
-        >
-          {formatLoad(kg, equipment)}
+      <PrMarquee text={eyebrow + strings.common.separator + strings.lifts.names[liftKey]} />
+      <View style={styles.content}>
+        <Text style={[textStyles.label, styles.eyebrow]} accessibilityRole="header">
+          {eyebrow}
         </Text>
-        <Text style={styles.unit} maxFontSizeMultiplier={MAX_DISPLAY_FONT_SCALE}>
-          {formatLoadUnit(kg, equipment)}
-        </Text>
-      </View>
-      {body !== '' && <Text style={textStyles.body}>{body}</Text>}
-      <View style={styles.action}>
-        <PrimaryButton label={cta} disabled={isSaving} testID="pr-offer-accept" onPress={accept} />
+        <View style={styles.load}>
+          <Text
+            style={[styles.kg, isBodyweightOnly(kg, equipment) && styles.bodyweight]}
+            maxFontSizeMultiplier={MAX_DISPLAY_FONT_SCALE}
+            adjustsFontSizeToFit
+            numberOfLines={1}
+            testID="pr-offer-kg"
+          >
+            {formatLoad(kg, equipment)}
+          </Text>
+          <Text style={styles.unit} maxFontSizeMultiplier={MAX_DISPLAY_FONT_SCALE}>
+            {formatLoadUnit(kg, equipment)}
+          </Text>
+        </View>
+        {body !== '' && <Text style={textStyles.body}>{body}</Text>}
+        {barKg !== null && (
+          <View style={styles.loadedBar}>
+            <LoadedBar totalKg={kg} barKg={barKg} />
+          </View>
+        )}
+        <View style={styles.action}>
+          <PrimaryButton
+            label={cta}
+            disabled={isSaving}
+            testID="pr-offer-accept"
+            onPress={accept}
+          />
+        </View>
       </View>
     </View>
   );
 };
 
 const styles = StyleSheet.create({
-  sheet: {
+  // The band runs edge to edge under the grabber; the rest is padded.
+  sheet: { paddingTop: space.xxl, backgroundColor: colors.paper },
+  content: {
     gap: space.s,
-    paddingTop: space.xxxl,
+    paddingTop: space.xxl,
     paddingBottom: space.xxxl,
     paddingHorizontal: layout.screenPadding,
-    backgroundColor: colors.paper,
   },
   eyebrow: { color: colors.pr },
   load: { flexDirection: 'row', alignItems: 'baseline', gap: space.xs },
@@ -145,5 +167,6 @@ const styles = StyleSheet.create({
     letterSpacing: textStyles.bigNumber.letterSpacing,
   },
   unit: textStyles.prNumberUnit,
+  loadedBar: { paddingTop: space.m },
   action: { paddingTop: space.l },
 });

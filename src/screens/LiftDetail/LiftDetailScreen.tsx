@@ -3,11 +3,11 @@ import { Pressable, ScrollView, StyleSheet, Text, View } from 'react-native';
 import { SafeAreaView } from 'react-native-safe-area-context';
 import { BackButton } from '@/components/BackButton';
 import { Card } from '@/components/Card';
+import { LoadedBar } from '@/components/LoadedBar';
 import { OutlineButton } from '@/components/OutlineButton';
 import { PrimaryButton } from '@/components/PrimaryButton';
 import { ReadFailure } from '@/components/ReadFailure';
 import { buildPercentTable, isEveryRowBodyweight, resolveBarKg } from '@/domain/percentTable';
-import { findPlateBreakdown } from '@/domain/plates';
 import { isBodyweightOnly } from '@/domain/lifts';
 import { formatLoad, formatLoadUnit, formatOneRepMaxSource } from '@/format';
 import { strings } from '@/strings';
@@ -18,7 +18,6 @@ import { useAmrapWarning } from './hooks/useAmrapWarning';
 import { useLastSessions } from './hooks/useLastSessions';
 import { useLiftDetails } from './hooks/useLiftDetails';
 import { LastSessions } from './LastSessions';
-import { LoadedBar } from './LoadedBar';
 import { PercentTable } from './PercentTable';
 
 const copy = strings.liftDetail;
@@ -55,9 +54,6 @@ export const LiftDetailScreen = ({ route }: StaticScreenProps<{ liftId: string }
   const percentRows = oneRepMax && buildPercentTable(oneRepMax.kg, barKg);
   // A pull-up 1RM of +0: the word joins the source line instead of a big number (section 7).
   const isBodyweightOneRepMax = !!oneRepMax && isBodyweightOnly(oneRepMax.kg, equipment);
-  // No drawing for a 1RM the plates can't make (21.5 kg: 0.75 per side).
-  const oneRepMaxPlates =
-    oneRepMax && barKg !== null ? findPlateBreakdown(oneRepMax.kg, barKg) : null;
 
   return (
     <SafeAreaView style={styles.screen}>
@@ -107,9 +103,7 @@ export const LiftDetailScreen = ({ route }: StaticScreenProps<{ liftId: string }
           )}
         </View>
 
-        {oneRepMaxPlates && barKg !== null && (
-          <LoadedBar platesPerSide={oneRepMaxPlates} barKg={barKg} />
-        )}
+        {oneRepMax && barKg !== null && <LoadedBar totalKg={oneRepMax.kg} barKg={barKg} />}
 
         {amrapWarning && (
           <AmrapWarning

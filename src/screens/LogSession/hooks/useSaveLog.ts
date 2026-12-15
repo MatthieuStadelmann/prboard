@@ -1,6 +1,6 @@
 import { StackActions, useNavigation } from '@react-navigation/native';
 import { useState } from 'react';
-import type { Equipment } from '@/domain/lifts';
+import type { Lift } from '@/db/liftsRepository';
 import { useDatabase } from '@/db/useDatabase';
 import { saveEditedLog, saveNewLog } from '@/services/logService';
 import type { Log } from '@/domain/logs';
@@ -11,15 +11,14 @@ import { showWriteFailure } from '@/utils/showWriteFailure';
  * beat the 1RM (section 5), or goes back to the lift.
  */
 export const useSaveLog = ({
-  liftId,
+  lift,
   logId,
-  equipment,
   leave,
 }: {
-  liftId: string;
+  /** The PR sheet names the lift and draws the new 1RM on its bar. */
+  lift: Pick<Lift, 'id' | 'key' | 'equipment' | 'chosenBarKg'>;
   /** Set when editing a saved log. */
   logId: string | undefined;
-  equipment: Equipment;
   leave: (exit: () => void) => void;
 }) => {
   const db = useDatabase();
@@ -36,7 +35,7 @@ export const useSaveLog = ({
     try {
       const { log, prOffer, comparedOneRepMaxKg } = logId
         ? await saveEditedLog(db, logId, { date, note, sets, percent })
-        : await saveNewLog(db, { liftId, date, note, sets, percent });
+        : await saveNewLog(db, { liftId: lift.id, date, note, sets, percent });
       leave(() => {
         if (!prOffer) return navigation.goBack();
         // The sheet takes Log session's place, so closing it lands on the lift.
@@ -44,7 +43,9 @@ export const useSaveLog = ({
           StackActions.replace('PrOffer', {
             log: { id: log.id, liftId: log.liftId, date: log.date },
             offer: prOffer,
-            equipment,
+            liftKey: lift.key,
+            equipment: lift.equipment,
+            chosenBarKg: lift.chosenBarKg,
             previousKg: comparedOneRepMaxKg,
           }),
         );

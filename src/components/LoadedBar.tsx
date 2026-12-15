@@ -1,11 +1,12 @@
 import { StyleSheet, Text, View } from 'react-native';
-import type { BarKg } from '@/domain/plates';
-import { formatKg } from '@/format';
+import { type BarKg, findPlateBreakdown } from '@/domain/plates';
+import { formatKg, formatLoadWithUnit } from '@/format';
 import { strings } from '@/strings';
 import { colors, radius, space, textStyles } from '@/theme';
 import { buildPlateStyle, isBumper } from './plateLook';
 
-const copy = strings.liftDetail;
+const copy = strings.common.loadedBar;
+const emptyBarText = strings.liftDetail.emptyBar;
 
 // Bumpers share one diameter, as on the floor; change plates get smaller with the weight.
 const CHANGE_PLATE_HEIGHTS: Record<number, number> = { 2.5: 28, 1.25: 22, 1: 18, 0.5: 18 };
@@ -29,10 +30,13 @@ const Plates = ({ platesPerSide, side }: { platesPerSide: number[]; side: 'left'
 );
 
 /**
- * The 1RM drawn on the bar the table uses: what your best single looks like loaded, then
- * the plates written out. One VoiceOver stop.
+ * A load drawn on the bar, then its plates written out: Lift detail's 1RM, the PR sheet's
+ * new one. One VoiceOver stop. Nothing when the plates can't make the load (21.5 kg:
+ * 0.75 per side).
  */
-export const LoadedBar = ({ platesPerSide, barKg }: { platesPerSide: number[]; barKg: BarKg }) => {
+export const LoadedBar = ({ totalKg, barKg }: { totalKg: number; barKg: BarKg }) => {
+  const platesPerSide = findPlateBreakdown(totalKg, barKg);
+  if (!platesPerSide) return null;
   const isEmpty = platesPerSide.length === 0;
   return (
     <View
@@ -40,8 +44,12 @@ export const LoadedBar = ({ platesPerSide, barKg }: { platesPerSide: number[]; b
       accessible
       accessibilityLabel={
         isEmpty
-          ? copy.loadedBar.emptyBarLabel(barKg)
-          : copy.loadedBar.label(barKg, platesPerSide.map(formatKg).join(', '))
+          ? copy.emptyBarLabel(barKg)
+          : copy.label(
+              formatLoadWithUnit(totalKg, 'barbell'),
+              barKg,
+              platesPerSide.map(formatKg).join(', '),
+            )
       }
       testID="loaded-bar"
     >
@@ -53,9 +61,9 @@ export const LoadedBar = ({ platesPerSide, barKg }: { platesPerSide: number[]; b
         <Plates platesPerSide={platesPerSide} side="right" />
       </View>
       <View style={styles.caption}>
-        <Text style={textStyles.label}>{copy.loadedBar.perSide}</Text>
+        <Text style={textStyles.label}>{copy.perSide}</Text>
         <Text style={styles.platesText}>
-          {isEmpty ? copy.emptyBar : platesPerSide.map(formatKg).join(strings.common.separator)}
+          {isEmpty ? emptyBarText : platesPerSide.map(formatKg).join(strings.common.separator)}
         </Text>
       </View>
     </View>

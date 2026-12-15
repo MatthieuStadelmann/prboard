@@ -80,7 +80,7 @@ export const useLogSession = (
   const isKg = draft.mode === 'kg';
 
   const { leave } = useDiscardGuard(editor.isChanged);
-  const { save, isSaving } = useSaveLog({ liftId: lift.id, logId: log?.id, equipment, leave });
+  const { save, isSaving } = useSaveLog({ lift, logId: log?.id, leave });
   const { confirmDelete } = useDeleteLog({ logId: log?.id, equipment, leave });
 
   // "77% of 140 kg": the sets already show the weight; in kg there's nothing to add.
