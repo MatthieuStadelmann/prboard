@@ -33,7 +33,7 @@ The rebrand moves PR Board closer to a type foundry's specimen: one family, plai
 
 - UI: ABC Areal (Dinamo) 400 / 500, and 700 only for the app's name heading the Lifts screen and the number on the PR sheet. Areal has no 600: titles, names, buttons and the numbers that matter (1RM, the % table's kg, sets, stepper values) are Medium 500.
 - Secondary: ABC Areal Semi Mono 400, for labels, the % column, dates, units and counts. Same family, so its figures match Areal's. 13 pt minimum (it reads smaller than its size); sentences, errors and links stay Areal. With iOS Bold Text on, it loads Semi Mono 500.
-- Licence: Dinamo's free fonts licence (revocable; app use allowed). The files may not go in a public repository or on a public server, and may not be converted to another format: the TTFs sit gitignored in `assets/fonts/` exactly as Dinamo ships them (see the README), and the website (served from this public repo) can't use them.
+- Licence: Dinamo's free fonts licence (revocable; app use allowed). The files may not go in a public repository or on a public server, and may not be converted to another format: the TTFs sit gitignored in `assets/fonts/` exactly as Dinamo ships them (see the README), and the website gets its WOFF2s at deploy time from the private repo `prboard-fonts`.
 - Was General Sans + Fragment Mono until 2026-12-15.
 - Wordmark: custom heavy geometric sans from Recraft, used sparingly (splash, onboarding, store).
 
