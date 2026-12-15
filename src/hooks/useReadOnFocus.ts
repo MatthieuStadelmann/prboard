@@ -6,7 +6,7 @@ import { useDatabase } from '@/db/useDatabase';
 /**
  * Reads from the database each time the screen comes into view: the first time, and
  * again when the user comes back from a screen or sheet that may have changed it (a
- * new 1RM, a log, Edit lifts). A read that finishes after the screen lost focus is
+ * new 1RM, a log, Add lift). A read that finishes after the screen lost focus is
  * dropped.
  *
  * @param read - Must keep its identity between renders (wrap it in `useCallback`),

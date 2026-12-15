@@ -14,7 +14,7 @@ name: Store screenshots
 - takeScreenshot: 05-welcome
 - tapOn: { id: welcome-start }
 - extendedWaitUntil:
-    visible: { id: edit-lifts }
+    visible: { id: lifts-title }
     timeout: 10000
 
 # 1RMs for every lift.
@@ -68,6 +68,6 @@ name: Store screenshots
 
 - tapOn: { id: back }
 - extendedWaitUntil:
-    visible: { id: edit-lifts }
+    visible: { id: lifts-title }
     timeout: 10000
 - takeScreenshot: 04-lifts

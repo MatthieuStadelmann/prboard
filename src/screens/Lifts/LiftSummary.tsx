@@ -1,4 +1,5 @@
-import { Platform, Pressable, StyleSheet, Text, View } from 'react-native';
+import { useRef } from 'react';
+import { Platform, Pressable, StyleSheet, Text, View, type PressableInstance } from 'react-native';
 import { ChevronRightIcon } from '@/components/icons';
 import { RecordBadge } from '@/components/RecordBadge';
 import { isBodyweightOnly } from '@/domain/lifts';
@@ -6,25 +7,53 @@ import { formatLoad, formatLoadUnit, formatLoadWithUnit } from '@/format';
 import { useScaledIconSize } from '@/hooks/useScaledIconSize';
 import type { LiftOverview } from '@/services/liftService';
 import { strings } from '@/strings';
-import { colors, radius, space, textStyles } from '@/theme';
+import { colors, layout, radius, space, textStyles } from '@/theme';
 import { OneRepMaxPlates } from './OneRepMaxPlates';
+import type { LiftCardFrame } from './types';
 
 /**
  * One lift, on its own grey card: its name, a recent record as a pill ("New 3RM", section
  * 7, N3), the 1RM as its plates, and the 1RM. The chevron says the row opens the lift
  * (iOS convention); a lift without a 1RM prompts to set one (section 2) instead of
- * showing a grey dash that reads as disabled.
+ * showing a grey dash that reads as disabled. A long-press opens its menu, and VoiceOver
+ * gets "Hide" as an action (section 7). Without handlers it's a still copy (the one the
+ * long-press menu lifts above the scrim).
  */
-export const LiftSummary = ({ lift, onPress }: { lift: LiftOverview; onPress?: () => void }) => {
+export const LiftSummary = ({
+  lift,
+  onPress,
+  onLongPress,
+  onHide,
+}: {
+  lift: LiftOverview;
+  onPress?: () => void;
+  /** Gets where the card sits on screen, to lift it and open the menu under it. */
+  onLongPress?: (frame: LiftCardFrame) => void;
+  /** VoiceOver's "Hide" action; left out on the last lift on the list. */
+  onHide?: () => void;
+}) => {
   const { currentOneRepMax: oneRepMax, equipment, key, newRecord } = lift;
   const { iconSize } = useScaledIconSize(18);
+  const cardRef = useRef<PressableInstance>(null);
+  const openMenu =
+    onLongPress &&
+    (() =>
+      cardRef.current?.measureInWindow((x, y, width, height) =>
+        onLongPress({ x, y, width, height }),
+      ));
   const load = oneRepMax && formatLoad(oneRepMax.kg, equipment);
   return (
     <Pressable
       accessibilityRole="button"
       accessibilityHint={strings.lifts.list.openHint}
       testID={`lift-row-${key}`}
+      ref={cardRef}
       onPress={onPress}
+      onLongPress={openMenu}
+      accessibilityActions={onHide ? [{ name: 'hide', label: strings.lifts.list.hide }] : undefined}
+      onAccessibilityAction={(event) => {
+        if (event.nativeEvent.actionName === 'hide') onHide?.();
+      }}
       // Android's own press feedback is the ripple; iOS rows dim.
       android_ripple={{ color: colors.surface }}
       style={({ pressed }) => [styles.row, pressed && Platform.OS === 'ios' && styles.pressed]}
@@ -78,7 +107,7 @@ const styles = StyleSheet.create({
     flexDirection: 'row',
     alignItems: 'center',
     justifyContent: 'space-between',
-    minHeight: 76,
+    minHeight: layout.liftCardMinHeight,
     gap: space.m,
     paddingVertical: space.m,
     paddingHorizontal: space.l,

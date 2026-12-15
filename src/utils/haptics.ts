@@ -12,3 +12,8 @@ export const playSelectionHaptic = () => {
 export const playSuccessHaptic = () => {
   Haptics.notificationAsync(Haptics.NotificationFeedbackType.Success).catch(ignoreFailure);
 };
+
+/** A long-press opening a menu: the firmer tap iOS plays for its context menus. */
+export const playLongPressHaptic = () => {
+  Haptics.impactAsync(Haptics.ImpactFeedbackStyle.Medium).catch(ignoreFailure);
+};

@@ -63,12 +63,14 @@ The screens are designed on a Claude canvas: https://claude.ai/artifact/4H7PR2JW
 | Screen          | Artboard                  |
 | --------------- | ------------------------- |
 | 0 · Welcome     | `Next.dc.html` (\*)       |
-| Edit lifts      | `MinOnboardLifts.dc.html` |
+| Add lift, hide  | (\*\*)                    |
 | 0b · Set 1RMs   | `MinOnboardMaxes.dc.html` |
 | 1 · Lifts       | `MinLifts.dc.html`        |
 | 2 · Lift detail | `MinLiftDetail.dc.html`   |
 | 3 · Log session | `MinLogSession.dc.html`   |
 | 3b · PR sheet   | `MinPrSheet.dc.html`      |
+
+(\*\*) Add lift and Hide from list live on their own canvas, "PR Board — Edit lifts at scale": https://claude.ai/artifact/UqbSnDRKBdKPb1dhNJt4F6 (artboards B1, B2, H1–H3).
 
 (\*) Welcome lives on its own canvas, "PR Board — Welcome screen": https://claude.ai/artifact/4LEmYs74GJc5o1A27fPK6j (artboard "D · What happens next"). Its artboard on the v2 canvas didn't survive.
 

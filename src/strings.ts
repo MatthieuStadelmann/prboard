@@ -27,6 +27,7 @@ export const strings = {
       emptyBarLabel: (barKg: number) => `The empty ${barKg} kg bar`,
     },
     back: 'Back',
+    close: 'Close',
     kg: 'kg',
     bodyweight: 'Bodyweight',
     months: MONTHS,
@@ -61,7 +62,6 @@ export const strings = {
     } satisfies Record<LiftKey, string>,
     list: {
       title: 'PR Board',
-      edit: 'Edit',
       setOneRepMax: 'Set 1RM',
       openHint: 'Opens the percentages and sessions',
       /**
@@ -75,6 +75,16 @@ export const strings = {
       /** What VoiceOver reads for that badge: "3RM" alone reads as "three R M". */
       newRecordLabel: (reps: number, load: string) =>
         reps === 1 ? `New personal record, ${load}` : `New ${reps}-rep record, ${load}`,
+      /** The list's last row, shown only while a lift is hidden (section 7). */
+      addLift: 'Add lift',
+      addLiftHint: 'Shows the lifts you hid',
+      /** A row's long-press menu; "Hide" is its VoiceOver action. */
+      hideFromList: 'Hide from list',
+      hide: 'Hide',
+      /** The ink bar after a hide: "Strict Press hidden · Undo". */
+      hidden: (lift: string) => `${lift} hidden`,
+      undo: 'Undo',
+      undoLabel: (lift: string) => `Undo, put ${lift} back on the list`,
       /** Local dev builds only: never shipped, so it stays English. */
       devRestartOnboarding: {
         link: 'Dev · Back to onboarding',
@@ -84,11 +94,11 @@ export const strings = {
         erase: 'Erase',
       },
     },
-    edit: {
-      title: 'Edit lifts',
-      subtitle: 'Hidden lifts keep their 1RMs and sessions. Tick them to bring them back.',
-      /** Under the chips when one is left: its tick doesn't come off. */
-      lastOne: 'One lift stays on the list.',
+    /** The Add lift sheet: the hidden lifts, and what each brings back. */
+    add: {
+      title: 'Add a lift',
+      addLabel: (lift: string) => `Add ${lift}`,
+      sessions: (count: number) => (count === 1 ? '1 session' : `${count} sessions`),
     },
   },
   oneRepMaxField: {
@@ -121,6 +131,9 @@ export const strings = {
     bar15: '15',
     change: 'Change',
     changeOneRepMax: 'Change 1RM',
+    /** At the end of the screen, not on the last lift on the list (section 7). */
+    hideFromList: 'Hide from list',
+    hideNote: 'Its 1RM and sessions stay.',
     /** Section 5: an AMRAP well above what the % predicts. No number: the 8-rep estimate is low. */
     amrapWarning: {
       text: (set: string) => `Your AMRAP ${set} says your 1RM may be too low.`,

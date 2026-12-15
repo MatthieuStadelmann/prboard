@@ -8,7 +8,7 @@ export type Lift = {
   id: string;
   key: LiftKey;
   equipment: Equipment;
-  /** Unticked in onboarding or Edit lifts. Its logs and 1RMs stay. */
+  /** Off the Lifts list, waiting in Add lift. Its logs and 1RMs stay. */
   isHidden: boolean;
   /** The bar the user picked on the lift detail; `null` = never toggled (the default applies). */
   chosenBarKg: BarKg | null;
@@ -65,14 +65,14 @@ export const getLift = async (db: Database, liftId: string): Promise<Lift | null
 /** Shows or hides a lift. Only touches `updatedAt` when the value actually changes. */
 export const updateLiftHidden = async (
   db: Database,
-  key: LiftKey,
+  liftId: string,
   isHidden: boolean,
   now: string,
 ): Promise<void> => {
   const hidden = isHidden ? 1 : 0;
   await db.runAsync(
-    'UPDATE lifts SET isHidden = ?, updatedAt = ? WHERE key = ? AND isHidden != ? AND deletedAt IS NULL',
-    [hidden, now, key, hidden],
+    'UPDATE lifts SET isHidden = ?, updatedAt = ? WHERE id = ? AND isHidden != ? AND deletedAt IS NULL',
+    [hidden, now, liftId, hidden],
   );
 };
 

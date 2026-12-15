@@ -5,11 +5,14 @@ import { createTestDatabase } from '@/db/testing/createTestDatabase';
 import {
   chooseBar,
   getLiftDetails,
+  hasHiddenLifts,
   hasSetUpLifts,
+  hideLift,
+  listHiddenLifts,
   listLiftOverviews,
   saveTypedOneRepMax,
   setUpLifts,
-  updateVisibleLifts,
+  showLift,
 } from './liftService';
 import { deleteLog, saveNewLog } from './logService';
 import { sets } from './testing/createLogServiceTestDatabase';
@@ -90,7 +93,7 @@ describe('setUpLifts', () => {
   });
 });
 
-describe('updateVisibleLifts', () => {
+describe('hiding and adding a lift', () => {
   beforeEach(async () => {
     await setUpLifts(db, {
       visibleKeys: ['backSquat', 'deadlift'],
@@ -99,20 +102,79 @@ describe('updateVisibleLifts', () => {
     });
   });
 
-  it('shows the ticked lifts and hides the others, keeping their 1RMs', async () => {
-    await updateVisibleLifts(db, ['backSquat', 'benchPress']);
-    const visible = (await listLifts(db)).filter((lift) => !lift.isHidden);
-    expect(visible.map((lift) => lift.key)).toEqual(['backSquat', 'benchPress']);
+  const visibleKeys = async () =>
+    (await listLifts(db)).filter((lift) => !lift.isHidden).map((lift) => lift.key);
 
-    await updateVisibleLifts(db, ['deadlift']); // ticked again: its 1RM is still there
-    expect((await listLiftOverviews(db, TODAY))[0]).toMatchObject({
-      key: 'deadlift',
-      currentOneRepMax: { kg: 180 },
+  it('hides a lift and brings it back with its 1RM and logs', async () => {
+    const deadliftId = await liftId('deadlift');
+    await saveNewLog(db, {
+      liftId: deadliftId,
+      date: '2026-11-02',
+      note: '',
+      sets: sets([150, 5]),
+      percent: null,
     });
+
+    await hideLift(db, deadliftId);
+    expect(await visibleKeys()).toEqual(['backSquat']);
+    expect(await hasHiddenLifts(db)).toBe(true);
+
+    await showLift(db, deadliftId);
+    expect(await visibleKeys()).toEqual(['backSquat', 'deadlift']);
+    expect((await getLiftDetails(db, deadliftId)).currentOneRepMax).toMatchObject({ kg: 180 });
   });
 
-  it('refuses to hide every lift', async () => {
-    await expect(updateVisibleLifts(db, [])).rejects.toThrow('At least one lift');
+  it('refuses to hide the last lift on the list', async () => {
+    await hideLift(db, await liftId('deadlift'));
+    await expect(hideLift(db, await liftId('backSquat'))).rejects.toThrow('At least one lift');
+    expect(await visibleKeys()).toEqual(['backSquat']);
+  });
+
+  it('hiding a lift that is already hidden changes nothing', async () => {
+    await hideLift(db, await liftId('benchPress'));
+    expect(await visibleKeys()).toEqual(['backSquat', 'deadlift']);
+  });
+
+  it('has no hidden lift once all six are on the list', async () => {
+    for (const lift of await listLifts(db)) await showLift(db, lift.id);
+    expect(await hasHiddenLifts(db)).toBe(false);
+  });
+});
+
+describe('listHiddenLifts', () => {
+  it('gives each hidden lift with its 1RM and how many sessions it has', async () => {
+    await setUpLifts(db, {
+      visibleKeys: ['backSquat', 'benchPress', 'deadlift', 'strictPress'],
+      oneRepMaxes: [{ key: 'frontSquat', oneRepMax: { kg: 110, source: 'tested' } }],
+      today: '2026-10-12',
+    });
+    const frontSquatId = await liftId('frontSquat');
+    for (const date of ['2026-11-02', '2026-11-09', '2026-11-16']) {
+      await saveNewLog(db, {
+        liftId: frontSquatId,
+        date,
+        note: '',
+        sets: sets([90, 5]),
+        percent: null,
+      });
+    }
+    const { log } = await saveNewLog(db, {
+      liftId: frontSquatId,
+      date: '2026-11-23',
+      note: '',
+      sets: sets([90, 5]),
+      percent: null,
+    });
+    await deleteLog(db, log.id); // a deleted log isn't a session
+
+    expect(await listHiddenLifts(db)).toEqual([
+      expect.objectContaining({
+        key: 'frontSquat',
+        currentOneRepMax: expect.objectContaining({ kg: 110 }),
+        logCount: 3,
+      }),
+      expect.objectContaining({ key: 'strictPullUp', currentOneRepMax: null, logCount: 0 }),
+    ]);
   });
 });
 
@@ -205,6 +267,14 @@ describe('getLiftDetails', () => {
       currentOneRepMax: { kg: 140, source: 'tested', date: '2026-11-12' },
     });
     expect((await getLiftDetails(db, await liftId('deadlift'))).currentOneRepMax).toBeNull();
+  });
+
+  it('says when the lift is the only one on the list: it has no Hide from list', async () => {
+    await setUpLifts(db, { visibleKeys: ['backSquat', 'deadlift'], oneRepMaxes: [], today: TODAY });
+    expect((await getLiftDetails(db, await liftId('backSquat'))).isLastOnList).toBe(false);
+    await hideLift(db, await liftId('deadlift'));
+    expect((await getLiftDetails(db, await liftId('backSquat'))).isLastOnList).toBe(true);
+    expect((await getLiftDetails(db, await liftId('deadlift'))).isLastOnList).toBe(false);
   });
 
   it('throws for a lift that does not exist', async () => {
