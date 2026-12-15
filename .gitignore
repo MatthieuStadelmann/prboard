@@ -46,3 +46,6 @@ yarn-error.*
 # General Sans: its licence (ITF FFL) forbids sharing the files in a public repo.
 # Download it from https://www.fontshare.com/fonts/general-sans (see README).
 assets/fonts/GeneralSans-*
+
+# ABC Areal (licence forbids public repos): the Pages deploy adds it from a private repo
+site/fonts/ABC*
