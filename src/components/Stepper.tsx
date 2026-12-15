@@ -75,8 +75,11 @@ export const Stepper = ({
     latest.current.onChange(next);
     playSelectionHaptic();
   };
+  // A hold steps at once, then keeps stepping: a slow tap (released just after
+  // `delayLongPress`) counts as a hold, and would otherwise add nothing.
   const startRepeating = (delta: number) => {
     stopRepeating();
+    stepBy(delta);
     timer.current = setInterval(() => stepBy(delta), REPEAT_EVERY_MS);
   };
 
