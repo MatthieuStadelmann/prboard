@@ -35,9 +35,13 @@ name: Lifts list, Hide from list and Add lift
 - assertVisible: { id: lift-row-backSquat-kg, text: '140' }
 - assertNotVisible: { id: add-lift }
 
+# Swipe a card left: the ink Hide behind it hides the lift.
+- swipe: { from: { id: lift-row-benchPress }, direction: LEFT }
+- tapOn: { id: lift-row-benchPress-swipe-hide }
+- assertNotVisible: { id: lift-row-benchPress }
+- assertVisible: { text: 'Bench Press hidden' }
+
 # One lift stays: hide five, and the last one has no Hide from list.
-- longPressOn: { id: lift-row-benchPress }
-- tapOn: { id: lift-menu-hide }
 - longPressOn: { id: lift-row-deadlift }
 - tapOn: { id: lift-menu-hide }
 - longPressOn: { id: lift-row-frontSquat }
@@ -49,6 +53,11 @@ name: Lifts list, Hide from list and Add lift
 - longPressOn: { id: lift-row-backSquat }
 - assertVisible: { id: lift-menu-hide, enabled: false }
 - tapOn: { id: lift-menu-scrim }
+# Its card doesn't swipe open either.
+- swipe: { from: { id: lift-row-backSquat }, direction: LEFT }
+- assertNotVisible: { id: lift-row-backSquat-swipe-hide }
+# ...and the swipe isn't read as a tap: still on the list, not on Lift detail.
+- assertVisible: { id: lifts-title }
 - tapOn: { id: lift-row-backSquat }
 - assertNotVisible: { id: hide-from-list }
 - tapOn: { id: back }

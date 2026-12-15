@@ -16,6 +16,7 @@ import { useLiftOverviews } from './hooks/useLiftOverviews';
 import { LiftMenu } from './LiftMenu';
 import { LiftSummary } from './LiftSummary';
 import { PrivacyFooter } from './PrivacyFooter';
+import { SwipeToHide } from './SwipeToHide';
 import type { HiddenLiftNotice, LiftCardFrame } from './types';
 
 const copy = strings.lifts.list;
@@ -23,7 +24,7 @@ const copy = strings.lifts.list;
 // Canvas "PR Board — A little more nerdy", artboard "Lifts · each 1RM as its plates":
 // one grey card per lift, the count after the name, record pills. Not its plate strip
 // or its date line (requirements section 7). Canvas "PR Board — Edit lifts at scale": the
-// "+ Add lift" card (B1), the long-press menu (H2) and the Undo bar (H3).
+// "+ Add lift" card and swipe to hide (B1), the long-press menu (H2) and the Undo bar (H3).
 export const LiftsScreen = ({
   route,
 }: StaticScreenProps<{ hiddenLift?: HiddenLiftNotice } | undefined>) => {
@@ -71,16 +72,22 @@ export const LiftsScreen = ({
         <ScrollView contentContainerStyle={styles.content}>
           <View style={styles.lifts}>
             {overviews.map((lift) => (
-              <LiftSummary
+              <SwipeToHide
                 key={lift.id}
-                lift={lift}
-                onPress={() => navigation.navigate('LiftDetail', { liftId: lift.id })}
-                onLongPress={(frame) => {
-                  playLongPressHaptic();
-                  setMenu({ lift, frame });
-                }}
-                onHide={canHide ? () => hideLift(lift) : undefined}
-              />
+                isEnabled={canHide}
+                onHide={() => hideLift(lift)}
+                testID={`lift-row-${lift.key}-swipe-hide`}
+              >
+                <LiftSummary
+                  lift={lift}
+                  onPress={() => navigation.navigate('LiftDetail', { liftId: lift.id })}
+                  onLongPress={(frame) => {
+                    playLongPressHaptic();
+                    setMenu({ lift, frame });
+                  }}
+                  onHide={canHide ? () => hideLift(lift) : undefined}
+                />
+              </SwipeToHide>
             ))}
             {lifts.hasHiddenLifts && (
               <AddLiftButton onPress={() => navigation.navigate('AddLift')} />
