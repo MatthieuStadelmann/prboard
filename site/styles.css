@@ -150,6 +150,11 @@ body.landing {
   padding: 0 32px;
 }
 
+/* A band that opens on a full-width ink hairline, like the app's section heads. */
+.band-ruled {
+  border-top: 1px solid var(--ink);
+}
+
 .band-ink {
   background: var(--ink);
   color: var(--white);
@@ -809,9 +814,7 @@ body.landing {
 }
 
 /* FAQ */
-/* Opens on an ink hairline, like the app's section heads. */
 .faq-section {
-  border-top: 1px solid var(--ink);
   padding: 104px 0 120px;
   display: flex;
   flex-wrap: wrap;
