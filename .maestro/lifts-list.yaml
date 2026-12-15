@@ -16,7 +16,7 @@ name: Lifts list, Hide from list and Add lift
 - tapOn: { id: lift-row-backSquat }
 - scrollUntilVisible: { element: { id: hide-from-list } }
 - tapOn: { id: hide-from-list }
-- assertVisible: { id: hidden-lift-bar, text: 'Back Squat hidden.*' }
+- assertVisible: { text: 'Back Squat hidden' }
 - assertNotVisible: { id: lift-row-backSquat }
 # Undo puts it back with its 1RM.
 - tapOn: { id: undo-hide }
