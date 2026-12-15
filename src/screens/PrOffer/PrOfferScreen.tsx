@@ -134,7 +134,7 @@ const styles = StyleSheet.create({
     paddingTop: space.xxxl,
     paddingBottom: space.xxxl,
     paddingHorizontal: layout.screenPadding,
-    backgroundColor: colors.board,
+    backgroundColor: colors.paper,
   },
   eyebrow: { color: colors.pr },
   load: { flexDirection: 'row', alignItems: 'baseline', gap: space.xs },

@@ -29,15 +29,15 @@ const BOTTOM_SHEET = {
   sheetAllowedDetents: 'fitToContents',
   sheetGrabberVisible: true,
   sheetCornerRadius: 24,
-  // The whiteboard down to the bottom edge: the stack's wall colour showed as a grey
-  // band under the content, by the home indicator.
-  contentStyle: { backgroundColor: colors.board },
+  // Paper down to the bottom edge, so no other colour shows as a band under the content,
+  // by the home indicator.
+  contentStyle: { backgroundColor: colors.paper },
 } as const;
 
 const RootStack = createNativeStackNavigator({
   screenOptions: {
     headerShown: false,
-    contentStyle: { backgroundColor: colors.wall },
+    contentStyle: { backgroundColor: colors.paper },
   },
   groups: {
     Onboarding: {
@@ -99,7 +99,7 @@ const AppWithFonts = ({ isBoldTextEnabled }: { isBoldTextEnabled: boolean }) => 
 
   return (
     <SafeAreaProvider>
-      {/* Dark clock and icons: the app is light everywhere (concrete background). */}
+      {/* Dark clock and icons: the app is light everywhere (white screens). */}
       <StatusBar style="dark" />
       <SQLiteProvider databaseName={DATABASE_FILE} onInit={prepareDatabase}>
         <OnboardingStatusProvider>

@@ -60,7 +60,7 @@ export const HistoryScreen = ({ route }: StaticScreenProps<{ liftId: string }>) 
 };
 
 const styles = StyleSheet.create({
-  screen: { flex: 1, backgroundColor: colors.wall },
+  screen: { flex: 1, backgroundColor: colors.paper },
   content: {
     gap: space.xl,
     paddingTop: space.l,

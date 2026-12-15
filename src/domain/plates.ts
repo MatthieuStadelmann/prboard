@@ -121,3 +121,15 @@ export const buildPlateBreakdown = (totalKg: number, barKg: BarKg): number[] => 
     throw new Error(`Load can't be made with the plates: ${totalKg} on the ${barKg} kg bar`);
   return side.map((quarters) => quarters / QUARTERS_PER_KG);
 };
+
+/**
+ * The plates for one side, or `null` when the load can't be put on the bar: for a load
+ * that isn't rounded for the plates, like a 1RM (21.5 kg, 0.75 per side). Lift detail's
+ * loaded bar draws the 1RM this way.
+ *
+ * @example
+ * findPlateBreakdown(142.5, 20) // [20, 20, 20, 1.25]
+ * findPlateBreakdown(21.5, 20)  // null
+ */
+export const findPlateBreakdown = (totalKg: number, barKg: BarKg): number[] | null =>
+  isLoadable(totalKg, barKg) ? buildPlateBreakdown(totalKg, barKg) : null;

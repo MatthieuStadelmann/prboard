@@ -1,9 +1,9 @@
 import type { ReactNode } from 'react';
 import { StyleProp, StyleSheet, View, ViewStyle } from 'react-native';
-import { borderWidths, colors, radius, space } from '@/theme';
+import { colors, radius, space } from '@/theme';
 
 /**
- * The outlined white card the lists and tables sit in: the Lifts list, Last sessions,
+ * The grey card the lists and tables sit in: the Lifts list, Last sessions,
  * History's months, the % table, Log session's sets, Lift detail's empty states and AMRAP warning.
  *
  * @param style - Only for padding and gap (the % table and the empty states have more room).
@@ -24,9 +24,7 @@ export const Card = ({
 
 const styles = StyleSheet.create({
   card: {
-    borderWidth: borderWidths.outline,
-    borderColor: colors.line,
-    backgroundColor: colors.board,
+    backgroundColor: colors.card,
     borderRadius: radius.card,
     paddingVertical: space.xxs,
     paddingHorizontal: space.l,

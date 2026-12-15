@@ -40,7 +40,7 @@ export const WelcomeScreen = () => {
 };
 
 const styles = StyleSheet.create({
-  screen: { flex: 1, backgroundColor: colors.wall },
+  screen: { flex: 1, backgroundColor: colors.paper },
   content: {
     flex: 1,
     justifyContent: 'flex-end',

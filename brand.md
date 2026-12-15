@@ -5,27 +5,23 @@ Domain: **prboard.app**.
 Store subtitle idea: "PR Board: Percentages, Plates & PRs".
 Name story: every CrossFit box has a PR board on the wall. v0 is your personal board; later (v1) an opt-in board with friends' PRs.
 
-## Palette ("Board on concrete", from 2026-12-02)
+## Palette ("Plates on paper", from 2026-12-15)
 
-The app is the PR board on the box wall: whiteboard cards on a concrete wall, marker red for PRs, and one marker per rep record, warmer the closer to the PR: magenta 2RM, violet 3RM, teal 5RM (chosen 2026-12-05; none of them is a plate colour).
+White pages and Dinamo's light grey cards, ink for type and outlines. The colour comes from the bumper plates, bright like new ones; one red marks the PR. Rep records (2RM, 3RM, 5RM) are outlined ink pills, so no marker colour competes with the plates or the red. Was "Board on concrete" (concrete wall, whiteboard cards, one marker colour per rep record) until 2026-12-15.
 
-| Token       | Hex       | Use                                                           |
-| ----------- | --------- | ------------------------------------------------------------- |
-| ink         | `#1A1915` | text, icons, primary buttons, wordmark                        |
-| wall        | `#E6E6E1` | screen background                                             |
-| board       | `#FBFBF8` | cards, sheets, fields, outlined controls; text on ink         |
-| muted       | `#5E5D57` | secondary text, labels (4.5:1 on wall and board)              |
-| line        | `#D2D1CA` | card borders, outlined buttons                                |
-| hairline    | `#E6E6E0` | row dividers inside cards                                     |
-| surface     | `#DEDDD7` | filled fields, pressed states, disabled button                |
-| inactive    | `#B5B4AD` | disabled stepper icons, onboarding progress                   |
-| pr          | `#C8261B` | marker red: PR badge, PR sheet label, the logo. Nothing else. |
-| repRecord.2 | `#A8326E` | marker magenta: the 2RM badge. Nothing else.                  |
-| repRecord.3 | `#5B3E9E` | marker violet: the 3RM badge. Nothing else.                   |
-| repRecord.5 | `#0B5F6B` | marker teal: the 5RM badge. Nothing else.                     |
-| error       | `#B42318` | error red: error text, the edge of a refused field.           |
+| Token    | Hex       | Use                                                                                 |
+| -------- | --------- | ----------------------------------------------------------------------------------- |
+| ink      | `#1A1915` | text, icons, primary buttons, outlines, rep-record pills, wordmark                  |
+| paper    | `#FFFFFF` | screens, sheets, outlined controls, row lines on cards; text on ink                 |
+| card     | `#EBEBEB` | cards and fields, no border                                                         |
+| muted    | `#5E5D57` | secondary text, labels (6.6:1 on paper, 5.5:1 on card)                              |
+| line     | `#D2D1CA` | a switch's off track, a typed value's underline                                     |
+| surface  | `#DCDCDC` | pressed states, disabled button, the locked chip                                    |
+| inactive | `#B5B4AD` | disabled stepper icons, onboarding progress                                         |
+| pr       | `#C8261B` | marker red: PR badge, PR sheet label, the logo (and the 25 kg plate). Nothing else. |
+| error    | `#B42318` | error red: error text, the edge of a refused field.                                 |
 
-Plate colours in the plate breakdown follow the bumpers on the box floor (IWF): 20 blue, 15 yellow, 10 green, 5 white (outlined). Change plates stay ink. They're data, not brand colours, and stay in `PercentTable.tsx`.
+Plate colours in the plate breakdown follow the bumpers on the box floor (IWF): 20 blue `#0052FF`, 15 yellow `#FFE500`, 10 green `#00B140`, 5 white; yellow and white get an ink edge. Change plates stay ink. The app suggests no 25s (docs/requirements.md), but when the brand shows one it's the PR red. They're data, not brand colours, and live in `src/screens/LiftDetail/plateLook.ts`. On Lift detail they're numbered chips in the % table, and the 1RM is drawn loaded on the bar under the big number.
 
 ## Type (from 2026-12-15)
 

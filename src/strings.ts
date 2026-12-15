@@ -137,6 +137,13 @@ export const strings = {
       },
     },
     emptyBar: 'Empty bar',
+    /** The 1RM drawn on the bar, under the big number. */
+    loadedBar: {
+      perSide: 'Per side',
+      label: (barKg: number, plates: string) =>
+        `Your 1RM on the ${barKg} kg bar: ${plates} per side`,
+      emptyBarLabel: (barKg: number) => `Your 1RM is the empty ${barKg} kg bar`,
+    },
     noOneRepMax: {
       title: 'No 1RM yet',
       body: "Set one to see your percentages and plates. Don't know it? Log a session and PR Board offers one from your sets.",

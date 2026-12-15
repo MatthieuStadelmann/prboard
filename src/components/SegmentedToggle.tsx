@@ -45,8 +45,8 @@ const styles = StyleSheet.create({
     gap: space.xs,
     padding: space.xs,
     borderWidth: borderWidths.outline,
-    borderColor: colors.line,
-    backgroundColor: colors.board,
+    borderColor: colors.ink,
+    backgroundColor: colors.paper,
     borderRadius: radius.pill,
   },
   option: {
@@ -58,5 +58,5 @@ const styles = StyleSheet.create({
   },
   optionOn: { backgroundColor: colors.ink },
   label: textStyles.strongSmall,
-  labelOn: { color: colors.board },
+  labelOn: { color: colors.paper },
 });

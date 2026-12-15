@@ -1,4 +1,11 @@
-import { BarKg, buildPlateBreakdown, isLoadable, MAX_LOAD_KG, PLATES_KG } from './plates';
+import {
+  BarKg,
+  buildPlateBreakdown,
+  findPlateBreakdown,
+  isLoadable,
+  MAX_LOAD_KG,
+  PLATES_KG,
+} from './plates';
 
 describe('isLoadable', () => {
   it.each<[number, BarKg, boolean]>([
@@ -76,5 +83,20 @@ describe('buildPlateBreakdown', () => {
         if (rest === 0) expect(side.length).toBeLessThanOrEqual(greedyCount);
       }
     });
+  });
+});
+
+describe('findPlateBreakdown', () => {
+  it('gives the plates per side of a loadable load', () => {
+    expect(findPlateBreakdown(142.5, 20)).toEqual([20, 20, 20, 1.25]);
+    expect(findPlateBreakdown(20, 20)).toEqual([]);
+  });
+
+  it.each<[number, BarKg]>([
+    [21.5, 20], // 0.75 per side
+    [141.3, 20], // not a 0.5 kg step
+    [18, 20], // below the bar
+  ])('gives null for %p kg on the %p kg bar', (total, bar) => {
+    expect(findPlateBreakdown(total, bar)).toBeNull();
   });
 });
