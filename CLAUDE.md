@@ -33,7 +33,7 @@ Later, not v0: CSV export, custom lifts, a theme switcher with Fontshare's five 
 - expo-sqlite, expo-router or React Navigation (decide together, explain the trade-off).
 - Pure maths in plain TS modules under `src/domain/`, unit-tested with Jest (jest-expo).
 - Icons: one line-style icon set, 24 px, `currentColor`.
-- Fonts: General Sans (UI and main numbers) and Fragment Mono (labels, %, dates, units), loaded with expo-font; use `fonts` from `src/theme.ts`, never `fontWeight`. General Sans files are gitignored (licence): see the README.
+- Fonts: ABC Areal (UI and main numbers) and Areal Semi Mono (labels, %, dates, units), loaded with expo-font; use `fonts` from `src/theme.ts`, never `fontWeight`. The Areal files are gitignored (the licence forbids public repos and public servers, so never in `site/` either): see the README.
 
 ## Code style
 

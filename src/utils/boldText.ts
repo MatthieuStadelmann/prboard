@@ -1,18 +1,17 @@
-/** General Sans weights, lightest to heaviest, as `theme.ts` loads them. */
-export type GeneralSansWeight = 'regular' | 'medium' | 'semibold' | 'bold';
+/** Areal weights, lightest to heaviest, as `theme.ts` loads them. */
+export type ArealWeight = 'regular' | 'medium' | 'bold';
 
-const NEXT_HEAVIER: Record<GeneralSansWeight, GeneralSansWeight> = {
+const NEXT_HEAVIER: Record<ArealWeight, ArealWeight> = {
   regular: 'medium',
-  medium: 'semibold',
-  semibold: 'bold',
+  medium: 'bold',
   bold: 'bold',
 };
 
 /**
- * The weight to load for a General Sans family: one step heavier when iOS Bold Text
- * is on (HIG: custom fonts should honour it the way the system font does).
+ * The weight to load for an Areal family: one step heavier when iOS Bold Text is on
+ * (HIG: custom fonts should honour it the way the system font does).
  */
 export const resolveBoldTextWeight = (
-  weight: GeneralSansWeight,
+  weight: ArealWeight,
   isBoldTextEnabled: boolean,
-): GeneralSansWeight => (isBoldTextEnabled ? NEXT_HEAVIER[weight] : weight);
+): ArealWeight => (isBoldTextEnabled ? NEXT_HEAVIER[weight] : weight);

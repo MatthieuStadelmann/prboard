@@ -9,7 +9,7 @@ const copy = strings.onboarding.welcome;
 
 // Artboard "D · What happens next" on the Welcome canvas (see CLAUDE.md). The text sits
 // at the bottom, by the button: the empty wall above is on purpose. The wordmark SVG
-// isn't in the repo yet, so the name is set in General Sans. Just the name and one line
+// isn't in the repo yet, so the name is set in Areal. Just the name and one line
 // (decided 2026-12-14): the Lifts list's "Set 1RM" rows say what to do next.
 export const WelcomeScreen = () => {
   const { finish, isSaving } = useFinishOnboarding();

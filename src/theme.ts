@@ -1,4 +1,4 @@
-import { type GeneralSansWeight, resolveBoldTextWeight } from '@/utils/boldText';
+import { type ArealWeight, resolveBoldTextWeight } from '@/utils/boldText';
 
 /** "Board on concrete" (brand.md): whiteboard cards on a concrete wall, one red for PRs. */
 export const colors = {
@@ -32,40 +32,45 @@ export const colors = {
 /**
  * Font families. In React Native each weight of a custom font is its own family, so
  * pick one of these instead of setting `fontWeight` (which would fall back to a
- * synthetic bold). General Sans for the UI and the numbers that matter; Fragment Mono
+ * synthetic bold). ABC Areal for the UI and the numbers that matter; Areal Semi Mono
  * for labels, %, dates and units (brand.md).
  */
 export const fonts = {
-  regular: 'GeneralSans-Regular',
-  medium: 'GeneralSans-Medium',
-  semibold: 'GeneralSans-Semibold',
-  bold: 'GeneralSans-Bold',
-  /** Labels, %, dates, units. One weight only. */
-  mono: 'FragmentMono-Regular',
+  regular: 'ABCAreal-Regular',
+  /** Titles, names, buttons and the numbers that matter. Areal has no semibold. */
+  medium: 'ABCAreal-Medium',
+  /** Only the app's name on the Lifts screen and the PR sheet's number (brand.md). */
+  bold: 'ABCAreal-Bold',
+  /** Labels, %, dates, units. One weight in the design. */
+  mono: 'ABCArealSemiMono-Regular',
 } as const;
 
-const GENERAL_SANS_FILES = {
-  regular: require('../assets/fonts/GeneralSans-Regular.otf'),
-  medium: require('../assets/fonts/GeneralSans-Medium.otf'),
-  semibold: require('../assets/fonts/GeneralSans-Semibold.otf'),
-  bold: require('../assets/fonts/GeneralSans-Bold.otf'),
+// As Dinamo ships them: the licence forbids converting the files to another format.
+const AREAL_FILES = {
+  regular: require('../assets/fonts/ABCAreal-Regular.ttf'),
+  medium: require('../assets/fonts/ABCAreal-Medium.ttf'),
+  bold: require('../assets/fonts/ABCAreal-Bold.ttf'),
+};
+
+const SEMI_MONO_FILES = {
+  regular: require('../assets/fonts/ABCArealSemiMono-Regular.ttf'),
+  medium: require('../assets/fonts/ABCArealSemiMono-Medium.ttf'),
 };
 
 /**
- * The files behind `fonts`, loaded once in `App.tsx`. General Sans isn't in git: see
- * the README. With iOS Bold Text on, each family loads the next heavier file, so every
- * style gets bolder without changing (HIG: custom fonts must honour Bold Text). Fragment
- * Mono has one weight, so it stays. Read at launch: a change applies on the next one.
+ * The files behind `fonts`, loaded once in `App.tsx`. Areal isn't in git: see the
+ * README. With iOS Bold Text on, each family loads the next heavier file, so every style
+ * gets bolder without changing (HIG: custom fonts must honour Bold Text); the mono
+ * labels move to Semi Mono Medium. Read at launch: a change applies on the next one.
  */
 export const buildFontFiles = (isBoldTextEnabled: boolean) => {
-  const file = (weight: GeneralSansWeight) =>
-    GENERAL_SANS_FILES[resolveBoldTextWeight(weight, isBoldTextEnabled)];
+  const file = (weight: ArealWeight) =>
+    AREAL_FILES[resolveBoldTextWeight(weight, isBoldTextEnabled)];
   return {
     [fonts.regular]: file('regular'),
     [fonts.medium]: file('medium'),
-    [fonts.semibold]: file('semibold'),
     [fonts.bold]: file('bold'),
-    [fonts.mono]: require('../assets/fonts/FragmentMono-Regular.ttf'),
+    [fonts.mono]: isBoldTextEnabled ? SEMI_MONO_FILES.medium : SEMI_MONO_FILES.regular,
   };
 };
 
@@ -132,7 +137,7 @@ export const divider = {
 export const textStyles = {
   /** Screen titles: "Pick your lifts", "Back Squat". */
   title: {
-    fontFamily: fonts.semibold,
+    fontFamily: fonts.medium,
     fontSize: 34,
     // iOS Large Title is 34/41: two-line titles need the room.
     lineHeight: 41,
@@ -140,7 +145,7 @@ export const textStyles = {
     color: colors.ink,
   },
   /** Smaller titles in a header next to a back button. */
-  headerTitle: { fontFamily: fonts.semibold, fontSize: 22, letterSpacing: -0.5, color: colors.ink },
+  headerTitle: { fontFamily: fonts.medium, fontSize: 22, letterSpacing: -0.5, color: colors.ink },
   body: { fontFamily: fonts.regular, fontSize: 16, lineHeight: 22, color: colors.muted },
   /** Small sentences: the welcome footnote, the log summary (iOS Footnote 13/18). */
   footnote: { fontFamily: fonts.regular, fontSize: 13, lineHeight: 18, color: colors.muted },
@@ -151,11 +156,11 @@ export const textStyles = {
   /** What the user types in a one-line field: the note. No line height, so it centres. */
   input: { fontFamily: fonts.regular, fontSize: 16, color: colors.ink },
   /** Row names, chip labels, button labels (iOS Headline: 17). */
-  strong: { fontFamily: fonts.semibold, fontSize: 17, color: colors.ink },
+  strong: { fontFamily: fonts.medium, fontSize: 17, color: colors.ink },
   /** Small buttons and chips, a log's set: "Today", "Back Squat", "95 × 9". */
-  strongSmall: { fontFamily: fonts.semibold, fontSize: 15, color: colors.ink },
+  strongSmall: { fontFamily: fonts.medium, fontSize: 15, color: colors.ink },
   /** A number in a row or a field: the % table's kg, steppers, the scheme's boxes. */
-  value: { fontFamily: fonts.semibold, fontSize: 20, letterSpacing: -0.3, color: colors.ink },
+  value: { fontFamily: fonts.medium, fontSize: 20, letterSpacing: -0.3, color: colors.ink },
   /**
    * Small monospace labels: "1 of 2", "Set 1", dates, the % column. 13, not 12: mono
    * reads smaller than its size, and 12 sits at the floor. Never for sentences.
@@ -180,20 +185,20 @@ export const textStyles = {
     color: colors.ink,
     textDecorationLine: 'underline',
   },
-  /** Why a value was refused: "Max 400 kg". General Sans, in error red. */
+  /** Why a value was refused: "Max 400 kg". Areal, in error red. */
   error: { fontFamily: fonts.medium, fontSize: 15, lineHeight: 20, color: colors.error },
   /** Big numbers: the 1RM on the lift detail. */
-  bigNumber: { fontFamily: fonts.semibold, fontSize: 44, letterSpacing: -1.5, color: colors.ink },
+  bigNumber: { fontFamily: fonts.medium, fontSize: 44, letterSpacing: -1.5, color: colors.ink },
   /** The unit after a big number, in ink so "155 kg" reads as one value. */
   bigNumberUnit: { fontFamily: fonts.mono, fontSize: 18, color: colors.ink },
   /** The 1RM on a Lifts row. */
-  rowNumber: { fontFamily: fonts.semibold, fontSize: 26, letterSpacing: -0.8, color: colors.ink },
+  rowNumber: { fontFamily: fonts.medium, fontSize: 26, letterSpacing: -0.8, color: colors.ink },
   /** The PR sheet's number, the app's loudest: bold (brand.md allows 700 for the PR). */
   prNumber: { fontFamily: fonts.bold, fontSize: 88, letterSpacing: -3.5, color: colors.ink },
   /** About 0.4 of the PR number, like the lift detail's 18 / 44. */
   prNumberUnit: { fontFamily: fonts.mono, fontSize: 32, color: colors.ink },
   /** "PR Board" on the Welcome screen. */
-  brandName: { fontFamily: fonts.semibold, fontSize: 56, letterSpacing: -2.5, color: colors.ink },
+  brandName: { fontFamily: fonts.medium, fontSize: 56, letterSpacing: -2.5, color: colors.ink },
   /** The Welcome screen's promise under the name. */
   tagline: {
     fontFamily: fonts.medium,

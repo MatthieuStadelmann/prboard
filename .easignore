@@ -1,7 +1,7 @@
 # EAS Build uploads the project using this file instead of .gitignore (docs.expo.dev/
 # build-reference/easignore). It's .gitignore plus one exception, so keep the two in
-# step: the General Sans files go to the build server (the app embeds them; the
-# licence allows that) while staying out of the public repo.
+# step: the font files go to the build server (the app embeds them; the licences allow
+# that) while staying out of the public repo.
 
 # Learn more https://docs.github.com/en/get-started/getting-started-with-git/ignoring-files
 

@@ -5,13 +5,14 @@ PR Board: Percentages, Plates & PRs. A free, local-first 1RM app for your box (1
 ## Setup
 
 1. `npm install`
-2. **Fonts.** General Sans is free but its licence doesn't allow sharing the files in a public repo, so they aren't in git. Download the family from [Fontshare](https://www.fontshare.com/fonts/general-sans) and copy these four files from `Fonts/OTF/` into `assets/fonts/`:
-   - `GeneralSans-Regular.otf`
-   - `GeneralSans-Medium.otf`
-   - `GeneralSans-Semibold.otf`
-   - `GeneralSans-Bold.otf`
+2. **Fonts.** ABC Areal is free (Dinamo's free fonts licence), but the licence forbids putting the files in a public repository or on a public server, so they aren't in git. Download it from [Dinamo](https://abcdinamo.com/typefaces/areal) and copy these five files, unchanged (the licence also forbids converting them), into `assets/fonts/`:
+   - `ABC Areal/TTF/ABCAreal-Regular.ttf`
+   - `ABC Areal/TTF/ABCAreal-Medium.ttf`
+   - `ABC Areal/TTF/ABCAreal-Bold.ttf`
+   - `ABC Areal Semi Mono/TTF/ABCArealSemiMono-Regular.ttf`
+   - `ABC Areal Semi Mono/TTF/ABCArealSemiMono-Medium.ttf`
 
-   Fragment Mono (SIL Open Font License, `assets/fonts/FragmentMono-OFL.txt`) is already there.
+   `scripts/og-image.html` (the website's share image) still uses General Sans: to render it, also put `GeneralSans-Bold.otf`, `-Semibold.otf` and `-Regular.otf` from [Fontshare](https://www.fontshare.com/fonts/general-sans) there.
 
 3. Build the dev client once (and again after adding a native dependency): `npm run ios` or `npm run android`. iOS needs the iOS platform installed in Xcode › Settings › Components.
 4. `npm start`
@@ -43,7 +44,7 @@ npx testflight
 
 To upload a build that's already done: the same variables with `npx eas-cli submit -p ios --latest`.
 
-The General Sans files must be in `assets/fonts/` on the machine you run it from: they aren't in git, and `.easignore` (used instead of `.gitignore` for the upload) lets them through. Keep `.easignore` in step with `.gitignore`.
+The Areal files must be in `assets/fonts/` on the machine you run it from: they aren't in git, and `.easignore` (used instead of `.gitignore` for the upload) lets them through. Keep `.easignore` in step with `.gitignore`.
 
 ## Licence
 
