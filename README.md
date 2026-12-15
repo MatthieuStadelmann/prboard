@@ -12,7 +12,7 @@ PR Board: Percentages, Plates & PRs. A free, local-first 1RM app for your box (1
    - `ABC Areal Semi Mono/TTF/ABCArealSemiMono-Regular.ttf`
    - `ABC Areal Semi Mono/TTF/ABCArealSemiMono-Medium.ttf`
 
-   `scripts/og-image.html` (the website's share image) still uses General Sans: to render it, also put `GeneralSans-Bold.otf`, `-Semibold.otf` and `-Regular.otf` from [Fontshare](https://www.fontshare.com/fonts/general-sans) there.
+   The same files render the app icons (`swift scripts/render-icons.swift assets/fonts/ABCAreal-Medium.ttf assets`) and the website's share image (`scripts/og-image.html`, render command inside); only the rendered PNGs are committed.
 
 3. Build the dev client once (and again after adding a native dependency): `npm run ios` or `npm run android`. iOS needs the iOS platform installed in Xcode › Settings › Components.
 4. `npm start`

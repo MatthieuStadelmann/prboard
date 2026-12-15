@@ -16,7 +16,7 @@ import { isBodyweightOnly, type Equipment } from '@/domain/lifts';
 import { formatKg, formatLoad, formatLoadWithUnit } from '@/format';
 import { strings } from '@/strings';
 import { colors, divider, radius, space, STACKED_LAYOUT_FONT_SCALE, textStyles } from '@/theme';
-import { buildPlateStyle, isBumper, plateTextColor } from './plateLook';
+import { buildPlateStyle, isBumper, plateTextColor } from '@/components/plateLook';
 
 const copy = strings.liftDetail;
 
