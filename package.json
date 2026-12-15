@@ -52,6 +52,9 @@
     "passWithNoTests": true,
     "setupFiles": [
       "<rootDir>/jest.setup.ts"
-    ]
+    ],
+    "moduleNameMapper": {
+      "\\.(ttf|otf)$": "<rootDir>/jest/fontFileStub.js"
+    }
   }
 }

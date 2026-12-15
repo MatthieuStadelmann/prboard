@@ -1,5 +1,5 @@
 import { useEffect, useState } from 'react';
-import { AccessibilityInfo, Animated, Easing, StyleSheet, Text, View } from 'react-native';
+import { AccessibilityInfo, Animated, Easing, ScrollView, StyleSheet, Text } from 'react-native';
 import { strings } from '@/strings';
 import { colors, MAX_DISPLAY_FONT_SCALE, space, textStyles } from '@/theme';
 
@@ -53,7 +53,12 @@ export const PrMarquee = ({ text }: { text: string }) => {
 
   const phrase = text + strings.common.separator;
   return (
-    <View
+    // A horizontal ScrollView (not scrollable) lets the copies be as wide as their text: in
+    // a plain row each one is measured against the band and a long phrase gets cut ("…").
+    <ScrollView
+      horizontal
+      scrollEnabled={false}
+      showsHorizontalScrollIndicator={false}
       style={styles.band}
       accessibilityElementsHidden
       importantForAccessibility="no-hide-descendants"
@@ -64,7 +69,6 @@ export const PrMarquee = ({ text }: { text: string }) => {
           <Text
             key={index}
             style={styles.text}
-            numberOfLines={1}
             maxFontSizeMultiplier={MAX_DISPLAY_FONT_SCALE}
             onLayout={
               index === 0 ? (event) => setCopyWidth(event.nativeEvent.layout.width) : undefined
@@ -74,13 +78,12 @@ export const PrMarquee = ({ text }: { text: string }) => {
           </Text>
         ))}
       </Animated.View>
-    </View>
+    </ScrollView>
   );
 };
 
 const styles = StyleSheet.create({
-  band: { overflow: 'hidden', backgroundColor: colors.pr, paddingVertical: space.s },
-  track: { flexDirection: 'row' },
-  // Each copy keeps its own width: the row runs past the screen and the band clips it.
-  text: { ...textStyles.headerTitle, color: colors.paper, flexShrink: 0 },
+  band: { flexGrow: 0, backgroundColor: colors.pr },
+  track: { flexDirection: 'row', paddingVertical: space.s },
+  text: { ...textStyles.headerTitle, color: colors.paper },
 });
