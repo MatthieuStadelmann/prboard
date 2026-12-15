@@ -56,6 +56,8 @@ name: Lifts list, Hide from list and Add lift
 # Its card doesn't swipe open either.
 - swipe: { from: { id: lift-row-backSquat }, direction: LEFT }
 - assertNotVisible: { id: lift-row-backSquat-swipe-hide }
+# ...and the swipe isn't read as a tap: still on the list, not on Lift detail.
+- assertVisible: { id: lifts-title }
 - tapOn: { id: lift-row-backSquat }
 - assertNotVisible: { id: hide-from-list }
 - tapOn: { id: back }

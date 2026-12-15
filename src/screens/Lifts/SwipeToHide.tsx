@@ -7,8 +7,9 @@ import { colors, layout, radius, textStyles } from '@/theme';
 /**
  * Canvas "PR Board — Edit lifts at scale", artboard B1: swipe a lift's card left and an
  * ink "Hide" waits behind it (ink, not red: nothing is deleted, section 7). Tapping it
- * hides the lift. Off on the last lift on the list. Hidden from VoiceOver while the card
- * covers it: the card has its own "Hide" action.
+ * hides the lift. On the last lift on the list nothing is behind the card, but the swipe
+ * is still caught, so it doesn't fall through as a tap that opens the lift. Hidden from
+ * VoiceOver while the card covers it: the card has its own "Hide" action.
  */
 export const SwipeToHide = ({
   isEnabled,
@@ -24,28 +25,31 @@ export const SwipeToHide = ({
   const [isOpen, setIsOpen] = useState(false);
   return (
     <ReanimatedSwipeable
-      enabled={isEnabled}
       friction={2}
       overshootRight={false}
       rightThreshold={layout.swipeActionWidth / 2}
       containerStyle={styles.container}
       onSwipeableOpen={() => setIsOpen(true)}
       onSwipeableClose={() => setIsOpen(false)}
-      renderRightActions={(_progress, _translation, swipeable) => (
-        <Pressable
-          accessibilityRole="button"
-          accessibilityElementsHidden={!isOpen}
-          importantForAccessibility={isOpen ? 'auto' : 'no-hide-descendants'}
-          testID={testID}
-          onPress={() => {
-            swipeable.close();
-            onHide();
-          }}
-          style={({ pressed }) => [styles.action, pressed && styles.pressed]}
-        >
-          <Text style={styles.label}>{strings.lifts.list.hide}</Text>
-        </Pressable>
-      )}
+      renderRightActions={
+        isEnabled
+          ? (_progress, _translation, swipeable) => (
+              <Pressable
+                accessibilityRole="button"
+                accessibilityElementsHidden={!isOpen}
+                importantForAccessibility={isOpen ? 'auto' : 'no-hide-descendants'}
+                testID={testID}
+                onPress={() => {
+                  swipeable.close();
+                  onHide();
+                }}
+                style={({ pressed }) => [styles.action, pressed && styles.pressed]}
+              >
+                <Text style={styles.label}>{strings.lifts.list.hide}</Text>
+              </Pressable>
+            )
+          : undefined
+      }
     >
       {children}
     </ReanimatedSwipeable>
