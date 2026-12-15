@@ -14,7 +14,7 @@ export const isBodyweightOnly = (kg: number, equipment: Equipment): boolean =>
   equipment === 'bodyweight' && kg === 0;
 
 /**
- * The six lifts of v0 (the box's CYML list), in the fixed order Edit lifts uses. The
+ * The six lifts of v0 (the box's CYML list), in a fixed order (the database's). The
  * names live in strings, not here, so they can be translated.
  */
 export const LIFTS = [
@@ -27,10 +27,6 @@ export const LIFTS = [
 ] as const satisfies readonly { key: string; equipment: Equipment }[];
 
 export type LiftKey = (typeof LIFTS)[number]['key'];
-
-/** The given lift keys in the fixed `LIFTS` order, whatever order they came in. */
-export const sortInLiftOrder = (keys: readonly LiftKey[]): LiftKey[] =>
-  LIFTS.map((lift) => lift.key).filter((key) => keys.includes(key));
 
 /**
  * Orders lifts for the Lifts list: alphabetically by the name shown, for now (decided
@@ -45,16 +41,3 @@ export const sortByName = <T extends { key: LiftKey }>(
   lifts: readonly T[],
   nameOf: (key: LiftKey) => string,
 ): T[] => [...lifts].sort((a, b) => nameOf(a.key).localeCompare(nameOf(b.key)));
-
-/**
- * Edit lifts: ticks or unticks a lift, in `LIFTS` order. `null` when unticking would
- * leave the Lifts list empty: at least one lift stays (section 7).
- */
-export const toggleVisibleLift = (
-  visibleKeys: readonly LiftKey[],
-  key: LiftKey,
-): LiftKey[] | null => {
-  if (!visibleKeys.includes(key)) return sortInLiftOrder([...visibleKeys, key]);
-  if (visibleKeys.length === 1) return null;
-  return visibleKeys.filter((visible) => visible !== key);
-};

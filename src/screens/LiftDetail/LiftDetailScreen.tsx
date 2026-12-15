@@ -1,4 +1,4 @@
-import { StaticScreenProps, useNavigation } from '@react-navigation/native';
+import { StackActions, StaticScreenProps, useNavigation } from '@react-navigation/native';
 import { Pressable, ScrollView, StyleSheet, Text, View } from 'react-native';
 import { SafeAreaView } from 'react-native-safe-area-context';
 import { BackButton } from '@/components/BackButton';
@@ -10,6 +10,7 @@ import { ReadFailure } from '@/components/ReadFailure';
 import { buildPercentTable, isEveryRowBodyweight, resolveBarKg } from '@/domain/percentTable';
 import { isBodyweightOnly } from '@/domain/lifts';
 import { formatLoad, formatLoadUnit, formatOneRepMaxSource } from '@/format';
+import { useHideLift } from '@/hooks/useHideLift';
 import { strings } from '@/strings';
 import { colors, layout, MAX_DISPLAY_FONT_SCALE, space, textStyles } from '@/theme';
 import { AmrapWarning } from './AmrapWarning';
@@ -32,6 +33,7 @@ export const LiftDetailScreen = ({ route }: StaticScreenProps<{ liftId: string }
   const liftRead = useLiftDetails(liftId);
   const logsRead = useLastSessions(liftId);
   const amrapRead = useAmrapWarning(liftId);
+  const { hide } = useHideLift();
   if (liftRead.hasFailed || logsRead.hasFailed || amrapRead.hasFailed) {
     const retry = () => {
       liftRead.retry();
@@ -54,6 +56,13 @@ export const LiftDetailScreen = ({ route }: StaticScreenProps<{ liftId: string }
   const percentRows = oneRepMax && buildPercentTable(oneRepMax.kg, barKg);
   // A pull-up 1RM of +0: the word joins the source line instead of a big number (section 7).
   const isBodyweightOneRepMax = !!oneRepMax && isBodyweightOnly(oneRepMax.kg, equipment);
+  // Back to the list, which says "Strict Press hidden" with an Undo (section 7).
+  const hideFromList = async () => {
+    if (!(await hide(liftId))) return;
+    navigation.dispatch(
+      StackActions.popTo('Lifts', { hiddenLift: { id: liftId, key } }, { merge: true }),
+    );
+  };
 
   return (
     <SafeAreaView style={styles.screen}>
@@ -153,6 +162,22 @@ export const LiftDetailScreen = ({ route }: StaticScreenProps<{ liftId: string }
             onSeeAll={hasMore ? () => navigation.navigate('History', { liftId }) : undefined}
           />
         )}
+
+        {/* The visible way to hide (section 7); none on the last lift on the list. */}
+        {!lift.isLastOnList && (
+          <View style={styles.hide}>
+            <Pressable
+              accessibilityRole="button"
+              accessibilityHint={copy.hideNote}
+              testID="hide-from-list"
+              hitSlop={layout.linkHitSlop}
+              onPress={hideFromList}
+            >
+              <Text style={textStyles.link}>{copy.hideFromList}</Text>
+            </Pressable>
+            <Text style={textStyles.label}>{copy.hideNote}</Text>
+          </View>
+        )}
       </ScrollView>
       {/* Without a 1RM, Log session sits in the empty card instead. */}
       {oneRepMax && (
@@ -190,5 +215,6 @@ const styles = StyleSheet.create({
   emptyCard: { gap: space.s, paddingVertical: space.l },
   // Side by side; under each other when large text makes them too wide.
   emptyActions: { flexDirection: 'row', flexWrap: 'wrap', gap: space.m, paddingTop: space.s },
+  hide: { alignItems: 'center', gap: space.xs, paddingTop: space.l },
   footer: { paddingTop: space.m, paddingBottom: space.xl, paddingHorizontal: layout.screenPadding },
 });

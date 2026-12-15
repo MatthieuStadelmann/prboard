@@ -29,6 +29,8 @@ export const colors = {
    * on paper, 5.5:1 on card.
    */
   error: '#B42318',
+  /** Behind the long-press menu: ink at a quarter, the list still readable under it. */
+  scrim: 'rgba(26, 25, 21, 0.25)',
 } as const;
 
 /**
@@ -211,12 +213,23 @@ export const textStyles = {
   },
 } as const;
 
+/** Something floating over the screen: the Undo bar, the long-press menu. */
+export const floatingShadow = {
+  shadowColor: colors.ink,
+  shadowOpacity: 0.18,
+  shadowRadius: 12,
+  shadowOffset: { width: 0, height: 8 },
+  elevation: 6,
+} as const;
+
 /** Layout sizes used everywhere: screen sides, tap targets, the header row. */
 export const layout = {
   screenPadding: space.xl,
   tapTarget: 44,
-  /** A screen's header row (back button, title): Lift detail, Edit lifts, errors. */
+  /** A screen's header row (back button, title): Lift detail, errors. */
   headerMinHeight: 68,
+  /** A lift's card on the Lifts list, and the "+ Add lift" card under them. */
+  liftCardMinHeight: 76,
   /**
    * Around a small text link ("Change", "See all"): a 13 pt mono line is about 17 tall,
    * so 16 above and below make the 44 pt minimum (HIG).

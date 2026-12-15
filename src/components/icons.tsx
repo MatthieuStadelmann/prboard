@@ -48,6 +48,28 @@ export const PlusIcon = (props: IconProps) => (
   <Icon strokeWidth={2} {...props} paths={['M12 5v14', 'M5 12h14']} />
 );
 
+/** Add lift: a lift to put back on the list. */
+export const PlusCircleIcon = (props: IconProps) => (
+  <Icon
+    strokeWidth={2}
+    {...props}
+    paths={['M12 3a9 9 0 1 0 0 18a9 9 0 1 0 0-18z', 'M8 12h8', 'M12 8v8']}
+  />
+);
+
+/** Hide from list: the eye struck through. */
+export const EyeOffIcon = (props: IconProps) => (
+  <Icon
+    strokeWidth={2}
+    {...props}
+    paths={[
+      'M3 3l18 18',
+      'M10.6 5.1A10 10 0 0 1 12 5c6 0 9.5 7 9.5 7a17 17 0 0 1-3 3.8M6.6 6.6C4 8.3 2.5 12 2.5 12S6 19 12 19c1.8 0 3.4-.6 4.7-1.4',
+      'M9.9 9.9a3 3 0 0 0 4.2 4.2',
+    ]}
+  />
+);
+
 export const MinusIcon = (props: IconProps) => (
   <Icon strokeWidth={2} {...props} paths={['M5 12h14']} />
 );

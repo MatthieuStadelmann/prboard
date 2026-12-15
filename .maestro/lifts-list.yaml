@@ -1,6 +1,6 @@
-# Requirements section 7: the Lifts list and Edit lifts.
+# Requirements section 7: the Lifts list, Hide from list and Add lift.
 appId: app.prboard
-name: Lifts list and Edit lifts
+name: Lifts list, Hide from list and Add lift
 ---
 - runFlow: shared/onboard-squat-140.yaml
 - assertVisible: { id: lift-row-backSquat-kg, text: '140' }
@@ -9,34 +9,57 @@ name: Lifts list and Edit lifts
 # App Review (5.1.1): the privacy policy is reachable in the app, under the list.
 - assertVisible: { id: privacy-policy, text: 'Privacy policy' }
 
-# Unticking hides a lift, saved as it's tapped (no Save); nothing is deleted.
-- tapOn: { id: edit-lifts }
-- tapOn: { id: lift-chip-backSquat }
-- tapOn: { id: back }
-- assertNotVisible: { id: lift-row-backSquat }
-# Ticking it again brings it back with its 1RM.
-- tapOn: { id: edit-lifts }
-- tapOn: { id: lift-chip-backSquat }
-- tapOn: { id: back }
-- assertVisible: { id: lift-row-backSquat-kg, text: '140' }
+# All six on the list: nothing to add, so no "+ Add lift" row.
+- assertNotVisible: { id: add-lift }
 
-# At least one lift stays ticked: the last one's tick doesn't come off.
-- tapOn: { id: edit-lifts }
-- tapOn: { id: lift-chip-backSquat }
-- tapOn: { id: lift-chip-frontSquat }
-- tapOn: { id: lift-chip-strictPress }
-- tapOn: { id: lift-chip-benchPress }
-- tapOn: { id: lift-chip-deadlift }
-- assertVisible: { id: edit-lifts-last-one }
-- assertVisible: { id: lift-chip-strictPullUp, enabled: false }
-# Tick them all back for the rest of the flow.
-- tapOn: { id: lift-chip-backSquat }
-- assertNotVisible: { id: edit-lifts-last-one }
-- tapOn: { id: lift-chip-frontSquat }
-- tapOn: { id: lift-chip-strictPress }
-- tapOn: { id: lift-chip-benchPress }
-- tapOn: { id: lift-chip-deadlift }
+# Hide from Lift detail: back on the list, the lift is gone, with an Undo bar.
+- tapOn: { id: lift-row-backSquat }
+- scrollUntilVisible: { element: { id: hide-from-list } }
+- tapOn: { id: hide-from-list }
+- assertVisible: { id: hidden-lift-bar, text: 'Back Squat hidden.*' }
+- assertNotVisible: { id: lift-row-backSquat }
+# Undo puts it back with its 1RM.
+- tapOn: { id: undo-hide }
+- assertVisible: { id: lift-row-backSquat-kg, text: '140' }
+- assertNotVisible: { id: hidden-lift-bar }
+
+# Long-press a row: its menu hides it, and "+ Add lift" appears.
+- longPressOn: { id: lift-row-backSquat }
+- tapOn: { id: lift-menu-hide }
+- assertNotVisible: { id: lift-row-backSquat }
+# Add lift says what the hidden lift brings back, and adding the last one closes it.
+- tapOn: { id: add-lift }
+- assertVisible: { id: add-lift-backSquat, text: '.*140 kg.*' }
+- tapOn: { id: add-lift-backSquat }
+- assertNotVisible: { id: add-lift-sheet }
+- assertVisible: { id: lift-row-backSquat-kg, text: '140' }
+- assertNotVisible: { id: add-lift }
+
+# One lift stays: hide five, and the last one has no Hide from list.
+- longPressOn: { id: lift-row-benchPress }
+- tapOn: { id: lift-menu-hide }
+- longPressOn: { id: lift-row-deadlift }
+- tapOn: { id: lift-menu-hide }
+- longPressOn: { id: lift-row-frontSquat }
+- tapOn: { id: lift-menu-hide }
+- longPressOn: { id: lift-row-strictPress }
+- tapOn: { id: lift-menu-hide }
+- longPressOn: { id: lift-row-strictPullUp }
+- tapOn: { id: lift-menu-hide }
+- longPressOn: { id: lift-row-backSquat }
+- assertVisible: { id: lift-menu-hide, enabled: false }
+- tapOn: { id: lift-menu-scrim }
+- tapOn: { id: lift-row-backSquat }
+- assertNotVisible: { id: hide-from-list }
 - tapOn: { id: back }
+# Bring them all back from Add lift, one tap each, the sheet staying open.
+- tapOn: { id: add-lift }
+- tapOn: { id: add-lift-benchPress }
+- tapOn: { id: add-lift-deadlift }
+- tapOn: { id: add-lift-frontSquat }
+- tapOn: { id: add-lift-strictPress }
+- tapOn: { id: add-lift-strictPullUp }
+- assertNotVisible: { id: add-lift-sheet }
 
 # Alphabetical, for now: Back Squat, Bench Press, Deadlift, Front Squat, Strict Press,
 # Strict Pull-Up.

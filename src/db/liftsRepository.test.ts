@@ -51,10 +51,10 @@ describe('liftsRepository', () => {
   });
 
   it('updateLiftHidden only touches updatedAt when the value changes', async () => {
-    await insertLift(db, { key: 'backSquat', isHidden: false }, NOW);
-    await insertLift(db, { key: 'deadlift', isHidden: false }, NOW);
-    await updateLiftHidden(db, 'backSquat', false, LATER); // no change
-    await updateLiftHidden(db, 'deadlift', true, LATER);
+    const backSquatId = await insertLift(db, { key: 'backSquat', isHidden: false }, NOW);
+    const deadliftId = await insertLift(db, { key: 'deadlift', isHidden: false }, NOW);
+    await updateLiftHidden(db, backSquatId, false, LATER); // no change
+    await updateLiftHidden(db, deadliftId, true, LATER);
 
     const rows = await db.getAllAsync<{ key: string; isHidden: number; updatedAt: string }>(
       'SELECT key, isHidden, updatedAt FROM lifts ORDER BY key',

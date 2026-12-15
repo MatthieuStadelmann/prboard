@@ -1,59 +1,105 @@
-import { useNavigation } from '@react-navigation/native';
+import { type StaticScreenProps, useNavigation } from '@react-navigation/native';
+import { useState } from 'react';
 import { ScrollView, StyleSheet, Text, View } from 'react-native';
 import { SafeAreaView } from 'react-native-safe-area-context';
-import { OutlineButton } from '@/components/OutlineButton';
 import { ReadFailure } from '@/components/ReadFailure';
+import { useHideLift } from '@/hooks/useHideLift';
+import type { LiftOverview } from '@/services/liftService';
 import { strings } from '@/strings';
 import { colors, fonts, layout, space, textStyles } from '@/theme';
+import { playLongPressHaptic } from '@/utils/haptics';
+import { AddLiftButton } from './AddLiftButton';
 import { DevRestartOnboardingLink } from './DevRestartOnboardingLink';
+import { HiddenLiftBar } from './HiddenLiftBar';
+import { useHiddenLiftNotice } from './hooks/useHiddenLiftNotice';
 import { useLiftOverviews } from './hooks/useLiftOverviews';
+import { LiftMenu } from './LiftMenu';
 import { LiftSummary } from './LiftSummary';
 import { PrivacyFooter } from './PrivacyFooter';
+import type { HiddenLiftNotice, LiftCardFrame } from './types';
 
 const copy = strings.lifts.list;
 
 // Canvas "PR Board — A little more nerdy", artboard "Lifts · each 1RM as its plates":
 // one grey card per lift, the count after the name, the 1RM's plates, record pills. Not
-// its date line (requirements section 7).
-export const LiftsScreen = () => {
+// its date line (requirements section 7). Canvas "PR Board — Edit lifts at scale": the
+// "+ Add lift" card (B1), the long-press menu (H2) and the Undo bar (H3).
+export const LiftsScreen = ({
+  route,
+}: StaticScreenProps<{ hiddenLift?: HiddenLiftNotice } | undefined>) => {
   const navigation = useNavigation();
-  const { overviews, hasFailed, retry } = useLiftOverviews();
+  const { lifts, hasFailed, retry } = useLiftOverviews();
+  const { hide } = useHideLift();
+  const notice = route.params?.hiddenLift;
+  const { dismiss, undo } = useHiddenLiftNotice(notice, retry);
+  const [menu, setMenu] = useState<{ lift: LiftOverview; frame: LiftCardFrame } | null>(null);
   if (hasFailed) return <ReadFailure onRetry={retry} />;
-  if (!overviews) return <SafeAreaView style={styles.screen} />;
+  if (!lifts) return <SafeAreaView style={styles.screen} />;
+
+  const { overviews } = lifts;
+  // One lift stays on the list: the last one has no Hide (section 7).
+  const canHide = overviews.length > 1;
+  const hideLift = async (lift: LiftOverview) => {
+    setMenu(null);
+    if (!(await hide(lift.id))) return;
+    navigation.setParams({ hiddenLift: { id: lift.id, key: lift.key } });
+    retry();
+  };
 
   return (
     <SafeAreaView style={styles.screen} edges={['top', 'left', 'right']}>
-      <View style={styles.header}>
-        <Text style={styles.title} accessibilityRole="header">
-          {copy.title}
-          {/* How many lifts are on the board; VoiceOver reads the rows instead. */}
-          <Text style={styles.count} accessibilityElementsHidden>
-            {' '}
-            {overviews.length}
+      {/* The next tap anywhere on the list ends the Undo bar (it sits outside, so its own
+          Undo still works); the tap goes on to whatever it hit. */}
+      <View
+        style={styles.screen}
+        onStartShouldSetResponderCapture={() => {
+          if (notice) dismiss();
+          return false;
+        }}
+      >
+        <View style={styles.header}>
+          <Text style={styles.title} accessibilityRole="header" testID="lifts-title">
+            {copy.title}
+            {/* How many lifts are on the board; VoiceOver reads the rows instead. */}
+            <Text style={styles.count} accessibilityElementsHidden>
+              {' '}
+              {overviews.length}
+            </Text>
           </Text>
-        </Text>
-        <OutlineButton
-          label={copy.edit}
-          testID="edit-lifts"
-          onPress={() =>
-            navigation.navigate('EditLifts', { visibleKeys: overviews.map((lift) => lift.key) })
-          }
-        />
-      </View>
-      {/* Six lifts fit most phones, but not a small one with a large text size. */}
-      <ScrollView contentContainerStyle={styles.content}>
-        <View style={styles.lifts}>
-          {overviews.map((lift) => (
-            <LiftSummary
-              key={lift.id}
-              lift={lift}
-              onPress={() => navigation.navigate('LiftDetail', { liftId: lift.id })}
-            />
-          ))}
         </View>
-        <PrivacyFooter />
-        {__DEV__ && <DevRestartOnboardingLink />}
-      </ScrollView>
+        {/* Six lifts fit most phones, but not a small one with a large text size. */}
+        <ScrollView contentContainerStyle={styles.content}>
+          <View style={styles.lifts}>
+            {overviews.map((lift) => (
+              <LiftSummary
+                key={lift.id}
+                lift={lift}
+                onPress={() => navigation.navigate('LiftDetail', { liftId: lift.id })}
+                onLongPress={(frame) => {
+                  playLongPressHaptic();
+                  setMenu({ lift, frame });
+                }}
+                onHide={canHide ? () => hideLift(lift) : undefined}
+              />
+            ))}
+            {lifts.hasHiddenLifts && (
+              <AddLiftButton onPress={() => navigation.navigate('AddLift')} />
+            )}
+          </View>
+          <PrivacyFooter />
+          {__DEV__ && <DevRestartOnboardingLink />}
+        </ScrollView>
+      </View>
+      {notice && <HiddenLiftBar liftName={strings.lifts.names[notice.key]} onUndo={undo} />}
+      {menu && (
+        <LiftMenu
+          lift={menu.lift}
+          frame={menu.frame}
+          canHide={canHide}
+          onHide={() => hideLift(menu.lift)}
+          onClose={() => setMenu(null)}
+        />
+      )}
     </SafeAreaView>
   );
 };
@@ -66,7 +112,7 @@ const styles = StyleSheet.create({
   header: {
     flexDirection: 'row',
     alignItems: 'center',
-    justifyContent: 'space-between',
+    minHeight: layout.tapTarget,
     paddingTop: space.l,
     paddingBottom: space.l,
     paddingHorizontal: layout.screenPadding,

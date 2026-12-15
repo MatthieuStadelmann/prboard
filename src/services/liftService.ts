@@ -11,6 +11,7 @@ import {
   updateChosenBarKg,
   updateLiftHidden,
 } from '@/db/liftsRepository';
+import { countLogs } from '@/db/logsRepository';
 import { addOneRepMax, getCurrentOneRepMax, OneRepMaxEntry } from '@/db/oneRepMaxesRepository';
 import { LiftKey, LIFTS } from '@/domain/lifts';
 import { OneRepMax } from '@/domain/oneRepMax';
@@ -39,7 +40,7 @@ export const hasSetUpLifts = async (db: Database): Promise<boolean> =>
 
 /**
  * Onboarding's "Get started": saves all six lifts (any not in `visibleKeys` hidden, so
- * Edit lifts only flips them), with any 1RMs given (none from onboarding; tests seed
+ * hiding and adding only flip them), with any 1RMs given (none from onboarding; tests seed
  * some). One transaction: nothing is saved if anything fails.
  *
  * @param visibleKeys - The lifts to show, at least one (onboarding shows all six).
@@ -77,19 +78,53 @@ export const setUpLifts = async (
 };
 
 /**
- * Saves Edit lifts: the ticked lifts become visible, the others hidden. Nothing is
- * deleted: a hidden lift's 1RMs and logs come back when it's ticked again.
+ * "Hide from list" (Lift detail, a row's long-press menu or its VoiceOver action): the
+ * lift leaves the Lifts list and waits in Add lift. Nothing is deleted: its 1RMs and
+ * logs come back with it (section 7).
  *
- * @throws If `visibleKeys` is empty (the Lifts list is never empty).
+ * @throws If it's the last lift on the list: one lift always stays.
  */
-export const updateVisibleLifts = async (db: Database, visibleKeys: LiftKey[]): Promise<void> => {
-  assertAtLeastOneVisible(visibleKeys);
+export const hideLift = async (db: Database, liftId: string): Promise<void> => {
   const now = new Date().toISOString();
   await db.withTransactionAsync(async () => {
-    for (const lift of LIFTS) {
-      await updateLiftHidden(db, lift.key, !visibleKeys.includes(lift.key), now);
+    const visibleIds = (await listLifts(db))
+      .filter((lift) => !lift.isHidden)
+      .map((lift) => lift.id);
+    if (visibleIds.length === 1 && visibleIds[0] === liftId) {
+      throw new Error('At least one lift must stay visible');
     }
+    await updateLiftHidden(db, liftId, true, now);
   });
+};
+
+/** Add lift, or Undo after a hide: the lift is back on the list with its 1RMs and logs. */
+export const showLift = (db: Database, liftId: string): Promise<void> =>
+  updateLiftHidden(db, liftId, false, new Date().toISOString());
+
+/** Whether any lift waits in Add lift: the list's "+ Add lift" row shows only then. */
+export const hasHiddenLifts = async (db: Database): Promise<boolean> =>
+  (await listLifts(db)).some((lift) => lift.isHidden);
+
+/** A row of the Add lift sheet: a hidden lift, with what it brings back. */
+export type HiddenLift = Lift & {
+  /** `null` = no 1RM. */
+  currentOneRepMax: OneRepMaxEntry | null;
+  /** Its logs, deleted ones left out: "9 sessions". */
+  logCount: number;
+};
+
+/** The Add lift sheet: the hidden lifts. Unsorted: the sheet sorts by the names it shows. */
+export const listHiddenLifts = async (db: Database): Promise<HiddenLift[]> => {
+  const hidden: HiddenLift[] = [];
+  for (const lift of await listLifts(db)) {
+    if (!lift.isHidden) continue;
+    hidden.push({
+      ...lift,
+      currentOneRepMax: await getCurrentOneRepMax(db, lift.id),
+      logCount: await countLogs(db, lift.id),
+    });
+  }
+  return hidden;
 };
 
 /**
@@ -115,6 +150,8 @@ export const listLiftOverviews = async (db: Database, today: string): Promise<Li
 export type LiftDetails = Lift & {
   /** `null` = no 1RM yet: the detail shows the empty state instead of the % table. */
   currentOneRepMax: OneRepMaxEntry | null;
+  /** The only lift on the Lifts list: no "Hide from list", one lift stays (section 7). */
+  isLastOnList: boolean;
 };
 
 /**
@@ -124,7 +161,12 @@ export type LiftDetails = Lift & {
 export const getLiftDetails = async (db: Database, liftId: string): Promise<LiftDetails> => {
   const lift = await getLift(db, liftId);
   if (!lift) throw new Error(`No lift ${liftId}`);
-  return { ...lift, currentOneRepMax: await getCurrentOneRepMax(db, liftId) };
+  const visible = (await listLifts(db)).filter((candidate) => !candidate.isHidden);
+  return {
+    ...lift,
+    currentOneRepMax: await getCurrentOneRepMax(db, liftId),
+    isLastOnList: visible.length === 1 && visible[0].id === liftId,
+  };
 };
 
 /**
