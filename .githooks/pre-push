@@ -1,0 +1,33 @@
+#!/bin/sh
+# Before every push:
+#   1. lint, which blocks the push on errors (React Native rules included);
+#   2. a Claude Code review of the branch against the React Native skill in
+#      .claude/skills/react-native-skills/, which only prints, never blocks.
+# Skip the review: SKIP_RN_REVIEW=1 git push. Skip everything: git push --no-verify.
+# Turned on by `npm install` (the prepare script sets core.hooksPath).
+
+npm run --silent lint || exit 1
+
+[ "$SKIP_RN_REVIEW" = 1 ] && exit 0
+
+if ! command -v claude >/dev/null 2>&1; then
+  echo "rn-review: claude not found, review skipped."
+  exit 0
+fi
+
+base=$(git merge-base origin/main HEAD 2>/dev/null) || exit 0
+diff=$(git diff "$base" HEAD -- '*.ts' '*.tsx')
+[ -z "$diff" ] && exit 0
+
+echo "rn-review: Claude is reviewing the branch against the React Native skill..."
+
+prompt='You review a git diff (on stdin) from PR Board, an Expo / React Native app, against the React Native best practices in .claude/skills/react-native-skills/. Read SKILL.md, then only the rule files that match what the diff touches.
+
+Skip rules about libraries and setups the app does not use: FlashList or Legend List, expo-image, Galeria, Reanimated, Gesture Handler, Zeego or native menus, NativeWind, monorepos, React Compiler.
+
+Report only problems in added or changed lines. One line each: file:line, rule id, then one sentence on what to change. If there is nothing, reply exactly: OK. No preamble, no summary.'
+
+printf '%s\n' "$diff" | claude -p "$prompt" --allowedTools "Read,Grep,Glob" ||
+  echo "rn-review: the review failed, push goes on."
+
+exit 0
