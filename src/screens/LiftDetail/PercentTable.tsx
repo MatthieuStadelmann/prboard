@@ -39,14 +39,15 @@ const PLATE_HEIGHTS: Record<number, number> = {
   0.5: 6,
 };
 
-// Bumper colours as on the box floor (IWF): you read "blue, green" and know what to
-// load. Change plates (2.5 and under) are metal, so they stay ink: a red 2.5 would
-// also clash with the PR red. White 5s get an outline to show on the board.
+// Bumper colours as on the box floor (IWF), bright like new bumpers: you read "blue,
+// green" and know what to load. Change plates (2.5 and under) are metal, so they stay
+// ink: a red 2.5 would also clash with the PR red. The light ones (yellow 15s, white
+// 5s) get an ink edge to show on the grey card.
 const PLATE_COLORS: Record<number, string> = {
-  20: '#2F5DA8',
-  15: '#E2B007',
-  10: '#2F8A4E',
-  5: colors.board,
+  20: '#0052FF',
+  15: '#FFE500',
+  10: '#00B140',
+  5: colors.paper,
 };
 
 /** The plates on one side, drawn as bars, then written out: "20 · 10 · 2.5". */
@@ -65,7 +66,7 @@ const PlateBreakdown = ({
           style={[
             styles.plateBar,
             { height: PLATE_HEIGHTS[plate], backgroundColor: PLATE_COLORS[plate] ?? colors.ink },
-            plate === 5 && styles.whitePlate,
+            (plate === 5 || plate === 15) && styles.lightPlate,
           ]}
         />
       ))}
@@ -188,9 +189,9 @@ const styles = StyleSheet.create({
   // `flex: 1` would collapse the plates to no height in a column.
   platesStacked: { flex: 0 },
   plateBars: { flexDirection: 'row', alignItems: 'center', gap: space.xxs, minWidth: 40 },
-  // Wide enough for the colour to read; the border keeps the white 5 kg visible.
+  // Wide enough for the colour to read; the edge keeps the white and yellow visible.
   plateBar: { width: 7, borderRadius: radius.plate },
-  whitePlate: { borderWidth: borderWidths.hairline, borderColor: colors.ink },
+  lightPlate: { borderWidth: borderWidths.hairline, borderColor: colors.ink },
   // The most glanced-at text in the app, read mid-class: larger than a footnote.
   plateLabel: { ...textStyles.bodySmall, flexShrink: 1, color: colors.ink },
 });

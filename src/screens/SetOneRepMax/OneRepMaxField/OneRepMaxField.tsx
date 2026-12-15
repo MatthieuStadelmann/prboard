@@ -143,8 +143,8 @@ const styles = StyleSheet.create({
     paddingVertical: 0,
     paddingHorizontal: space.s,
     borderWidth: borderWidths.outline,
-    borderColor: colors.line,
-    backgroundColor: colors.board,
+    borderColor: colors.card,
+    backgroundColor: colors.card,
     borderRadius: radius.field,
     textAlign: 'center',
     ...textStyles.value,
@@ -159,7 +159,7 @@ const styles = StyleSheet.create({
     columnGap: space.m,
   },
   link: textStyles.actionLink,
-  divider: { height: borderWidths.hairline, backgroundColor: colors.hairline },
+  divider: { height: borderWidths.hairline, backgroundColor: colors.paper },
   // As tall as the estimate's stepper, so the row doesn't move between 1 and 2 reps.
   resultLine: {
     flexDirection: 'row',

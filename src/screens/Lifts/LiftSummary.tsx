@@ -43,10 +43,7 @@ export const LiftSummary = ({
         <Text style={styles.name}>{strings.lifts.names[key]}</Text>
         {newRecord && (
           <Text
-            style={[
-              textStyles.label,
-              { color: newRecord.reps === 1 ? colors.pr : colors.repRecord[newRecord.reps] },
-            ]}
+            style={[textStyles.label, { color: newRecord.reps === 1 ? colors.pr : colors.ink }]}
             accessibilityLabel={strings.lifts.list.newRecordLabel(
               newRecord.reps,
               formatLoadWithUnit(newRecord.kg, equipment),

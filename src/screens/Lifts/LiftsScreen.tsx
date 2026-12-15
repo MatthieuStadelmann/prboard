@@ -55,7 +55,7 @@ export const LiftsScreen = () => {
 };
 
 const styles = StyleSheet.create({
-  screen: { flex: 1, backgroundColor: colors.wall },
+  screen: { flex: 1, backgroundColor: colors.paper },
   // The app's name heads the home screen: bold, closer to the wordmark's weight.
   title: { ...textStyles.headerTitle, fontFamily: fonts.bold },
   header: {

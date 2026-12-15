@@ -99,8 +99,8 @@ const styles = StyleSheet.create({
     paddingTop: space.s,
     paddingBottom: space.xxs,
     borderWidth: borderWidths.outline,
-    borderColor: colors.line,
-    backgroundColor: colors.board,
+    borderColor: colors.card,
+    backgroundColor: colors.card,
     borderRadius: radius.field,
   },
   fillInput: {

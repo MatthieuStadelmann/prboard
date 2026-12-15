@@ -37,6 +37,6 @@ const styles = StyleSheet.create({
     paddingTop: space.xxl,
     paddingBottom: space.xxxl,
     paddingHorizontal: space.m,
-    backgroundColor: colors.board,
+    backgroundColor: colors.paper,
   },
 });

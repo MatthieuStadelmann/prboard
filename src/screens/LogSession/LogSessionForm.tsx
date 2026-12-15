@@ -140,7 +140,7 @@ export const LogSessionForm = ({
               onValueChange={editor.markLastSetAmrap}
               trackColor={{ false: colors.line, true: colors.ink }}
               ios_backgroundColor={colors.line}
-              thumbColor={colors.board}
+              thumbColor={colors.paper}
               accessibilityLabel={copy.lastSetAmrap}
               testID="last-set-amrap"
             />
@@ -177,7 +177,7 @@ export const LogSessionForm = ({
 };
 
 const styles = StyleSheet.create({
-  screen: { flex: 1, backgroundColor: colors.wall },
+  screen: { flex: 1, backgroundColor: colors.paper },
   content: { paddingTop: space.l, paddingHorizontal: layout.screenPadding, paddingBottom: space.m },
   modeRow: { alignItems: 'flex-start', marginBottom: space.m },
   schemeNote: { marginTop: space.m, marginBottom: space.s },
@@ -196,8 +196,8 @@ const styles = StyleSheet.create({
     paddingVertical: 0,
     paddingHorizontal: space.l,
     borderWidth: borderWidths.outline,
-    borderColor: colors.line,
-    backgroundColor: colors.board,
+    borderColor: colors.card,
+    backgroundColor: colors.card,
     borderRadius: radius.card,
     ...textStyles.input,
   },

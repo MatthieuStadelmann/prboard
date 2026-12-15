@@ -41,6 +41,6 @@ const styles = StyleSheet.create({
   },
   pressed: { opacity: 0.85 },
   disabled: { backgroundColor: colors.surface },
-  label: { ...textStyles.strong, color: colors.board },
+  label: { ...textStyles.strong, color: colors.paper },
   labelDisabled: { color: colors.muted },
 });

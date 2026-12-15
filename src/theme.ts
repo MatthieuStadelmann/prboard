@@ -1,30 +1,32 @@
 import { type ArealWeight, resolveBoldTextWeight } from '@/utils/boldText';
 
-/** "Board on concrete" (brand.md): whiteboard cards on a concrete wall, one red for PRs. */
+/**
+ * White pages and grey cards (brand.md, from 2026-12-15): the plates bring the colour,
+ * one red marks the PR.
+ */
 export const colors = {
   ink: '#1A1915',
-  /** Screen background: the box's concrete wall. */
-  wall: '#E6E6E1',
-  /** Cards, sheets, controls, and text on ink: the whiteboard. */
-  board: '#FBFBF8',
-  /** Darker than v2 so small labels pass 4.5:1 on the wall too. */
+  /** Screens, sheets, outlined controls, text on ink, the white 5 kg plate. */
+  paper: '#FFFFFF',
+  /** Cards and fields: Dinamo's light grey. Muted text on it: 5.5:1. */
+  card: '#EBEBEB',
+  /** Secondary text and labels: 4.5:1 or more on paper and on card. */
   muted: '#5E5D57',
+  /** The off track of a switch, a typed value's underline. */
   line: '#D2D1CA',
   inactive: '#B5B4AD',
-  hairline: '#E6E6E0',
-  surface: '#DEDDD7',
-  /** Marker red. One job: marking PRs. Never on buttons; errors have their own red. */
-  pr: '#C8261B',
+  /** Pressed states, the disabled button, the locked chip: a step darker than card. */
+  surface: '#DCDCDC',
   /**
-   * The rep-record badges, one marker per rep count, warmer the closer to the red PR:
-   * magenta, violet, teal. One job each. Board text on them: 6.1:1 or more.
+   * Marker red. One job: marking PRs (and the logo; in the brand story it's the 25 kg
+   * plate, which the app never suggests). Never on buttons; errors have their own red.
    */
-  repRecord: { 2: '#A8326E', 3: '#5B3E9E', 5: '#0B5F6B' },
+  pr: '#C8261B',
   /**
    * Error red: error text, the edge of a refused field, and destructive actions ("Delete
    * log"). Never grey or ink (an error isn't secondary, nor ordinary text). Darker than
-   * the PR red, and keeps its own shape (text with an icon, never a filled badge). 5.3:1
-   * on the wall.
+   * the PR red, and keeps its own shape (text with an icon, never a filled badge). 6.6:1
+   * on paper, 5.5:1 on card.
    */
   error: '#B42318',
 } as const;
@@ -118,16 +120,16 @@ export const radius = {
 export const borderWidths = {
   /** Dividers between rows, the white plate's edge. */
   hairline: 1,
-  /** Cards, outlined buttons, fields. */
-  outline: 1.5,
+  /** Outlined buttons and toggles. */
+  outline: 1,
   /** A refused field's edge. */
   invalid: 2,
 } as const;
 
-/** The line between two rows of a card. */
+/** The line between two rows of a card: white on the grey. */
 export const divider = {
   borderBottomWidth: borderWidths.hairline,
-  borderBottomColor: colors.hairline,
+  borderBottomColor: colors.paper,
 } as const;
 
 /**

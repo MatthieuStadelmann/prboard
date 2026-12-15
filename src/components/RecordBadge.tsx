@@ -1,10 +1,11 @@
 import { StyleSheet, Text } from 'react-native';
 import type { RepRecordCount } from '@/domain/prDetection';
-import { colors, radius, space, textStyles } from '@/theme';
+import { borderWidths, colors, radius, space, textStyles } from '@/theme';
 
 /**
- * A record's pill: marker red for the PR (1 rep), one marker colour per rep record
- * (2RM, 3RM, 5RM; brand.md). On session rows ("5RM PR").
+ * A record's pill: filled marker red for the PR (1 rep), outlined ink for a rep record
+ * (2RM, 3RM, 5RM; brand.md): the plates already bring the colours, and an outline never
+ * reads as a plate. On session rows ("5RM PR").
  */
 export const RecordBadge = ({
   reps,
@@ -19,7 +20,7 @@ export const RecordBadge = ({
   testID?: string;
 }) => (
   <Text
-    style={[styles.badge, { backgroundColor: reps === 1 ? colors.pr : colors.repRecord[reps] }]}
+    style={[styles.badge, reps === 1 ? styles.pr : styles.repRecord]}
     accessibilityLabel={accessibilityLabel}
     testID={testID}
   >
@@ -30,10 +31,13 @@ export const RecordBadge = ({
 const styles = StyleSheet.create({
   badge: {
     ...textStyles.labelSmall,
-    color: colors.board,
+    // Both have an edge, so the PR and a rep record are the same height.
+    borderWidth: borderWidths.hairline,
     borderRadius: radius.pill,
     paddingHorizontal: space.s,
     paddingVertical: space.xxs,
     overflow: 'hidden',
   },
+  pr: { color: colors.paper, backgroundColor: colors.pr, borderColor: colors.pr },
+  repRecord: { color: colors.ink, borderColor: colors.ink },
 });

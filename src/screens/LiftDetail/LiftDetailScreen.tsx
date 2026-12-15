@@ -159,7 +159,7 @@ export const LiftDetailScreen = ({ route }: StaticScreenProps<{ liftId: string }
 };
 
 const styles = StyleSheet.create({
-  screen: { flex: 1, backgroundColor: colors.wall },
+  screen: { flex: 1, backgroundColor: colors.paper },
   header: {
     flexDirection: 'row',
     alignItems: 'center',

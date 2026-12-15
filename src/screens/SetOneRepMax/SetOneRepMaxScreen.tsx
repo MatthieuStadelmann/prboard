@@ -57,6 +57,6 @@ const styles = StyleSheet.create({
     paddingTop: space.xxl,
     paddingBottom: space.xxxl,
     paddingHorizontal: layout.screenPadding,
-    backgroundColor: colors.board,
+    backgroundColor: colors.paper,
   },
 });

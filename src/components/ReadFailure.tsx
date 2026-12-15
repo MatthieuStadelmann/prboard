@@ -29,7 +29,7 @@ export const ReadFailure = ({ onRetry }: { onRetry: () => void }) => {
 };
 
 const styles = StyleSheet.create({
-  screen: { flex: 1, backgroundColor: colors.wall },
+  screen: { flex: 1, backgroundColor: colors.paper },
   header: {
     paddingTop: space.l,
     paddingHorizontal: layout.screenPadding,

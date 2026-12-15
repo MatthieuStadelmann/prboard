@@ -35,7 +35,7 @@ const LiftChip = ({
       pressed && styles.pressed,
     ]}
   >
-    {isPicked && <CheckIcon size={16} color={isLocked ? colors.muted : colors.board} />}
+    {isPicked && <CheckIcon size={16} color={isLocked ? colors.muted : colors.paper} />}
     <Text style={[styles.name, isPicked && styles.namePicked, isLocked && styles.nameLocked]}>
       {name}
     </Text>
@@ -72,8 +72,8 @@ const styles = StyleSheet.create({
     paddingHorizontal: space.l,
     borderRadius: radius.pill,
     borderWidth: borderWidths.outline,
-    borderColor: colors.line,
-    backgroundColor: colors.board,
+    borderColor: colors.card,
+    backgroundColor: colors.card,
     flexDirection: 'row',
     alignItems: 'center',
     gap: space.s,
@@ -81,7 +81,7 @@ const styles = StyleSheet.create({
   chipPicked: { backgroundColor: colors.ink, borderColor: colors.ink },
   pressed: { opacity: 0.7 },
   name: textStyles.strongSmall,
-  namePicked: { color: colors.board },
+  namePicked: { color: colors.paper },
   chipLocked: { backgroundColor: colors.surface, borderColor: colors.surface },
   nameLocked: { color: colors.muted },
 });
