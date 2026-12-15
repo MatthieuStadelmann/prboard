@@ -809,7 +809,9 @@ body.landing {
 }
 
 /* FAQ */
+/* Opens on an ink hairline, like the app's section heads. */
 .faq-section {
+  border-top: 1px solid var(--ink);
   padding: 104px 0 120px;
   display: flex;
   flex-wrap: wrap;
