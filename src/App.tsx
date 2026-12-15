@@ -2,7 +2,8 @@ import { createStaticNavigation } from '@react-navigation/native';
 import { createNativeStackNavigator } from '@react-navigation/native-stack';
 import { useFonts } from 'expo-font';
 import { useEffect, useState } from 'react';
-import { AccessibilityInfo } from 'react-native';
+import { AccessibilityInfo, StyleSheet } from 'react-native';
+import { GestureHandlerRootView } from 'react-native-gesture-handler';
 import { SQLiteProvider } from 'expo-sqlite';
 import { StatusBar } from 'expo-status-bar';
 import { SafeAreaProvider } from 'react-native-safe-area-context';
@@ -98,14 +99,19 @@ const AppWithFonts = ({ isBoldTextEnabled }: { isBoldTextEnabled: boolean }) => 
   if (!fontsLoaded && !fontError) return null;
 
   return (
-    <SafeAreaProvider>
-      {/* Dark clock and icons: the app is light everywhere (white screens). */}
-      <StatusBar style="dark" />
-      <SQLiteProvider databaseName={DATABASE_FILE} onInit={prepareDatabase}>
-        <OnboardingStatusProvider>
-          <Navigation />
-        </OnboardingStatusProvider>
-      </SQLiteProvider>
-    </SafeAreaProvider>
+    // Gesture handler's root: the Lifts list's swipe to hide needs it above every screen.
+    <GestureHandlerRootView style={styles.root}>
+      <SafeAreaProvider>
+        {/* Dark clock and icons: the app is light everywhere (white screens). */}
+        <StatusBar style="dark" />
+        <SQLiteProvider databaseName={DATABASE_FILE} onInit={prepareDatabase}>
+          <OnboardingStatusProvider>
+            <Navigation />
+          </OnboardingStatusProvider>
+        </SQLiteProvider>
+      </SafeAreaProvider>
+    </GestureHandlerRootView>
   );
 };
+
+const styles = StyleSheet.create({ root: { flex: 1 } });

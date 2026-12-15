@@ -230,6 +230,8 @@ export const layout = {
   headerMinHeight: 68,
   /** A lift's card on the Lifts list, and the "+ Add lift" card under them. */
   liftCardMinHeight: 76,
+  /** The "Hide" a lift's card uncovers when swiped left (canvas B1). */
+  swipeActionWidth: 88,
   /**
    * Around a small text link ("Change", "See all"): a 13 pt mono line is about 17 tall,
    * so 16 above and below make the 44 pt minimum (HIG).
