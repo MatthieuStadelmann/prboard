@@ -37,7 +37,7 @@ The rebrand moves PR Board closer to a type foundry's specimen: one family, plai
 
 The logo is the PR badge (from 2026-12-04): the mark a lifter sees on a new PR is the brand.
 
-- App icon: white "PR" (board `#FBFBF8`, General Sans Bold, glyphs half the icon wide) centred on full-bleed marker red. No tilt, no border: iOS and Android apply their own mask. Rendered from the font by `scripts/render-icons.swift`, not drawn by hand.
+- App icon (from 2026-12-15): white "PR" in Areal Medium, set bottom-left like a type specimen, both letters whole, on full-bleed marker red (icon "B" on the rebrand canvas). No tilt, no border: iOS and Android apply their own mask; on Android the drawing shrinks into the round safe zone. Rendered from the font by `scripts/render-icons.swift`, not drawn by hand; the site's touch icon and favicon are resized from `assets/icon.png`. Red is the default; other colourways (blue, yellow, green, white, ink, grey) are for a later icon picker, which needs a dependency.
 - Sticker (website, store screenshots, social): the same badge with rounded corners, tilted −8°, a white edge and a soft shadow, as if stuck on the box wall.
 - `pr-board-wordmark.svg`: wordmark only, no symbol, cropped, `currentColor`.
 - Don't use the wordmark as a small element inside screens; the UI stays thin and outlined.
