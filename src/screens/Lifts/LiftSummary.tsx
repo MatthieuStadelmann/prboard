@@ -9,7 +9,7 @@ import { strings } from '@/strings';
 import { colors, divider, space, textStyles } from '@/theme';
 
 /**
- * One lift: its name (and a recent record beside it: "3RM 125", section 7, N3), where
+ * One lift: its name (and a recent record beside it: "New 3RM 125", section 7, N3), where
  * its 1RM comes from, and the 1RM itself. The chevron says
  * the row opens the lift (iOS convention); a lift without a 1RM prompts to set one
  * (section 2) instead of showing a grey dash that reads as disabled.

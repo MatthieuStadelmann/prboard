@@ -59,13 +59,13 @@ export const strings = {
       setOneRepMax: 'Set 1RM',
       openHint: 'Opens the percentages and sessions',
       /**
-       * A recent record beside the lift's name: "PR 150", "3RM 125". No "New": colour on
-       * the Lifts list already means new (section 7).
+       * A recent record beside the lift's name: "New PR 150", "New 3RM 125". "New" says
+       * why it's there: without it, colour alone didn't (section 7, N3).
        */
-      newRecord: (reps: number, load: string) => `${reps === 1 ? 'PR' : `${reps}RM`} ${load}`,
-      /** What VoiceOver reads for that badge: "3RM" alone reads as "three R M". */
+      newRecord: (reps: number, load: string) => `New ${reps === 1 ? 'PR' : `${reps}RM`} ${load}`,
       /** Under the list: App Review wants the privacy policy reachable in the app. */
       privacyPolicy: 'Privacy policy',
+      /** What VoiceOver reads for that badge: "3RM" alone reads as "three R M". */
       newRecordLabel: (reps: number, load: string) =>
         reps === 1 ? `New personal record, ${load}` : `New ${reps}-rep record, ${load}`,
       /** Local dev builds only: never shipped, so it stays English. */
