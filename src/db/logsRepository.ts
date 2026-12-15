@@ -42,6 +42,15 @@ export const listRecentLogDetails = (
     [liftId, limit ?? -1],
   );
 
+/** How many logs a lift has, deleted ones left out. */
+export const countLogs = async (db: Database, liftId: string): Promise<number> => {
+  const row = await db.getFirstAsync<{ count: number }>(
+    'SELECT COUNT(*) AS count FROM logs WHERE liftId = ? AND deletedAt IS NULL',
+    [liftId],
+  );
+  return row?.count ?? 0;
+};
+
 export const updateLogDetails = async (
   db: Database,
   logId: string,

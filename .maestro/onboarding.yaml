@@ -9,7 +9,7 @@ name: Onboarding
 # "Get started" goes straight to the Lifts list: all six lifts, none with a 1RM.
 - tapOn: { id: welcome-start }
 - extendedWaitUntil:
-    visible: { id: edit-lifts }
+    visible: { id: lifts-title }
     timeout: 10000
 - assertVisible: { id: lift-row-backSquat-set-one-rep-max }
 - assertVisible: { id: lift-row-frontSquat-set-one-rep-max }
@@ -101,6 +101,6 @@ name: Onboarding
 # Onboarding is shown once: a relaunch opens on the Lifts list.
 - runFlow: shared/relaunch.yaml
 - extendedWaitUntil:
-    visible: { id: edit-lifts }
+    visible: { id: lifts-title }
     timeout: 60000
 - assertNotVisible: { id: welcome-title }

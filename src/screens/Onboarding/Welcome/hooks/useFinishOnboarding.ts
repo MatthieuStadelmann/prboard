@@ -9,7 +9,7 @@ import { showWriteFailure } from '@/utils/showWriteFailure';
 /**
  * "Get started": saves all six lifts, without 1RMs, then the app switches to the Lifts
  * list for good (onboarding is shown once). 1RMs are set from Lift detail; hiding a
- * lift is Edit lifts' job (section 6).
+ * lift is the Lifts list's job: Hide from list (section 6).
  */
 export const useFinishOnboarding = () => {
   const db = useDatabase();

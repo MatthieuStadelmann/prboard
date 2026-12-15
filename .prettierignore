@@ -3,3 +3,5 @@ dist/
 ios/
 android/
 package-lock.json
+# Vendored as published upstream, so an update diffs cleanly.
+.claude/skills/react-native-skills/
