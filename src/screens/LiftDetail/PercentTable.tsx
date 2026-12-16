@@ -16,7 +16,7 @@ import { isBodyweightOnly, type Equipment } from '@/domain/lifts';
 import { formatKg, formatLoad, formatLoadWithUnit } from '@/format';
 import { strings } from '@/strings';
 import { colors, divider, radius, space, STACKED_LAYOUT_FONT_SCALE, textStyles } from '@/theme';
-import { buildPlateStyle, isBumper, plateTextColor } from '@/components/plateLook';
+import { buildPlateStyle, plateTextColor } from '@/components/plateLook';
 
 const copy = strings.liftDetail;
 
@@ -34,10 +34,7 @@ const PlateBreakdown = ({
   <View style={[styles.plates, style]}>
     {platesPerSide.length > 0 ? (
       platesPerSide.map((plate, index) => (
-        <View
-          key={index}
-          style={[styles.chip, !isBumper(plate) && styles.changeChip, buildPlateStyle(plate)]}
-        >
+        <View key={index} style={[styles.chip, buildPlateStyle(plate)]}>
           <Text style={[styles.chipNumber, { color: plateTextColor(plate) }]}>
             {formatKg(plate)}
           </Text>
@@ -168,7 +165,6 @@ const styles = StyleSheet.create({
     justifyContent: 'center',
   },
   // Metal change plates are thinner than bumpers: a shorter chip.
-  changeChip: { minHeight: 18 },
   chipNumber: textStyles.labelSmall,
   emptyBar: { ...textStyles.bodySmall, color: colors.ink },
 });
