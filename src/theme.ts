@@ -1,4 +1,4 @@
-import { type ArealWeight, resolveBoldTextWeight } from '@/utils/boldText';
+import { type ArealWeight, resolveBoldTextWeight } from '@/boldText';
 
 /**
  * White pages and grey cards (brand.md, from 2026-12-15): the plates bring the colour,
@@ -126,6 +126,17 @@ export const borderWidths = {
   outline: 1,
   /** A refused field's edge. */
   invalid: 2,
+} as const;
+
+/**
+ * A box in a form, grey on the white screen: the scheme's kg, sets and reps, Set 1RM's
+ * set weight, the note. A refused value turns its edge to `colors.error`.
+ */
+export const field = {
+  borderWidth: borderWidths.outline,
+  borderColor: colors.card,
+  backgroundColor: colors.card,
+  borderRadius: radius.field,
 } as const;
 
 /** The line between two rows of a card: white on the grey. */

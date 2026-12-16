@@ -93,3 +93,8 @@ export const updateChosenBarKg = async (
     liftId,
   ]);
 };
+
+/** Hard-deletes every row, for the dev reset only (see `eraseAllData`). */
+export const deleteAllLifts = async (db: Database): Promise<void> => {
+  await db.runAsync('DELETE FROM lifts', []);
+};

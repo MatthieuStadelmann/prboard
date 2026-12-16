@@ -16,7 +16,7 @@ import { TypedWeightErrorMessage } from '@/components/TypedWeightErrorMessage';
 import type { Equipment } from '@/domain/lifts';
 import { endsOnAmrap, type LoggedSet } from '@/domain/logs';
 import { strings } from '@/strings';
-import { borderWidths, colors, fonts, layout, radius, space, textStyles } from '@/theme';
+import { colors, field, fonts, layout, radius, space, textStyles } from '@/theme';
 import type { TypedWeightError } from '@/utils/typedWeightText';
 import { DayButton } from './DayButton';
 import { DeleteLogButton } from './DeleteLogButton';
@@ -216,9 +216,7 @@ const styles = StyleSheet.create({
     minHeight: 48,
     paddingVertical: 0,
     paddingHorizontal: space.l,
-    borderWidth: borderWidths.outline,
-    borderColor: colors.card,
-    backgroundColor: colors.card,
+    ...field,
     borderRadius: radius.card,
     ...textStyles.input,
   },
