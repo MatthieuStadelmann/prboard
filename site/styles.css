@@ -732,47 +732,9 @@ body.landing {
   background: var(--steel);
 }
 
-/* Automatic PRs card: the red "New PR" marquee runs along its top edge. */
-.card-pr {
-  padding-top: 0;
-  overflow: hidden;
-}
-
-.marquee {
-  margin: 0 -28px;
-  overflow: hidden;
-  white-space: nowrap;
-  background: var(--pr);
-  color: var(--white);
-}
-
-.marquee span {
-  display: inline-block;
-  padding: 10px 0;
-  font-weight: 500;
-  font-size: 22px;
-  letter-spacing: -0.02em;
-  animation: marquee 14s linear infinite;
-}
-
-@keyframes marquee {
-  from {
-    transform: translateX(0);
-  }
-  to {
-    transform: translateX(-50%);
-  }
-}
-
-@media (prefers-reduced-motion: reduce) {
-  .marquee span {
-    animation: none;
-  }
-}
-
+/* Automatic PRs card. */
 .pr-label {
   display: block;
-  margin-top: 24px;
   color: var(--pr);
 }
 

@@ -1,14 +1,14 @@
 import { STACKED_LAYOUT_FONT_SCALE } from '@/theme';
-import { hasRoomForPrDrawings } from './prSheetLayout';
+import { hasRoomForLoadedBar } from './prSheetLayout';
 
-describe('hasRoomForPrDrawings', () => {
-  it('keeps the band and the bar at standard text sizes', () => {
-    expect(hasRoomForPrDrawings(1)).toBe(true);
-    expect(hasRoomForPrDrawings(STACKED_LAYOUT_FONT_SCALE)).toBe(true);
+describe('hasRoomForLoadedBar', () => {
+  it('keeps the bar at standard text sizes', () => {
+    expect(hasRoomForLoadedBar(1)).toBe(true);
+    expect(hasRoomForLoadedBar(STACKED_LAYOUT_FONT_SCALE)).toBe(true);
   });
 
-  it('leaves them out at accessibility sizes, so the accept button stays on screen', () => {
-    expect(hasRoomForPrDrawings(STACKED_LAYOUT_FONT_SCALE + 0.01)).toBe(false);
-    expect(hasRoomForPrDrawings(3.1)).toBe(false);
+  it('leaves it out at accessibility sizes, so the accept button stays on screen', () => {
+    expect(hasRoomForLoadedBar(STACKED_LAYOUT_FONT_SCALE + 0.01)).toBe(false);
+    expect(hasRoomForLoadedBar(3.1)).toBe(false);
   });
 });
