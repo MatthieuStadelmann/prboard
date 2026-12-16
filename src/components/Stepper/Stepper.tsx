@@ -1,12 +1,9 @@
-import { useEffect, useRef } from 'react';
 import { Pressable, StyleSheet, Text, TextInput, View, type ViewProps } from 'react-native';
+import { MinusIcon, PlusIcon } from '@/components/icons';
 import { useScaledIconSize } from '@/hooks/useScaledIconSize';
 import { strings } from '@/strings';
-import { playSelectionHaptic } from '@/utils/haptics';
 import { borderWidths, colors, layout, radius, space, textStyles } from '@/theme';
-import { MinusIcon, PlusIcon } from './icons';
-
-const REPEAT_EVERY_MS = 70;
+import { useHoldToStep } from './hooks/useHoldToStep';
 
 // The buttons are 32 wide to keep three steppers on a row; the slop brings the
 // touch area to 44 × 52, over the 44 pt (iOS) and 48 dp (Android) minimums.
@@ -54,34 +51,8 @@ export const Stepper = ({
   };
   testID?: string;
 }) => {
-  // Holding repeats from a timer, which would only see the value of the render it
-  // started in: these refs always hold the latest.
-  const latest = useRef({ value, onChange });
-  useEffect(() => {
-    latest.current = { value, onChange };
-  });
-  const timer = useRef<ReturnType<typeof setInterval> | null>(null);
+  const { stepBy, startStepping, stopStepping } = useHoldToStep({ value, onChange, min, max });
   const { iconSize } = useScaledIconSize(18);
-  const stopRepeating = () => {
-    if (timer.current) clearInterval(timer.current);
-    timer.current = null;
-  };
-  useEffect(() => stopRepeating, []);
-
-  const stepBy = (delta: number) => {
-    const next = latest.current.value + delta;
-    if (next < min || next > max) return stopRepeating();
-    latest.current.value = next;
-    latest.current.onChange(next);
-    playSelectionHaptic();
-  };
-  // A hold steps at once, then keeps stepping: a slow tap (released just after
-  // `delayLongPress`) counts as a hold, and would otherwise add nothing.
-  const startRepeating = (delta: number) => {
-    stopRepeating();
-    stepBy(delta);
-    timer.current = setInterval(() => stepBy(delta), REPEAT_EVERY_MS);
-  };
 
   const canDecrease = value - step >= min;
   const canIncrease = value + step <= max;
@@ -93,9 +64,9 @@ export const Stepper = ({
       disabled={!isEnabled}
       hitSlop={HIT_SLOP}
       onPress={() => stepBy(delta)}
-      onLongPress={() => startRepeating(delta)}
+      onLongPress={() => startStepping(delta)}
       delayLongPress={350}
-      onPressOut={stopRepeating}
+      onPressOut={stopStepping}
       style={({ pressed }) => [styles.button, pressed && styles.pressed]}
     >
       {delta < 0 ? (
