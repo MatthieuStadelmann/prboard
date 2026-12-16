@@ -110,3 +110,8 @@ export const getLatestTypedOneRepMax = (
      ORDER BY createdAt DESC, rowid DESC LIMIT 1`,
     [liftId],
   );
+
+/** Hard-deletes every row, for the dev reset only (see `eraseAllData`). */
+export const deleteAllOneRepMaxes = async (db: Database): Promise<void> => {
+  await db.runAsync('DELETE FROM oneRepMaxes', []);
+};

@@ -1,5 +1,5 @@
 import { Alert } from 'react-native';
-import { eraseAllData } from '@/db/eraseAllData';
+import { eraseAllData } from '@/services/appDataService';
 import { useDatabase } from '@/db/useDatabase';
 import { useOnboardingStatus } from '@/onboardingStatus';
 import { strings } from '@/strings';

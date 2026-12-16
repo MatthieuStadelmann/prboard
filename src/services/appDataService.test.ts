@@ -4,7 +4,7 @@ import {
   saveLogAndAcceptPr,
   sets,
 } from '@/services/testing/createLogServiceTestDatabase';
-import { eraseAllData } from './eraseAllData';
+import { eraseAllData } from './appDataService';
 
 const TABLES = ['lifts', 'logs', 'sets', 'oneRepMaxes'];
 

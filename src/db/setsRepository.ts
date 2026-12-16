@@ -96,3 +96,8 @@ export const getLatestAmrap = (db: Database, liftId: string): Promise<LatestAmra
      LIMIT 1`,
     [liftId],
   );
+
+/** Hard-deletes every row, for the dev reset only (see `eraseAllData`). */
+export const deleteAllSets = async (db: Database): Promise<void> => {
+  await db.runAsync('DELETE FROM sets', []);
+};
