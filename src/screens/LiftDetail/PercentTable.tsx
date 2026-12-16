@@ -164,7 +164,6 @@ const styles = StyleSheet.create({
     alignItems: 'center',
     justifyContent: 'center',
   },
-  // Metal change plates are thinner than bumpers: a shorter chip.
   chipNumber: textStyles.labelSmall,
   emptyBar: { ...textStyles.bodySmall, color: colors.ink },
 });

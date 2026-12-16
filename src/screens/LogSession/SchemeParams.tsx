@@ -3,7 +3,7 @@ import { StyleSheet, Text, TextInput, View } from 'react-native';
 import { Stepper } from '@/components/Stepper';
 import type { Equipment } from '@/domain/lifts';
 import { strings } from '@/strings';
-import { field, space, textStyles } from '@/theme';
+import { field, layout, space, textStyles } from '@/theme';
 import { LogDraft, SCHEME_LIMITS } from './utils/logDraft';
 
 const copy = strings.logSession;
@@ -101,7 +101,7 @@ const styles = StyleSheet.create({
     ...field,
   },
   fillInput: {
-    minHeight: 44,
+    minHeight: layout.tapTarget,
     minWidth: 80,
     padding: 0,
     textAlign: 'center',
