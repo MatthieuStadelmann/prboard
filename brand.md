@@ -21,7 +21,7 @@ White pages and Dinamo's light grey cards, ink for type and outlines. The colour
 | pr       | `#C8261B` | marker red: PR badge, PR sheet label, the logo (and the 25 kg plate). Nothing else. |
 | error    | `#B42318` | error red: error text, the edge of a refused field.                                 |
 
-Plate colours in the plate breakdown follow the bumpers on the box floor (IWF): 20 blue `#0052FF`, 15 yellow `#FFE500`, 10 green `#00B140`, 5 white; yellow and white get an ink edge. Change plates stay ink. The app suggests no 25s (docs/requirements.md), but when the brand shows one it's the PR red. They're data, not brand colours, and live in `src/components/plateLook.ts`. On Lift detail they're numbered chips in the % table, and the 1RM is drawn loaded on the bar under the big number; the PR sheet draws the new 1RM the same way.
+Plate colours in the plate breakdown follow the bumpers on the box floor (IWF): 20 blue `#0052FF`, 15 yellow `#FFE500`, 10 green `#00B140`, 5 white; yellow and white get an ink edge. Change plates are metal: ink, except the 1.25 in steel `#9A9DA3` (with an ink edge) so it reads apart from the 2.5; never red, which is the PR. The app suggests no 25s (docs/requirements.md), but when the brand shows one it's the PR red. They're data, not brand colours, and live in `src/components/plateLook.ts`. On Lift detail they're numbered chips in the % table, and the 1RM is drawn loaded on the bar under the big number; the PR sheet draws the new 1RM the same way.
 
 ## Type (from 2026-12-15)
 
