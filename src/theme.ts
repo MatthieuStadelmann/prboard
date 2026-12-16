@@ -128,6 +128,17 @@ export const borderWidths = {
   invalid: 2,
 } as const;
 
+/**
+ * A box in a form, grey on the white screen: the scheme's kg, sets and reps, Set 1RM's
+ * set weight, the note. A refused value turns its edge to `colors.error`.
+ */
+export const field = {
+  borderWidth: borderWidths.outline,
+  borderColor: colors.card,
+  backgroundColor: colors.card,
+  borderRadius: radius.field,
+} as const;
+
 /** The line between two rows of a card: white on the grey. */
 export const divider = {
   borderBottomWidth: borderWidths.hairline,

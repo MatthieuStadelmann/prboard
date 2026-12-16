@@ -5,7 +5,7 @@ import { EPLEY_MAX_REPS } from '@/domain/oneRepMax';
 import { lightestLoadKg, MAX_LOAD_KG } from '@/domain/plates';
 import { formatLoadWithUnit } from '@/format';
 import { strings } from '@/strings';
-import { borderWidths, colors, layout, radius, space, textStyles } from '@/theme';
+import { borderWidths, colors, field, layout, radius, space, textStyles } from '@/theme';
 import type { OneRepMaxDraftEntry } from './hooks/useOneRepMaxDrafts';
 
 const copy = strings.oneRepMaxField;
@@ -142,10 +142,7 @@ const styles = StyleSheet.create({
     minHeight: 40,
     paddingVertical: 0,
     paddingHorizontal: space.s,
-    borderWidth: borderWidths.outline,
-    borderColor: colors.card,
-    backgroundColor: colors.card,
-    borderRadius: radius.field,
+    ...field,
     textAlign: 'center',
     ...textStyles.value,
   },

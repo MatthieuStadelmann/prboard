@@ -3,7 +3,7 @@ import { StyleSheet, Text, TextInput, View } from 'react-native';
 import { Stepper } from '@/components/Stepper';
 import type { Equipment } from '@/domain/lifts';
 import { strings } from '@/strings';
-import { borderWidths, colors, radius, space, textStyles } from '@/theme';
+import { field, space, textStyles } from '@/theme';
 import { LogDraft, SCHEME_LIMITS } from './utils/logDraft';
 
 const copy = strings.logSession;
@@ -98,10 +98,7 @@ const styles = StyleSheet.create({
     gap: space.xxs,
     paddingTop: space.s,
     paddingBottom: space.xxs,
-    borderWidth: borderWidths.outline,
-    borderColor: colors.card,
-    backgroundColor: colors.card,
-    borderRadius: radius.field,
+    ...field,
   },
   fillInput: {
     minHeight: 44,
