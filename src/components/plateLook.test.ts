@@ -12,8 +12,9 @@ describe('buildPlateStyle', () => {
     }
   });
 
-  it('edges the 1.25 like the other light plates', () => {
-    expect(buildPlateStyle(1.25).borderColor).toBe(colors.ink);
+  it('gives the 1.25 a colour of its own, apart from the white 5', () => {
+    expect(buildPlateStyle(1.25).backgroundColor).not.toBe(buildPlateStyle(5).backgroundColor);
+    expect(buildPlateStyle(1.25).borderWidth).toBeUndefined();
     expect(buildPlateStyle(2.5).borderWidth).toBeUndefined();
   });
 });

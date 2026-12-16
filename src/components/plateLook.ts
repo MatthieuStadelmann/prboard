@@ -10,15 +10,15 @@ const BUMPER_COLORS: Record<number, string> = {
   5: colors.paper,
 };
 
-// Change plates (2.5 and under) are metal: black iron, except the 1.25, which is bright
-// steel so it reads apart from the 2.5 beside it. Not red, as change plates often are:
-// red is the PR. Cool and darker than the warm `inactive` grey, so it doesn't look off.
+// Change plates (2.5 and under) are black iron, except the 1.25: lilac, from Dinamo's own
+// palette (as is the 20's blue), so it reads apart from the 2.5 beside it and from the
+// white 5. Not red, as change plates often are: red is the PR.
 const CHANGE_PLATE_COLORS: Record<number, string> = {
-  1.25: '#9A9DA3',
+  1.25: '#D497FE',
 };
 
-// The light ones get an ink edge to show on the grey card and the white screen.
-const LIGHT_PLATES = new Set([15, 5, 1.25]);
+// The light ones get an ink hairline to show on the grey card and the white screen.
+const LIGHT_PLATES = new Set([15, 5]);
 
 /** True for the bumpers (5 kg and up), false for the metal change plates. */
 export const isBumper = (plate: number) => plate in BUMPER_COLORS;
