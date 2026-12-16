@@ -1,4 +1,4 @@
-import { type ArealWeight, resolveBoldTextWeight } from '@/utils/boldText';
+import { type ArealWeight, resolveBoldTextWeight } from '@/boldText';
 
 /**
  * White pages and grey cards (brand.md, from 2026-12-15): the plates bring the colour,

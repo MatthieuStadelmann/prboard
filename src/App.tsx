@@ -1,12 +1,12 @@
 import { createStaticNavigation } from '@react-navigation/native';
 import { createNativeStackNavigator } from '@react-navigation/native-stack';
 import { useFonts } from 'expo-font';
-import { useEffect, useState } from 'react';
-import { AccessibilityInfo, StyleSheet } from 'react-native';
+import { StyleSheet } from 'react-native';
 import { GestureHandlerRootView } from 'react-native-gesture-handler';
 import { SQLiteProvider } from 'expo-sqlite';
 import { StatusBar } from 'expo-status-bar';
 import { SafeAreaProvider } from 'react-native-safe-area-context';
+import { useBoldTextSetting } from '@/boldText';
 import { DATABASE_FILE, prepareDatabase } from '@/db/database';
 import { OnboardingStatusProvider, useIsNotOnboarded, useIsOnboarded } from '@/onboardingStatus';
 import { AddLiftScreen } from '@/screens/AddLift/AddLiftScreen';
@@ -70,17 +70,6 @@ declare module '@react-navigation/core' {
 }
 
 const Navigation = createStaticNavigation(RootStack);
-
-/** iOS Bold Text, read once at launch (always off on Android); `null` until known. */
-const useBoldTextSetting = () => {
-  const [isBoldTextEnabled, setIsBoldTextEnabled] = useState<boolean | null>(null);
-  useEffect(() => {
-    AccessibilityInfo.isBoldTextEnabled().then(setIsBoldTextEnabled, () =>
-      setIsBoldTextEnabled(false),
-    );
-  }, []);
-  return { isBoldTextEnabled };
-};
 
 // Bold Text is read first, because it decides which font files load (theme.ts). The
 // fonts load from the app's own files (a few milliseconds) before anything is drawn, so
