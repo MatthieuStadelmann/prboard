@@ -1,10 +1,11 @@
 name: Website
 
-# Publishes site/ (prboard.app: privacy policy, disclaimer, support) to GitHub Pages.
+# Builds site/ (prboard.app, an Astro site) and publishes it to GitHub Pages. The home page
+# renders the app's own screens from src/, so a change there redeploys the site too.
 on:
   push:
     branches: [main]
-    paths: ['site/**', '.github/workflows/pages.yml']
+    paths: ['site/**', 'src/**', 'package.json', 'package-lock.json', '.github/workflows/pages.yml']
   workflow_dispatch:
 
 permissions:
@@ -32,10 +33,16 @@ jobs:
           ssh-key: ${{ secrets.FONTS_DEPLOY_KEY }}
           path: private-fonts
       - name: Add ABC Areal to the site
-        run: cp private-fonts/web/*.woff2 site/fonts/
+        run: cp private-fonts/web/*.woff2 site/public/fonts/
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 24
+          cache: npm
+      - run: npm ci
+      - run: npm run site:build
       - uses: actions/configure-pages@v5
       - uses: actions/upload-pages-artifact@v3
         with:
-          path: site
+          path: site/dist
       - id: deployment
         uses: actions/deploy-pages@v4

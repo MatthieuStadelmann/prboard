@@ -1,0 +1,674 @@
+/* Rebrand "the plates are the palette" (canvas "PR Board — A little more nerdy", page
+   "Rebrand · Plate colours"). ABC Areal's licence forbids public repos, so its files aren't
+   in git: the Pages deploy copies them into site/fonts from a private repo (see
+   .github/workflows/pages.yml). Without them, Arial and Fragment Mono stand in. */
+:root {
+  --ink: #1a1915;
+  --muted: #5e5d57;
+  --white: #ffffff;
+  --card: #ebebeb;
+  --line: #d2d1ca;
+  --steel: #b5b4ad;
+  --pr: #c8261b;
+  --plate-20: #0052ff;
+  --plate-15: #ffe500;
+  --plate-10: #00b140;
+  --plate-125: #d497fe;
+  --sans: 'ABC Areal', Arial, Helvetica, sans-serif;
+  --mono: 'ABC Areal Semi Mono', 'Fragment Mono', ui-monospace, Menlo, monospace;
+  --radius: 24px;
+  /* The landing page's type scale: six sizes, nothing in between. */
+  --text-display: clamp(48px, 7vw, 100px); /* hero headline, section titles */
+  --text-title: 24px; /* the site's name, FAQ questions */
+  --text-lead: 22px; /* the hero's line under the headline */
+  --text-body: 18px; /* answers, feature descriptions */
+  --text-ui: 17px; /* buttons and pills */
+  --text-label: 14px; /* Semi Mono: nav, facts, footer links */
+  color-scheme: light;
+}
+
+@font-face {
+  font-family: 'ABC Areal';
+  src: url('/fonts/ABCAreal-Regular.woff2') format('woff2');
+  font-weight: 400;
+  font-display: swap;
+}
+
+@font-face {
+  font-family: 'ABC Areal';
+  src: url('/fonts/ABCAreal-Medium.woff2') format('woff2');
+  font-weight: 500;
+  font-display: swap;
+}
+
+/* Only the PR number is bold. */
+@font-face {
+  font-family: 'ABC Areal';
+  src: url('/fonts/ABCAreal-Bold.woff2') format('woff2');
+  font-weight: 700;
+  font-display: swap;
+}
+
+@font-face {
+  font-family: 'ABC Areal Semi Mono';
+  src: url('/fonts/ABCArealSemiMono-Regular.woff2') format('woff2');
+  font-weight: 400;
+  font-display: swap;
+}
+
+@font-face {
+  font-family: 'Fragment Mono';
+  src: url('/fonts/FragmentMono-Regular.ttf') format('truetype');
+  font-display: swap;
+}
+
+/* The app's screens name each weight as its own family, as React Native does
+   (src/theme.ts `fonts`): the same files under those names. */
+@font-face {
+  font-family: 'ABCAreal-Regular';
+  src: url('/fonts/ABCAreal-Regular.woff2') format('woff2');
+  font-display: swap;
+}
+
+@font-face {
+  font-family: 'ABCAreal-Medium';
+  src: url('/fonts/ABCAreal-Medium.woff2') format('woff2');
+  font-display: swap;
+}
+
+@font-face {
+  font-family: 'ABCAreal-Bold';
+  src: url('/fonts/ABCAreal-Bold.woff2') format('woff2');
+  font-display: swap;
+}
+
+@font-face {
+  font-family: 'ABCArealSemiMono-Regular';
+  src: url('/fonts/ABCArealSemiMono-Regular.woff2') format('woff2');
+  font-display: swap;
+}
+
+* {
+  box-sizing: border-box;
+}
+
+body {
+  margin: 0;
+  padding: 2rem 1rem 4rem;
+  background: var(--white);
+  color: var(--ink);
+  font-family: var(--sans);
+  font-size: 1.0625rem;
+  line-height: 1.55;
+}
+
+a {
+  color: var(--ink);
+}
+
+/* Legal pages and 404: one grey card. */
+main {
+  max-width: 40rem;
+  margin: 0 auto;
+  padding: 1.5rem 1.5rem 2rem;
+  background: var(--card);
+  border-radius: var(--radius);
+}
+
+h1 {
+  margin: 0 0 0.25rem;
+  font-size: 2rem;
+  font-weight: 500;
+  line-height: 1.15;
+  letter-spacing: -0.03em;
+}
+
+h2 {
+  margin: 2rem 0 0.5rem;
+  font-size: 1.125rem;
+  font-weight: 500;
+}
+
+.meta {
+  margin: 0 0 1.5rem;
+  color: var(--muted);
+  font-family: var(--mono);
+  font-size: 0.875rem;
+}
+
+nav {
+  max-width: 40rem;
+  margin: 1rem auto 0;
+  padding: 0 1.5rem;
+  font-family: var(--mono);
+  font-size: 0.875rem;
+}
+
+nav a {
+  margin-right: 1rem;
+  text-decoration: none;
+}
+
+nav a:hover {
+  text-decoration: underline;
+  text-underline-offset: 4px;
+}
+
+/* ---------- Landing page ---------- */
+
+body.landing {
+  padding: 0;
+}
+
+.band {
+  padding: 0 32px;
+}
+
+/* A band that opens on a full-width ink hairline, like the app's section heads. */
+.band-ruled {
+  border-top: 1px solid var(--ink);
+}
+
+.band-card {
+  background: var(--card);
+}
+
+.band-ink {
+  background: var(--ink);
+  color: var(--white);
+}
+
+.wrap {
+  max-width: 1120px;
+  margin: 0 auto;
+}
+
+/* First screen: at least one viewport tall, facts band on its bottom edge. The hero
+   takes the height left over. */
+.first-screen {
+  display: flex;
+  flex-direction: column;
+  min-height: 100vh;
+  min-height: 100svh;
+}
+
+.first-screen-top {
+  flex: 1;
+  display: flex;
+  flex-direction: column;
+  padding: 28px 32px 0;
+}
+
+.site-header {
+  width: 100%;
+  max-width: 1120px;
+  margin: 0 auto;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+}
+
+.site-name {
+  font-weight: 500;
+  font-size: var(--text-title);
+  letter-spacing: -0.03em;
+  text-decoration: none;
+}
+
+/* Section links in the header. Smooth scroll unless the visitor asked for less motion. */
+@media (prefers-reduced-motion: no-preference) {
+  html {
+    scroll-behavior: smooth;
+  }
+}
+
+.site-nav {
+  display: flex;
+  gap: 32px;
+  max-width: none;
+  margin: 0;
+  padding: 0;
+  font-family: var(--mono);
+  font-size: var(--text-label);
+}
+
+.site-nav a {
+  margin-right: 0;
+  text-decoration: none;
+}
+
+@media (max-width: 760px) {
+  .site-nav {
+    gap: 24px;
+  }
+}
+
+/* Text only, centred in the space left above the facts band: the app shows in the
+   features section below. */
+.hero {
+  flex: 1;
+  display: flex;
+  width: 100%;
+  max-width: 1120px;
+  margin: 0 auto;
+}
+
+.hero-text {
+  margin: auto;
+  padding: 32px 0 48px;
+  text-align: center;
+}
+
+.hero-title {
+  margin: 0;
+  font-size: var(--text-display);
+  font-weight: 500;
+  line-height: 0.98;
+  letter-spacing: -0.045em;
+  /* Two even lines, never "box." alone. */
+  text-wrap: balance;
+}
+
+.hero-lead {
+  max-width: 620px;
+  margin: 24px auto 36px;
+  font-size: var(--text-lead);
+  line-height: 1.45;
+  color: var(--muted);
+}
+
+/* Not a link yet: the store badges replace it at launch. The 15 kg plate's yellow, with
+   ink text and an ink edge, as the app draws that plate (the edge also keeps the button's
+   shape readable on white: yellow alone is 1.3:1 against the page). The site's one loud
+   colour (brand.md). */
+.hero-cta {
+  display: inline-block;
+  padding: 14.5px 24.5px;
+  border: 1.5px solid var(--ink);
+  border-radius: 999px;
+  background: var(--plate-15);
+  color: var(--ink);
+  font-size: var(--text-ui);
+}
+
+@media (max-width: 760px) {
+  .hero-lead {
+    margin: 16px auto 24px;
+  }
+
+  .hero-cta {
+    padding: 12.5px 18.5px;
+    white-space: nowrap;
+  }
+}
+
+/* Facts band (in place of a press strip). */
+.facts {
+  padding: 26px 0;
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: center;
+  gap: 12px 44px;
+  font-family: var(--mono);
+  font-size: var(--text-label);
+  color: var(--ink);
+}
+
+/* Section heads: a big name with its count. */
+.section-title {
+  margin: 0;
+  font-size: var(--text-display);
+  font-weight: 500;
+  line-height: 0.98;
+  letter-spacing: -0.045em;
+}
+
+/* ---------- The app's screens ----------
+   react-native-web draws them at the app's size, 390 × 844 pt; the phone scales them. */
+.app-phone {
+  --phone-scale: 0.8205;
+  position: relative;
+  flex-shrink: 0;
+  width: calc(390px * var(--phone-scale));
+  height: calc(844px * var(--phone-scale));
+  border: 10px solid #000;
+  border-radius: 54px;
+  background: var(--white);
+  overflow: hidden;
+  box-sizing: content-box;
+}
+
+/* The Dynamic Island. */
+.app-phone::before {
+  content: '';
+  position: absolute;
+  z-index: 2;
+  top: calc(11px * var(--phone-scale));
+  left: 50%;
+  width: calc(124px * var(--phone-scale));
+  height: calc(36px * var(--phone-scale));
+  border-radius: 999px;
+  background: #000;
+  transform: translateX(-50%);
+}
+
+.app-phone-screen {
+  position: absolute;
+  top: 0;
+  left: 0;
+  width: 390px;
+  height: 844px;
+  transform: scale(var(--phone-scale));
+  transform-origin: 0 0;
+}
+
+.app-phone-screen[hidden] {
+  display: none;
+}
+
+/* A React Native TextInput is as wide as its text (from its minWidth up); an HTML input is
+   about 20 characters wide. The number fields take their minWidth, as in the app. */
+.app-phone input[inputmode='decimal'] {
+  width: 0;
+}
+
+/* Features: the list beside one phone. White on black, never grey. */
+/* One screen tall, centred in a column: the pills, the picked feature's description, then
+   the phone with its labels, all in view once the section is reached (the nav link lands on
+   its top edge). */
+.features {
+  box-sizing: border-box;
+  min-height: 100vh;
+  min-height: 100svh;
+  padding: 48px 0;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  gap: 32px;
+  text-align: center;
+}
+
+.features-text {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 16px;
+}
+
+/* The phone's scale lives here so its labels can follow it. */
+.features-phone {
+  --phone-scale: 0.72;
+  display: flex;
+  justify-content: center;
+}
+
+.features-phone .app-phone {
+  --phone-scale: inherit;
+}
+
+/* Read by screen readers; the pills say what the section is. */
+.visually-hidden {
+  position: absolute;
+  width: 1px;
+  height: 1px;
+  overflow: hidden;
+  clip-path: inset(50%);
+  white-space: nowrap;
+}
+
+/* On black the bezel needs an edge to read as a phone. */
+.features-phone .app-phone {
+  box-shadow: 0 0 0 1.5px var(--white);
+}
+
+/* The features as pills in a row, as the app's toggles draw them but on black: the others
+   outlined in white, the picked one filled in the 20 kg plate's blue. */
+.feature-list {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: center;
+  gap: 8px;
+}
+
+.feature {
+  margin: 0;
+  padding: 6px 16px;
+  border: 1px solid var(--white);
+  border-radius: 999px;
+  background: none;
+  color: var(--white);
+  font: inherit;
+  font-size: var(--text-ui);
+  cursor: pointer;
+}
+
+.feature[aria-selected='true'] {
+  border-color: var(--plate-20);
+  background: var(--plate-20);
+}
+
+.feature:focus-visible {
+  outline: 2px solid var(--white);
+  outline-offset: 3px;
+}
+
+.feature-lines {
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+}
+
+.feature-line {
+  margin: 0;
+  font-size: var(--text-body);
+  line-height: 1.5;
+  color: var(--white);
+  text-wrap: pretty;
+}
+
+/* Without the script every description shows, so each says which feature it is; with it,
+   only the picked feature's shows. */
+.is-interactive .feature-line-name {
+  display: none;
+}
+
+/* Labels around the phone, like a spec sheet: Semi Mono text and a blue leader line that
+   ends in a dot on the part of the screen it names. (x, y) are in the app's 390 × 844
+   points; the phone draws them at its scale, inside its 10 px bezel. */
+.annotated-phone {
+  --bezel: 10px;
+  --label-room: 240px;
+  position: relative;
+}
+
+.callouts {
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+.callout {
+  position: absolute;
+  top: calc(var(--bezel) + var(--y) * var(--phone-scale) * 1px);
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  transform: translateY(-50%);
+  font-family: var(--mono);
+  font-size: var(--text-label);
+  color: var(--white);
+  white-space: nowrap;
+  pointer-events: none;
+}
+
+/* The leader line fills the space between the text and the point. */
+.callout::after {
+  content: '';
+  flex: 1;
+  height: 1px;
+  background: var(--plate-20);
+}
+
+/* The dot on the screen. */
+.callout::before {
+  content: '';
+  position: absolute;
+  top: 50%;
+  width: 7px;
+  height: 7px;
+  border-radius: 50%;
+  background: var(--plate-20);
+  transform: translateY(-50%);
+}
+
+.callout-left {
+  right: calc(100% - var(--bezel) - var(--x) * var(--phone-scale) * 1px);
+  width: calc(var(--label-room) + var(--bezel) + var(--x) * var(--phone-scale) * 1px);
+}
+
+.callout-left::before {
+  right: -3px;
+}
+
+.callout-right {
+  left: calc(var(--bezel) + var(--x) * var(--phone-scale) * 1px);
+  width: calc(var(--label-room) + var(--bezel) + (390 - var(--x)) * var(--phone-scale) * 1px);
+  flex-direction: row-reverse;
+}
+
+.callout-right::before {
+  left: -3px;
+}
+
+/* The phone shrinks with the window's height so the column fits in one screen: the phone is
+   844 × scale + 20 (the bezel) tall, under about 120 px of pills and description, with 48 px
+   above and below. */
+@media (max-height: 940px) {
+  .features-phone {
+    --phone-scale: 0.66;
+  }
+}
+
+@media (max-height: 850px) {
+  .features-phone {
+    --phone-scale: 0.6;
+  }
+}
+
+@media (max-height: 765px) {
+  .features-phone {
+    --phone-scale: 0.54;
+  }
+}
+
+@media (max-height: 695px) {
+  .features-phone {
+    --phone-scale: 0.48;
+  }
+}
+
+@media (max-height: 645px) {
+  .features-phone {
+    --phone-scale: 0.42;
+  }
+}
+
+@media (max-width: 760px) {
+  .features {
+    min-height: 0;
+    padding: 72px 0 88px;
+    gap: 48px;
+  }
+
+  .features-phone {
+    --phone-scale: 0.7436;
+  }
+
+  /* No room for labels beside a phone-sized phone: the description says it. */
+  .callouts {
+    display: none;
+  }
+}
+
+/* FAQ: four short answers, all open (no click for one sentence), each on a grey card as in
+   the app (not the features' numbered list). */
+.faq-section {
+  padding: 104px 0 120px;
+  display: flex;
+  flex-direction: column;
+  gap: 56px;
+}
+
+.faq {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 16px;
+}
+
+.faq-item {
+  display: flex;
+  flex-direction: column;
+  gap: 12px;
+  padding: 32px;
+  border-radius: var(--radius);
+  background: var(--card);
+}
+
+.faq-item h3 {
+  margin: 0;
+  font-size: var(--text-title);
+  font-weight: 500;
+  line-height: 1.2;
+  letter-spacing: -0.02em;
+}
+
+.faq-item p {
+  margin: 0;
+  max-width: 30em;
+  font-size: var(--text-body);
+  line-height: 1.5;
+  color: var(--muted);
+}
+
+@media (max-width: 760px) {
+  .faq-section {
+    padding: 72px 0 88px;
+    gap: 40px;
+  }
+
+  .faq {
+    grid-template-columns: minmax(0, 1fr);
+    gap: 12px;
+  }
+
+  .faq-item {
+    padding: 24px;
+  }
+}
+
+.site-footer {
+  padding: 28px 0 32px;
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 24px;
+}
+
+.site-footer .site-name {
+  margin-right: auto;
+  color: var(--white);
+}
+
+.site-footer a:not(.site-name) {
+  color: var(--white);
+  font-family: var(--mono);
+  font-size: var(--text-label);
+  text-decoration: none;
+}
+
+.site-footer a:hover,
+.site-nav a:hover {
+  text-decoration: underline;
+  text-underline-offset: 4px;
+}

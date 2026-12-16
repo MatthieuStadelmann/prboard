@@ -50,4 +50,8 @@ assets/fonts/ABCAreal*
 assets/fonts/GeneralSans-*
 
 # ABC Areal (licence forbids public repos): the Pages deploy adds it from a private repo
-site/fonts/ABC*
+site/public/fonts/ABC*
+
+# The site's build output.
+site/dist/
+site/.astro/

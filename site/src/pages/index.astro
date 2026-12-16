@@ -1,0 +1,357 @@
+---
+import { renderAppScreens, type AppScreenName } from '../appScreens/appScreens';
+
+// What the page is, for search engines and AI answer engines. Keep the FAQ text in sync
+// with the page.
+const jsonLd = {
+        "@context": "https://schema.org",
+        "@graph": [
+          {
+            "@type": "WebSite",
+            "@id": "https://prboard.app/#website",
+            "url": "https://prboard.app/",
+            "name": "PR Board"
+          },
+          {
+            "@type": "MobileApplication",
+            "@id": "https://prboard.app/#app",
+            "name": "PR Board",
+            "url": "https://prboard.app/",
+            "description": "Every percentage of your 1RM with the plates to load per side, and a workout log that spots your PRs. Free. No account, no ads, no tracking.",
+            "operatingSystem": "iOS, Android",
+            "applicationCategory": "SportsApplication",
+            "isAccessibleForFree": true,
+            "featureList": ["Plate calculator", "Automatic PRs", "Workout log", "1RM calculator"],
+            "offers": {
+              "@type": "Offer",
+              "price": "0",
+              "priceCurrency": "EUR"
+            },
+            "image": "https://prboard.app/og.png",
+            "sameAs": ["https://github.com/MatthieuStadelmann/prboard"]
+          },
+          {
+            "@type": "FAQPage",
+            "@id": "https://prboard.app/#faq",
+            "mainEntity": [
+              {
+                "@type": "Question",
+                "name": "Is PR Board really free?",
+                "acceptedAnswer": {
+                  "@type": "Answer",
+                  "text": "Yes. No ads, no subscription, no in-app purchases."
+                }
+              },
+              {
+                "@type": "Question",
+                "name": "Where is my data?",
+                "acceptedAnswer": {
+                  "@type": "Answer",
+                  "text": "Only on your phone. It works offline, with no account."
+                }
+              },
+              {
+                "@type": "Question",
+                "name": "How is my 1RM estimated?",
+                "acceptedAnswer": {
+                  "@type": "Answer",
+                  "text": "From a set of 2 to 8 reps, with the Epley formula."
+                }
+              },
+              {
+                "@type": "Question",
+                "name": "What counts as a PR?",
+                "acceptedAnswer": {
+                  "@type": "Answer",
+                  "text": "Your heaviest single, and your best weight for 2, 3 or 5 reps."
+                }
+              }
+            ]
+          }
+        ]
+      };
+
+const { html, css } = renderAppScreens();
+
+// Labels around the phone, as a spec sheet would: each points at (x, y) on the 390 × 844
+// screen. Left labels sit left of the phone, right ones right of it.
+type Callout = { side: 'left' | 'right'; x: number; y: number; text: string };
+
+const features: {
+  name: string;
+  line: string;
+  screen: AppScreenName;
+  screenLabel: string;
+  callouts: Callout[];
+}[] = [
+  {
+    name: 'Plate calculator',
+    line: 'The plates to load on each side, for a 20 or 15 kg bar.',
+    screen: 'liftDetail',
+    screenLabel:
+      'PR Board: the percentage table for a 150 kg back squat, with the plates per side.',
+    callouts: [
+      { side: 'right', x: 374, y: 101, text: '20 or 15 kg bar' },
+      { side: 'left', x: 48, y: 246, text: 'The bar, loaded' },
+      { side: 'left', x: 26, y: 433, text: 'Every % of your 1RM' },
+      { side: 'right', x: 256, y: 500, text: 'Plates per side' },
+    ],
+  },
+  {
+    name: 'Automatic PRs',
+    line: 'Hit a PR and PR Board flags it.',
+    screen: 'prSheet',
+    screenLabel: 'PR Board: a new PR, a 157.5 kg back squat; the 1RM was 150 kg.',
+    callouts: [
+      { side: 'left', x: 12, y: 459, text: 'Spotted when you log' },
+      { side: 'right', x: 248, y: 540, text: 'Your new 1RM' },
+      { side: 'left', x: 12, y: 648, text: 'Loaded on the bar' },
+      { side: 'right', x: 378, y: 750, text: 'Saved when you tap' },
+    ],
+  },
+  {
+    name: 'Workout log',
+    line: 'Pick the sets and reps, in % or kg. Fix the one that was different.',
+    screen: 'logSession',
+    screenLabel: 'PR Board: logging 3 sets of 3 at 75%, 112.5 kg; the last set was 2 reps.',
+    callouts: [
+      { side: 'left', x: 12, y: 237, text: 'Sets and reps' },
+      { side: 'right', x: 378, y: 237, text: 'At a % of your 1RM' },
+      { side: 'left', x: 12, y: 391, text: 'Every set filled in' },
+      { side: 'right', x: 322, y: 444, text: 'Fix the one that was off' },
+    ],
+  },
+  {
+    name: '1RM calculator',
+    line: "Estimate your 1RM from a set, and know when an AMRAP says it's too low.",
+    screen: 'setOneRepMax',
+    screenLabel: 'PR Board: 120 kg for 5 reps gives an estimated 1RM of 140 kg.',
+    callouts: [
+      { side: 'left', x: 12, y: 566, text: 'Your best set' },
+      { side: 'right', x: 250, y: 566, text: 'Up to 8 reps' },
+      { side: 'right', x: 378, y: 635, text: 'Your estimated 1RM' },
+      { side: 'left', x: 12, y: 676, text: 'Rounded down' },
+    ],
+  },
+];
+---
+
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <title>PR Board: Percentages, Plates &amp; PRs · Free 1RM app for your box</title>
+    <meta
+      name="description"
+      content="Every percentage of your 1RM with the plates to load per side, and a workout log that spots your PRs. Free. No account, no ads, no tracking."
+    />
+    <link rel="canonical" href="https://prboard.app/" />
+
+    <meta property="og:type" content="website" />
+    <meta property="og:site_name" content="PR Board" />
+    <meta property="og:url" content="https://prboard.app/" />
+    <meta property="og:title" content="PR Board: Percentages, Plates &amp; PRs" />
+    <meta
+      property="og:description"
+      content="Every percentage of your 1RM with the plates to load per side, and a workout log that spots your PRs. Free. No account, no ads, no tracking."
+    />
+    <meta property="og:image" content="https://prboard.app/og.png" />
+    <meta property="og:image:width" content="1200" />
+    <meta property="og:image:height" content="630" />
+    <meta
+      property="og:image:alt"
+      content="PR Board: the percentage table for a 150 kg back squat, with plates per side."
+    />
+    <meta name="twitter:card" content="summary_large_image" />
+
+    <link rel="icon" type="image/png" sizes="32x32" href="/favicon-32.png" />
+    <link rel="apple-touch-icon" href="/apple-touch-icon.png" />
+    <link rel="stylesheet" href="/styles.css" />
+
+    <!-- What the page is, for search engines and AI answer engines. -->
+    <script type="application/ld+json" set:html={JSON.stringify(jsonLd)} />
+    <!-- The app's screens' styles, as react-native-web made them. -->
+    <Fragment set:html={css} />
+  </head>
+  <body class="landing">
+    <!-- Header, hero and facts fill exactly the first screen: the facts sit on its bottom edge. -->
+    <div class="first-screen">
+      <div class="first-screen-top">
+        <header class="site-header">
+          <a href="/" class="site-name">PR Board</a>
+          <nav class="site-nav" aria-label="Sections">
+            <a href="#features">Features</a>
+            <a href="#faq">FAQ</a>
+          </nav>
+        </header>
+
+        <!-- 1 · Hero -->
+        <section class="hero">
+          <div class="hero-text">
+            <h1 class="hero-title">The strength log, built for the box.</h1>
+            <p class="hero-lead">Percentages, plates and PRs for your strength&nbsp;training.</p>
+            <span class="hero-cta">Coming soon to iPhone and Android</span>
+          </div>
+        </section>
+      </div>
+
+      <!-- 2 · Facts (in place of a press strip) -->
+      <div class="band band-card">
+        <section class="wrap facts">
+          <span>Free</span><span>Open source</span><span>No account</span><span>No ads</span
+          ><span>No tracking</span>
+        </section>
+      </div>
+    </div>
+
+    <!-- 3 · Features: pills, the picked feature's description, then one phone that shows it,
+         with labels pointing at the screen like a spec sheet. Without JavaScript every
+         description shows (each with its feature's name) and the phone stays on the first
+         screen. -->
+    <div class="band band-ink">
+      <section id="features" class="wrap features">
+        <div class="features-text">
+          <h2 class="visually-hidden">Features</h2>
+          <div class="feature-list" role="tablist" aria-label="Features">
+            {
+              features.map((feature, index) => (
+                <button
+                  type="button"
+                  role="tab"
+                  class="feature"
+                  id={`feature-${feature.screen}`}
+                  aria-controls={`screen-${feature.screen}`}
+                  aria-selected={index === 0 ? 'true' : 'false'}
+                  tabindex={index === 0 ? 0 : -1}
+                >
+                  {feature.name}
+                </button>
+              ))
+            }
+          </div>
+          <div class="feature-lines">
+            {
+              features.map((feature) => (
+                <p class="feature-line" data-feature={feature.screen}>
+                  <span class="feature-line-name">{feature.name}: </span>
+                  {feature.line}
+                </p>
+              ))
+            }
+          </div>
+        </div>
+        <div class="features-phone">
+          <div class="annotated-phone">
+            <div class="app-phone">
+              {
+                features.map((feature, index) => (
+                  <div
+                    class="app-phone-screen"
+                    role="tabpanel"
+                    id={`screen-${feature.screen}`}
+                    aria-labelledby={`feature-${feature.screen}`}
+                    hidden={index !== 0}
+                  >
+                    <div role="img" aria-label={feature.screenLabel} set:html={html[feature.screen]} />
+                  </div>
+                ))
+              }
+            </div>
+            {
+              features.map((feature, index) => (
+                <ul class="callouts" data-feature={feature.screen} hidden={index !== 0}>
+                  {feature.callouts.map((callout) => (
+                    <li
+                      class={`callout callout-${callout.side}`}
+                      style={`--x: ${callout.x}; --y: ${callout.y}`}
+                    >
+                      {callout.text}
+                    </li>
+                  ))}
+                </ul>
+              ))
+            }
+          </div>
+        </div>
+      </section>
+    </div>
+
+    <!-- 4 · Questions -->
+    <div class="band">
+      <section id="faq" class="wrap faq-section">
+        <h2 class="section-title">FAQ</h2>
+        <div class="faq">
+          <div class="faq-item">
+            <h3>Is PR Board really free?</h3>
+            <p>Yes. No ads, no subscription, no in-app purchases.</p>
+          </div>
+          <div class="faq-item">
+            <h3>Where is my data?</h3>
+            <p>Only on your phone. It works offline, with no account.</p>
+          </div>
+          <div class="faq-item">
+            <h3>How is my 1RM estimated?</h3>
+            <p>
+              From a set of 2 to 8 reps, with the <a href="https://en.wikipedia.org/wiki/One-repetition_maximum#Estimating_1RM" target="_blank" rel="noopener">Epley formula</a>.
+            </p>
+          </div>
+          <div class="faq-item">
+            <h3>What counts as a PR?</h3>
+            <p>
+              Your heaviest single, and your best weight for 2, 3 or 5 reps.
+            </p>
+          </div>
+        </div>
+      </section>
+    </div>
+
+    <div class="band band-ink">
+      <footer class="wrap site-footer">
+        <a href="/" class="site-name">PR Board</a>
+        <a href="/privacy/">Privacy</a>
+        <a href="/disclaimer/">Disclaimer</a>
+        <a href="mailto:hello@prboard.app">Support</a>
+        <a href="https://github.com/MatthieuStadelmann/prboard">Code →</a>
+      </footer>
+    </div>
+    <script is:inline>
+      // Features: picking one shows its screen, by click or with the arrow keys.
+      (() => {
+        const section = document.querySelector('.features');
+        const tabs = [...section.querySelectorAll('[role="tab"]')];
+        const panels = tabs.map((tab) => document.getElementById(tab.getAttribute('aria-controls')));
+        const lines = [...section.querySelectorAll('.feature-line')];
+        const callouts = [...section.querySelectorAll('.callouts')];
+
+        const select = (index, { focus = false } = {}) => {
+          tabs.forEach((tab, i) => {
+            const isOn = i === index;
+            tab.setAttribute('aria-selected', String(isOn));
+            tab.tabIndex = isOn ? 0 : -1;
+            panels[i].hidden = !isOn;
+            lines[i].hidden = !isOn;
+            callouts[i].hidden = !isOn;
+          });
+          if (focus) tabs[index].focus();
+        };
+
+        section.classList.add('is-interactive');
+        select(0);
+        tabs.forEach((tab, index) => {
+          tab.addEventListener('click', () => select(index));
+          tab.addEventListener('keydown', (event) => {
+            const moves = { ArrowDown: 1, ArrowRight: 1, ArrowUp: -1, ArrowLeft: -1 };
+            if (event.key in moves) {
+              event.preventDefault();
+              select((index + moves[event.key] + tabs.length) % tabs.length, { focus: true });
+            } else if (event.key === 'Home' || event.key === 'End') {
+              event.preventDefault();
+              select(event.key === 'Home' ? 0 : tabs.length - 1, { focus: true });
+            }
+          });
+        });
+      })();
+    </script>
+  </body>
+</html>
