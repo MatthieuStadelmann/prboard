@@ -14,8 +14,7 @@ import { acceptPrOffer } from '@/services/logService';
 import { strings } from '@/strings';
 import { colors, layout, MAX_DISPLAY_FONT_SCALE, space, textStyles } from '@/theme';
 import { playSuccessHaptic } from '@/utils/haptics';
-import { PrMarquee } from './PrMarquee';
-import { hasRoomForPrDrawings } from './utils/prSheetLayout';
+import { hasRoomForLoadedBar } from './utils/prSheetLayout';
 import { showWriteFailure } from '@/utils/showWriteFailure';
 
 const copy = strings.prOffer;
@@ -107,18 +106,14 @@ export const PrOfferScreen = ({ route }: StaticScreenProps<PrOfferParams>) => {
   useSuccessHapticOnOpen();
   const { accept, isSaving } = useAcceptPrOffer(route.params);
   const { kg, eyebrow, body, cta } = describeOffer(route.params);
-  const { equipment, liftKey, chosenBarKg } = route.params;
+  const { equipment, chosenBarKg } = route.params;
   const barKg = equipment === 'barbell' ? resolveBarKg(kg, chosenBarKg) : null;
   const { fontScale } = useWindowDimensions();
-  const hasDrawings = hasRoomForPrDrawings(fontScale);
+  const hasLoadedBar = hasRoomForLoadedBar(fontScale);
 
   return (
     <View style={styles.sheet} testID="pr-offer">
-      {hasDrawings && (
-        <PrMarquee text={eyebrow + strings.common.separator + strings.lifts.names[liftKey]} />
-      )}
-      {/* Without the band, the text starts where it did before it (32 from the top). */}
-      <View style={[styles.content, !hasDrawings && styles.contentWithoutBand]}>
+      <View style={styles.content}>
         <Text style={[textStyles.label, styles.eyebrow]} accessibilityRole="header">
           {eyebrow}
         </Text>
@@ -137,7 +132,7 @@ export const PrOfferScreen = ({ route }: StaticScreenProps<PrOfferParams>) => {
           </Text>
         </View>
         {body !== '' && <Text style={textStyles.body}>{body}</Text>}
-        {hasDrawings && barKg !== null && (
+        {hasLoadedBar && barKg !== null && (
           <View style={styles.loadedBar}>
             <LoadedBar totalKg={kg} barKg={barKg} />
           </View>
@@ -156,11 +151,10 @@ export const PrOfferScreen = ({ route }: StaticScreenProps<PrOfferParams>) => {
 };
 
 const styles = StyleSheet.create({
-  // The band runs edge to edge under the grabber; the rest is padded.
   sheet: { paddingTop: space.xxl, backgroundColor: colors.paper },
   content: {
     gap: space.s,
-    paddingTop: space.xxl,
+    paddingTop: space.s,
     paddingBottom: space.xxxl,
     paddingHorizontal: layout.screenPadding,
   },
@@ -173,7 +167,6 @@ const styles = StyleSheet.create({
     letterSpacing: textStyles.bigNumber.letterSpacing,
   },
   unit: textStyles.prNumberUnit,
-  contentWithoutBand: { paddingTop: space.s },
   loadedBar: { paddingTop: space.m },
   action: { paddingTop: space.l },
 });
