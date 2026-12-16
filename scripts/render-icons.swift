@@ -1,5 +1,5 @@
 // Renders PR Board's app icons: a white "PR" in ABC Areal Medium, set bottom-left like a
-// type specimen, on marker red (#C8261B). Icon "B" on the canvas "PR Board — A little more
+// type specimen, on ink (#1A1915). Icon "B" on the canvas "PR Board — A little more
 // nerdy", drawn at 180 px there; every measure below is that drawing's, scaled.
 // Usage (from the repo root; Areal isn't in git, see the README):
 //   swift scripts/render-icons.swift assets/fonts/ABCAreal-Medium.ttf assets
@@ -16,7 +16,7 @@ guard let provider = CGDataProvider(url: fontURL as CFURL), let cgFont = CGFont(
   fatalError("Can't load font")
 }
 
-let red = CGColor(srgbRed: 0xC8 / 255, green: 0x26 / 255, blue: 0x1B / 255, alpha: 1)
+let ink = CGColor(srgbRed: 0x1A / 255, green: 0x19 / 255, blue: 0x15 / 255, alpha: 1)
 let white = CGColor(srgbRed: 1, green: 1, blue: 1, alpha: 1)
 
 // The canvas drawing, in its 180 px: 116 px type, 0.72 line height, −5 px tracking, the
@@ -71,12 +71,12 @@ func render(_ name: String, size: Int, background: CGColor?, artSide: CGFloat?, 
 }
 
 // iOS: full bleed, the drawing fills the icon; iOS applies its own corner mask.
-render("icon.png", size: 1024, background: red, artSide: 1024, opaque: true)
+render("icon.png", size: 1024, background: ink, artSide: 1024, opaque: true)
 
 // Android adaptive icon: 108 dp layers, masked to any shape (often a circle) inside the
 // 66 dp safe zone. A bottom-left corner would be cut by a round mask, so the drawing is
 // scaled into the square that fits in that circle (66 / √2 ≈ 46.7 dp), centred.
 let safeSquare: CGFloat = (66.0 / 2.0.squareRoot()) / 108.0
-render("android-icon-background.png", size: 512, background: red, artSide: nil, opaque: false)
+render("android-icon-background.png", size: 512, background: ink, artSide: nil, opaque: false)
 render("android-icon-foreground.png", size: 512, background: nil, artSide: safeSquare * 512, opaque: false)
 render("android-icon-monochrome.png", size: 432, background: nil, artSide: safeSquare * 432, opaque: false)

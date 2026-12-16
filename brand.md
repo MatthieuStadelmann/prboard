@@ -9,17 +9,17 @@ Name story: every CrossFit box has a PR board on the wall. v0 is your personal b
 
 White pages and Dinamo's light grey cards, ink for type and outlines. The colour comes from the bumper plates, bright like new ones; one red marks the PR. Rep records (2RM, 3RM, 5RM) are outlined ink pills, so no marker colour competes with the plates or the red. Was "Board on concrete" (concrete wall, whiteboard cards, one marker colour per rep record) until 2026-12-15.
 
-| Token    | Hex       | Use                                                                                 |
-| -------- | --------- | ----------------------------------------------------------------------------------- |
-| ink      | `#1A1915` | text, icons, primary buttons, outlines, rep-record pills, wordmark                  |
-| paper    | `#FFFFFF` | screens, sheets, outlined controls, row lines on cards; text on ink                 |
-| card     | `#EBEBEB` | cards and fields, no border                                                         |
-| muted    | `#5E5D57` | secondary text, labels (6.6:1 on paper, 5.5:1 on card)                              |
-| line     | `#D2D1CA` | a switch's off track, a typed value's underline                                     |
-| surface  | `#DCDCDC` | pressed states, disabled button, the locked chip                                    |
-| inactive | `#B5B4AD` | disabled stepper icons, onboarding progress                                         |
-| pr       | `#C8261B` | marker red: PR badge, PR sheet label, the logo (and the 25 kg plate). Nothing else. |
-| error    | `#B42318` | error red: error text, the edge of a refused field.                                 |
+| Token    | Hex       | Use                                                                          |
+| -------- | --------- | ---------------------------------------------------------------------------- |
+| ink      | `#1A1915` | text, icons, primary buttons, outlines, rep-record pills, wordmark, app icon |
+| paper    | `#FFFFFF` | screens, sheets, outlined controls, row lines on cards; text on ink          |
+| card     | `#EBEBEB` | cards and fields, no border                                                  |
+| muted    | `#5E5D57` | secondary text, labels (6.6:1 on paper, 5.5:1 on card)                       |
+| line     | `#D2D1CA` | a switch's off track, a typed value's underline                              |
+| surface  | `#DCDCDC` | pressed states, disabled button, the locked chip                             |
+| inactive | `#B5B4AD` | disabled stepper icons, onboarding progress                                  |
+| pr       | `#C8261B` | marker red: PR badge, PR sheet label (and the 25 kg plate). Nothing else.    |
+| error    | `#B42318` | error red: error text, the edge of a refused field.                          |
 
 Plate colours in the plate breakdown follow the bumpers on the box floor (IWF): 20 blue `#0052FF`, 15 yellow `#FFE500`, 10 green `#00B140`, 5 white; yellow and white get an ink edge. Change plates are black iron (ink), except the 1.25 in lilac `#D497FE` (from abcdinamo.com's palette, as the 20's blue is), so it reads apart from both the 2.5 and the white 5 (steel grey, hollow and white were tried and didn't fit; options on the canvas "PR Board — 1.25 kg plate colour", https://claude.ai/artifact/83zhwrPsTb19ymm7gwqF2p); never red, which is the PR. The app suggests no 25s (docs/requirements.md), but when the brand shows one it's the PR red. They're data, not brand colours, and live in `src/components/plateLook.ts`. One exception, on the website only: the 15 kg yellow is the main button (ink text), its one loud colour (decided 2026-12-16; blue read as a stock iOS button, red is the PR). On Lift detail they're numbered chips in the % table, all one height, and the 1RM is drawn loaded on the bar under the big number; the PR sheet draws the new 1RM the same way.
 
@@ -37,7 +37,7 @@ The rebrand moves PR Board closer to a type foundry's specimen: one family, plai
 
 The logo is the PR badge (from 2026-12-04): the mark a lifter sees on a new PR is the brand.
 
-- App icon (from 2026-12-15): white "PR" in Areal Medium, set bottom-left like a type specimen, both letters whole, on full-bleed marker red (icon "B" on the rebrand canvas). No tilt, no border: iOS and Android apply their own mask; on Android the drawing shrinks into the round safe zone. Rendered from the font by `scripts/render-icons.swift`, not drawn by hand; the site's touch icon and favicon are resized from `assets/icon.png`. Red is the default; other colourways (blue, yellow, green, white, ink, grey) are for a later icon picker, which needs a dependency.
+- App icon (from 2026-12-15): white "PR" in Areal Medium, set bottom-left like a type specimen, both letters whole, on full-bleed ink (icon "B" on the rebrand canvas, ink from 2026-12-16). No tilt, no border: iOS and Android apply their own mask; on Android the drawing shrinks into the round safe zone. Rendered from the font by `scripts/render-icons.swift`, not drawn by hand; the site's touch icon and favicon are resized from `assets/icon.png`. Ink is the default; marker red and the other colourways (blue, yellow, green, white, grey) are for a later icon setting, which needs a dependency.
 - Sticker (website, store screenshots, social): the same badge with rounded corners, tilted −8°, a white edge and a soft shadow, as if stuck on the box wall.
 - `pr-board-wordmark.svg`: wordmark only, no symbol, cropped, `currentColor`.
 - Don't use the wordmark as a small element inside screens; the UI stays thin and outlined.
