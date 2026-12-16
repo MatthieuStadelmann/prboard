@@ -1,5 +1,5 @@
 import { useRef } from 'react';
-import { Platform, Pressable, StyleSheet, Text, View, type PressableInstance } from 'react-native';
+import { StyleSheet, Text, View, type PressableInstance } from 'react-native';
 import { ChevronRightIcon } from '@/components/icons';
 import { RecordBadge } from '@/components/RecordBadge';
 import { isBodyweightOnly } from '@/domain/lifts';
@@ -7,7 +7,8 @@ import { formatLoad, formatLoadUnit, formatLoadWithUnit } from '@/format';
 import { useScaledIconSize } from '@/hooks/useScaledIconSize';
 import type { LiftOverview } from '@/services/liftService';
 import { strings } from '@/strings';
-import { colors, layout, radius, space, textStyles } from '@/theme';
+import { colors, space, textStyles } from '@/theme';
+import { LiftsListCard } from './LiftsListCard';
 import type { LiftCardFrame } from './types';
 
 /**
@@ -42,7 +43,7 @@ export const LiftSummary = ({
       ));
   const load = oneRepMax && formatLoad(oneRepMax.kg, equipment);
   return (
-    <Pressable
+    <LiftsListCard
       accessibilityRole="button"
       accessibilityHint={strings.lifts.list.openHint}
       testID={`lift-row-${key}`}
@@ -53,9 +54,7 @@ export const LiftSummary = ({
       onAccessibilityAction={(event) => {
         if (event.nativeEvent.actionName === 'hide') onHide?.();
       }}
-      // Android's own press feedback is the ripple; iOS rows dim.
-      android_ripple={{ color: colors.surface }}
-      style={({ pressed }) => [styles.row, pressed && Platform.OS === 'ios' && styles.pressed]}
+      style={styles.row}
     >
       <View style={styles.nameColumn}>
         <Text style={styles.name}>{strings.lifts.names[key]}</Text>
@@ -94,25 +93,12 @@ export const LiftSummary = ({
         )}
         <ChevronRightIcon size={iconSize} color={colors.muted} />
       </View>
-    </Pressable>
+    </LiftsListCard>
   );
 };
 
 const styles = StyleSheet.create({
-  row: {
-    flexDirection: 'row',
-    alignItems: 'center',
-    justifyContent: 'space-between',
-    minHeight: layout.liftCardMinHeight,
-    gap: space.m,
-    paddingVertical: space.m,
-    paddingHorizontal: space.l,
-    borderRadius: radius.card,
-    backgroundColor: colors.card,
-    // Keeps the Android ripple inside the rounded corners.
-    overflow: 'hidden',
-  },
-  pressed: { opacity: 0.6 },
+  row: { justifyContent: 'space-between', gap: space.m },
   nameColumn: { flexShrink: 1, gap: space.xs },
   name: textStyles.strong,
   // As wide as its text, not the column.
