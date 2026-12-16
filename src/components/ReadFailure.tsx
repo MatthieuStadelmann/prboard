@@ -16,7 +16,9 @@ export const ReadFailure = ({ onRetry }: { onRetry: () => void }) => {
   const navigation = useNavigation();
   return (
     <SafeAreaView style={styles.screen}>
-      <View style={styles.header}>{navigation.canGoBack() && <BackButton />}</View>
+      <View style={styles.header}>
+        {navigation.canGoBack() && <BackButton onPress={() => navigation.goBack()} />}
+      </View>
       <View style={styles.body} testID="read-failure">
         <Text style={textStyles.strong}>{copy.title}</Text>
         <Text style={styles.message}>{copy.body}</Text>

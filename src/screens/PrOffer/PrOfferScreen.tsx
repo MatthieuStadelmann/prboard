@@ -1,20 +1,16 @@
 import { StaticScreenProps, useNavigation } from '@react-navigation/native';
 import { useEffect, useState } from 'react';
-import { StyleSheet, Text, useWindowDimensions, View } from 'react-native';
-import { LoadedBar } from '@/components/LoadedBar';
-import { PrimaryButton } from '@/components/PrimaryButton';
-import { isBodyweightOnly, type Equipment, type LiftKey } from '@/domain/lifts';
+import type { Equipment, LiftKey } from '@/domain/lifts';
 import type { Log } from '@/domain/logs';
 import { resolveBarKg } from '@/domain/percentTable';
 import type { BarKg } from '@/domain/plates';
 import type { PrOffer } from '@/domain/prDetection';
 import { useDatabase } from '@/db/useDatabase';
-import { formatLoad, formatLoadUnit, formatLoadWithUnit, formatSet } from '@/format';
+import { formatLoadWithUnit, formatSet } from '@/format';
 import { acceptPrOffer } from '@/services/logService';
 import { strings } from '@/strings';
-import { colors, layout, MAX_DISPLAY_FONT_SCALE, space, textStyles } from '@/theme';
 import { playSuccessHaptic } from '@/utils/haptics';
-import { hasRoomForLoadedBar } from './utils/prSheetLayout';
+import { PrOfferView } from './PrOfferView';
 import { showWriteFailure } from '@/utils/showWriteFailure';
 
 const copy = strings.prOffer;
@@ -107,66 +103,17 @@ export const PrOfferScreen = ({ route }: StaticScreenProps<PrOfferParams>) => {
   const { accept, isSaving } = useAcceptPrOffer(route.params);
   const { kg, eyebrow, body, cta } = describeOffer(route.params);
   const { equipment, chosenBarKg } = route.params;
-  const barKg = equipment === 'barbell' ? resolveBarKg(kg, chosenBarKg) : null;
-  const { fontScale } = useWindowDimensions();
-  const hasLoadedBar = hasRoomForLoadedBar(fontScale);
 
   return (
-    <View style={styles.sheet} testID="pr-offer">
-      <View style={styles.content}>
-        <Text style={[textStyles.label, styles.eyebrow]} accessibilityRole="header">
-          {eyebrow}
-        </Text>
-        <View style={styles.load}>
-          <Text
-            style={[styles.kg, isBodyweightOnly(kg, equipment) && styles.bodyweight]}
-            maxFontSizeMultiplier={MAX_DISPLAY_FONT_SCALE}
-            adjustsFontSizeToFit
-            numberOfLines={1}
-            testID="pr-offer-kg"
-          >
-            {formatLoad(kg, equipment)}
-          </Text>
-          <Text style={styles.unit} maxFontSizeMultiplier={MAX_DISPLAY_FONT_SCALE}>
-            {formatLoadUnit(kg, equipment)}
-          </Text>
-        </View>
-        {body !== '' && <Text style={textStyles.body}>{body}</Text>}
-        {hasLoadedBar && barKg !== null && (
-          <View style={styles.loadedBar}>
-            <LoadedBar totalKg={kg} barKg={barKg} />
-          </View>
-        )}
-        <View style={styles.action}>
-          <PrimaryButton
-            label={cta}
-            disabled={isSaving}
-            testID="pr-offer-accept"
-            onPress={accept}
-          />
-        </View>
-      </View>
-    </View>
+    <PrOfferView
+      kg={kg}
+      eyebrow={eyebrow}
+      body={body}
+      cta={cta}
+      equipment={equipment}
+      barKg={equipment === 'barbell' ? resolveBarKg(kg, chosenBarKg) : null}
+      isSaving={isSaving}
+      onAccept={accept}
+    />
   );
 };
-
-const styles = StyleSheet.create({
-  sheet: { paddingTop: space.xxl, backgroundColor: colors.paper },
-  content: {
-    gap: space.s,
-    paddingTop: space.s,
-    paddingBottom: space.xxxl,
-    paddingHorizontal: layout.screenPadding,
-  },
-  eyebrow: { color: colors.pr },
-  load: { flexDirection: 'row', alignItems: 'baseline', gap: space.xs },
-  kg: { ...textStyles.prNumber, flexShrink: 1 },
-  // The word "Bodyweight" (+0) at the lift detail's big-number size: at 88 it fills the sheet.
-  bodyweight: {
-    fontSize: textStyles.bigNumber.fontSize,
-    letterSpacing: textStyles.bigNumber.letterSpacing,
-  },
-  unit: textStyles.prNumberUnit,
-  loadedBar: { paddingTop: space.m },
-  action: { paddingTop: space.l },
-});

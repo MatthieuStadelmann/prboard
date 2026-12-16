@@ -24,7 +24,11 @@ export const HistoryScreen = ({ route }: StaticScreenProps<{ liftId: string }>) 
 
   return (
     <SafeAreaView style={styles.screen}>
-      <ScreenHeader eyebrow={copy.eyebrow} title={strings.lifts.names[lift.key]} />
+      <ScreenHeader
+        eyebrow={copy.eyebrow}
+        title={strings.lifts.names[lift.key]}
+        onBack={() => navigation.goBack()}
+      />
 
       {/* A FlatList draws only the months on screen, so years of logs open fast. */}
       <FlatList

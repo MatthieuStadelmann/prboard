@@ -11,13 +11,15 @@ export const ScreenHeader = ({
   eyebrow,
   title,
   trailing,
+  onBack,
 }: {
   eyebrow: string;
   title: string;
   trailing?: ReactNode;
+  onBack: () => void;
 }) => (
   <View style={styles.header}>
-    <BackButton />
+    <BackButton onPress={onBack} />
     <View style={styles.titleColumn}>
       <Text style={textStyles.label}>{eyebrow}</Text>
       <Text style={textStyles.headerTitle} numberOfLines={2} accessibilityRole="header">
