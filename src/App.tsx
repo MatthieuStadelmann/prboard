@@ -18,7 +18,8 @@ import { LiftsScreen } from '@/screens/Lifts/LiftsScreen';
 import { PrOfferScreen } from '@/screens/PrOffer/PrOfferScreen';
 import { SetOneRepMaxScreen } from '@/screens/SetOneRepMax/SetOneRepMaxScreen';
 import { WelcomeScreen } from '@/screens/Onboarding/Welcome/WelcomeScreen';
-import { buildFontFiles, colors } from '@/theme';
+import { buildFontFiles } from '@/fontFiles';
+import { colors } from '@/theme';
 
 // Two groups, one shown at a time: onboarding until "Get started", then the
 // app. When the status flips, React Navigation drops the onboarding screens, so the
