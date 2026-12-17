@@ -73,16 +73,11 @@ const jsonLd = {
 
 const { html, css } = renderAppScreens();
 
-// Labels around the phone, as a spec sheet would: each points at (x, y) on the 390 × 844
-// screen. Left labels sit left of the phone, right ones right of it.
-type Callout = { side: 'left' | 'right'; x: number; y: number; text: string };
-
 const features: {
   name: string;
   line: string;
   screen: AppScreenName;
   screenLabel: string;
-  callouts: Callout[];
 }[] = [
   {
     name: 'Plate calculator',
@@ -90,50 +85,28 @@ const features: {
     screen: 'liftDetail',
     screenLabel:
       'PR Board: the percentage table for a 150 kg back squat, with the plates per side.',
-    callouts: [
-      { side: 'right', x: 374, y: 101, text: '20 or 15 kg bar' },
-      { side: 'left', x: 48, y: 246, text: 'The bar, loaded' },
-      { side: 'left', x: 26, y: 433, text: 'Every % of your 1RM' },
-      { side: 'right', x: 256, y: 500, text: 'Plates per side' },
-    ],
   },
   {
     name: 'Automatic PRs',
     line: 'Hit a PR and PR Board flags it.',
     screen: 'prSheet',
     screenLabel: 'PR Board: a new PR, a 157.5 kg back squat; the 1RM was 150 kg.',
-    callouts: [
-      { side: 'left', x: 12, y: 459, text: 'Spotted when you log' },
-      { side: 'right', x: 248, y: 540, text: 'Your new 1RM' },
-      { side: 'left', x: 12, y: 648, text: 'Loaded on the bar' },
-      { side: 'right', x: 378, y: 750, text: 'Saved when you tap' },
-    ],
   },
   {
     name: 'Workout log',
     line: 'Pick the sets and reps, in % or kg. Fix the one that was different.',
     screen: 'logSession',
     screenLabel: 'PR Board: logging 3 sets of 3 at 75%, 112.5 kg; the last set was 2 reps.',
-    callouts: [
-      { side: 'left', x: 12, y: 237, text: 'Sets and reps' },
-      { side: 'right', x: 378, y: 237, text: 'At a % of your 1RM' },
-      { side: 'left', x: 12, y: 391, text: 'Every set filled in' },
-      { side: 'right', x: 322, y: 444, text: 'Fix the one that was off' },
-    ],
   },
   {
     name: '1RM calculator',
     line: "Estimate your 1RM from a set, and know when an AMRAP says it's too low.",
     screen: 'setOneRepMax',
     screenLabel: 'PR Board: 120 kg for 5 reps gives an estimated 1RM of 140 kg.',
-    callouts: [
-      { side: 'left', x: 12, y: 566, text: 'Your best set' },
-      { side: 'right', x: 250, y: 566, text: 'Up to 8 reps' },
-      { side: 'right', x: 378, y: 635, text: 'Your estimated 1RM' },
-      { side: 'left', x: 12, y: 676, text: 'Rounded down' },
-    ],
   },
 ];
+
+const githubUrl = 'https://github.com/MatthieuStadelmann/prboard';
 ---
 
 <!doctype html>
@@ -175,154 +148,146 @@ const features: {
     <Fragment set:html={css} />
   </head>
   <body class="landing">
-    <!-- Header, hero and facts fill exactly the first screen: the facts sit on its bottom edge. -->
+    <!-- Header, hero and facts fill at least the first screen: the facts sit on its bottom
+         edge. -->
     <div class="first-screen">
-      <div class="first-screen-top">
-        <header class="site-header">
-          <a href="/" class="site-name">PR Board</a>
-          <nav class="site-nav" aria-label="Sections">
-            <a href="#features">Features</a>
-            <a href="#faq">FAQ</a>
-          </nav>
-        </header>
+      <header class="site-header">
+        <a href="/" class="site-name">PR Board</a>
+        <nav class="site-nav" aria-label="Sections">
+          <a href="#features" class="site-nav-features">Features</a>
+          <a href="#faq">FAQ</a>
+          <a href={githubUrl} class="site-nav-code">Code<span class="site-nav-long">&nbsp;on GitHub</span></a>
+        </nav>
+      </header>
 
-        <!-- 1 · Hero -->
-        <section class="hero">
-          <div class="hero-text">
-            <h1 class="hero-title">The strength log, built for the box.</h1>
-            <p class="hero-lead">Percentages, plates and PRs for your strength&nbsp;training.</p>
-            <span class="hero-cta">Coming soon to iPhone and Android</span>
-          </div>
-        </section>
-      </div>
+      <!-- 1 · Hero and features: the headline and the four features left, one phone right
+           that shows the picked feature's screen. It starts on the plate table and changes
+           only on a tap or a key. Without JavaScript every description shows and the phone
+           stays on the first screen. -->
+      <section id="features" class="hero">
+        <div class="hero-text">
+          <p class="hero-kicker">Percentages, plates and PRs for your strength&nbsp;training.</p>
+          <h1 class="hero-title">The strength log, built for the box.</h1>
+          <span class="button button-main hero-cta">Coming soon to iPhone and Android</span>
 
-      <!-- 2 · Facts (in place of a press strip) -->
-      <div class="band band-card">
-        <section class="wrap facts">
-          <span>Free</span><span>Open source</span><span>No account</span><span>No ads</span
-          ><span>No tracking</span>
-        </section>
-      </div>
-    </div>
-
-    <!-- 3 · Features: pills, the picked feature's description, then one phone that shows it,
-         with labels pointing at the screen like a spec sheet. Without JavaScript every
-         description shows (each with its feature's name) and the phone stays on the first
-         screen. -->
-    <div class="band band-ink">
-      <section id="features" class="wrap features">
-        <div class="features-text">
           <h2 class="visually-hidden">Features</h2>
-          <div class="feature-list" role="tablist" aria-label="Features">
-            {
-              features.map((feature, index) => (
-                <button
-                  type="button"
-                  role="tab"
-                  class="feature"
-                  id={`feature-${feature.screen}`}
-                  aria-controls={`screen-${feature.screen}`}
-                  aria-selected={index === 0 ? 'true' : 'false'}
-                  tabindex={index === 0 ? 0 : -1}
-                >
-                  {feature.name}
-                </button>
-              ))
-            }
-          </div>
-          <div class="feature-lines">
-            {
-              features.map((feature) => (
-                <p class="feature-line" data-feature={feature.screen}>
-                  <span class="feature-line-name">{feature.name}: </span>
-                  {feature.line}
-                </p>
-              ))
-            }
-          </div>
-        </div>
-        <div class="features-phone">
-          <div class="annotated-phone">
-            <div class="app-phone">
+          <div class="feature-picker">
+            <div class="feature-list" role="tablist" aria-label="Features">
               {
                 features.map((feature, index) => (
-                  <div
-                    class="app-phone-screen"
-                    role="tabpanel"
-                    id={`screen-${feature.screen}`}
-                    aria-labelledby={`feature-${feature.screen}`}
-                    hidden={index !== 0}
+                  <button
+                    type="button"
+                    role="tab"
+                    class="feature"
+                    id={`feature-${feature.screen}`}
+                    aria-controls={`screen-${feature.screen}`}
+                    aria-selected={index === 0 ? 'true' : 'false'}
+                    tabindex={index === 0 ? 0 : -1}
                   >
-                    <div role="img" aria-label={feature.screenLabel} set:html={html[feature.screen]} />
-                  </div>
+                    <span class="feature-number">{`0${index + 1}`}</span>
+                    <span class="feature-name">{feature.name}</span>
+                    <span class="feature-mark" aria-hidden="true"></span>
+                  </button>
                 ))
               }
             </div>
+            <div class="feature-lines">
+              {
+                features.map((feature) => (
+                  <p class="feature-line" data-feature={feature.screen}>
+                    <span class="feature-line-name">{feature.name}: </span>
+                    {feature.line}
+                  </p>
+                ))
+              }
+            </div>
+          </div>
+        </div>
+
+        <div class="hero-phone">
+          <div class="app-phone">
             {
               features.map((feature, index) => (
-                <ul class="callouts" data-feature={feature.screen} hidden={index !== 0}>
-                  {feature.callouts.map((callout) => (
-                    <li
-                      class={`callout callout-${callout.side}`}
-                      style={`--x: ${callout.x}; --y: ${callout.y}`}
-                    >
-                      {callout.text}
-                    </li>
-                  ))}
-                </ul>
+                <div
+                  class="app-phone-screen"
+                  role="tabpanel"
+                  id={`screen-${feature.screen}`}
+                  aria-labelledby={`feature-${feature.screen}`}
+                  hidden={index !== 0}
+                >
+                  <div role="img" aria-label={feature.screenLabel} set:html={html[feature.screen]} />
+                </div>
               ))
             }
           </div>
         </div>
       </section>
-    </div>
 
-    <!-- 4 · Questions -->
-    <div class="band">
-      <section id="faq" class="wrap faq-section">
-        <h2 class="section-title">FAQ</h2>
-        <div class="faq">
-          <div class="faq-item">
-            <h3>Is PR Board really free?</h3>
-            <p>Yes. No ads, no subscription, no in-app purchases.</p>
-          </div>
-          <div class="faq-item">
-            <h3>Where is my data?</h3>
-            <p>Only on your phone. It works offline, with no account.</p>
-          </div>
-          <div class="faq-item">
-            <h3>How is my 1RM estimated?</h3>
-            <p>
-              From a set of 2 to 8 reps, with the <a href="https://en.wikipedia.org/wiki/One-repetition_maximum#Estimating_1RM" target="_blank" rel="noopener">Epley formula</a>.
-            </p>
-          </div>
-          <div class="faq-item">
-            <h3>What counts as a PR?</h3>
-            <p>
-              Your heaviest single, and your best weight for 2, 3 or 5 reps.
-            </p>
-          </div>
-        </div>
+      <!-- 2 · Facts (in place of a press strip) -->
+      <section class="facts" aria-label="What it is not">
+        <span>Free</span><span>Open source</span><span>No account</span><span>No ads</span
+        ><span>No tracking</span>
       </section>
     </div>
 
-    <div class="band band-ink">
-      <footer class="wrap site-footer">
-        <a href="/" class="site-name">PR Board</a>
+    <!-- 3 · Questions -->
+    <section id="faq" class="wrap faq-section">
+      <h2 class="section-title">FAQ</h2>
+      <div class="faq">
+        <div class="faq-item">
+          <h3>Is PR Board really free?</h3>
+          <p>Yes. No ads, no subscription, no in-app purchases.</p>
+        </div>
+        <div class="faq-item">
+          <h3>Where is my data?</h3>
+          <p>Only on your phone. It works offline, with no account.</p>
+        </div>
+        <div class="faq-item">
+          <h3>How is my 1RM estimated?</h3>
+          <p>
+            From a set of 2 to 8 reps, with the <a href="https://en.wikipedia.org/wiki/One-repetition_maximum#Estimating_1RM" target="_blank" rel="noopener">Epley formula</a>.
+          </p>
+        </div>
+        <div class="faq-item">
+          <h3>What counts as a PR?</h3>
+          <p>
+            Your heaviest single, and your best weight for 2, 3 or 5 reps.
+          </p>
+        </div>
+      </div>
+    </section>
+
+    <!-- 4 · Contact -->
+    <section class="wrap contact" aria-labelledby="contact-title">
+      <div class="contact-text">
+        <h2 id="contact-title" class="section-title">A lift missing, or a plate that's off?</h2>
+        <p>
+          Write to <a href="mailto:hello@prboard.app">hello@prboard.app</a>, or open an <a href={`${githubUrl}/issues`}>issue on GitHub</a>.
+        </p>
+      </div>
+      <div class="contact-actions">
+        <a href="mailto:hello@prboard.app" class="button button-main">Write to us</a>
+        <span class="button button-secondary">Coming soon</span>
+      </div>
+    </section>
+
+    <footer class="wrap site-footer">
+      <a href="/" class="site-name">PR Board</a>
+      <div class="site-footer-links">
         <a href="/privacy/">Privacy</a>
         <a href="/disclaimer/">Disclaimer</a>
         <a href="mailto:hello@prboard.app">Support</a>
-        <a href="https://github.com/MatthieuStadelmann/prboard">Code →</a>
-      </footer>
-    </div>
+        <a href={githubUrl}>Code →</a>
+      </div>
+    </footer>
     <script is:inline>
-      // Features: picking one shows its screen, by click or with the arrow keys.
+      // Features: picking one shows its description and its screen, by click or with the
+      // arrow keys. Nothing changes by itself.
       (() => {
-        const section = document.querySelector('.features');
-        const tabs = [...section.querySelectorAll('[role="tab"]')];
+        const picker = document.querySelector('.feature-picker');
+        const tabs = [...picker.querySelectorAll('[role="tab"]')];
         const panels = tabs.map((tab) => document.getElementById(tab.getAttribute('aria-controls')));
-        const lines = [...section.querySelectorAll('.feature-line')];
-        const callouts = [...section.querySelectorAll('.callouts')];
+        const lines = [...picker.querySelectorAll('.feature-line')];
 
         const select = (index, { focus = false } = {}) => {
           tabs.forEach((tab, i) => {
@@ -331,12 +296,11 @@ const features: {
             tab.tabIndex = isOn ? 0 : -1;
             panels[i].hidden = !isOn;
             lines[i].hidden = !isOn;
-            callouts[i].hidden = !isOn;
           });
           if (focus) tabs[index].focus();
         };
 
-        section.classList.add('is-interactive');
+        picker.classList.add('is-interactive');
         select(0);
         tabs.forEach((tab, index) => {
           tab.addEventListener('click', () => select(index));
