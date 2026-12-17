@@ -8,22 +8,20 @@
   --white: #ffffff;
   --card: #ebebeb;
   --line: #d2d1ca;
-  --steel: #b5b4ad;
-  --pr: #c8261b;
-  --plate-20: #0052ff;
-  --plate-15: #ffe500;
-  --plate-10: #00b140;
-  --plate-125: #d497fe;
   --sans: 'ABC Areal', Arial, Helvetica, sans-serif;
   --mono: 'ABC Areal Semi Mono', 'Fragment Mono', ui-monospace, Menlo, monospace;
   --radius: 24px;
   /* The landing page's type scale: six sizes, nothing in between. */
-  --text-display: clamp(48px, 7vw, 100px); /* hero headline, section titles */
-  --text-title: 24px; /* the site's name, FAQ questions */
-  --text-lead: 22px; /* the hero's line under the headline */
-  --text-body: 18px; /* answers, feature descriptions */
-  --text-ui: 17px; /* buttons and pills */
-  --text-label: 14px; /* Semi Mono: nav, facts, footer links */
+  --text-display: clamp(44px, 5vw, 64px); /* the hero headline */
+  --text-heading: clamp(30px, 3.2vw, 40px); /* section titles */
+  --text-title: 24px; /* feature names, FAQ questions */
+  --text-body: 18px; /* answers, feature descriptions, the site's name */
+  --text-ui: 17px; /* buttons, header links */
+  --text-label: 14px; /* Semi Mono: the line over the headline, facts, footer links */
+  --radius-control: 14px; /* the features' buttons on a phone */
+  --radius-card: 20px; /* FAQ cards */
+  --radius-block: 28px; /* the contact block */
+  --gutter: 32px;
   color-scheme: light;
 }
 
@@ -154,28 +152,13 @@ nav a:hover {
   text-underline-offset: 4px;
 }
 
-/* ---------- Landing page ---------- */
+/* ---------- Landing page ----------
+   Canvas "PR Board — Features on the phone", artboards "prboard.app · full page" and
+   "prboard.app · mobile": white page, regular-weight headings, pill buttons, one phone in the
+   first screen. No colour but the app's own screens. */
 
 body.landing {
-  padding: 0;
-}
-
-.band {
-  padding: 0 32px;
-}
-
-/* A band that opens on a full-width ink hairline, like the app's section heads. */
-.band-ruled {
-  border-top: 1px solid var(--ink);
-}
-
-.band-card {
-  background: var(--card);
-}
-
-.band-ink {
-  background: var(--ink);
-  color: var(--white);
+  padding: 0 var(--gutter);
 }
 
 .wrap {
@@ -183,8 +166,41 @@ body.landing {
   margin: 0 auto;
 }
 
-/* First screen: at least one viewport tall, facts band on its bottom edge. The hero
-   takes the height left over. */
+/* Smooth scroll to the sections, unless the visitor asked for less motion. */
+@media (prefers-reduced-motion: no-preference) {
+  html {
+    scroll-behavior: smooth;
+  }
+}
+
+/* Buttons, as on hybridheroes.de: ink pill for the main action, grey pill for the rest. */
+.button {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  min-height: 44px;
+  padding: 0 24px;
+  border-radius: 999px;
+  font-size: var(--text-ui);
+  font-weight: 500;
+  line-height: 1.2;
+  text-align: center;
+  text-decoration: none;
+}
+
+.button-main {
+  min-height: 48px;
+  background: var(--ink);
+  color: var(--white);
+}
+
+.button-secondary {
+  background: var(--card);
+  color: var(--ink);
+}
+
+/* First screen: at least one viewport tall, the facts on its bottom edge. The hero takes
+   the height left over. */
 .first-screen {
   display: flex;
   flex-direction: column;
@@ -192,148 +208,246 @@ body.landing {
   min-height: 100svh;
 }
 
-.first-screen-top {
-  flex: 1;
-  display: flex;
-  flex-direction: column;
-  padding: 28px 32px 0;
-}
-
 .site-header {
   width: 100%;
   max-width: 1120px;
+  min-height: 80px;
   margin: 0 auto;
   display: flex;
   align-items: center;
   justify-content: space-between;
+  gap: 12px 32px;
 }
 
 .site-name {
+  font-size: var(--text-body);
   font-weight: 500;
-  font-size: var(--text-title);
-  letter-spacing: -0.03em;
+  letter-spacing: -0.01em;
   text-decoration: none;
 }
 
-/* Section links in the header. Smooth scroll unless the visitor asked for less motion. */
-@media (prefers-reduced-motion: no-preference) {
-  html {
-    scroll-behavior: smooth;
-  }
-}
-
 .site-nav {
-  display: flex;
-  gap: 32px;
   max-width: none;
   margin: 0;
   padding: 0;
-  font-family: var(--mono);
-  font-size: var(--text-label);
+  display: flex;
+  align-items: center;
+  gap: 28px;
+  font-family: var(--sans);
+  font-size: var(--text-ui);
 }
 
 .site-nav a {
+  display: inline-flex;
+  align-items: center;
+  min-height: 44px;
   margin-right: 0;
   text-decoration: none;
 }
 
-@media (max-width: 760px) {
-  .site-nav {
-    gap: 24px;
-  }
+/* The grey pill (.button-secondary's look), a plain link on a phone. */
+.site-nav .site-nav-code {
+  padding: 0 20px;
+  border-radius: 999px;
+  background: var(--card);
 }
 
-/* Text only, centred in the space left above the facts band: the app shows in the
-   features section below. */
+.site-nav a:not(.site-nav-code):hover,
+.site-footer a:hover {
+  text-decoration: underline;
+  text-underline-offset: 4px;
+}
+
+/* 1 · Hero: text and features left, the phone right. */
 .hero {
   flex: 1;
-  display: flex;
   width: 100%;
   max-width: 1120px;
   margin: 0 auto;
+  padding: 32px 0 40px;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 64px;
 }
 
 .hero-text {
-  margin: auto;
-  padding: 32px 0 48px;
-  text-align: center;
+  flex: 1 1 auto;
+  min-width: 0;
+  max-width: 34rem;
+  display: flex;
+  flex-direction: column;
+  align-items: flex-start;
+}
+
+.hero-kicker {
+  margin: 0;
+  font-family: var(--mono);
+  font-size: var(--text-label);
+  line-height: 1.4;
 }
 
 .hero-title {
-  margin: 0;
+  margin: 18px 0 0;
   font-size: var(--text-display);
-  font-weight: 500;
-  line-height: 0.98;
-  letter-spacing: -0.045em;
-  /* Two even lines, never "box." alone. */
+  font-weight: 400;
+  line-height: 1.04;
+  letter-spacing: -0.03em;
+  /* Even lines, never "box." alone. */
   text-wrap: balance;
 }
 
-.hero-lead {
-  max-width: 620px;
-  margin: 24px auto 36px;
-  font-size: var(--text-lead);
-  line-height: 1.45;
-  color: var(--muted);
-}
-
-/* Not a link yet: the store badges replace it at launch. The 15 kg plate's yellow, with
-   ink text and an ink edge, as the app draws that plate (the edge also keeps the button's
-   shape readable on white: yellow alone is 1.3:1 against the page). The site's one loud
-   colour (brand.md). */
+/* Not a link yet: the store badges replace it at launch. */
 .hero-cta {
-  display: inline-block;
-  padding: 14.5px 24.5px;
-  border: 1.5px solid var(--ink);
-  border-radius: 999px;
-  background: var(--plate-15);
-  color: var(--ink);
-  font-size: var(--text-ui);
+  margin-top: 32px;
 }
 
-@media (max-width: 760px) {
-  .hero-lead {
-    margin: 16px auto 24px;
-  }
-
-  .hero-cta {
-    padding: 12.5px 18.5px;
-    white-space: nowrap;
-  }
+/* The features: a numbered list, each on an ink rule. The picked one has a 3 px rule and its
+   description open under it. The descriptions stay outside the tablist (only tabs belong
+   there); a subgrid puts each under its tab: tabs on rows 1, 3, 5, 7, descriptions on 2, 4,
+   6, 8. */
+.feature-picker {
+  align-self: stretch;
+  margin-top: 44px;
+  display: grid;
+  grid-template-columns: minmax(0, 1fr);
+  grid-template-rows: repeat(8, auto);
 }
 
-/* Facts band (in place of a press strip). */
-.facts {
-  padding: 26px 0;
+.feature-list,
+.feature-lines {
+  grid-column: 1;
+  grid-row: 1 / span 8;
+  display: grid;
+  grid-template-rows: subgrid;
+}
+
+/* The descriptions' box overlaps the tabs': let clicks through to them. */
+.feature-lines {
+  pointer-events: none;
+}
+
+.feature:nth-child(1) {
+  grid-row: 1;
+}
+.feature:nth-child(2) {
+  grid-row: 3;
+}
+.feature:nth-child(3) {
+  grid-row: 5;
+}
+.feature:nth-child(4) {
+  grid-row: 7;
+}
+.feature-line:nth-child(1) {
+  grid-row: 2;
+}
+.feature-line:nth-child(2) {
+  grid-row: 4;
+}
+.feature-line:nth-child(3) {
+  grid-row: 6;
+}
+.feature-line:nth-child(4) {
+  grid-row: 8;
+}
+
+.feature {
+  margin: 0;
+  padding: 18px 0;
   display: flex;
-  flex-wrap: wrap;
-  justify-content: center;
-  gap: 12px 44px;
+  align-items: baseline;
+  gap: 20px;
+  border: 0;
+  border-top: 1px solid var(--ink);
+  background: none;
+  color: var(--ink);
+  font: inherit;
+  text-align: left;
+  cursor: pointer;
+}
+
+/* 1 px border + 2 px inset = the 3 px rule, without moving the text. */
+.feature[aria-selected='true'] {
+  box-shadow: inset 0 2px 0 var(--ink);
+}
+
+.feature:focus-visible {
+  outline: 2px solid var(--ink);
+  outline-offset: 4px;
+}
+
+.feature-number {
+  flex-shrink: 0;
+  width: 24px;
   font-family: var(--mono);
   font-size: var(--text-label);
-  color: var(--ink);
 }
 
-/* Section heads: a big name with its count. */
-.section-title {
-  margin: 0;
-  font-size: var(--text-display);
-  font-weight: 500;
-  line-height: 0.98;
-  letter-spacing: -0.045em;
+.feature-name {
+  flex: 1;
+  font-size: var(--text-title);
+  line-height: 1.15;
+  letter-spacing: -0.015em;
+}
+
+.feature-mark {
+  font-size: var(--text-title);
+  line-height: 1;
+}
+
+.feature-mark::before {
+  content: '+';
+}
+
+.feature[aria-selected='true'] .feature-mark::before {
+  content: '\2212';
+}
+
+.feature-line {
+  margin: -6px 0 0 44px;
+  padding-bottom: 20px;
+  font-size: var(--text-body);
+  line-height: 1.45;
+  text-wrap: pretty;
+}
+
+/* Without the script every description shows, so each says which feature it is; with it,
+   only the picked feature's shows. */
+.is-interactive .feature-line-name {
+  display: none;
+}
+
+/* Read by screen readers; the list says what the section is. */
+.visually-hidden {
+  position: absolute;
+  width: 1px;
+  height: 1px;
+  overflow: hidden;
+  clip-path: inset(50%);
+  white-space: nowrap;
+}
+
+.hero-phone {
+  flex-shrink: 0;
+  display: flex;
+  justify-content: center;
 }
 
 /* ---------- The app's screens ----------
-   react-native-web draws them at the app's size, 390 × 844 pt; the phone scales them. */
+   react-native-web draws them at the app's size, 390 × 844 pt; the phone scales them. At
+   0.7692 the screen is 300 px wide, the phone 320. */
 .app-phone {
-  --phone-scale: 0.8205;
+  --phone-scale: 0.7692;
+  --bezel: 10px;
   position: relative;
   flex-shrink: 0;
   width: calc(390px * var(--phone-scale));
   height: calc(844px * var(--phone-scale));
-  border: 10px solid #000;
-  border-radius: 54px;
+  border: var(--bezel) solid #000;
+  border-radius: calc(var(--bezel) * 5);
   background: var(--white);
+  box-shadow: 0 24px 60px rgb(26 25 21 / 16%);
   overflow: hidden;
   box-sizing: content-box;
 }
@@ -372,232 +486,37 @@ body.landing {
   width: 0;
 }
 
-/* Features: the list beside one phone. White on black, never grey. */
-/* One screen tall, centred in a column: the pills, the picked feature's description, then
-   the phone with its labels, all in view once the section is reached (the nav link lands on
-   its top edge). */
-.features {
-  box-sizing: border-box;
-  min-height: 100vh;
-  min-height: 100svh;
-  padding: 48px 0;
-  display: flex;
-  flex-direction: column;
-  align-items: center;
-  justify-content: center;
-  gap: 32px;
-  text-align: center;
-}
-
-.features-text {
-  display: flex;
-  flex-direction: column;
-  align-items: center;
-  gap: 16px;
-}
-
-/* The phone's scale lives here so its labels can follow it. */
-.features-phone {
-  --phone-scale: 0.72;
-  display: flex;
-  justify-content: center;
-}
-
-.features-phone .app-phone {
-  --phone-scale: inherit;
-}
-
-/* Read by screen readers; the pills say what the section is. */
-.visually-hidden {
-  position: absolute;
-  width: 1px;
-  height: 1px;
-  overflow: hidden;
-  clip-path: inset(50%);
-  white-space: nowrap;
-}
-
-/* On black the bezel needs an edge to read as a phone. */
-.features-phone .app-phone {
-  box-shadow: 0 0 0 1.5px var(--white);
-}
-
-/* The features as pills in a row, as the app's toggles draw them but on black: the others
-   outlined in white, the picked one filled in the 20 kg plate's blue. */
-.feature-list {
+/* 2 · Facts (in place of a press strip), between two hairlines. */
+.facts {
+  width: 100%;
+  max-width: 1120px;
+  margin: 0 auto;
+  padding: 24px 0;
   display: flex;
   flex-wrap: wrap;
-  justify-content: center;
-  gap: 8px;
-}
-
-.feature {
-  margin: 0;
-  padding: 6px 16px;
-  border: 1px solid var(--white);
-  border-radius: 999px;
-  background: none;
-  color: var(--white);
-  font: inherit;
-  font-size: var(--text-ui);
-  cursor: pointer;
-}
-
-.feature[aria-selected='true'] {
-  border-color: var(--plate-20);
-  background: var(--plate-20);
-}
-
-.feature:focus-visible {
-  outline: 2px solid var(--white);
-  outline-offset: 3px;
-}
-
-.feature-lines {
-  display: flex;
-  flex-direction: column;
-  gap: 8px;
-}
-
-.feature-line {
-  margin: 0;
-  font-size: var(--text-body);
-  line-height: 1.5;
-  color: var(--white);
-  text-wrap: pretty;
-}
-
-/* Without the script every description shows, so each says which feature it is; with it,
-   only the picked feature's shows. */
-.is-interactive .feature-line-name {
-  display: none;
-}
-
-/* Labels around the phone, like a spec sheet: Semi Mono text and a blue leader line that
-   ends in a dot on the part of the screen it names. (x, y) are in the app's 390 × 844
-   points; the phone draws them at its scale, inside its 10 px bezel. */
-.annotated-phone {
-  --bezel: 10px;
-  --label-room: 240px;
-  position: relative;
-}
-
-.callouts {
-  margin: 0;
-  padding: 0;
-  list-style: none;
-}
-
-.callout {
-  position: absolute;
-  top: calc(var(--bezel) + var(--y) * var(--phone-scale) * 1px);
-  display: flex;
-  align-items: center;
-  gap: 10px;
-  transform: translateY(-50%);
+  justify-content: space-between;
+  gap: 12px 32px;
+  border-top: 1px solid var(--line);
+  border-bottom: 1px solid var(--line);
   font-family: var(--mono);
   font-size: var(--text-label);
-  color: var(--white);
-  white-space: nowrap;
-  pointer-events: none;
 }
 
-/* The leader line fills the space between the text and the point. */
-.callout::after {
-  content: '';
-  flex: 1;
-  height: 1px;
-  background: var(--plate-20);
+.section-title {
+  margin: 0;
+  font-size: var(--text-heading);
+  font-weight: 400;
+  line-height: 1.08;
+  letter-spacing: -0.025em;
+  text-wrap: balance;
 }
 
-/* The dot on the screen. */
-.callout::before {
-  content: '';
-  position: absolute;
-  top: 50%;
-  width: 7px;
-  height: 7px;
-  border-radius: 50%;
-  background: var(--plate-20);
-  transform: translateY(-50%);
-}
-
-.callout-left {
-  right: calc(100% - var(--bezel) - var(--x) * var(--phone-scale) * 1px);
-  width: calc(var(--label-room) + var(--bezel) + var(--x) * var(--phone-scale) * 1px);
-}
-
-.callout-left::before {
-  right: -3px;
-}
-
-.callout-right {
-  left: calc(var(--bezel) + var(--x) * var(--phone-scale) * 1px);
-  width: calc(var(--label-room) + var(--bezel) + (390 - var(--x)) * var(--phone-scale) * 1px);
-  flex-direction: row-reverse;
-}
-
-.callout-right::before {
-  left: -3px;
-}
-
-/* The phone shrinks with the window's height so the column fits in one screen: the phone is
-   844 × scale + 20 (the bezel) tall, under about 120 px of pills and description, with 48 px
-   above and below. */
-@media (max-height: 940px) {
-  .features-phone {
-    --phone-scale: 0.66;
-  }
-}
-
-@media (max-height: 850px) {
-  .features-phone {
-    --phone-scale: 0.6;
-  }
-}
-
-@media (max-height: 765px) {
-  .features-phone {
-    --phone-scale: 0.54;
-  }
-}
-
-@media (max-height: 695px) {
-  .features-phone {
-    --phone-scale: 0.48;
-  }
-}
-
-@media (max-height: 645px) {
-  .features-phone {
-    --phone-scale: 0.42;
-  }
-}
-
-@media (max-width: 760px) {
-  .features {
-    min-height: 0;
-    padding: 72px 0 88px;
-    gap: 48px;
-  }
-
-  .features-phone {
-    --phone-scale: 0.7436;
-  }
-
-  /* No room for labels beside a phone-sized phone: the description says it. */
-  .callouts {
-    display: none;
-  }
-}
-
-/* FAQ: four short answers, all open (no click for one sentence), each on a grey card as in
-   the app (not the features' numbered list). */
+/* 3 · FAQ: four short answers, all open, on grey cards, two by two. */
 .faq-section {
-  padding: 104px 0 120px;
+  padding-top: 104px;
   display: flex;
   flex-direction: column;
-  gap: 56px;
+  gap: 32px;
 }
 
 .faq {
@@ -609,9 +528,9 @@ body.landing {
 .faq-item {
   display: flex;
   flex-direction: column;
-  gap: 12px;
-  padding: 32px;
-  border-radius: var(--radius);
+  gap: 10px;
+  padding: 28px 28px 32px;
+  border-radius: var(--radius-card);
   background: var(--card);
 }
 
@@ -627,14 +546,237 @@ body.landing {
   margin: 0;
   max-width: 30em;
   font-size: var(--text-body);
-  line-height: 1.5;
-  color: var(--muted);
+  line-height: 1.45;
 }
 
-@media (max-width: 760px) {
-  .faq-section {
-    padding: 72px 0 88px;
+/* 4 · Contact: an ink outline, the buttons bottom right. */
+.contact {
+  margin-top: 120px;
+  padding: clamp(28px, 5vw, 64px);
+  display: flex;
+  flex-wrap: wrap;
+  align-items: flex-end;
+  justify-content: space-between;
+  gap: 32px 48px;
+  border: 1px solid var(--ink);
+  border-radius: var(--radius-block);
+}
+
+.contact-text {
+  flex: 1 1 420px;
+  min-width: 0;
+  display: flex;
+  flex-direction: column;
+  gap: 14px;
+}
+
+.contact-text p {
+  margin: 0;
+  font-size: var(--text-body);
+  line-height: 1.45;
+}
+
+.contact-actions {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 12px;
+}
+
+/* Footer: light, on a hairline. */
+.site-footer {
+  margin-top: 96px;
+  padding: 28px 0 40px;
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px 28px;
+  border-top: 1px solid var(--line);
+}
+
+.site-footer-links {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 4px 28px;
+}
+
+.site-footer-links a {
+  display: inline-flex;
+  align-items: center;
+  min-height: 44px;
+  font-family: var(--mono);
+  font-size: var(--text-label);
+  text-decoration: none;
+}
+
+/* The phone shrinks with the window's height, so the facts still end the first screen:
+   header 80 + hero padding 72 + facts 72 + the phone (844 × scale + 2 bezels). Below about
+   800 px the text column sets the height anyway. */
+@media (max-height: 899px) {
+  .app-phone {
+    --phone-scale: 0.68;
+  }
+}
+
+@media (max-height: 819px) {
+  .app-phone {
+    --phone-scale: 0.62;
+  }
+
+  .hero {
+    padding: 24px 0 32px;
+  }
+
+  .feature {
+    padding: 15px 0;
+  }
+}
+
+/* Between tablet and laptop: a smaller phone, so the text keeps its room. */
+@media (max-width: 1000px) {
+  .hero {
     gap: 40px;
+  }
+
+  .app-phone {
+    --phone-scale: 0.6154;
+    --bezel: 8px;
+  }
+}
+
+/* Phones: one column. The features become a 2 × 2 grid of buttons right above the phone,
+   with the description under the grid, so the phone stays in view on a tap. */
+@media (max-width: 760px) {
+  :root {
+    --gutter: 24px;
+  }
+
+  .site-header {
+    min-height: 64px;
+    gap: 16px;
+  }
+
+  .site-nav {
+    gap: 4px;
+  }
+
+  .site-nav a {
+    padding: 0 10px;
+  }
+
+  .site-nav .site-nav-features,
+  .site-nav-long {
+    display: none;
+  }
+
+  .site-nav .site-nav-code {
+    padding: 0 0 0 10px;
+    border-radius: 0;
+    background: none;
+  }
+
+  .site-nav .site-nav-code:hover {
+    text-decoration: underline;
+    text-underline-offset: 4px;
+  }
+
+  .hero {
+    padding: 32px 0 48px;
+    flex-direction: column;
+    align-items: stretch;
+    gap: 24px;
+  }
+
+  .hero-text {
+    max-width: none;
+  }
+
+  .hero-title {
+    margin-top: 14px;
+  }
+
+  .hero-cta {
+    align-self: stretch;
+    min-height: 52px;
+    margin-top: 24px;
+  }
+
+  .feature-picker {
+    margin-top: 40px;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    grid-template-rows: auto auto auto;
+    gap: 8px;
+  }
+
+  .feature-list {
+    grid-column: 1 / -1;
+    grid-row: 1 / span 2;
+    grid-template-columns: subgrid;
+  }
+
+  .feature-list .feature {
+    grid-row: auto;
+  }
+
+  .feature-lines {
+    grid-column: 1 / -1;
+    grid-row: 3;
+    display: block;
+    pointer-events: auto;
+  }
+
+  .feature {
+    min-height: 52px;
+    padding: 8px 12px;
+    align-items: center;
+    gap: 8px;
+    border: 1px solid var(--ink);
+    border-radius: var(--radius-control);
+  }
+
+  .feature[aria-selected='true'] {
+    box-shadow: none;
+    background: var(--ink);
+    color: var(--white);
+  }
+
+  .feature-number {
+    width: auto;
+  }
+
+  .feature-name {
+    font-size: var(--text-ui);
+    line-height: 1.2;
+    letter-spacing: 0;
+  }
+
+  .feature-mark {
+    display: none;
+  }
+
+  /* Room for the longest description, so the phone doesn't jump on a tap. */
+  .feature-line {
+    margin: 8px 0 0;
+    padding-bottom: 0;
+  }
+
+  .is-interactive .feature-line {
+    min-height: calc(3 * 1.45em);
+  }
+
+  .hero-phone {
+    justify-content: center;
+  }
+
+  .facts {
+    padding: 20px 0;
+    justify-content: flex-start;
+    gap: 10px 22px;
+  }
+
+  .faq-section {
+    padding-top: 72px;
+    gap: 24px;
   }
 
   .faq {
@@ -643,32 +785,37 @@ body.landing {
   }
 
   .faq-item {
-    padding: 24px;
+    padding: 22px 22px 26px;
   }
-}
 
-.site-footer {
-  padding: 28px 0 32px;
-  display: flex;
-  flex-wrap: wrap;
-  align-items: center;
-  gap: 24px;
-}
+  .contact {
+    margin-top: 72px;
+    padding: 28px 24px;
+  }
 
-.site-footer .site-name {
-  margin-right: auto;
-  color: var(--white);
-}
+  .contact-text {
+    flex-basis: 100%;
+  }
 
-.site-footer a:not(.site-name) {
-  color: var(--white);
-  font-family: var(--mono);
-  font-size: var(--text-label);
-  text-decoration: none;
-}
+  .contact-actions {
+    width: 100%;
+    flex-direction: column;
+    gap: 10px;
+  }
 
-.site-footer a:hover,
-.site-nav a:hover {
-  text-decoration: underline;
-  text-underline-offset: 4px;
+  .contact-actions .button {
+    min-height: 52px;
+  }
+
+  .site-footer {
+    margin-top: 64px;
+    padding: 20px 0 36px;
+    flex-direction: column;
+    align-items: flex-start;
+    gap: 6px;
+  }
+
+  .site-footer-links {
+    gap: 0 22px;
+  }
 }
