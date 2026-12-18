@@ -1,12 +1,11 @@
 import { useEffect, useState } from 'react';
 import { Animated, Pressable, StyleSheet, Text, View } from 'react-native';
-import { Card } from '@/components/Card';
 import { RecordBadge } from '@/components/RecordBadge';
 import type { Equipment } from '@/domain/lifts';
-import { formatDay, formatSet } from '@/format';
+import { formatDayOfMonth, formatSet, formatShortMonth } from '@/format';
 import type { LogSummary } from '@/services/logService';
 import { strings } from '@/strings';
-import { colors, divider, radius, space, textStyles } from '@/theme';
+import { borderWidths, colors, layout, radius, space, textStyles } from '@/theme';
 
 const copy = strings.sessionSummaries;
 
@@ -31,8 +30,9 @@ const SavedHighlight = () => {
 };
 
 /**
- * A card of logs, one row each: date · note (one line), the badge, the log's set
- * (section 7). Each month of Lift detail's Sessions tab.
+ * A month of logs on white, one row each (section 7, canvas "PR Board — Lift detail
+ * tabs", H3): the date as a column ("27" over "Nov"), the log's set big with the note
+ * under it, the record's pill on the right.
  *
  * @param firstIndex - Row `n` gets `session-${n}`, its badge, set and AMRAP marker
  *   `…-pr`, `…-rep-record`, `…-set`, `…-amrap`; `n` counts on across the months.
@@ -51,7 +51,7 @@ export const SessionSummaries = ({
   firstIndex: number;
   highlightedLogId: string | null;
 }) => (
-  <Card>
+  <View style={styles.list}>
     {logs.map((log, index) => {
       const testID = `session-${firstIndex + index}`;
       return (
@@ -67,48 +67,55 @@ export const SessionSummaries = ({
           ]}
         >
           {log.id === highlightedLogId && <SavedHighlight />}
-          <Text style={styles.dayAndNote} numberOfLines={1}>
-            {formatDay(log.date)}
+          <View style={styles.date}>
+            <Text style={textStyles.dayOfMonth}>{formatDayOfMonth(log.date)}</Text>
+            <Text style={textStyles.labelSmall}>{formatShortMonth(log.date)}</Text>
+          </View>
+          <View style={styles.body}>
+            <View style={styles.setLine}>
+              <Text style={textStyles.value} testID={`${testID}-set`}>
+                {formatSet(log.set, equipment)}
+              </Text>
+              {log.set.isAmrap && (
+                <Text style={textStyles.labelSmall} testID={`${testID}-amrap`}>
+                  {copy.amrap}
+                </Text>
+              )}
+            </View>
             {log.note !== '' && (
-              <Text style={styles.note}>{`${strings.common.separator}${log.note}`}</Text>
-            )}
-          </Text>
-          <View style={styles.result}>
-            {log.recordReps === 1 ? (
-              <RecordBadge
-                reps={1}
-                label={copy.pr}
-                accessibilityLabel={copy.prLabel}
-                testID={`${testID}-pr`}
-              />
-            ) : log.recordReps !== null ? (
-              <RecordBadge
-                reps={log.recordReps}
-                label={copy.repRecord(log.recordReps)}
-                accessibilityLabel={copy.repRecordLabel(log.recordReps)}
-                testID={`${testID}-rep-record`}
-              />
-            ) : null}
-            <Text style={styles.set} testID={`${testID}-set`}>
-              {formatSet(log.set, equipment)}
-            </Text>
-            {log.set.isAmrap && (
-              <Text style={styles.amrap} testID={`${testID}-amrap`}>
-                {copy.amrap}
+              <Text style={textStyles.bodySmall} numberOfLines={1}>
+                {log.note}
               </Text>
             )}
           </View>
+          {log.recordReps === 1 ? (
+            <RecordBadge
+              reps={1}
+              label={copy.pr}
+              accessibilityLabel={copy.prLabel}
+              testID={`${testID}-pr`}
+            />
+          ) : log.recordReps !== null ? (
+            <RecordBadge
+              reps={log.recordReps}
+              label={copy.repRecord(log.recordReps)}
+              accessibilityLabel={copy.repRecordLabel(log.recordReps)}
+              testID={`${testID}-rep-record`}
+            />
+          ) : null}
         </Pressable>
       );
     })}
-  </Card>
+  </View>
 );
 
 const styles = StyleSheet.create({
-  row: { flexDirection: 'row', alignItems: 'center', gap: space.m, minHeight: 38 },
-  divider,
-  pressed: { opacity: 0.6 },
-  // A little into the card's padding, so the words don't touch its edge.
+  // An ink rule under the month's name, then the rows on the white screen.
+  list: { borderTopWidth: borderWidths.hairline, borderTopColor: colors.ink },
+  row: { flexDirection: 'row', alignItems: 'center', gap: space.m, paddingVertical: space.m },
+  divider: { borderBottomWidth: borderWidths.hairline, borderBottomColor: colors.line },
+  pressed: { backgroundColor: colors.surface },
+  // A little past the row's edges, so the words don't touch the highlight's.
   highlight: {
     ...StyleSheet.absoluteFill,
     left: -space.s,
@@ -116,11 +123,8 @@ const styles = StyleSheet.create({
     borderRadius: radius.field,
     backgroundColor: colors.surface,
   },
-  // The date is mono like every date; the note is the user's own words, so Areal.
-  dayAndNote: { ...textStyles.labelLarge, flex: 1, color: colors.ink },
-  note: textStyles.bodySmall,
-  result: { flexDirection: 'row', alignItems: 'center', gap: space.s },
-  set: textStyles.strongSmall,
-  // After the set it describes: "95 × 9 AMRAP", quiet like a label (section 4).
-  amrap: textStyles.labelSmall,
+  date: { width: layout.dateColumnWidth },
+  body: { flex: 1, gap: space.xxs },
+  // "95 × 9 AMRAP": the marker after the set it describes (section 4).
+  setLine: { flexDirection: 'row', alignItems: 'baseline', gap: space.s },
 });
