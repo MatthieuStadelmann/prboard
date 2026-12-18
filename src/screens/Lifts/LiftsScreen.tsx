@@ -6,7 +6,7 @@ import { ReadFailure } from '@/components/ReadFailure';
 import { useHideLift } from '@/hooks/useHideLift';
 import type { LiftOverview } from '@/services/liftService';
 import { strings } from '@/strings';
-import { colors, fonts, layout, space, textStyles } from '@/theme';
+import { borderWidths, colors, fonts, layout, space, textStyles } from '@/theme';
 import { playLongPressHaptic } from '@/utils/haptics';
 import { AddLiftButton } from './AddLiftButton';
 import { DevLink } from './DevLink';
@@ -150,7 +150,13 @@ const styles = StyleSheet.create({
     paddingTop: space.l,
     paddingBottom: space.l,
     paddingHorizontal: layout.screenPadding,
+    borderBottomWidth: borderWidths.hairline,
+    borderBottomColor: colors.ink,
   },
-  content: { paddingHorizontal: layout.screenPadding, paddingBottom: space.xl },
+  content: {
+    paddingHorizontal: layout.screenPadding,
+    paddingTop: space.l,
+    paddingBottom: space.xl,
+  },
   lifts: { gap: space.s },
 });
