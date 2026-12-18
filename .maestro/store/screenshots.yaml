@@ -64,6 +64,8 @@ name: Store screenshots
 - takeScreenshot: 03-pr-sheet
 - tapOn: { id: pr-offer-accept }
 - assertVisible: { id: one-rep-max-kg, text: '145' }
+# The save lands on Sessions; the store shows what you load from.
+- tapOn: { id: tab-weights }
 - takeScreenshot: 01-lift-detail
 
 - tapOn: { id: back }

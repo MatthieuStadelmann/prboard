@@ -41,14 +41,16 @@ const squat: LiftDetails = {
 const liftDetail = (
   <LiftDetailView
     lift={squat}
-    logs={[]}
-    hasMoreLogs={false}
+    months={[]}
+    logCount={0}
+    tab="weights"
+    highlightedLogId={null}
+    onPickTab={noop}
     onBack={noop}
     onPickBar={noop}
     onSetOneRepMax={noop}
     onLogSession={noop}
     onOpenLog={noop}
-    onSeeAllLogs={noop}
     onHide={noop}
   />
 );

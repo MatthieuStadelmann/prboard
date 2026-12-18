@@ -1,4 +1,4 @@
-# Requirements section 3 (% table, bar) and section 7 (lift detail, last sessions).
+# Requirements section 3 (% table, bar) and section 7 (lift detail).
 appId: app.prboard
 name: Lift detail
 ---
@@ -10,7 +10,7 @@ name: Lift detail
 - assertVisible: { id: one-rep-max-source, text: 'Tested .*' }
 - assertVisible: { id: percent-row-60-kg, text: '85' }
 - assertVisible: { id: percent-row-95-kg, text: '132.5' }
-- assertNotVisible: { id: last-sessions }
+- assertVisible: { id: tab-weights, selected: true }
 
 # Bar toggle, remembered per lift.
 - tapOn: { id: bar-15 }

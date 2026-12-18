@@ -83,7 +83,7 @@ export type LatestAmrap = {
 };
 
 /**
- * The AMRAP set of the lift's latest log that has one, in the Last sessions order
+ * The AMRAP set of the lift's latest log that has one, in the Sessions order
  * (by date, then saved last); `null` when the lift has none. Deleted ones left out.
  */
 export const getLatestAmrap = (db: Database, liftId: string): Promise<LatestAmrap | null> =>

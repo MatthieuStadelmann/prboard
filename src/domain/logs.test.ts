@@ -8,7 +8,7 @@ const toSets = (text: string): LoggedSet[] =>
   });
 
 describe('findHeaviestSet', () => {
-  // Requirements section 7, Last sessions cases.
+  // Requirements section 7, Sessions row cases.
   it.each([
     ['113.5 × 5, 113.5 × 5, 113.5 × 9', { weightKg: 113.5, reps: 9, isAmrap: false }],
     ['112.5 × 5, 112.5 × 5, 112.5 × 5', { weightKg: 112.5, reps: 5, isAmrap: false }],

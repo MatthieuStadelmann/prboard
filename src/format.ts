@@ -39,7 +39,7 @@ export const formatDay = (day: string): string => {
 export const formatPastDay = (day: string, today: string): string =>
   day.slice(0, 4) === today.slice(0, 4) ? formatDay(day) : `${formatDay(day)} ${day.slice(0, 4)}`;
 
-/** '2026-12' → 'December 2026' (History's month headers). */
+/** '2026-12' → 'December 2026' (the Sessions tab's month headers). */
 export const formatMonth = (month: string): string => {
   const [year, monthNumber] = month.split('-').map(Number);
   return `${strings.common.monthNames[monthNumber - 1]} ${year}`;
