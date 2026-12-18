@@ -11,8 +11,7 @@ import { LiftDetailView } from './LiftDetailView';
 export const LiftDetailScreen = ({ route }: StaticScreenProps<{ liftId: string }>) => {
   const { liftId } = route.params;
   const navigation = useNavigation();
-  const { lift, pickBar, logs, hasMoreLogs, amrapWarning, dismissAmrap, hasFailed, retry } =
-    useLiftDetailData(liftId);
+  const { lift, pickBar, logs, hasMoreLogs, hasFailed, retry } = useLiftDetailData(liftId);
   const { hideFromList } = useHideFromList(liftId, lift?.key);
 
   if (hasFailed) return <ReadFailure onRetry={retry} />;
@@ -25,17 +24,12 @@ export const LiftDetailScreen = ({ route }: StaticScreenProps<{ liftId: string }
         lift={lift}
         logs={logs}
         hasMoreLogs={hasMoreLogs}
-        amrapWarning={amrapWarning}
         onBack={() => navigation.goBack()}
         onPickBar={pickBar}
         onSetOneRepMax={() => navigation.navigate('SetOneRepMax', { liftId, liftKey })}
         onLogSession={() => navigation.navigate('LogSession', { liftId })}
         onOpenLog={(logId) => navigation.navigate('LogSession', { liftId, logId })}
         onSeeAllLogs={() => navigation.navigate('History', { liftId })}
-        onChangeFromAmrap={(warning) =>
-          navigation.navigate('SetOneRepMax', { liftId, liftKey, amrap: warning.set })
-        }
-        onDismissAmrap={dismissAmrap}
         onHide={hideFromList}
       />
     </SafeAreaView>

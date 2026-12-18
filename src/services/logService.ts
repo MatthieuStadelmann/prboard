@@ -29,6 +29,7 @@ import {
   listLoggedSetsAt,
   softDeleteSets,
 } from '@/db/setsRepository';
+import type { AmrapOffer } from '@/domain/amrap';
 import { endsOnAmrap, findHeaviestSet, haveSameSets, Log, LoggedSet } from '@/domain/logs';
 import {
   findNewRecord,
@@ -42,6 +43,7 @@ import {
   RepRecordCount,
   RepRecordSet,
 } from '@/domain/prDetection';
+import { findAmrapOffer } from './amrapService';
 
 // ── Read ──
 
@@ -169,10 +171,12 @@ export const getNewRecord = async (
 
 // ── Save ──
 
-/** A saved log and what the PR sheet should offer (`null` = no sheet). */
+/** A saved log and which sheet comes next: the PR sheet, the AMRAP sheet, or none. */
 export type SavedLog = {
   log: Log;
   prOffer: PrOffer | null;
+  /** "Your 1RM may be too low" (section 5). Never with a PR offer: the PR wins. */
+  amrapOffer: AmrapOffer | null;
   /**
    * The 1RM the log was checked against, for "Your 1RM was 140 kg." Not the 1RM from
    * before the save: editing a PR log first removes the 1RM it set. `null` = none.
@@ -186,27 +190,30 @@ const assertHasSets = (sets: LoggedSet[]) => {
 
 /**
  * Runs PR detection for a saved log against the lift's current 1RM and the heaviest
- * single before it (the log's own singles left out).
+ * single before it (the log's own singles left out), then, without a PR offer, the
+ * AMRAP check: one sheet per save, and the PR wins (section 5).
  */
-const detectPrOffer = async (db: Database, log: Log): Promise<Omit<SavedLog, 'log'>> => {
+const detectOffers = async (db: Database, log: Log): Promise<Omit<SavedLog, 'log'>> => {
   const lift = await getLift(db, log.liftId);
   if (!lift) throw new Error(`Unknown lift: ${log.liftId}`);
   const current = await getCurrentOneRepMax(db, log.liftId);
   const heaviestSingle = findPrHolder(await listRealSingles(db, log.liftId, log.id));
+  const prOffer = findPrOffer(
+    log.sets,
+    { oneRepMax: current, heaviestSingleKg: heaviestSingle?.kg ?? null },
+    lift.equipment,
+  );
   return {
-    prOffer: findPrOffer(
-      log.sets,
-      { oneRepMax: current, heaviestSingleKg: heaviestSingle?.kg ?? null },
-      lift.equipment,
-    ),
+    prOffer,
+    amrapOffer: prOffer ? null : await findAmrapOffer(db, log),
     comparedOneRepMaxKg: current?.kg ?? null,
   };
 };
 
 /**
- * Saves a new log and runs PR detection. Nothing is added to the 1RM history here:
- * that waits for the sheet's "yes" (`acceptPrOffer`), so closing the sheet changes
- * nothing.
+ * Saves a new log and runs PR detection, then the AMRAP check. Nothing is added to the
+ * 1RM history here: that waits for a sheet's "yes" (`acceptPrOffer`,
+ * `saveAmrapEstimate`), so closing the PR sheet changes nothing.
  *
  * @throws If `sets` is empty (Save is disabled without a set).
  */
@@ -218,14 +225,14 @@ export const saveNewLog = async (db: Database, input: Omit<Log, 'id'>): Promise<
     await insertLog(db, log, now);
     await insertSets(db, log.id, log.sets, now);
   });
-  return { log, ...(await detectPrOffer(db, log)) };
+  return { log, ...(await detectOffers(db, log)) };
 };
 
 /**
  * Saves an edited log. When the **sets** change, the 1RM the log set is removed and
  * PR detection runs again (145 → 142 offers 142; → 138 brings back 140). When only the
- * note, date or % change, the 1RM stays (its date follows the log) and there is no sheet:
- * fixing a typo never loses a PR.
+ * note, date or % change, the 1RM stays (its date follows the log) and there is no sheet
+ * (neither PR nor AMRAP): fixing a typo never loses a PR.
  *
  * @throws If `sets` is empty, or the log doesn't exist.
  */
@@ -254,9 +261,9 @@ export const saveEditedLog = async (
 
   if (!setsChanged) {
     const current = await getCurrentOneRepMax(db, log.liftId);
-    return { log, prOffer: null, comparedOneRepMaxKg: current?.kg ?? null };
+    return { log, prOffer: null, amrapOffer: null, comparedOneRepMaxKg: current?.kg ?? null };
   }
-  return { log, ...(await detectPrOffer(db, log)) };
+  return { log, ...(await detectOffers(db, log)) };
 };
 
 /**

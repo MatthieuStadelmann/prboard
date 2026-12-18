@@ -1,43 +1,53 @@
-// Rules: docs/requirements.md, section 5 (the AMRAP warning).
+// Rules: docs/requirements.md, section 5 (the AMRAP sheet).
 import type { Database } from '@/db/database';
 import { getLift } from '@/db/liftsRepository';
 import { dismissAmrapWarningOnLog } from '@/db/logsRepository';
-import { getCurrentOneRepMax } from '@/db/oneRepMaxesRepository';
+import { addOneRepMax, getCurrentOneRepMax, OneRepMaxEntry } from '@/db/oneRepMaxesRepository';
 import { getLatestAmrap } from '@/db/setsRepository';
-import { warnsOneRepMaxTooLow } from '@/domain/amrap';
-import type { WeightAndReps } from '@/domain/logs';
-
-/** Lift detail's "Your AMRAP 120 × 8 says your 1RM may be too low." */
-export type AmrapWarning = {
-  /** The log the AMRAP is in: dismissing is stored there. */
-  logId: string;
-  /** The AMRAP as logged: 120 × 10 stays 10 here, Change fills it as 8. */
-  set: WeightAndReps;
-};
+import { AmrapOffer, buildAmrapOffer } from '@/domain/amrap';
+import type { Log } from '@/domain/logs';
 
 /**
- * The warning for the lift's latest AMRAP, checked against today's 1RM; `null` when
- * there's none, it doesn't warn, it was dismissed, or the lift has no 1RM.
+ * The AMRAP sheet for a log just saved: when its AMRAP is the lift's latest, wasn't
+ * dismissed, and warns against the current 1RM. `null` otherwise: a backdated log or an
+ * older AMRAP edited isn't the latest; a lift with no 1RM gets the first-1RM offer
+ * instead.
  */
-export const getAmrapWarning = async (
+export const findAmrapOffer = async (
   db: Database,
-  liftId: string,
-): Promise<AmrapWarning | null> => {
-  const amrap = await getLatestAmrap(db, liftId);
-  if (!amrap || amrap.amrapWarningDismissedAt !== null) return null;
-  const lift = await getLift(db, liftId);
-  if (!lift) throw new Error(`Unknown lift: ${liftId}`);
-  const oneRepMax = await getCurrentOneRepMax(db, liftId);
+  log: Pick<Log, 'id' | 'liftId'>,
+): Promise<AmrapOffer | null> => {
+  const amrap = await getLatestAmrap(db, log.liftId);
+  if (!amrap || amrap.logId !== log.id || amrap.amrapWarningDismissedAt !== null) return null;
+  const lift = await getLift(db, log.liftId);
+  if (!lift) throw new Error(`Unknown lift: ${log.liftId}`);
+  const oneRepMax = await getCurrentOneRepMax(db, log.liftId);
   if (!oneRepMax) return null;
-  const set = { weightKg: amrap.weightKg, reps: amrap.reps };
-  return warnsOneRepMaxTooLow(set, oneRepMax.kg, lift.equipment)
-    ? { logId: amrap.logId, set }
-    : null;
+  return buildAmrapOffer(
+    { weightKg: amrap.weightKg, reps: amrap.reps },
+    oneRepMax.kg,
+    lift.equipment,
+  );
 };
 
 /**
- * The warning's ×: stored on the AMRAP's log, so editing that log keeps it dismissed
- * and the next AMRAP that warns brings it back.
+ * The AMRAP sheet's Save: the estimate as the new 1RM, estimated, dated the AMRAP's day
+ * and linked to its log, so deleting the log brings the previous 1RM back.
+ */
+export const saveAmrapEstimate = (
+  db: Database,
+  log: Pick<Log, 'id' | 'liftId' | 'date'>,
+  kg: number,
+): Promise<OneRepMaxEntry> =>
+  addOneRepMax(
+    db,
+    { kg, source: 'estimated', liftId: log.liftId, date: log.date, logId: log.id },
+    new Date().toISOString(),
+  );
+
+/**
+ * Closing the AMRAP sheet without saving: stored on the AMRAP's log, so the sheet comes
+ * once per AMRAP, editing that log keeps it quiet, and the next AMRAP that warns asks again.
  */
 export const dismissAmrapWarning = (db: Database, logId: string): Promise<void> =>
   dismissAmrapWarningOnLog(db, logId, new Date().toISOString());

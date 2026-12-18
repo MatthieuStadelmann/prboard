@@ -43,15 +43,12 @@ const liftDetail = (
     lift={squat}
     logs={[]}
     hasMoreLogs={false}
-    amrapWarning={null}
     onBack={noop}
     onPickBar={noop}
     onSetOneRepMax={noop}
     onLogSession={noop}
     onOpenLog={noop}
     onSeeAllLogs={noop}
-    onChangeFromAmrap={noop}
-    onDismissAmrap={noop}
     onHide={noop}
   />
 );

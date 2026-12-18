@@ -1,0 +1,54 @@
+# Requirements section 5: right after saving, an AMRAP well above what the % predicts
+# brings the AMRAP sheet: the estimate in a stepper, Save sets the 1RM, closing dismisses
+# it for that AMRAP.
+appId: app.prboard
+name: AMRAP sheet
+---
+- runFlow: shared/onboard-squat-140.yaml
+- tapOn: { id: lift-row-backSquat }
+
+# 3 × 5 @ 85 % of 140 → 120, the last set an AMRAP of 8: estimate 152, +8.6 %.
+- tapOn: { id: log-session }
+- repeat:
+    times: 10
+    commands:
+      - tapOn: { id: scheme-percent-increase }
+- tapOn: { id: last-set-amrap }
+- repeat:
+    times: 3
+    commands:
+      - tapOn: { id: set-2-reps-increase }
+- tapOn: { id: save-log }
+- assertVisible: { id: amrap-offer }
+- assertVisible: 'Back Squat · AMRAP 120 × 8'
+- assertVisible: 'Your 1RM may be too low'
+- assertVisible: { id: amrap-offer-estimate-value, text: '152 kg' }
+- assertVisible: { id: amrap-offer-was, text: 'Was 140 kg · \+12 kg' }
+- assertNotVisible: { id: amrap-offer-reps-capped }
+
+# Closing it (swipe down, no Cancel) dismisses this AMRAP: the 1RM stays 140.
+- swipe: { from: { id: amrap-offer }, direction: DOWN }
+- assertNotVisible: { id: amrap-offer }
+- assertVisible: { id: one-rep-max-kg, text: '140' }
+
+# The next AMRAP that warns asks again: 120 × 7 → 148, +5.7 %.
+- tapOn: { id: log-session }
+- repeat:
+    times: 10
+    commands:
+      - tapOn: { id: scheme-percent-increase }
+- assertVisible: { id: set-2-label, text: 'AMRAP' }
+- tapOn: { id: set-2-reps-increase }
+- tapOn: { id: set-2-reps-increase }
+- tapOn: { id: save-log }
+- assertVisible: { id: amrap-offer-estimate-value, text: '148 kg' }
+
+# Take less than the estimate, then Save: 146.5, estimated, on the lift at once.
+- tapOn: { id: amrap-offer-estimate-decrease }
+- tapOn: { id: amrap-offer-estimate-decrease }
+- tapOn: { id: amrap-offer-estimate-decrease }
+- assertVisible: { id: amrap-offer-was, text: 'Was 140 kg · \+6.5 kg' }
+- tapOn: { id: amrap-offer-save }
+- assertNotVisible: { id: amrap-offer }
+- assertVisible: { id: one-rep-max-kg, text: '146.5' }
+- assertVisible: { id: one-rep-max-source, text: 'Estimated.*' }

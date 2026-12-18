@@ -1,8 +1,9 @@
 import type { Database } from '@/db/database';
-import type { Log } from '@/domain/logs';
+import { getCurrentOneRepMax } from '@/db/oneRepMaxesRepository';
+import type { Log, LoggedSet } from '@/domain/logs';
 import { saveTypedOneRepMax } from './liftService';
-import { dismissAmrapWarning, getAmrapWarning } from './amrapService';
-import { listRecentLogs, saveEditedLog, saveNewLog } from './logService';
+import { dismissAmrapWarning, saveAmrapEstimate } from './amrapService';
+import { deleteLog, listRecentLogs, saveEditedLog, saveNewLog } from './logService';
 import { createLogServiceTestDatabase, sets } from './testing/createLogServiceTestDatabase';
 
 let db: Database;
@@ -14,63 +15,126 @@ beforeEach(async () => {
   ({ db, backSquatId, pullUpId } = await createLogServiceTestDatabase());
 });
 
-/** 3 × 5 at the AMRAP's weight, the last set as the AMRAP. */
-const logAmrap = async (date: string, weightKg: number, reps: number, liftId = backSquatId) =>
-  (
-    await saveNewLog(db, {
-      liftId,
-      date,
-      note: '',
-      percent: null,
-      sets: [...sets([weightKg, 5], [weightKg, 5]), { weightKg, reps, isAmrap: true }],
-    })
-  ).log;
+/** 2 × 5 at the AMRAP's weight, then the AMRAP. */
+const amrapSets = (weightKg: number, reps: number): LoggedSet[] => [
+  ...sets([weightKg, 5], [weightKg, 5]),
+  { weightKg, reps, isAmrap: true },
+];
 
-describe('getAmrapWarning', () => {
-  it('120 × 8 on a 140 1RM warns, with the AMRAP as logged', async () => {
-    const log = await logAmrap('2026-12-10', 120, 8);
-    expect(await getAmrapWarning(db, backSquatId)).toEqual({
-      logId: log.id,
+const logAmrap = (date: string, weightKg: number, reps: number, liftId = backSquatId) =>
+  saveNewLog(db, { liftId, date, note: '', percent: null, sets: amrapSets(weightKg, reps) });
+
+// Requirements section 5, "when the AMRAP sheet comes up" (1RM 140).
+describe('the AMRAP sheet after a save', () => {
+  it('a new log ending 120 × 8 AMRAP: the sheet, 152 in the stepper', async () => {
+    const { prOffer, amrapOffer } = await logAmrap('2026-12-10', 120, 8);
+    expect(prOffer).toBeNull();
+    expect(amrapOffer).toEqual({
       set: { weightKg: 120, reps: 8 },
+      estimateKg: 152,
+      currentKg: 140,
+      isRepsCapped: false,
     });
   });
 
-  it('no AMRAP, or one that fits the 1RM (120 × 6): no warning', async () => {
-    expect(await getAmrapWarning(db, backSquatId)).toBeNull();
-    await logAmrap('2026-12-10', 120, 6);
-    expect(await getAmrapWarning(db, backSquatId)).toBeNull();
+  it('120 × 10: 152, counted as 8 reps', async () => {
+    const { amrapOffer } = await logAmrap('2026-12-10', 120, 10);
+    expect(amrapOffer).toMatchObject({ estimateKg: 152, isRepsCapped: true });
   });
 
-  it("it's about the latest AMRAP: a newer one that fits ends it", async () => {
-    await logAmrap('2026-12-03', 120, 8);
-    await logAmrap('2026-12-10', 120, 6);
-    expect(await getAmrapWarning(db, backSquatId)).toBeNull();
+  it('an AMRAP that fits (120 × 6), or no AMRAP: no sheet', async () => {
+    expect((await logAmrap('2026-12-10', 120, 6)).amrapOffer).toBeNull();
+    const { amrapOffer } = await saveNewLog(db, {
+      liftId: backSquatId,
+      date: '2026-12-11',
+      note: '',
+      percent: null,
+      sets: sets([120, 8]),
+    });
+    expect(amrapOffer).toBeNull();
   });
 
-  it('checked against today’s 1RM: 145 still warns, 152 ends it', async () => {
-    await logAmrap('2026-12-10', 120, 8);
-    await saveTypedOneRepMax(db, backSquatId, { kg: 145, source: 'tested' }, '2026-12-11');
-    expect(await getAmrapWarning(db, backSquatId)).not.toBeNull();
-    await saveTypedOneRepMax(db, backSquatId, { kg: 152, source: 'estimated' }, '2026-12-12');
-    expect(await getAmrapWarning(db, backSquatId)).toBeNull();
+  it('145 × 1, then 120 × 8 AMRAP: the PR sheet only (the PR wins)', async () => {
+    const { prOffer, amrapOffer } = await saveNewLog(db, {
+      liftId: backSquatId,
+      date: '2026-12-10',
+      note: '',
+      percent: null,
+      sets: [...sets([145, 1]), { weightKg: 120, reps: 8, isAmrap: true }],
+    });
+    expect(prOffer).not.toBeNull();
+    expect(amrapOffer).toBeNull();
   });
 
-  it('dismissed stays dismissed through an edit; the next AMRAP that warns brings it back', async () => {
-    const log: Log = await logAmrap('2026-12-03', 120, 8);
+  it('editing the latest AMRAP log, 120 × 6 → 120 × 8, never dismissed: the sheet', async () => {
+    const { log } = await logAmrap('2026-12-10', 120, 6);
+    const { amrapOffer } = await saveEditedLog(db, log.id, { ...log, sets: amrapSets(120, 8) });
+    expect(amrapOffer).toMatchObject({ estimateKg: 152 });
+  });
+
+  it('editing a log whose sheet was closed: no sheet (stays dismissed)', async () => {
+    const { log } = await logAmrap('2026-12-10', 120, 8);
     await dismissAmrapWarning(db, log.id);
-    expect(await getAmrapWarning(db, backSquatId)).toBeNull();
-
-    await saveEditedLog(db, log.id, { ...log, note: 'strong day' });
-    expect(await getAmrapWarning(db, backSquatId)).toBeNull();
-
-    await logAmrap('2026-12-10', 120, 7);
-    expect(await getAmrapWarning(db, backSquatId)).not.toBeNull();
+    const { amrapOffer } = await saveEditedLog(db, log.id, { ...log, sets: amrapSets(120, 9) });
+    expect(amrapOffer).toBeNull();
   });
 
-  it('a pull-up AMRAP at +0 never warns', async () => {
+  it('only the note changes: no sheet', async () => {
+    const { log } = await logAmrap('2026-12-10', 120, 8);
+    expect((await saveEditedLog(db, log.id, { ...log, note: 'strong' })).amrapOffer).toBeNull();
+  });
+
+  it('an old notebook session, dated before the latest AMRAP, that warns: no sheet', async () => {
+    await logAmrap('2026-12-10', 120, 6);
+    expect((await logAmrap('2026-11-20', 120, 8)).amrapOffer).toBeNull();
+  });
+
+  it('editing an older AMRAP, not the latest: no sheet', async () => {
+    const { log: older } = await logAmrap('2026-12-03', 120, 6);
+    await logAmrap('2026-12-10', 120, 6);
+    const { amrapOffer } = await saveEditedLog(db, older.id, {
+      ...older,
+      sets: amrapSets(120, 8),
+    });
+    expect(amrapOffer).toBeNull();
+  });
+
+  it('the next AMRAP that warns asks again after a dismissal', async () => {
+    const { log } = await logAmrap('2026-12-03', 120, 8);
+    await dismissAmrapWarning(db, log.id);
+    expect((await logAmrap('2026-12-10', 120, 7)).amrapOffer).toMatchObject({ estimateKg: 148 });
+  });
+
+  it('a pull-up AMRAP at +0 never asks', async () => {
     await saveTypedOneRepMax(db, pullUpId, { kg: 0, source: 'tested' }, '2026-12-01');
-    await logAmrap('2026-12-10', 0, 12, pullUpId);
-    expect(await getAmrapWarning(db, pullUpId)).toBeNull();
+    expect((await logAmrap('2026-12-10', 0, 12, pullUpId)).amrapOffer).toBeNull();
+  });
+});
+
+describe('saveAmrapEstimate', () => {
+  it('saves the stepper value as an estimated 1RM, dated the AMRAP log’s day', async () => {
+    const { log } = await logAmrap('2026-12-10', 120, 8);
+    await saveAmrapEstimate(db, log, 145);
+    expect(await getCurrentOneRepMax(db, backSquatId)).toMatchObject({
+      kg: 145,
+      source: 'estimated',
+      date: '2026-12-10',
+      logId: log.id,
+    });
+  });
+
+  it('the 140 single stays the PR: Last sessions keeps its badge off the AMRAP log', async () => {
+    const { log } = await logAmrap('2026-12-10', 120, 8);
+    await saveAmrapEstimate(db, log, 152);
+    const [row] = await listRecentLogs(db, backSquatId, 1);
+    expect(row.recordReps).not.toBe(1);
+  });
+
+  it('deleting the AMRAP log brings the previous 1RM back', async () => {
+    const { log }: { log: Log } = await logAmrap('2026-12-10', 120, 8);
+    await saveAmrapEstimate(db, log, 152);
+    await deleteLog(db, log.id);
+    expect((await getCurrentOneRepMax(db, backSquatId))?.kg).toBe(140);
   });
 });
 

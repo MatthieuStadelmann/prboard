@@ -29,19 +29,9 @@ const findEquipment = (key: LiftKey): Equipment =>
  * The Set 1RM sheet's field, kept in state until "Save 1RM": the best set (weight ×
  * reps) and a nudge on its estimate. The weight is checked when its field is left:
  * rounded to 0.5, or emptied with the reason (section 2).
- *
- * @param startDrafts - What a lift's field opens with instead of empty: the AMRAP
- *   warning's Change opens it filled with the AMRAP.
  */
-export const useOneRepMaxDrafts = (
-  visibleKeys: LiftKey[],
-  startDrafts: Partial<Record<LiftKey, OneRepMaxDraft>> = {},
-) => {
-  const [drafts, setDrafts] = useState<Partial<Record<LiftKey, LiftDraft>>>(() =>
-    Object.fromEntries(
-      Object.entries(startDrafts).map(([key, draft]) => [key, { draft, error: null }]),
-    ),
-  );
+export const useOneRepMaxDrafts = (visibleKeys: LiftKey[]) => {
+  const [drafts, setDrafts] = useState<Partial<Record<LiftKey, LiftDraft>>>({});
 
   const update = (key: LiftKey, change: (current: LiftDraft) => LiftDraft) =>
     setDrafts((all) => ({ ...all, [key]: change(all[key] ?? EMPTY_LIFT_DRAFT) }));

@@ -1,7 +1,6 @@
 import type { Equipment } from '@/domain/lifts';
 import type { OneRepMax } from '@/domain/oneRepMax';
 import {
-  draftFromAmrap,
   EMPTY_DRAFT,
   isEmptyDraft,
   OneRepMaxDraft,
@@ -79,13 +78,5 @@ describe('isEmptyDraft', () => {
     ['a pull-up at bodyweight', set('0', 1), false],
   ])('%s → %s', (_, draft, expected) => {
     expect(isEmptyDraft(draft)).toBe(expected);
-  });
-});
-
-describe('draftFromAmrap', () => {
-  it("the AMRAP warning's Change: 120 × 10 filled as 120 × 8 → 152 estimated", () => {
-    const draft = draftFromAmrap({ weightKg: 120, reps: 10 });
-    expect(draft).toEqual(set('120', 8));
-    expect(readDraftOneRepMax(draft, 'barbell')).toEqual({ kg: 152, source: 'estimated' });
   });
 });
