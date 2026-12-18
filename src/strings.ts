@@ -86,6 +86,13 @@ export const strings = {
         cancel: 'Cancel',
         erase: 'Erase',
       },
+      devFillTestData: {
+        link: 'Dev · Fill with test data',
+        title: 'Fill with test data?',
+        body: 'Adds a 1RM and ten weeks of sessions to every lift on the list.',
+        cancel: 'Cancel',
+        fill: 'Fill',
+      },
       devShowAmrapSheet: {
         link: 'Dev · Show AMRAP sheet',
         noOneRepMax: 'Set a 1RM on a barbell lift first.',

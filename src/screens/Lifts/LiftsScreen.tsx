@@ -11,6 +11,7 @@ import { playLongPressHaptic } from '@/utils/haptics';
 import { AddLiftButton } from './AddLiftButton';
 import { DevLink } from './DevLink';
 import { HiddenLiftBar } from './HiddenLiftBar';
+import { useFillTestData } from './hooks/useFillTestData';
 import { useHiddenLiftNotice } from './hooks/useHiddenLiftNotice';
 import { useRestartOnboarding } from './hooks/useRestartOnboarding';
 import { useShowAmrapSheet } from './hooks/useShowAmrapSheet';
@@ -39,6 +40,7 @@ export const LiftsScreen = ({
   const [menu, setMenu] = useState<{ lift: LiftOverview; frame: LiftCardFrame } | null>(null);
   const { showAmrapSheet } = useShowAmrapSheet(lifts?.overviews ?? []);
   const { confirmRestart } = useRestartOnboarding();
+  const { confirmFill } = useFillTestData(lifts?.overviews ?? [], retry);
   if (hasFailed) return <ReadFailure onRetry={retry} />;
   if (!lifts) return <SafeAreaView style={styles.screen} />;
 
@@ -102,6 +104,11 @@ export const LiftsScreen = ({
           <PrivacyFooter />
           {__DEV__ && (
             <>
+              <DevLink
+                label={strings.lifts.list.devFillTestData.link}
+                onPress={confirmFill}
+                testID="dev-fill-test-data"
+              />
               <DevLink
                 label={strings.lifts.list.devShowAmrapSheet.link}
                 onPress={showAmrapSheet}
