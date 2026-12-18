@@ -8,7 +8,7 @@ import { getLift } from '@/db/liftsRepository';
 import {
   getLogDetails,
   insertLog,
-  listRecentLogDetails,
+  listLogDetails,
   softDeleteLog,
   updateLogDetails,
 } from '@/db/logsRepository';
@@ -35,7 +35,6 @@ import {
   findPrHolder,
   findPrOffer,
   findRepRecordHolders,
-  isRepRecordCount,
   PrOffer,
   RealSingle,
   REP_RECORD_COUNTS,
@@ -97,7 +96,7 @@ export const getLog = async (db: Database, logId: string): Promise<Log | null> =
  * then starts with "Last set AMRAP" on (section 4). `false` for a lift with no log.
  */
 export const didLatestLogEndOnAmrap = async (db: Database, liftId: string): Promise<boolean> => {
-  const [latest] = await listRecentLogDetails(db, liftId, 1);
+  const [latest] = await listLogDetails(db, liftId, 1);
   return latest ? endsOnAmrap(await getSets(db, latest.id)) : false;
 };
 
@@ -106,9 +105,9 @@ export const didLatestLogEndOnAmrap = async (db: Database, liftId: string): Prom
  * AMRAP never counts toward one, not even the 5RM (section 5).
  */
 const listRepRecordSets = async (db: Database, liftId: string): Promise<RepRecordSet[]> =>
-  (await listLoggedSetsAt(db, liftId, REP_RECORD_COUNTS)).flatMap((set) =>
-    !set.isAmrap && isRepRecordCount(set.reps) ? [{ ...toRealSingle(set), reps: set.reps }] : [],
-  );
+  (await listLoggedSetsAt(db, liftId, REP_RECORD_COUNTS))
+    .filter((set) => !set.isAmrap)
+    .map((set) => ({ ...toRealSingle(set), reps: set.reps }));
 
 /**
  * The Sessions tab: every log of a lift, newest first (by date, and on the same date
@@ -122,7 +121,7 @@ export const listLiftSessions = async (db: Database, liftId: string): Promise<Lo
     ...findRepRecordHolders(await listRepRecordSets(db, liftId)),
   ];
   const summaries: LogSummary[] = [];
-  for (const log of await listRecentLogDetails(db, liftId)) {
+  for (const log of await listLogDetails(db, liftId)) {
     const record = records.find((holder) => holder.logId === log.id);
     const sets = await getSets(db, log.id);
     // The record's own set, so the row knows whether it was the AMRAP.

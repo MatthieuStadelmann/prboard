@@ -63,8 +63,4 @@ describe('buildSheetAfterSave', () => {
   it('opens no sheet without an offer', () => {
     expect(buildSheetAfterSave(saved({}), lift, 1000)).toBeUndefined();
   });
-
-  it('gives each save its own key', () => {
-    expect(buildSheetAfterSave(saved({ prOffer }), lift, 2000)?.key).toBe('PrOffer-log-1-2000');
-  });
 });

@@ -4,7 +4,6 @@ import {
   findPrHolder,
   findPrOffer,
   findRepRecordHolders,
-  isRepRecordCount,
   PrOffer,
   RealSingle,
   RepRecordSet,
@@ -160,11 +159,5 @@ describe('findRepRecordHolders', () => {
 
   it('is empty with no set at 2, 3 or 5 reps', () => {
     expect(findRepRecordHolders([])).toEqual([]);
-  });
-});
-
-describe('isRepRecordCount', () => {
-  it('is true for 2, 3 and 5 reps only', () => {
-    expect([1, 2, 3, 4, 5, 6].filter(isRepRecordCount)).toEqual([2, 3, 5]);
   });
 });

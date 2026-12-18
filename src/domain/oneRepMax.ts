@@ -39,7 +39,7 @@ export const calculateOneRepMax = (
   equipment: Equipment,
 ): OneRepMax | null => {
   assertCountableSet(weightKg, reps, equipment);
-  return reps > EPLEY_MAX_REPS ? null : readSetUpTo8Reps(weightKg, reps);
+  return reps > EPLEY_MAX_REPS ? null : readCountedSet(weightKg, reps);
 };
 
 /**
@@ -57,7 +57,7 @@ export const calculateOneRepMaxCappingReps = (
   equipment: Equipment,
 ): OneRepMax => {
   assertCountableSet(weightKg, reps, equipment);
-  return readSetUpTo8Reps(weightKg, Math.min(reps, EPLEY_MAX_REPS));
+  return readCountedSet(weightKg, Math.min(reps, EPLEY_MAX_REPS));
 };
 
 const assertCountableSet = (weightKg: number, reps: number, equipment: Equipment) => {
@@ -76,8 +76,11 @@ const assertCountableSet = (weightKg: number, reps: number, equipment: Equipment
   if (weightKg > MAX_LOAD_KG) throw new Error(`Weight is above ${MAX_LOAD_KG} kg: ${weightKg}`);
 };
 
-/** One rep is the weight itself; 2 to 8 go through Epley, rounded down to 0.5 kg. */
-const readSetUpTo8Reps = (weightKg: number, reps: number): OneRepMax => {
+/**
+ * A set within `EPLEY_MAX_REPS`: one rep is the weight itself, more go through Epley,
+ * rounded down to 0.5 kg.
+ */
+const readCountedSet = (weightKg: number, reps: number): OneRepMax => {
   if (reps === 1) return { kg: weightKg, source: 'tested' };
   // Epley rearranged: 1 + reps / 30 is (30 + reps) / 30. Multiplying first keeps the
   // maths exact (101 × 35 = 3535); only the last step divides.

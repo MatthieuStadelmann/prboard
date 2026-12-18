@@ -31,12 +31,12 @@ export const useShowAmrapSheet = (lifts: LiftOverview[]) => {
     );
     if (!lift?.currentOneRepMax) return Alert.alert(copy.noOneRepMax);
     const oneRepMaxKg = lift.currentOneRepMax.kg;
-    const weightKg = calculatePercentLoad(
-      oneRepMaxKg,
-      AMRAP_PERCENT,
-      resolveBarKg(oneRepMaxKg, lift.chosenBarKg),
-    );
     try {
+      const weightKg = calculatePercentLoad(
+        oneRepMaxKg,
+        AMRAP_PERCENT,
+        resolveBarKg(oneRepMaxKg, lift.chosenBarKg),
+      );
       const { log, amrapOffer } = await saveNewLog(db, {
         liftId: lift.id,
         date: toCalendarDay(new Date()),

@@ -2,7 +2,7 @@ import type { Lift } from '@/db/liftsRepository';
 import { buildAmrapOfferParams } from '@/screens/AmrapOffer/utils/buildAmrapOfferParams';
 import type { PrOfferParams } from '@/screens/PrOffer/types';
 import type { SavedLog } from '@/services/logService';
-import type { StackRoute } from './buildStateAfterSave';
+import type { StackRoute } from '../types';
 
 /**
  * The sheet a save opens: the PR sheet when the log beat the 1RM, else the AMRAP sheet

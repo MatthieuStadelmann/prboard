@@ -44,10 +44,10 @@ export const softDeleteSets = async (db: Database, logId: string, now: string): 
 };
 
 /** A logged set with its log's date and save time. */
-export type DatedSet = {
+export type DatedSet<Reps extends number = number> = {
   logId: string;
   weightKg: number;
-  reps: number;
+  reps: Reps;
   isAmrap: boolean;
   date: string;
   createdAt: string;
@@ -55,15 +55,15 @@ export type DatedSet = {
 
 /**
  * A lift's logged sets at the given rep counts (`[1]` for singles), deleted logs left
- * out. Reads the logs table too: a set only knows its log, and the lift and date live
- * there.
+ * out, typed with those counts. Reads the logs table too: a set only knows its log, and
+ * the lift and date live there.
  */
-export const listLoggedSetsAt = async (
+export const listLoggedSetsAt = async <Reps extends number>(
   db: Database,
   liftId: string,
-  repCounts: readonly number[],
-): Promise<DatedSet[]> => {
-  const rows = await db.getAllAsync<StoredRow<DatedSet>>(
+  repCounts: readonly Reps[],
+): Promise<DatedSet<Reps>[]> => {
+  const rows = await db.getAllAsync<StoredRow<DatedSet<Reps>>>(
     `SELECT sets.logId, sets.weightKg, sets.reps, sets.isAmrap, logs.date, logs.createdAt
      FROM sets JOIN logs ON logs.id = sets.logId
      WHERE logs.liftId = ? AND sets.reps IN (${repCounts.map(() => '?').join(', ')})

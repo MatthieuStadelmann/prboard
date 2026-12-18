@@ -122,10 +122,6 @@ export const findPrHolder = <Single extends RealSingle>(singles: Single[]): Sing
 export const REP_RECORD_COUNTS = [2, 3, 5] as const;
 export type RepRecordCount = (typeof REP_RECORD_COUNTS)[number];
 
-/** Whether a rep count has a record: 2, 3 or 5. */
-export const isRepRecordCount = (reps: number): reps is RepRecordCount =>
-  REP_RECORD_COUNTS.some((count) => count === reps);
-
 /** A logged set at a record rep count: a candidate for that count's record. */
 export type RepRecordSet = RealSingle & { reps: RepRecordCount; logId: string };
 
