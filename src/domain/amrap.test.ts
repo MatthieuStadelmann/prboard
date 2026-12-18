@@ -1,9 +1,4 @@
-import {
-  buildAmrapOffer,
-  capRepsForEstimate,
-  findAmrapEstimateFloorKg,
-  warnsOneRepMaxTooLow,
-} from './amrap';
+import { buildAmrapOffer, findAmrapEstimateFloorKg, warnsOneRepMaxTooLow } from './amrap';
 
 describe('warnsOneRepMaxTooLow', () => {
   // Requirements section 5, AMRAP warning cases.
@@ -25,13 +20,6 @@ describe('warnsOneRepMaxTooLow', () => {
   it('pull-ups: +0 × 12 never warns; +10 × 7 on a +10 1RM does', () => {
     expect(warnsOneRepMaxTooLow({ weightKg: 0, reps: 12 }, 0, 'bodyweight')).toBe(false);
     expect(warnsOneRepMaxTooLow({ weightKg: 10, reps: 7 }, 10, 'bodyweight')).toBe(true);
-  });
-});
-
-describe('capRepsForEstimate', () => {
-  it('counts 9 reps or more as 8, and leaves fewer alone', () => {
-    expect(capRepsForEstimate({ weightKg: 120, reps: 10 })).toEqual({ weightKg: 120, reps: 8 });
-    expect(capRepsForEstimate({ weightKg: 120, reps: 6 })).toEqual({ weightKg: 120, reps: 6 });
   });
 });
 

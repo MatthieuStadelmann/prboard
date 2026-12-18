@@ -1,7 +1,10 @@
 import { useNavigation } from '@react-navigation/native';
 import { Alert } from 'react-native';
 import { toCalendarDay } from '@/domain/dates';
+import { calculatePercentLoad } from '@/domain/loads';
+import { resolveBarKg } from '@/domain/percentTable';
 import { useDatabase } from '@/db/useDatabase';
+import { buildAmrapOfferParams } from '@/screens/AmrapOffer/utils/buildAmrapOfferParams';
 import type { LiftOverview } from '@/services/liftService';
 import { saveNewLog } from '@/services/logService';
 import { strings } from '@/strings';
@@ -12,7 +15,6 @@ const copy = strings.lifts.list.devShowAmrapSheet;
 /** 90 % × 8 always warns: Epley reads it about 14 % above the 1RM. */
 const AMRAP_PERCENT = 90;
 const AMRAP_REPS = 8;
-const PLATE_PAIR_KG = 2.5;
 
 /**
  * Local dev only: saves a real AMRAP log today on the first barbell lift with a 1RM
@@ -28,9 +30,13 @@ export const useShowAmrapSheet = (lifts: LiftOverview[]) => {
       (candidate) => candidate.equipment === 'barbell' && candidate.currentOneRepMax,
     );
     if (!lift?.currentOneRepMax) return Alert.alert(copy.noOneRepMax);
-    const weightKg =
-      Math.floor((lift.currentOneRepMax.kg * AMRAP_PERCENT) / 100 / PLATE_PAIR_KG) * PLATE_PAIR_KG;
+    const oneRepMaxKg = lift.currentOneRepMax.kg;
     try {
+      const weightKg = calculatePercentLoad(
+        oneRepMaxKg,
+        AMRAP_PERCENT,
+        resolveBarKg(oneRepMaxKg, lift.chosenBarKg),
+      );
       const { log, amrapOffer } = await saveNewLog(db, {
         liftId: lift.id,
         date: toCalendarDay(new Date()),
@@ -43,12 +49,7 @@ export const useShowAmrapSheet = (lifts: LiftOverview[]) => {
         ],
       });
       if (!amrapOffer) return Alert.alert(copy.noOffer);
-      navigation.navigate('AmrapOffer', {
-        log: { id: log.id, liftId: log.liftId, date: log.date },
-        offer: amrapOffer,
-        liftKey: lift.key,
-        equipment: lift.equipment,
-      });
+      navigation.navigate('AmrapOffer', buildAmrapOfferParams(log, amrapOffer, lift));
     } catch {
       showWriteFailure();
     }

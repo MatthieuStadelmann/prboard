@@ -1,7 +1,7 @@
 // Rules: docs/requirements.md, section 5 ("An AMRAP is a 1RM signal", "The warning is a sheet").
 import { isBodyweightOnly, type Equipment } from './lifts';
 import type { WeightAndReps } from './logs';
-import { calculateOneRepMax, EPLEY_MAX_REPS } from './oneRepMax';
+import { calculateOneRepMaxCappingReps } from './oneRepMax';
 import { MAX_LOAD_KG } from './plates';
 
 /** The warning shows from this far above the 1RM: 3 %. */
@@ -19,18 +19,6 @@ export type AmrapOffer = {
   /** The 1RM it was checked against: "Was 140 kg", and the stepper's floor. */
   currentKg: number;
 };
-
-/**
- * An AMRAP as Epley reads it: 9 reps or more count as 8 (you did 10, so you did 8),
- * since Epley isn't trusted past 8. The warning and the AMRAP sheet's estimate use it.
- *
- * @example
- * capRepsForEstimate({ weightKg: 120, reps: 10 }) // { weightKg: 120, reps: 8 }
- */
-export const capRepsForEstimate = (set: WeightAndReps): WeightAndReps => ({
-  weightKg: set.weightKg,
-  reps: Math.min(set.reps, EPLEY_MAX_REPS),
-});
 
 /**
  * Whether an AMRAP says the 1RM may be too low: its estimate, counting at most 8 reps,
@@ -51,11 +39,8 @@ export const warnsOneRepMaxTooLow = (
 };
 
 /** Epley on an AMRAP, counting at most 8 reps: 120 × 10 → 152 (as 120 × 8). */
-const estimateFromAmrap = (amrap: WeightAndReps, equipment: Equipment): number => {
-  const counted = capRepsForEstimate(amrap);
-  // Reps capped at 8, so Epley always answers.
-  return calculateOneRepMax(counted.weightKg, counted.reps, equipment)!.kg;
-};
+const estimateFromAmrap = (amrap: WeightAndReps, equipment: Equipment): number =>
+  calculateOneRepMaxCappingReps(amrap.weightKg, amrap.reps, equipment).kg;
 
 /**
  * The lowest the AMRAP sheet's stepper goes: one step above the 1RM. Lower would say the

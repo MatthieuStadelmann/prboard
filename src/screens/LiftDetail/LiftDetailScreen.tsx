@@ -5,7 +5,7 @@ import { ReadFailure } from '@/components/ReadFailure';
 import { colors } from '@/theme';
 import { useHideFromList } from './hooks/useHideFromList';
 import { useLiftDetailTab } from './hooks/useLiftDetailTab';
-import { useLiftDetailData } from './hooks/useLiftDetailData';
+import { useLiftDetailReads } from './hooks/useLiftDetailReads';
 import { LiftDetailView } from './LiftDetailView';
 
 /** Lift detail: wires its reads and navigation to `LiftDetailView`. */
@@ -18,7 +18,7 @@ export const LiftDetailScreen = ({
 }>) => {
   const { liftId, savedLogId } = route.params;
   const navigation = useNavigation();
-  const { lift, pickBar, months, logCount, hasFailed, retry } = useLiftDetailData(liftId);
+  const { lift, pickBar, months, logCount, hasFailed, retry } = useLiftDetailReads(liftId);
   const { tab, pickTab, highlightedLogId } = useLiftDetailTab(savedLogId);
   const { hideFromList } = useHideFromList(liftId, lift?.key);
 

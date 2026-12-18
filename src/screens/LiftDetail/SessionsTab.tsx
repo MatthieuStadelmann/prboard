@@ -1,10 +1,10 @@
 import { StyleSheet, Text, View } from 'react-native';
-import { SessionSummaries } from '@/components/SessionSummaries';
 import type { Equipment } from '@/domain/lifts';
 import { formatMonth } from '@/format';
 import type { LogSummary } from '@/services/logService';
 import { strings } from '@/strings';
 import { space, textStyles } from '@/theme';
+import { SessionSummaries } from './SessionSummaries';
 import type { MonthOfLogs } from './utils/groupLogsByMonth';
 
 /**
@@ -49,7 +49,6 @@ export const SessionsTab = ({
             logs={logs}
             equipment={equipment}
             onOpenLog={onOpenLog}
-            testIDPrefix="session"
             firstIndex={firstIndexes[index]}
             highlightedLogId={highlightedLogId}
           />

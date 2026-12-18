@@ -3,7 +3,7 @@ import { getCurrentOneRepMax } from '@/db/oneRepMaxesRepository';
 import type { Log, LoggedSet } from '@/domain/logs';
 import { saveTypedOneRepMax } from './liftService';
 import { dismissAmrapWarning, saveAmrapEstimate } from './amrapService';
-import { deleteLog, listRecentLogs, saveEditedLog, saveNewLog } from './logService';
+import { deleteLog, listLiftSessions, saveEditedLog, saveNewLog } from './logService';
 import { createLogServiceTestDatabase, sets } from './testing/createLogServiceTestDatabase';
 
 let db: Database;
@@ -125,7 +125,7 @@ describe('saveAmrapEstimate', () => {
   it('the 140 single stays the PR: Sessions keeps its badge off the AMRAP log', async () => {
     const { log } = await logAmrap('2026-12-10', 120, 8);
     await saveAmrapEstimate(db, log, 152);
-    const [row] = await listRecentLogs(db, backSquatId, 1);
+    const [row] = await listLiftSessions(db, backSquatId);
     expect(row.recordReps).not.toBe(1);
   });
 
@@ -146,7 +146,7 @@ describe('AMRAP and records (section 5)', () => {
       percent: null,
       sets: [...sets([115, 5]), { weightKg: 120, reps: 5, isAmrap: true }],
     });
-    const [row] = await listRecentLogs(db, backSquatId, 1);
+    const [row] = await listLiftSessions(db, backSquatId);
     expect(row.recordReps).toBe(5);
     expect(row.set).toEqual({ weightKg: 115, reps: 5, isAmrap: false });
   });

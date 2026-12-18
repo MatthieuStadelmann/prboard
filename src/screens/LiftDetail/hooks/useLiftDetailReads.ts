@@ -6,7 +6,7 @@ import { useLiftSessions } from './useLiftSessions';
  * `retry` for the "Couldn't read" screen (either read failing fails the screen; retry
  * runs both again).
  */
-export const useLiftDetailData = (liftId: string) => {
+export const useLiftDetailReads = (liftId: string) => {
   const liftRead = useLiftDetails(liftId);
   const sessionsRead = useLiftSessions(liftId);
 

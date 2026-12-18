@@ -11,7 +11,7 @@ import {
   updateChosenBarKg,
   updateLiftHidden,
 } from '@/db/liftsRepository';
-import { countLogs, listRecentLogDetails } from '@/db/logsRepository';
+import { countLogs, listLogDetails } from '@/db/logsRepository';
 import { addOneRepMax, getCurrentOneRepMax, OneRepMaxEntry } from '@/db/oneRepMaxesRepository';
 import { LiftKey, LIFTS } from '@/domain/lifts';
 import { OneRepMax } from '@/domain/oneRepMax';
@@ -137,7 +137,7 @@ export const listLiftOverviews = async (db: Database): Promise<LiftOverview[]> =
     overviews.push({
       ...lift,
       currentOneRepMax: await getCurrentOneRepMax(db, lift.id),
-      lastLiftedOn: (await listRecentLogDetails(db, lift.id, 1))[0]?.date ?? null,
+      lastLiftedOn: (await listLogDetails(db, lift.id, 1))[0]?.date ?? null,
     });
   }
   return overviews;

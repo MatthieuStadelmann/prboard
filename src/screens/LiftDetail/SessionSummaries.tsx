@@ -34,29 +34,26 @@ const SavedHighlight = () => {
  * tabs", H3): the date as a column ("27" over "Nov"), the log's set big with the note
  * under it, the record's pill on the right.
  *
- * @param testIDPrefix - Row `n` gets `${testIDPrefix}-${n}`, its badge, set and AMRAP
- *   marker `…-pr`, `…-rep-record`, `…-set`, `…-amrap`.
- * @param firstIndex - `n` of the first row, so rows are numbered across several months.
+ * @param firstIndex - Row `n` gets `session-${n}`, its badge, set and AMRAP marker
+ *   `…-pr`, `…-rep-record`, `…-set`, `…-amrap`; `n` counts on across the months.
  * @param highlightedLogId - The log just saved: its row is highlighted, then fades.
  */
 export const SessionSummaries = ({
   logs,
   equipment,
   onOpenLog,
-  testIDPrefix,
-  firstIndex = 0,
+  firstIndex,
   highlightedLogId,
 }: {
   logs: LogSummary[];
   equipment: Equipment;
   onOpenLog: (logId: string) => void;
-  testIDPrefix: string;
-  firstIndex?: number;
-  highlightedLogId?: string | null;
+  firstIndex: number;
+  highlightedLogId: string | null;
 }) => (
   <View style={styles.list}>
     {logs.map((log, index) => {
-      const testID = `${testIDPrefix}-${firstIndex + index}`;
+      const testID = `session-${firstIndex + index}`;
       return (
         <Pressable
           key={log.id}
