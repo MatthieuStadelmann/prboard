@@ -1,49 +1,56 @@
-import { Pressable, ScrollView, StyleSheet, Text, View } from 'react-native';
+import { Animated, Pressable, StyleSheet, Text, View } from 'react-native';
 import { BackButton } from '@/components/BackButton';
-import { Card } from '@/components/Card';
-import { LoadedBar } from '@/components/LoadedBar';
-import { OutlineButton } from '@/components/OutlineButton';
 import { PrimaryButton } from '@/components/PrimaryButton';
 import { isBodyweightOnly } from '@/domain/lifts';
-import { buildPercentTable, isEveryRowBodyweight, resolveBarKg } from '@/domain/percentTable';
+import { buildPercentTable, resolveBarKg } from '@/domain/percentTable';
 import type { BarKg } from '@/domain/plates';
-import { formatLoad, formatLoadUnit, formatOneRepMaxSource } from '@/format';
+import { formatLoad, formatLoadUnit, formatLoadWithUnit, formatOneRepMaxSource } from '@/format';
 import type { LiftDetails } from '@/services/liftService';
 import type { LogSummary } from '@/services/logService';
 import { strings } from '@/strings';
 import { colors, layout, MAX_DISPLAY_FONT_SCALE, space, textStyles } from '@/theme';
 import { BarToggle } from './BarToggle';
-import { LastSessions } from './LastSessions';
-import { PercentTable } from './PercentTable';
+import { useCompactTitle } from './hooks/useCompactTitle';
+import { LiftDetailTabs } from './LiftDetailTabs';
+import { SessionsTab } from './SessionsTab';
+import type { LiftDetailTab } from './types';
+import type { MonthOfLogs } from './utils/groupLogsByMonth';
+import { WeightsTab } from './WeightsTab';
 
 const copy = strings.liftDetail;
 
 /**
- * Lift detail as drawn: the 1RM on the bar, % table with plates, bar toggle and last
- * sessions (sections 3, 7). Props in, callbacks out: the app's
- * screen and the website both render it.
+ * Lift detail as drawn (sections 3, 7): the 1RM, then underline tabs that pin when
+ * scrolled: Weights (the 1RM on the bar, the % table with plates) and Sessions (every
+ * log under month headers). Props in, callbacks out: the app's screen and the website
+ * both render it.
  */
 export const LiftDetailView = ({
   lift,
-  logs,
-  hasMoreLogs,
+  months,
+  logCount,
+  tab,
+  highlightedLogId,
+  onPickTab,
   onBack,
   onPickBar,
   onSetOneRepMax,
   onLogSession,
   onOpenLog,
-  onSeeAllLogs,
   onHide,
 }: {
   lift: LiftDetails;
-  logs: LogSummary[];
-  hasMoreLogs: boolean;
+  months: MonthOfLogs<LogSummary>[];
+  logCount: number;
+  tab: LiftDetailTab;
+  /** The log just saved: its row on Sessions is highlighted once. */
+  highlightedLogId: string | null;
+  onPickTab: (tab: LiftDetailTab) => void;
   onBack: () => void;
   onPickBar: (barKg: BarKg) => void;
   onSetOneRepMax: () => void;
   onLogSession: () => void;
   onOpenLog: (logId: string) => void;
-  onSeeAllLogs: () => void;
   onHide: () => void;
 }) => {
   const { currentOneRepMax: oneRepMax, equipment, key } = lift;
@@ -53,16 +60,35 @@ export const LiftDetailView = ({
   const percentRows = oneRepMax && buildPercentTable(oneRepMax.kg, barKg);
   // A pull-up 1RM of +0: the word joins the source line instead of a big number (section 7).
   const isBodyweightOneRepMax = !!oneRepMax && isBodyweightOnly(oneRepMax.kg, equipment);
+  // "Back Squat 140 kg" in the top bar once the title has scrolled away.
+  const compactLoad = oneRepMax && ` ${formatLoadWithUnit(oneRepMax.kg, equipment)}`;
+  const { scrollRef, onScroll, onTabsLayout, compactTitleOpacity, scrollToTop } = useCompactTitle();
 
   return (
     <View style={styles.screen}>
       <View style={styles.header}>
         <BackButton onPress={onBack} />
+        {/* The title block's short form, once it has scrolled away; VoiceOver reads the full one. */}
+        <Animated.Text
+          style={[styles.compactTitle, { opacity: compactTitleOpacity }]}
+          numberOfLines={1}
+          accessibilityElementsHidden
+          importantForAccessibility="no-hide-descendants"
+        >
+          {strings.lifts.names[key]}
+          {oneRepMax && <Text style={styles.compactLoad}>{compactLoad}</Text>}
+        </Animated.Text>
         {barKg !== null && <BarToggle barKg={barKg} onPick={onPickBar} />}
       </View>
 
-      {/* The table and three sessions overflow small phones. */}
-      <ScrollView contentContainerStyle={styles.content}>
+      {/* The tabs (second child) stick under the top bar once the title has scrolled away. */}
+      <Animated.ScrollView
+        ref={scrollRef}
+        onScroll={onScroll}
+        scrollEventThrottle={16}
+        stickyHeaderIndices={[1]}
+        contentContainerStyle={styles.content}
+      >
         <View style={styles.titleBlock}>
           <View style={styles.nameColumn}>
             {oneRepMax && (
@@ -102,60 +128,39 @@ export const LiftDetailView = ({
           )}
         </View>
 
-        {oneRepMax && barKg !== null && <LoadedBar totalKg={oneRepMax.kg} barKg={barKg} />}
+        <View onLayout={onTabsLayout}>
+          <LiftDetailTabs
+            tab={tab}
+            logCount={logCount}
+            onPick={(picked) => {
+              scrollToTop();
+              onPickTab(picked);
+            }}
+          />
+        </View>
 
-        {percentRows && isEveryRowBodyweight(percentRows) ? (
-          // A pull-up 1RM of +0: one card instead of eight "Bodyweight" rows (section 3).
-          <Card style={styles.emptyCard} testID="bodyweight-only">
-            <Text style={textStyles.strong}>{copy.bodyweightOnly.title}</Text>
-            <Text style={textStyles.body}>{copy.bodyweightOnly.body}</Text>
-          </Card>
-        ) : percentRows ? (
-          <PercentTable rows={percentRows} equipment={equipment} />
-        ) : (
-          <Card style={styles.emptyCard} testID="no-one-rep-max">
-            <Text style={textStyles.strong}>{copy.noOneRepMax.title}</Text>
-            <Text style={textStyles.body}>{copy.noOneRepMax.body}</Text>
-            {/* Both ways to a 1RM, under the sentence that names them (section 6). */}
-            <View style={styles.emptyActions}>
-              <OutlineButton
-                label={copy.noOneRepMax.cta}
-                testID="set-one-rep-max"
-                onPress={onSetOneRepMax}
-              />
-              <OutlineButton label={copy.logSession} testID="log-session" onPress={onLogSession} />
-            </View>
-          </Card>
-        )}
-
-        {/* No heading over nothing: the section comes with the first log (section 7). */}
-        {logs.length > 0 && (
-          <LastSessions
-            logs={logs}
+        {tab === 'weights' ? (
+          <WeightsTab
+            oneRepMaxKg={oneRepMax?.kg ?? null}
+            barKg={barKg}
+            percentRows={percentRows}
             equipment={equipment}
+            canHide={!lift.isLastOnList}
+            onSetOneRepMax={onSetOneRepMax}
+            onLogSession={onLogSession}
+            onHide={onHide}
+          />
+        ) : (
+          <SessionsTab
+            months={months}
+            equipment={equipment}
+            highlightedLogId={highlightedLogId}
             onOpenLog={onOpenLog}
-            onSeeAll={hasMoreLogs ? onSeeAllLogs : undefined}
           />
         )}
-
-        {/* The visible way to hide (section 7); none on the last lift on the list. */}
-        {!lift.isLastOnList && (
-          <View style={styles.hide}>
-            <Pressable
-              accessibilityRole="button"
-              accessibilityHint={copy.hideNote}
-              testID="hide-from-list"
-              hitSlop={layout.linkHitSlop}
-              onPress={onHide}
-            >
-              <Text style={textStyles.link}>{copy.hideFromList}</Text>
-            </Pressable>
-            <Text style={textStyles.label}>{copy.hideNote}</Text>
-          </View>
-        )}
-      </ScrollView>
-      {/* Without a 1RM, Log session sits in the empty card instead. */}
-      {oneRepMax && (
+      </Animated.ScrollView>
+      {/* Without a 1RM, Weights has Log session in its empty card; Sessions always has it here. */}
+      {(oneRepMax || tab === 'sessions') && (
         <View style={styles.footer}>
           <PrimaryButton label={copy.logSession} testID="log-session" onPress={onLogSession} />
         </View>
@@ -170,10 +175,13 @@ const styles = StyleSheet.create({
     flexDirection: 'row',
     alignItems: 'center',
     justifyContent: 'space-between',
+    gap: space.s,
     paddingTop: space.l,
     paddingHorizontal: layout.screenPadding,
     minHeight: layout.headerMinHeight,
   },
+  compactTitle: { ...textStyles.strong, flex: 1 },
+  compactLoad: { ...textStyles.strongSmall, color: colors.muted },
   content: { gap: space.l, paddingHorizontal: layout.screenPadding, paddingBottom: space.xl },
   titleBlock: {
     flexDirection: 'row',
@@ -187,9 +195,5 @@ const styles = StyleSheet.create({
   source: textStyles.label,
   change: textStyles.link,
   oneRepMax: { flexDirection: 'row', alignItems: 'baseline', gap: space.xs },
-  emptyCard: { gap: space.s, paddingVertical: space.l },
-  // Side by side; under each other when large text makes them too wide.
-  emptyActions: { flexDirection: 'row', flexWrap: 'wrap', gap: space.m, paddingTop: space.s },
-  hide: { alignItems: 'center', gap: space.xs, paddingTop: space.l },
   footer: { paddingTop: space.m, paddingBottom: space.xl, paddingHorizontal: layout.screenPadding },
 });

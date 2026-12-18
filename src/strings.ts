@@ -129,7 +129,7 @@ export const strings = {
     bar15: '15',
     change: 'Change',
     changeOneRepMax: 'Change 1RM',
-    /** At the end of the screen, not on the last lift on the list (section 7). */
+    /** At the end of Weights, not on the last lift on the list (section 7). */
     hideFromList: 'Hide from list',
     hideNote: 'Its 1RM and sessions stay.',
     percentTable: {
@@ -162,10 +162,15 @@ export const strings = {
       body: 'Add weight on the belt and log it to see your weights here.',
     },
     logSession: 'Log session',
-    lastSessions: 'Last sessions',
+    /** Underline tabs under the 1RM (section 7). */
+    tabs: {
+      label: 'Lift detail',
+      weights: 'Weights',
+      sessions: 'Sessions',
+      /** VoiceOver: "Sessions, 11 logged". */
+      sessionsLabel: (count: number) => `Sessions, ${count} logged`,
+    },
     noSessions: 'No sessions yet',
-    seeAll: 'See all',
-    seeAllLabel: 'See all sessions',
   },
   sessionSummaries: {
     pr: 'PR',
@@ -175,9 +180,6 @@ export const strings = {
     /** What VoiceOver reads for the badges. */
     prLabel: 'Personal record',
     repRecordLabel: (reps: number) => `${reps}-rep record`,
-  },
-  history: {
-    eyebrow: 'History',
   },
   logSession: {
     eyebrow: 'Log session',

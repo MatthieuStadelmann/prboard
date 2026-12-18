@@ -8,7 +8,7 @@ export type LogDetails = Omit<Log, 'sets'>;
 const SELECT_LOGS = 'SELECT id, liftId, date, note, percent FROM logs';
 
 /**
- * Newest log first, the Last sessions order: by date, and on the same date the one saved
+ * Newest log first, the Sessions order: by date, and on the same date the one saved
  * last first. rowid breaks a tie when two logs are saved in the same millisecond. Every
  * "latest log" query uses it, so the warning and the list agree on which log is latest.
  */

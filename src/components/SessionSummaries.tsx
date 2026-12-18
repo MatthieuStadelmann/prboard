@@ -1,35 +1,62 @@
-import { Pressable, StyleSheet, Text, View } from 'react-native';
+import { useEffect, useState } from 'react';
+import { Animated, Pressable, StyleSheet, Text, View } from 'react-native';
 import { Card } from '@/components/Card';
 import { RecordBadge } from '@/components/RecordBadge';
 import type { Equipment } from '@/domain/lifts';
 import { formatDay, formatSet } from '@/format';
 import type { LogSummary } from '@/services/logService';
 import { strings } from '@/strings';
-import { colors, divider, space, textStyles } from '@/theme';
+import { colors, divider, radius, space, textStyles } from '@/theme';
 
 const copy = strings.sessionSummaries;
 
+// The saved row shows at once, then fades (section 7).
+const HIGHLIGHT_HOLD_MS = 600;
+const HIGHLIGHT_FADE_MS = 1200;
+
+/** Behind the row of a log just saved: a darker grey that fades out once. */
+const SavedHighlight = () => {
+  const [opacity] = useState(() => new Animated.Value(1));
+  useEffect(() => {
+    const fade = Animated.timing(opacity, {
+      toValue: 0,
+      delay: HIGHLIGHT_HOLD_MS,
+      duration: HIGHLIGHT_FADE_MS,
+      useNativeDriver: true,
+    });
+    fade.start();
+    return () => fade.stop();
+  }, [opacity]);
+  return <Animated.View pointerEvents="none" style={[styles.highlight, { opacity }]} />;
+};
+
 /**
  * A card of logs, one row each: date · note (one line), the badge, the log's set
- * (section 7). Last sessions on the lift detail and each month of History.
+ * (section 7). Each month of Lift detail's Sessions tab.
  *
  * @param testIDPrefix - Row `n` gets `${testIDPrefix}-${n}`, its badge, set and AMRAP
  *   marker `…-pr`, `…-rep-record`, `…-set`, `…-amrap`.
+ * @param firstIndex - `n` of the first row, so rows are numbered across several cards.
+ * @param highlightedLogId - The log just saved: its row is highlighted, then fades.
  */
 export const SessionSummaries = ({
   logs,
   equipment,
   onOpenLog,
   testIDPrefix,
+  firstIndex = 0,
+  highlightedLogId,
 }: {
   logs: LogSummary[];
   equipment: Equipment;
   onOpenLog: (logId: string) => void;
   testIDPrefix: string;
+  firstIndex?: number;
+  highlightedLogId?: string | null;
 }) => (
   <Card>
     {logs.map((log, index) => {
-      const testID = `${testIDPrefix}-${index}`;
+      const testID = `${testIDPrefix}-${firstIndex + index}`;
       return (
         <Pressable
           key={log.id}
@@ -42,6 +69,7 @@ export const SessionSummaries = ({
             pressed && styles.pressed,
           ]}
         >
+          {log.id === highlightedLogId && <SavedHighlight />}
           <Text style={styles.dayAndNote} numberOfLines={1}>
             {formatDay(log.date)}
             {log.note !== '' && (
@@ -83,6 +111,14 @@ const styles = StyleSheet.create({
   row: { flexDirection: 'row', alignItems: 'center', gap: space.m, minHeight: 38 },
   divider,
   pressed: { opacity: 0.6 },
+  // A little into the card's padding, so the words don't touch its edge.
+  highlight: {
+    ...StyleSheet.absoluteFill,
+    left: -space.s,
+    right: -space.s,
+    borderRadius: radius.field,
+    backgroundColor: colors.surface,
+  },
   // The date is mono like every date; the note is the user's own words, so Areal.
   dayAndNote: { ...textStyles.labelLarge, flex: 1, color: colors.ink },
   note: textStyles.bodySmall,

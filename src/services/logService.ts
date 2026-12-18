@@ -45,7 +45,7 @@ import { findAmrapOffer } from './amrapService';
 
 // ── Read ──
 
-/** A row of Last sessions on the lift detail, and of History. */
+/** A row of Lift detail's Sessions tab. */
 export type LogSummary = Pick<Log, 'id' | 'date' | 'note'> & {
   /**
    * The log's set (section 7): the set of the record its badge shows, else its heaviest.
@@ -92,7 +92,7 @@ export const getLog = async (db: Database, logId: string): Promise<Log | null> =
 };
 
 /**
- * Whether the lift's latest log (the Last sessions order) ended on an AMRAP: a new log
+ * Whether the lift's latest log (the Sessions order) ended on an AMRAP: a new log
  * then starts with "Last set AMRAP" on (section 4). `false` for a lift with no log.
  */
 export const didLatestLogEndOnAmrap = async (db: Database, liftId: string): Promise<boolean> => {
@@ -114,9 +114,9 @@ const listRepRecordSets = async (db: Database, liftId: string): Promise<RepRecor
     }));
 
 /**
- * Last sessions and History: a lift's logs, newest first (by date, and on the same date
+ * The Sessions tab: a lift's logs, newest first (by date, and on the same date
  * the one saved last first), each with its badge and its set (section 7). No `limit` =
- * every log (History).
+ * every log.
  */
 export const listRecentLogs = async (
   db: Database,

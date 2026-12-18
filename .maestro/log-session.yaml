@@ -78,7 +78,7 @@ name: Log session
 - tapOn: { id: delete-log }
 - assertVisible: 'Delete this log?'
 - tapOn: '(?i)^delete$'
-- assertNotVisible: { id: last-sessions }
+- assertVisible: { id: sessions-empty }
 
 # A row whose set was the AMRAP says so: 105 × 4, 105 × 4, then 105 × 8 AMRAP holds no
 # record count, so the row shows the heaviest set, with "AMRAP" after it (section 4).

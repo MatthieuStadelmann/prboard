@@ -5,7 +5,7 @@ import { BackButton } from './BackButton';
 
 /**
  * The top of a pushed screen: back button, a mono eyebrow over the lift's name, and an
- * optional control on the right (Log session's day). History and Log session.
+ * optional control on the right (Log session's day). Log session.
  */
 export const ScreenHeader = ({
   eyebrow,

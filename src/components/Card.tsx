@@ -3,8 +3,8 @@ import { StyleProp, StyleSheet, View, ViewStyle } from 'react-native';
 import { colors, radius, space } from '@/theme';
 
 /**
- * The grey card the lists and tables sit in: the Lifts list, Last sessions,
- * History's months, the % table, Log session's sets, Lift detail's empty states, the AMRAP sheet's estimate.
+ * The grey card the lists and tables sit in: the Lifts list, the
+ * Sessions tab's months, the % table, Log session's sets, Lift detail's empty states, the AMRAP sheet's estimate.
  *
  * @param style - Only for padding and gap (the % table and the empty states have more room).
  */

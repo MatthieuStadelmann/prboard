@@ -1,0 +1,50 @@
+# Requirements section 7 (Lift detail tabs): opens on Weights, the tabs are there with
+# no logs, a save lands on Sessions, Sessions holds every log under a month header with
+# the year, a row opens the log, deleting from Sessions stays on Sessions.
+appId: app.prboard
+name: Lift detail tabs
+---
+- runFlow: shared/onboard-squat-140.yaml
+- tapOn: { id: lift-row-backSquat }
+
+# Opens on Weights; Sessions is there with no logs.
+- assertVisible: { id: tab-weights, selected: true }
+- assertVisible: { id: percent-row-60-kg }
+- tapOn: { id: tab-sessions }
+- assertVisible: { id: tab-sessions, selected: true }
+- assertVisible: { id: sessions-empty, text: 'No sessions yet' }
+- assertNotVisible: { id: percent-row-60-kg }
+
+# Saving lands on Sessions with the new log, from Weights too.
+- tapOn: { id: tab-weights }
+- tapOn: { id: log-session }
+- tapOn: { id: save-log }
+- assertNotVisible: { id: pr-offer }
+- assertVisible: { id: tab-sessions, selected: true }
+- assertVisible: { id: session-0 }
+
+# Three more: every log is on Sessions, under one month header with its year.
+- repeat:
+    times: 3
+    commands:
+      - tapOn: { id: log-session }
+      - tapOn: { id: save-log }
+      - assertNotVisible: { id: pr-offer }
+- assertVisible: { id: sessions-month-0, text: '[A-Z][a-z]+ 20\d\d' }
+- assertVisible: { id: session-3 }
+- assertNotVisible: { id: sessions-month-1 }
+
+# The oldest row opens its log; deleting it comes back to Sessions with three.
+- tapOn: { id: session-3 }
+- assertVisible: 'Edit log'
+- tapOn: { id: delete-log }
+- tapOn: '(?i)^delete$'
+- assertVisible: { id: tab-sessions, selected: true }
+- assertVisible: { id: session-2 }
+- assertNotVisible: { id: session-3 }
+
+# The next visit opens on Weights again.
+- tapOn: { id: back }
+- tapOn: { id: lift-row-backSquat }
+- assertVisible: { id: tab-weights, selected: true }
+- assertVisible: { id: percent-row-60-kg }

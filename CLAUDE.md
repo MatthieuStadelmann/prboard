@@ -21,7 +21,7 @@ These apply to every task. Feature rules (units, plates, rounding, 1RM, schemes,
 
 1. Onboarding: welcome → the Lifts list with the six lifts; 1RMs are set from Lift detail (a single, or estimated from a set of up to 8 reps).
 2. Lifts: list with 1RM, tested/estimated, alphabetical for now.
-3. Lift detail: % table 60–95% with plates per side, bar 20/15 toggle, last 3 sessions.
+3. Lift detail: % table 60–95% with plates per side, bar 20/15 toggle; Weights and Sessions tabs (`docs/requirements.md` section 7).
 4. Log session: scheme, sets, note, date (default today), PR sheet.
 5. Progress: rep PRs (2, 3, 5 reps) on the PR sheet, and a progress chart per lift (1RM step line, one point per log). Rules: `docs/requirements.md` sections 5 and 9.
 
@@ -60,17 +60,19 @@ Later, not v0: CSV export, custom lifts, an app icon setting (marker red and the
 
 The screens are designed on a Claude canvas: https://claude.ai/artifact/4H7PR2JWFiJAHYhHaBd64x. Only the page **"v2 · Minimal"** (title "PR Board — v2 Minimal") counts; "v1 · Mono" is an old direction.
 
-| Screen          | Artboard                  |
-| --------------- | ------------------------- |
-| 0 · Welcome     | `Next.dc.html` (\*)       |
-| Add lift, hide  | (\*\*)                    |
-| 0b · Set 1RMs   | `MinOnboardMaxes.dc.html` |
-| 1 · Lifts       | `MinLifts.dc.html`        |
-| 2 · Lift detail | `MinLiftDetail.dc.html`   |
-| 3 · Log session | `MinLogSession.dc.html`   |
-| 3b · PR sheet   | `MinPrSheet.dc.html`      |
+| Screen          | Artboard                         |
+| --------------- | -------------------------------- |
+| 0 · Welcome     | `Next.dc.html` (\*)              |
+| Add lift, hide  | (\*\*)                           |
+| 0b · Set 1RMs   | `MinOnboardMaxes.dc.html`        |
+| 1 · Lifts       | `MinLifts.dc.html`               |
+| 2 · Lift detail | `MinLiftDetail.dc.html` (\*\*\*) |
+| 3 · Log session | `MinLogSession.dc.html`          |
+| 3b · PR sheet   | `MinPrSheet.dc.html`             |
 
 (\*\*) Add lift and Hide from list live on their own canvas, "PR Board — Edit lifts at scale": https://claude.ai/artifact/UqbSnDRKBdKPb1dhNJt4F6 (artboards B1, B2, H1–H3).
+
+(\*\*\*) The Weights and Sessions tabs live on their own canvas, "PR Board — Lift detail tabs": https://claude.ai/artifact/V6Yqyxs9oWdzx81B4HNvEi (artboards T1, T2, T4 and P2 for the pinned tabs; T3 and T5 are open options, P3 and P4 weren't taken).
 
 (\*) Welcome lives on its own canvas, "PR Board — Welcome screen": https://claude.ai/artifact/4LEmYs74GJc5o1A27fPK6j (artboard "D · What happens next"). Its artboard on the v2 canvas didn't survive.
 

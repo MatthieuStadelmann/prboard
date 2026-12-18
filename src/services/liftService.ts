@@ -127,7 +127,7 @@ export const listHiddenLifts = async (db: Database): Promise<HiddenLift[]> => {
 
 /**
  * The Lifts list: the visible lifts with their current 1RM and the day each was last
- * lifted (its newest log, as Last sessions orders them). Unsorted: the list sorts by the
+ * lifted (its newest log, as Sessions orders them). Unsorted: the list sorts by the
  * names it shows (section 7).
  */
 export const listLiftOverviews = async (db: Database): Promise<LiftOverview[]> => {
