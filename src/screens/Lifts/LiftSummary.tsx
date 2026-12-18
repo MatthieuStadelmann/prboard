@@ -1,9 +1,8 @@
 import { useRef } from 'react';
 import { StyleSheet, Text, View, type PressableInstance } from 'react-native';
 import { ChevronRightIcon } from '@/components/icons';
-import { RecordBadge } from '@/components/RecordBadge';
 import { isBodyweightOnly } from '@/domain/lifts';
-import { formatLoad, formatLoadUnit, formatLoadWithUnit } from '@/format';
+import { formatLoad, formatLoadUnit, formatPastDay } from '@/format';
 import { useScaledIconSize } from '@/hooks/useScaledIconSize';
 import type { LiftOverview } from '@/services/liftService';
 import { strings } from '@/strings';
@@ -12,27 +11,30 @@ import { LiftsListCard } from './LiftsListCard';
 import type { LiftCardFrame } from './types';
 
 /**
- * One lift, on its own grey card: its name, a recent record as a pill ("New 3RM", section
- * 7, N3), and the 1RM. No plates: the list's only colour is news (section 7). The chevron says the row opens the lift
- * (iOS convention); a lift without a 1RM prompts to set one (section 2) instead of
- * showing a grey dash that reads as disabled. A long-press opens its menu, and VoiceOver
- * gets "Hide" as an action (section 7). Without handlers it's a still copy (the one the
- * long-press menu lifts above the scrim).
+ * One lift, on its own grey card: when it was last lifted ("Last 17 Dec") above its name,
+ * and the 1RM (section 7). No plates, no record: the list is the way to the lift. The
+ * chevron says the row opens the lift (iOS convention); a lift without a 1RM prompts to
+ * set one (section 2) instead of showing a grey dash that reads as disabled. A long-press
+ * opens its menu, and VoiceOver gets "Hide" as an action (section 7). Without handlers
+ * it's a still copy (the one the long-press menu lifts above the scrim).
  */
 export const LiftSummary = ({
   lift,
+  today,
   onPress,
   onLongPress,
   onHide,
 }: {
   lift: LiftOverview;
+  /** The day the list was read: a last-lifted day from another year shows its year. */
+  today: string;
   onPress?: () => void;
   /** Gets where the card sits on screen, to lift it and open the menu under it. */
   onLongPress?: (frame: LiftCardFrame) => void;
   /** VoiceOver's "Hide" action; left out on the last lift on the list. */
   onHide?: () => void;
 }) => {
-  const { currentOneRepMax: oneRepMax, equipment, key, newRecord } = lift;
+  const { currentOneRepMax: oneRepMax, equipment, key, lastLiftedOn } = lift;
   const { iconSize } = useScaledIconSize(18);
   const cardRef = useRef<PressableInstance>(null);
   const openMenu =
@@ -54,55 +56,57 @@ export const LiftSummary = ({
       onAccessibilityAction={(event) => {
         if (event.nativeEvent.actionName === 'hide') onHide?.();
       }}
-      style={styles.row}
+      style={styles.card}
     >
-      <View style={styles.nameColumn}>
+      {/* Above the name and the 1RM, like "Tested 12 Nov" on Lift detail. Never logged (a
+          1RM from onboarding or Change isn't lifting): no line. */}
+      {lastLiftedOn && (
+        <Text style={textStyles.label} testID={`lift-row-${key}-last-lifted`}>
+          {strings.lifts.list.lastLifted(formatPastDay(lastLiftedOn, today))}
+        </Text>
+      )}
+      <View style={styles.row}>
         <Text style={styles.name}>{strings.lifts.names[key]}</Text>
-        {newRecord && (
-          // A pill like Last sessions' badges: filled red for the PR, outlined for a rep record.
-          <View style={styles.badge}>
-            <RecordBadge
-              reps={newRecord.reps}
-              label={strings.lifts.list.newRecord(newRecord.reps)}
-              accessibilityLabel={strings.lifts.list.newRecordLabel(
-                newRecord.reps,
-                formatLoadWithUnit(newRecord.kg, equipment),
-              )}
-              testID={`lift-row-${key}-new-record`}
-            />
-          </View>
-        )}
-      </View>
-      <View style={styles.trailing}>
-        {oneRepMax && isBodyweightOnly(oneRepMax.kg, equipment) ? (
-          // The word at the "Set 1RM" size, not the number's (section 7).
-          <Text style={styles.bodyweight} testID={`lift-row-${key}-kg`}>
-            {load}
-          </Text>
-        ) : load ? (
-          <View style={styles.oneRepMax}>
-            <Text style={styles.kg} testID={`lift-row-${key}-kg`}>
+        <View style={styles.trailing}>
+          {oneRepMax && isBodyweightOnly(oneRepMax.kg, equipment) ? (
+            // The word at the "Set 1RM" size, not the number's (section 7).
+            <Text style={styles.bodyweight} testID={`lift-row-${key}-kg`}>
               {load}
             </Text>
-            <Text style={styles.unit}>{formatLoadUnit(oneRepMax.kg, equipment)}</Text>
-          </View>
-        ) : (
-          <Text style={styles.prompt} testID={`lift-row-${key}-set-one-rep-max`}>
-            {strings.lifts.list.setOneRepMax}
-          </Text>
-        )}
-        <ChevronRightIcon size={iconSize} color={colors.muted} />
+          ) : load ? (
+            <View style={styles.oneRepMax}>
+              <Text style={styles.kg} testID={`lift-row-${key}-kg`}>
+                {load}
+              </Text>
+              <Text style={styles.unit}>{formatLoadUnit(oneRepMax.kg, equipment)}</Text>
+            </View>
+          ) : (
+            <Text style={styles.prompt} testID={`lift-row-${key}-set-one-rep-max`}>
+              {strings.lifts.list.setOneRepMax}
+            </Text>
+          )}
+          <ChevronRightIcon size={iconSize} color={colors.muted} />
+        </View>
       </View>
     </LiftsListCard>
   );
 };
 
 const styles = StyleSheet.create({
-  row: { justifyContent: 'space-between', gap: space.m },
-  nameColumn: { flexShrink: 1, gap: space.xs },
-  name: textStyles.strong,
-  // As wide as its text, not the column.
-  badge: { alignSelf: 'flex-start' },
+  // The card is a row by default; here a column: the date line, then the name and 1RM.
+  card: {
+    flexDirection: 'column',
+    alignItems: 'stretch',
+    justifyContent: 'center',
+    gap: space.xxs,
+  },
+  row: {
+    flexDirection: 'row',
+    alignItems: 'center',
+    justifyContent: 'space-between',
+    gap: space.m,
+  },
+  name: { ...textStyles.strong, flexShrink: 1 },
   trailing: { flexDirection: 'row', alignItems: 'center', gap: space.s },
   // The unit sits raised at the number's top, small, as on the brand sketch.
   oneRepMax: { flexDirection: 'row', alignItems: 'flex-start', gap: space.xxs },

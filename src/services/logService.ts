@@ -31,11 +31,9 @@ import {
 } from '@/db/setsRepository';
 import { endsOnAmrap, findHeaviestSet, haveSameSets, Log, LoggedSet } from '@/domain/logs';
 import {
-  findNewRecord,
   findPrHolder,
   findPrOffer,
   findRepRecordHolders,
-  NewRecord,
   PrOffer,
   RealSingle,
   REP_RECORD_COUNTS,
@@ -147,24 +145,6 @@ export const listRecentLogs = async (
     });
   }
   return summaries;
-};
-
-/**
- * The record the Lifts list shows as new for a lift (section 7): held by its latest
- * log, lifted less than 14 days before `today`, beating an earlier one. `null` = none.
- */
-export const getNewRecord = async (
-  db: Database,
-  liftId: string,
-  today: string,
-): Promise<NewRecord | null> => {
-  const [latestLog] = await listRecentLogDetails(db, liftId, 1);
-  if (!latestLog) return null;
-  const singles = (await listRealSingles(db, liftId, null)).map((single) => ({
-    ...single,
-    reps: 1 as const,
-  }));
-  return findNewRecord([...singles, ...(await listRepRecordSets(db, liftId))], latestLog, today);
 };
 
 // ── Save ──
