@@ -2,7 +2,7 @@ import { useEffect, useState } from 'react';
 import { Animated, Pressable, StyleSheet, Text, View } from 'react-native';
 import { RecordBadge } from '@/components/RecordBadge';
 import type { Equipment } from '@/domain/lifts';
-import { formatDayOfMonth, formatSet, formatShortMonth } from '@/format';
+import { formatDay, formatDayOfMonth, formatSet } from '@/format';
 import type { LogSummary } from '@/services/logService';
 import { strings } from '@/strings';
 import { borderWidths, colors, layout, radius, space, textStyles } from '@/theme';
@@ -31,7 +31,7 @@ const SavedHighlight = () => {
 
 /**
  * A month of logs on white, one row each (section 7, canvas "PR Board — Lift detail
- * tabs", H3): the date as a column ("27" over "Nov"), the log's set big with the note
+ * tabs", H3): the day as a column ("27"; the month is the header above), the log's set big with the note
  * under it, the record's pill on the right.
  *
  * @param testIDPrefix - Row `n` gets `${testIDPrefix}-${n}`, its badge, set and AMRAP
@@ -70,10 +70,12 @@ export const SessionSummaries = ({
           ]}
         >
           {log.id === highlightedLogId && <SavedHighlight />}
-          <View style={styles.date}>
-            <Text style={textStyles.dayOfMonth}>{formatDayOfMonth(log.date)}</Text>
-            <Text style={textStyles.labelSmall}>{formatShortMonth(log.date)}</Text>
-          </View>
+          <Text
+            style={[textStyles.dayOfMonth, styles.date]}
+            accessibilityLabel={formatDay(log.date)}
+          >
+            {formatDayOfMonth(log.date)}
+          </Text>
           <View style={styles.body}>
             <View style={styles.setLine}>
               <Text style={textStyles.value} testID={`${testID}-set`}>

@@ -152,7 +152,7 @@ export const textStyles = {
    * reads smaller than its size, and 12 sits at the floor. Never for sentences.
    */
   label: { fontFamily: fonts.mono, fontSize: 13, color: colors.muted },
-  /** The day in Sessions' date column: "27" over "Nov". */
+  /** The day in Sessions' date column: "27". */
   dayOfMonth: { fontFamily: fonts.mono, fontSize: 17, color: colors.ink },
   /** Mono one size up: dates on log rows, the % column, the unit on a Lifts row. */
   labelLarge: { fontFamily: fonts.mono, fontSize: 14, color: colors.muted },
@@ -221,6 +221,6 @@ export const layout = {
    * so 16 above and below make the 44 pt minimum (HIG).
    */
   linkHitSlop: space.l,
-  /** Sessions' date column, "27" over "Nov": "30" and "Sep" fit; larger text widens it. */
-  dateColumnWidth: 28,
+  /** Sessions' day column: "30" fits; larger text widens it. */
+  dateColumnWidth: 24,
 } as const;
