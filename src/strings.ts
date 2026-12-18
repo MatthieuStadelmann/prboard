@@ -86,6 +86,11 @@ export const strings = {
         cancel: 'Cancel',
         erase: 'Erase',
       },
+      devShowAmrapSheet: {
+        link: 'Dev · Show AMRAP sheet',
+        noOneRepMax: 'Set a 1RM on a barbell lift first.',
+        noOffer: 'That AMRAP brought the PR sheet or nothing: no AMRAP sheet.',
+      },
     },
     /** The Add lift sheet: the hidden lifts, and what each brings back. */
     add: {
@@ -259,7 +264,6 @@ export const strings = {
     /** Under the stepper: "Was 140 kg · +12 kg". */
     was: (previous: string, gain: string) => `Was ${previous} · +${gain}`,
     /** 9 reps or more: the estimate counts 8 (section 2). */
-    repsCapped: (reps: number) => `Counted as ${reps} reps. Use + if it feels low.`,
     cta: (load: string) => `Save ${load}`,
   },
   setOneRepMax: {

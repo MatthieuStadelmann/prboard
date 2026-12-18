@@ -4,9 +4,8 @@ import { PrimaryButton } from '@/components/PrimaryButton';
 import { Stepper } from '@/components/Stepper';
 import { AMRAP_ESTIMATE_STEP_KG, type AmrapOffer } from '@/domain/amrap';
 import type { Equipment } from '@/domain/lifts';
-import { EPLEY_MAX_REPS } from '@/domain/oneRepMax';
 import { MAX_LOAD_KG } from '@/domain/plates';
-import { formatKg, formatLoadWithUnit, formatSet } from '@/format';
+import { formatKg, formatLoad, formatLoadUnit, formatLoadWithUnit, formatSet } from '@/format';
 import { strings } from '@/strings';
 import { colors, layout, space, textStyles } from '@/theme';
 
@@ -17,7 +16,7 @@ const formatGain = (kg: number) => `${formatKg(kg)} ${strings.common.kg}`;
 
 /**
  * The AMRAP sheet as drawn (canvas "PR Board — AMRAP", H3): which AMRAP, "Your 1RM may
- * be too low", the estimate in a stepper over "Was 140 kg · +12 kg", and Save. No
+ * be too low", the estimate in a big-number stepper over "Was 140 kg · +12 kg", and Save. No
  * Cancel: the scrim and the swipe close it. Props in, callbacks out.
  */
 export const AmrapOfferView = ({
@@ -62,7 +61,9 @@ export const AmrapOfferView = ({
             min={floorKg}
             max={MAX_LOAD_KG}
             step={AMRAP_ESTIMATE_STEP_KG}
-            display={load}
+            display={formatLoad(kg, equipment)}
+            unit={formatLoadUnit(kg, equipment)}
+            size="display"
             label={strings.oneRepMaxField.estimateLabel}
             testID="amrap-offer-estimate"
           />
@@ -75,11 +76,6 @@ export const AmrapOfferView = ({
         </Text>
       </Card>
 
-      {offer.isRepsCapped && (
-        <Text style={textStyles.footnote} testID="amrap-offer-reps-capped">
-          {copy.repsCapped(EPLEY_MAX_REPS)}
-        </Text>
-      )}
       {equipment === 'bodyweight' && (
         <Text style={textStyles.footnote}>{strings.oneRepMaxField.hint.estimatedOnBelt}</Text>
       )}
@@ -104,6 +100,6 @@ const styles = StyleSheet.create({
   },
   heading: { gap: space.s },
   estimate: { gap: space.s, paddingVertical: space.m },
-  stepper: { alignItems: 'center' },
+  stepper: { alignItems: 'stretch' },
   was: { textAlign: 'center' },
 });

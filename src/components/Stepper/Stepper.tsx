@@ -2,7 +2,15 @@ import { Pressable, StyleSheet, Text, TextInput, View, type ViewProps } from 're
 import { MinusIcon, PlusIcon } from '@/components/icons';
 import { useScaledIconSize } from '@/hooks/useScaledIconSize';
 import { strings } from '@/strings';
-import { borderWidths, colors, layout, radius, space, textStyles } from '@/theme';
+import {
+  borderWidths,
+  colors,
+  layout,
+  MAX_DISPLAY_FONT_SCALE,
+  radius,
+  space,
+  textStyles,
+} from '@/theme';
 import { useHoldToStep } from './hooks/useHoldToStep';
 
 // The buttons are 32 wide to keep three steppers on a row; the slop brings the
@@ -22,7 +30,9 @@ const HIT_SLOP = {
  * `label` names the value for screen readers ("reps" → "Less reps"). With `typed`, the
  * value is a number-pad field too (a set's weight: 112.5 → 140 is one typing, not 55
  * taps); its text and checks belong to the caller. Without it, VoiceOver adjusts the
- * value with a swipe up or down.
+ * value with a swipe up or down. `size="display"` is the big-number version (the AMRAP
+ * sheet's estimate): the value at the 1RM's size with its `unit`, outlined round buttons
+ * at the row's ends.
  */
 export const Stepper = ({
   value,
@@ -32,6 +42,8 @@ export const Stepper = ({
   step = 1,
   label,
   display = String(value),
+  unit,
+  size = 'regular',
   typed,
   testID,
 }: {
@@ -42,6 +54,9 @@ export const Stepper = ({
   step?: number;
   label: string;
   display?: string;
+  /** After the value, at the unit size of a big number: "kg". Display size only. */
+  unit?: string;
+  size?: 'regular' | 'display';
   typed?: {
     text: string;
     onChangeText: (text: string) => void;
@@ -52,7 +67,8 @@ export const Stepper = ({
   testID?: string;
 }) => {
   const { stepBy, startStepping, stopStepping } = useHoldToStep({ value, onChange, min, max });
-  const { iconSize } = useScaledIconSize(18);
+  const isDisplay = size === 'display';
+  const { iconSize } = useScaledIconSize(isDisplay ? 20 : 18);
 
   const canDecrease = value - step >= min;
   const canIncrease = value + step <= max;
@@ -67,7 +83,10 @@ export const Stepper = ({
       onLongPress={() => startStepping(delta)}
       delayLongPress={350}
       onPressOut={stopStepping}
-      style={({ pressed }) => [styles.button, pressed && styles.pressed]}
+      style={({ pressed }) => [
+        isDisplay ? styles.displayButton : styles.button,
+        pressed && styles.pressed,
+      ]}
     >
       {delta < 0 ? (
         <MinusIcon size={iconSize} color={isEnabled ? colors.ink : colors.inactive} />
@@ -92,7 +111,7 @@ export const Stepper = ({
       };
 
   return (
-    <View style={styles.row} testID={testID} {...adjustable}>
+    <View style={[styles.row, isDisplay && styles.displayRow]} testID={testID} {...adjustable}>
       {button(-step, canDecrease, 'decrease', strings.common.decrease(label))}
       {typed ? (
         <View style={styles.typedValue}>
@@ -107,6 +126,15 @@ export const Stepper = ({
             style={[styles.value, styles.input, typed.isInvalid && styles.inputInvalid]}
           />
         </View>
+      ) : isDisplay ? (
+        <Text
+          style={styles.displayValue}
+          maxFontSizeMultiplier={MAX_DISPLAY_FONT_SCALE}
+          testID={testID && `${testID}-value`}
+        >
+          {display}
+          {unit && <Text style={textStyles.bigNumberUnit}> {unit}</Text>}
+        </Text>
       ) : (
         <Text style={styles.value} testID={testID && `${testID}-value`}>
           {display}
@@ -142,4 +170,15 @@ const styles = StyleSheet.create({
     textAlign: 'center',
     ...textStyles.value,
   },
+  displayRow: { alignSelf: 'stretch', justifyContent: 'space-between', gap: space.s },
+  displayButton: {
+    width: layout.tapTarget,
+    height: layout.tapTarget,
+    borderRadius: radius.pill,
+    borderWidth: borderWidths.outline,
+    borderColor: colors.ink,
+    alignItems: 'center',
+    justifyContent: 'center',
+  },
+  displayValue: { ...textStyles.bigNumber, flexShrink: 1, textAlign: 'center' },
 });
