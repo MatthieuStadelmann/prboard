@@ -19,7 +19,8 @@ name: AMRAP sheet
     commands:
       - tapOn: { id: set-2-reps-increase }
 - tapOn: { id: save-log }
-- assertVisible: { id: amrap-offer }
+# The sheet's container id isn't exposed on iOS: its Save button stands for it.
+- assertVisible: { id: amrap-offer-save }
 - assertVisible: 'Back Squat · AMRAP 120 × 8'
 - assertVisible: 'Your 1RM may be too low'
 - assertVisible: { id: amrap-offer-estimate-value, text: '152 kg' }
@@ -27,8 +28,8 @@ name: AMRAP sheet
 - assertNotVisible: { id: amrap-offer-reps-capped }
 
 # Closing it (swipe down, no Cancel) dismisses this AMRAP: the 1RM stays 140.
-- swipe: { from: { id: amrap-offer }, direction: DOWN }
-- assertNotVisible: { id: amrap-offer }
+- swipe: { from: 'Your 1RM may be too low', direction: DOWN }
+- assertNotVisible: { id: amrap-offer-save }
 - assertVisible: { id: one-rep-max-kg, text: '140' }
 
 # The next AMRAP that warns asks again: 120 × 7 → 148, +5.7 %.
@@ -49,6 +50,6 @@ name: AMRAP sheet
 - tapOn: { id: amrap-offer-estimate-decrease }
 - assertVisible: { id: amrap-offer-was, text: 'Was 140 kg · \+6.5 kg' }
 - tapOn: { id: amrap-offer-save }
-- assertNotVisible: { id: amrap-offer }
+- assertNotVisible: { id: amrap-offer-save }
 - assertVisible: { id: one-rep-max-kg, text: '146.5' }
 - assertVisible: { id: one-rep-max-source, text: 'Estimated.*' }
