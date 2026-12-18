@@ -31,7 +31,7 @@ export const formatSet = (set: WeightAndReps, equipment: Equipment): string =>
 export const formatDayOfMonth = (day: string): string => String(Number(day.split('-')[2]));
 
 /** '2026-11-27' → 'Nov'. */
-export const formatShortMonth = (day: string): string =>
+const formatShortMonth = (day: string): string =>
   strings.common.months[Number(day.split('-')[1]) - 1];
 
 export const formatDay = (day: string): string =>
