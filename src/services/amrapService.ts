@@ -1,33 +1,26 @@
 // Rules: docs/requirements.md, section 5 (the AMRAP sheet).
 import type { Database } from '@/db/database';
-import { getLift } from '@/db/liftsRepository';
 import { dismissAmrapWarningOnLog } from '@/db/logsRepository';
-import { addOneRepMax, getCurrentOneRepMax, OneRepMaxEntry } from '@/db/oneRepMaxesRepository';
+import { addOneRepMax, OneRepMaxEntry } from '@/db/oneRepMaxesRepository';
 import { getLatestAmrap } from '@/db/setsRepository';
 import { AmrapOffer, buildAmrapOffer } from '@/domain/amrap';
+import type { Equipment } from '@/domain/lifts';
 import type { Log } from '@/domain/logs';
 
 /**
- * The AMRAP sheet for a log just saved: when its AMRAP is the lift's latest, wasn't
- * dismissed, and warns against the current 1RM. `null` otherwise: a backdated log or an
- * older AMRAP edited isn't the latest; a lift with no 1RM gets the first-1RM offer
- * instead.
+ * The AMRAP sheet for a log just saved, checked against the lift's current 1RM: when
+ * its AMRAP is the lift's latest, wasn't dismissed, and warns. `null` otherwise: a
+ * backdated log or an older AMRAP edited isn't the latest.
  */
 export const findAmrapOffer = async (
   db: Database,
   log: Pick<Log, 'id' | 'liftId'>,
+  currentKg: number,
+  equipment: Equipment,
 ): Promise<AmrapOffer | null> => {
   const amrap = await getLatestAmrap(db, log.liftId);
   if (!amrap || amrap.logId !== log.id || amrap.amrapWarningDismissedAt !== null) return null;
-  const lift = await getLift(db, log.liftId);
-  if (!lift) throw new Error(`Unknown lift: ${log.liftId}`);
-  const oneRepMax = await getCurrentOneRepMax(db, log.liftId);
-  if (!oneRepMax) return null;
-  return buildAmrapOffer(
-    { weightKg: amrap.weightKg, reps: amrap.reps },
-    oneRepMax.kg,
-    lift.equipment,
-  );
+  return buildAmrapOffer({ weightKg: amrap.weightKg, reps: amrap.reps }, currentKg, equipment);
 };
 
 /**

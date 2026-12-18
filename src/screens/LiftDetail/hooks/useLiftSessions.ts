@@ -1,7 +1,7 @@
 import { useCallback, useMemo } from 'react';
 import type { Database } from '@/db/database';
 import { useReadOnFocus } from '@/hooks/useReadOnFocus';
-import { listRecentLogs } from '@/services/logService';
+import { listLiftSessions } from '@/services/logService';
 import { groupLogsByMonth } from '../utils/groupLogsByMonth';
 
 /**
@@ -14,7 +14,7 @@ export const useLiftSessions = (liftId: string) => {
     hasFailed,
     retry,
   } = useReadOnFocus(
-    useCallback((database: Database) => listRecentLogs(database, liftId), [liftId]),
+    useCallback((database: Database) => listLiftSessions(database, liftId), [liftId]),
   );
   const months = useMemo(() => logs && groupLogsByMonth(logs), [logs]);
   return { months, logCount: logs?.length ?? 0, hasFailed, retry };

@@ -35,6 +35,7 @@ import {
   findPrHolder,
   findPrOffer,
   findRepRecordHolders,
+  isRepRecordCount,
   PrOffer,
   RealSingle,
   REP_RECORD_COUNTS,
@@ -105,24 +106,15 @@ export const didLatestLogEndOnAmrap = async (db: Database, liftId: string): Prom
  * AMRAP never counts toward one, not even the 5RM (section 5).
  */
 const listRepRecordSets = async (db: Database, liftId: string): Promise<RepRecordSet[]> =>
-  (await listLoggedSetsAt(db, liftId, REP_RECORD_COUNTS))
-    .filter((set) => !set.isAmrap)
-    .map((set) => ({
-      ...toRealSingle(set),
-      // The query only returns these rep counts.
-      reps: set.reps as RepRecordCount,
-    }));
+  (await listLoggedSetsAt(db, liftId, REP_RECORD_COUNTS)).flatMap((set) =>
+    !set.isAmrap && isRepRecordCount(set.reps) ? [{ ...toRealSingle(set), reps: set.reps }] : [],
+  );
 
 /**
- * The Sessions tab: a lift's logs, newest first (by date, and on the same date
- * the one saved last first), each with its badge and its set (section 7). No `limit` =
- * every log.
+ * The Sessions tab: every log of a lift, newest first (by date, and on the same date
+ * the one saved last first), each with its badge and its set (section 7).
  */
-export const listRecentLogs = async (
-  db: Database,
-  liftId: string,
-  limit?: number,
-): Promise<LogSummary[]> => {
+export const listLiftSessions = async (db: Database, liftId: string): Promise<LogSummary[]> => {
   const prHolder = findPrHolder(await listRealSingles(db, liftId, null));
   // Fewest reps first, so a log holding several shows the lowest (1RM over 2RM…).
   const records = [
@@ -130,7 +122,7 @@ export const listRecentLogs = async (
     ...findRepRecordHolders(await listRepRecordSets(db, liftId)),
   ];
   const summaries: LogSummary[] = [];
-  for (const log of await listRecentLogDetails(db, liftId, limit)) {
+  for (const log of await listRecentLogDetails(db, liftId)) {
     const record = records.find((holder) => holder.logId === log.id);
     const sets = await getSets(db, log.id);
     // The record's own set, so the row knows whether it was the AMRAP.
@@ -171,7 +163,8 @@ const assertHasSets = (sets: LoggedSet[]) => {
 /**
  * Runs PR detection for a saved log against the lift's current 1RM and the heaviest
  * single before it (the log's own singles left out), then, without a PR offer, the
- * AMRAP check: one sheet per save, and the PR wins (section 5).
+ * AMRAP check: one sheet per save, and the PR wins (section 5). A lift with no 1RM has
+ * no AMRAP check: its first 1RM comes from the PR sheet.
  */
 const detectOffers = async (db: Database, log: Log): Promise<Omit<SavedLog, 'log'>> => {
   const lift = await getLift(db, log.liftId);
@@ -185,7 +178,8 @@ const detectOffers = async (db: Database, log: Log): Promise<Omit<SavedLog, 'log
   );
   return {
     prOffer,
-    amrapOffer: prOffer ? null : await findAmrapOffer(db, log),
+    amrapOffer:
+      prOffer || !current ? null : await findAmrapOffer(db, log, current.kg, lift.equipment),
     comparedOneRepMaxKg: current?.kg ?? null,
   };
 };

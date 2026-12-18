@@ -8,7 +8,7 @@ import {
   deleteLog,
   didLatestLogEndOnAmrap,
   getLog,
-  listRecentLogs,
+  listLiftSessions,
   previewLogDeletion,
   saveEditedLog,
   saveNewLog,
@@ -129,7 +129,7 @@ describe('saveNewLog', () => {
         percent: null,
       }),
     ).rejects.toThrow('at least one set');
-    expect(await listRecentLogs(db, backSquatId, 3)).toEqual([]);
+    expect(await listLiftSessions(db, backSquatId)).toEqual([]);
   });
 });
 
@@ -320,7 +320,7 @@ describe('deleting a log', () => {
   });
 });
 
-describe('listRecentLogs', () => {
+describe('listLiftSessions', () => {
   it("newest date first, same date saved last first, with the badge and the log's set", async () => {
     const log = (date: string, note: string, ...pairs: [number, number][]) =>
       saveNewLog(db, { liftId: backSquatId, date, note, sets: sets(...pairs), percent: null });
@@ -338,7 +338,7 @@ describe('listRecentLogs', () => {
     });
     await log('2026-11-29', 'saved last', [110, 3], [115, 2], [115, 1]);
 
-    expect(await listRecentLogs(db, backSquatId, 3)).toEqual([
+    expect(await listLiftSessions(db, backSquatId)).toEqual([
       expect.objectContaining({
         date: '2026-11-29',
         note: 'saved last',
@@ -355,14 +355,20 @@ describe('listRecentLogs', () => {
         set: { weightKg: 112.5, reps: 5, isAmrap: false }, // the deleted 100 × 5 doesn't count
         recordReps: 5,
       }),
+      expect.objectContaining({
+        date: '2026-11-19',
+        note: 'oldest',
+        set: { weightKg: 130, reps: 1, isAmrap: false },
+        recordReps: null,
+      }),
     ]);
   });
 
   it('a lift with no logs has no rows', async () => {
-    expect(await listRecentLogs(db, backSquatId, 3)).toEqual([]);
+    expect(await listLiftSessions(db, backSquatId)).toEqual([]);
   });
 
-  it('without a limit, returns every log (the Sessions tab)', async () => {
+  it('returns every log, however many', async () => {
     for (const day of ['01', '02', '03', '04', '05']) {
       await saveNewLog(db, {
         liftId: backSquatId,
@@ -372,7 +378,7 @@ describe('listRecentLogs', () => {
         percent: null,
       });
     }
-    const dates = (await listRecentLogs(db, backSquatId)).map((row) => row.date);
+    const dates = (await listLiftSessions(db, backSquatId)).map((row) => row.date);
     expect(dates).toEqual(['2026-11-05', '2026-11-04', '2026-11-03', '2026-11-02', '2026-11-01']);
   });
 });
@@ -392,7 +398,7 @@ describe('the PR is the heaviest single', () => {
     saveNewLog(db, { liftId: deadliftId, date, note: '', percent: null, sets: sets(...pairs) });
   /** Which logs carry the red badge, newest first, as their set: `['120 × 1']`. */
   const badged = async () =>
-    (await listRecentLogs(db, deadliftId, 10))
+    (await listLiftSessions(db, deadliftId))
       .filter((summary) => summary.recordReps === 1)
       .map((summary) => `${summary.set.weightKg} × ${summary.set.reps}`);
 
@@ -435,7 +441,7 @@ describe('the PR is the heaviest single', () => {
     expect(await badged()).toEqual(['150 × 1']);
 
     await deleteLog(db, best.log.id);
-    const rows = await listRecentLogs(db, deadliftId, 10);
+    const rows = await listLiftSessions(db, deadliftId);
     expect(rows.map((row) => [row.date, row.recordReps === 1])).toEqual([
       ['2026-12-12', false],
       ['2026-12-05', true],
@@ -509,7 +515,7 @@ describe('rep records', () => {
     saveNewLog(db, { liftId: backSquatId, date, note: '', percent: null, sets: sets(...pairs) });
   /** Each row as `'date badge set'`, newest first: `'2026-12-03 5RM 100 × 5'`. */
   const rows = async () =>
-    (await listRecentLogs(db, backSquatId, 10)).map(
+    (await listLiftSessions(db, backSquatId)).map(
       ({ date, recordReps, set }) =>
         `${date} ${recordReps === null ? '-' : `${recordReps}RM`} ${set.weightKg} × ${set.reps}`,
     );
@@ -567,7 +573,7 @@ describe('rep records', () => {
       saveNewLog(db, { liftId: pullUpId, date, note: '', percent: null, sets: sets(...pairs) });
     await pullUps('2026-12-01', [0, 5]);
     await pullUps('2026-12-08', [16, 3], [16, 5]);
-    const badges = (await listRecentLogs(db, pullUpId, 10)).map((row) => row.recordReps);
+    const badges = (await listLiftSessions(db, pullUpId)).map((row) => row.recordReps);
     expect(badges).toEqual([3, null]);
   });
 });
@@ -593,7 +599,7 @@ describe('AMRAP', () => {
       percent: 85,
       sets: endingOnAmrap([120, 5], [120, 6]),
     });
-    const rows = await listRecentLogs(db, backSquatId, 3);
+    const rows = await listLiftSessions(db, backSquatId);
     expect(rows.map((row) => row.set)).toEqual([
       { weightKg: 120, reps: 5, isAmrap: false },
       { weightKg: 105, reps: 8, isAmrap: true },
