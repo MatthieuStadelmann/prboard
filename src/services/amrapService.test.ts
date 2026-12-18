@@ -123,7 +123,7 @@ describe('saveAmrapEstimate', () => {
     });
   });
 
-  it('the 140 single stays the PR: Last sessions keeps its badge off the AMRAP log', async () => {
+  it('the 140 single stays the PR: Sessions keeps its badge off the AMRAP log', async () => {
     const { log } = await logAmrap('2026-12-10', 120, 8);
     await saveAmrapEstimate(db, log, 152);
     const [row] = await listRecentLogs(db, backSquatId, 1);

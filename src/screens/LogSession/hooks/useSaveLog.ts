@@ -1,15 +1,19 @@
-import { StackActions, useNavigation } from '@react-navigation/native';
+import { CommonActions, useNavigation } from '@react-navigation/native';
 import { useState } from 'react';
 import type { Lift } from '@/db/liftsRepository';
 import { useDatabase } from '@/db/useDatabase';
 import { saveEditedLog, saveNewLog } from '@/services/logService';
 import type { Log } from '@/domain/logs';
 import { showWriteFailure } from '@/utils/showWriteFailure';
+import type { AmrapOfferParams } from '@/screens/AmrapOffer/types';
+import type { PrOfferParams } from '@/screens/PrOffer/types';
+import { buildStateAfterSave } from '../utils/buildStateAfterSave';
 
 /**
  * "Save session": saves the new log or the edit, then shows the PR sheet when the log
  * beat the 1RM, or the AMRAP sheet when its AMRAP says the 1RM may be too low (one sheet
- * per save, the PR wins; section 5), or goes back to the lift.
+ * per save, the PR wins; section 5), over the lift, which opens Sessions on the saved
+ * log (section 7).
  */
 export const useSaveLog = ({
   lift,
@@ -37,30 +41,39 @@ export const useSaveLog = ({
       const { log, prOffer, amrapOffer, comparedOneRepMaxKg } = logId
         ? await saveEditedLog(db, logId, { date, note, sets, percent })
         : await saveNewLog(db, { liftId: lift.id, date, note, sets, percent });
-      leave(() => {
-        // A sheet takes Log session's place, so closing it lands on the lift.
-        if (!prOffer && amrapOffer) {
-          return navigation.dispatch(
-            StackActions.replace('AmrapOffer', {
-              log: { id: log.id, liftId: log.liftId, date: log.date },
-              offer: amrapOffer,
-              liftKey: lift.key,
-              equipment: lift.equipment,
-            }),
-          );
-        }
-        if (!prOffer) return navigation.goBack();
-        navigation.dispatch(
-          StackActions.replace('PrOffer', {
-            log: { id: log.id, liftId: log.liftId, date: log.date },
-            offer: prOffer,
-            liftKey: lift.key,
-            equipment: lift.equipment,
-            chosenBarKg: lift.chosenBarKg,
-            previousKg: comparedOneRepMaxKg,
-          }),
-        );
-      });
+      // A sheet opens over the lift, so closing it lands there too; Lift detail opens
+      // Sessions on the saved log (section 7).
+      const sheet =
+        prOffer !== null
+          ? {
+              key: `PrOffer-${log.id}-${Date.now()}`,
+              name: 'PrOffer',
+              params: {
+                log: { id: log.id, liftId: log.liftId, date: log.date },
+                offer: prOffer,
+                liftKey: lift.key,
+                equipment: lift.equipment,
+                chosenBarKg: lift.chosenBarKg,
+                previousKg: comparedOneRepMaxKg,
+              } satisfies PrOfferParams,
+            }
+          : amrapOffer !== null
+            ? {
+                key: `AmrapOffer-${log.id}-${Date.now()}`,
+                name: 'AmrapOffer',
+                params: {
+                  log: { id: log.id, liftId: log.liftId, date: log.date },
+                  offer: amrapOffer,
+                  liftKey: lift.key,
+                  equipment: lift.equipment,
+                } satisfies AmrapOfferParams,
+              }
+            : undefined;
+      leave(() =>
+        navigation.dispatch((state) =>
+          CommonActions.reset(buildStateAfterSave(state, log.id, sheet)),
+        ),
+      );
     } catch {
       showWriteFailure();
     } finally {

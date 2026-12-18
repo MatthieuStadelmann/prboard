@@ -43,7 +43,7 @@ describe('formatLoadWithUnit', () => {
 });
 
 describe('formatSet', () => {
-  // Requirements section 7, Last sessions rows.
+  // Requirements section 7, Sessions rows.
   it.each<[number, number, Equipment, string]>([
     [113.5, 9, 'barbell', '113.5 × 9'],
     [16, 3, 'bodyweight', '16 × 3'],

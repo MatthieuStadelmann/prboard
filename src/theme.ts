@@ -95,6 +95,8 @@ export const borderWidths = {
   outline: 1,
   /** A refused field's edge. */
   invalid: 2,
+  /** The ink line under the tab shown (Lift detail's Weights | Sessions). */
+  selectedTab: 2,
 } as const;
 
 /**
@@ -154,7 +156,7 @@ export const textStyles = {
   labelLarge: { fontFamily: fonts.mono, fontSize: 14, color: colors.muted },
   /** The smallest mono, at the floor: column headers, badges, "AMRAP" after a set. */
   labelSmall: { fontFamily: fonts.mono, fontSize: 12, color: colors.muted },
-  /** An underlined mono link in ink: "Change" next to the 1RM, "See all". */
+  /** An underlined mono link in ink: "Change" next to the 1RM, "Hide from list". */
   link: {
     fontFamily: fonts.mono,
     fontSize: 13,
@@ -213,7 +215,7 @@ export const layout = {
   /** The "Hide" a lift's card uncovers when swiped left (canvas B1). */
   swipeActionWidth: 88,
   /**
-   * Around a small text link ("Change", "See all"): a 13 pt mono line is about 17 tall,
+   * Around a small text link ("Change", "Hide from list"): a 13 pt mono line is about 17 tall,
    * so 16 above and below make the 44 pt minimum (HIG).
    */
   linkHitSlop: space.l,

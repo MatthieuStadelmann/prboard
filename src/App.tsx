@@ -12,7 +12,6 @@ import { OnboardingStatusProvider, useIsNotOnboarded, useIsOnboarded } from '@/o
 import { AddLiftScreen } from '@/screens/AddLift/AddLiftScreen';
 import { AmrapOfferScreen } from '@/screens/AmrapOffer/AmrapOfferScreen';
 import { DayPickerScreen } from '@/screens/DayPicker/DayPickerScreen';
-import { HistoryScreen } from '@/screens/History/HistoryScreen';
 import { LiftDetailScreen } from '@/screens/LiftDetail/LiftDetailScreen';
 import { LogSessionScreen } from '@/screens/LogSession/LogSessionScreen';
 import { LiftsScreen } from '@/screens/Lifts/LiftsScreen';
@@ -54,7 +53,6 @@ const RootStack = createNativeStackNavigator({
       screens: {
         Lifts: LiftsScreen,
         LiftDetail: LiftDetailScreen,
-        History: HistoryScreen,
         LogSession: LogSessionScreen,
         SetOneRepMax: { screen: SetOneRepMaxScreen, options: BOTTOM_SHEET },
         PrOffer: { screen: PrOfferScreen, options: BOTTOM_SHEET },

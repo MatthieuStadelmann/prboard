@@ -32,7 +32,7 @@ export type Log = {
 };
 
 /**
- * The set the Last sessions row shows: the highest weight, more reps on a tie.
+ * The set a Sessions row shows: the highest weight, more reps on a tie.
  *
  * @param sets - A log's sets; a log always has at least one.
  * @throws If `sets` is empty: that's a bug, Save is disabled without a set.

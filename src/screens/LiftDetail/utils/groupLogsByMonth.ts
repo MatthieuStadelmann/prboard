@@ -2,7 +2,7 @@
 export type MonthOfLogs<T> = { month: string; logs: T[] };
 
 /**
- * Splits a lift's logs, already newest first, under their month (History's headers,
+ * Splits a lift's logs, already newest first, under their month (the Sessions tab's headers,
  * section 7). Order is kept; a month without logs never appears.
  */
 export const groupLogsByMonth = <T extends { date: string }>(logs: T[]): MonthOfLogs<T>[] => {

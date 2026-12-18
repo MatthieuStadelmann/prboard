@@ -4,32 +4,42 @@ import { SafeAreaView } from 'react-native-safe-area-context';
 import { ReadFailure } from '@/components/ReadFailure';
 import { colors } from '@/theme';
 import { useHideFromList } from './hooks/useHideFromList';
+import { useLiftDetailTab } from './hooks/useLiftDetailTab';
 import { useLiftDetailData } from './hooks/useLiftDetailData';
 import { LiftDetailView } from './LiftDetailView';
 
 /** Lift detail: wires its reads and navigation to `LiftDetailView`. */
-export const LiftDetailScreen = ({ route }: StaticScreenProps<{ liftId: string }>) => {
-  const { liftId } = route.params;
+export const LiftDetailScreen = ({
+  route,
+}: StaticScreenProps<{
+  liftId: string;
+  /** Set by Log session after a save: Lift detail opens Sessions on that log. */
+  savedLogId?: string;
+}>) => {
+  const { liftId, savedLogId } = route.params;
   const navigation = useNavigation();
-  const { lift, pickBar, logs, hasMoreLogs, hasFailed, retry } = useLiftDetailData(liftId);
+  const { lift, pickBar, months, logCount, hasFailed, retry } = useLiftDetailData(liftId);
+  const { tab, pickTab, highlightedLogId } = useLiftDetailTab(savedLogId);
   const { hideFromList } = useHideFromList(liftId, lift?.key);
 
   if (hasFailed) return <ReadFailure onRetry={retry} />;
-  if (!lift || !logs) return <SafeAreaView style={styles.screen} />;
+  if (!lift || !months) return <SafeAreaView style={styles.screen} />;
   const liftKey = lift.key;
 
   return (
     <SafeAreaView style={styles.screen}>
       <LiftDetailView
         lift={lift}
-        logs={logs}
-        hasMoreLogs={hasMoreLogs}
+        months={months}
+        logCount={logCount}
+        tab={tab}
+        highlightedLogId={highlightedLogId}
+        onPickTab={pickTab}
         onBack={() => navigation.goBack()}
         onPickBar={pickBar}
         onSetOneRepMax={() => navigation.navigate('SetOneRepMax', { liftId, liftKey })}
         onLogSession={() => navigation.navigate('LogSession', { liftId })}
         onOpenLog={(logId) => navigation.navigate('LogSession', { liftId, logId })}
-        onSeeAllLogs={() => navigation.navigate('History', { liftId })}
         onHide={hideFromList}
       />
     </SafeAreaView>

@@ -362,7 +362,7 @@ describe('listRecentLogs', () => {
     expect(await listRecentLogs(db, backSquatId, 3)).toEqual([]);
   });
 
-  it('without a limit, returns every log (History)', async () => {
+  it('without a limit, returns every log (the Sessions tab)', async () => {
     for (const day of ['01', '02', '03', '04', '05']) {
       await saveNewLog(db, {
         liftId: backSquatId,
