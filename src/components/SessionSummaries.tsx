@@ -1,11 +1,12 @@
 import { useEffect, useState } from 'react';
 import { Animated, Pressable, StyleSheet, Text, View } from 'react-native';
+import { Card } from '@/components/Card';
 import { RecordBadge } from '@/components/RecordBadge';
 import type { Equipment } from '@/domain/lifts';
 import { formatDay, formatDayOfMonth, formatSet } from '@/format';
 import type { LogSummary } from '@/services/logService';
 import { strings } from '@/strings';
-import { borderWidths, colors, layout, radius, space, textStyles } from '@/theme';
+import { colors, divider, layout, radius, space, textStyles } from '@/theme';
 
 const copy = strings.sessionSummaries;
 
@@ -30,7 +31,7 @@ const SavedHighlight = () => {
 };
 
 /**
- * A month of logs on white, one row each (section 7, canvas "PR Board — Lift detail
+ * A month of logs in a grey card, one row each (section 7, canvas "PR Board — Lift detail
  * tabs", H3): the day as a column ("27"; the month is the header above), the log's set big with the note
  * under it, the record's pill on the right.
  *
@@ -54,7 +55,7 @@ export const SessionSummaries = ({
   firstIndex?: number;
   highlightedLogId?: string | null;
 }) => (
-  <View style={styles.list}>
+  <Card>
     {logs.map((log, index) => {
       const testID = `${testIDPrefix}-${firstIndex + index}`;
       return (
@@ -111,14 +112,12 @@ export const SessionSummaries = ({
         </Pressable>
       );
     })}
-  </View>
+  </Card>
 );
 
 const styles = StyleSheet.create({
-  // An ink rule under the month's name, then the rows on the white screen.
-  list: { borderTopWidth: borderWidths.hairline, borderTopColor: colors.ink },
   row: { flexDirection: 'row', alignItems: 'center', gap: space.m, paddingVertical: space.m },
-  divider: { borderBottomWidth: borderWidths.hairline, borderBottomColor: colors.line },
+  divider,
   pressed: { backgroundColor: colors.surface },
   // A little past the row's edges, so the words don't touch the highlight's.
   highlight: {

@@ -10,7 +10,7 @@ export const colors = {
   card: '#EBEBEB',
   /** Secondary text and labels: 4.5:1 or more on paper and on card. */
   muted: '#5E5D57',
-  /** The off track of a switch, a typed value's underline, the lines between Sessions rows. */
+  /** The off track of a switch, a typed value's underline. */
   line: '#D2D1CA',
   inactive: '#B5B4AD',
   /** Pressed states, the disabled button, the locked chip: a step darker than card. */

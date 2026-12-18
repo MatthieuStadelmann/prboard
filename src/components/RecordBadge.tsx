@@ -4,7 +4,7 @@ import { borderWidths, colors, radius, space, textStyles } from '@/theme';
 
 /**
  * A record's pill on a session row, in plain words like a tag: filled marker red for the
- * PR (1 rep), an ink outline for a rep record (2RM, 3RM, 5RM; brand.md).
+ * PR (1 rep), white with an ink edge for a rep record (2RM, 3RM, 5RM; brand.md).
  */
 export const RecordBadge = ({
   reps,
@@ -38,5 +38,6 @@ const styles = StyleSheet.create({
     overflow: 'hidden',
   },
   pr: { color: colors.paper, backgroundColor: colors.pr, borderColor: colors.pr },
-  repRecord: { color: colors.ink, borderColor: colors.ink },
+  // White, so it stands out on the grey card (decided 2026-12-18).
+  repRecord: { color: colors.ink, backgroundColor: colors.paper, borderColor: colors.ink },
 });
