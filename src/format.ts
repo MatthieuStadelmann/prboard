@@ -32,6 +32,13 @@ export const formatDay = (day: string): string => {
   return `${date} ${strings.common.months[month - 1]}`;
 };
 
+/**
+ * A day that has passed, with its year only when it isn't today's: '2026-12-17' → '17 Dec',
+ * '2025-11-12' → '12 Nov 2025' (the Lifts list's "Last 17 Dec", section 7).
+ */
+export const formatPastDay = (day: string, today: string): string =>
+  day.slice(0, 4) === today.slice(0, 4) ? formatDay(day) : `${formatDay(day)} ${day.slice(0, 4)}`;
+
 /** '2026-12' → 'December 2026' (History's month headers). */
 export const formatMonth = (month: string): string => {
   const [year, monthNumber] = month.split('-').map(Number);

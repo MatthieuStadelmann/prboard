@@ -22,8 +22,9 @@ import type { HiddenLiftNotice, LiftCardFrame } from './types';
 const copy = strings.lifts.list;
 
 // Canvas "PR Board — A little more nerdy", artboard "Lifts · each 1RM as its plates":
-// one grey card per lift, the count after the name, record pills. Not its plate strip
-// or its date line (requirements section 7). Canvas "PR Board — Edit lifts at scale": the
+// one grey card per lift, the count after the name. Not its plate strip; the date line
+// is now the last-lifted day (canvas "PR Board — Lifts row with a new record", P1;
+// requirements section 7). Canvas "PR Board — Edit lifts at scale": the
 // "+ Add lift" card and swipe to hide (B1), the long-press menu (H2) and the Undo bar (H3).
 export const LiftsScreen = ({
   route,
@@ -37,7 +38,7 @@ export const LiftsScreen = ({
   if (hasFailed) return <ReadFailure onRetry={retry} />;
   if (!lifts) return <SafeAreaView style={styles.screen} />;
 
-  const { overviews } = lifts;
+  const { overviews, today } = lifts;
   // One lift stays on the list: the last one has no Hide (section 7).
   const canHide = overviews.length > 1;
   const hideLift = async (lift: LiftOverview) => {
@@ -80,6 +81,7 @@ export const LiftsScreen = ({
               >
                 <LiftSummary
                   lift={lift}
+                  today={today}
                   onPress={() => navigation.navigate('LiftDetail', { liftId: lift.id })}
                   onLongPress={(frame) => {
                     playLongPressHaptic();
@@ -101,6 +103,7 @@ export const LiftsScreen = ({
       {menu && (
         <LiftMenu
           lift={menu.lift}
+          today={today}
           frame={menu.frame}
           canHide={canHide}
           onHide={() => hideLift(menu.lift)}

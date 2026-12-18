@@ -19,12 +19,15 @@ const MENU_ROOM = 120;
  */
 export const LiftMenu = ({
   lift,
+  today,
   frame,
   canHide,
   onHide,
   onClose,
 }: {
   lift: LiftOverview;
+  /** The day the list was read, for the card's "Last 17 Dec". */
+  today: string;
   frame: LiftCardFrame;
   canHide: boolean;
   onHide: () => void;
@@ -62,7 +65,7 @@ export const LiftMenu = ({
           { top: frame.y, left: frame.x, width: frame.width, minHeight: frame.height },
         ]}
       >
-        <LiftSummary lift={lift} />
+        <LiftSummary lift={lift} today={today} />
       </View>
       <View
         accessibilityRole="menu"

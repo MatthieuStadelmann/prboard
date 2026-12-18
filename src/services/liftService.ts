@@ -11,20 +11,18 @@ import {
   updateChosenBarKg,
   updateLiftHidden,
 } from '@/db/liftsRepository';
-import { countLogs } from '@/db/logsRepository';
+import { countLogs, listRecentLogDetails } from '@/db/logsRepository';
 import { addOneRepMax, getCurrentOneRepMax, OneRepMaxEntry } from '@/db/oneRepMaxesRepository';
 import { LiftKey, LIFTS } from '@/domain/lifts';
 import { OneRepMax } from '@/domain/oneRepMax';
 import { BarKg } from '@/domain/plates';
-import { NewRecord } from '@/domain/prDetection';
-import { getNewRecord } from './logService';
 
 /** A row of the Lifts list. */
 export type LiftOverview = Lift & {
   /** `null` = no 1RM yet: the row prompts to set one. */
   currentOneRepMax: OneRepMaxEntry | null;
-  /** A recent record that beat an earlier one: the row shows "3RM 125". */
-  newRecord: NewRecord | null;
+  /** The day of its last log, '2026-12-17': the row shows "Last 17 Dec". `null` = never logged. */
+  lastLiftedOn: string | null;
 };
 
 const assertAtLeastOneVisible = (visibleKeys: LiftKey[]) => {
@@ -128,19 +126,18 @@ export const listHiddenLifts = async (db: Database): Promise<HiddenLift[]> => {
 };
 
 /**
- * The Lifts list: the visible lifts with their current 1RM and what's new. Unsorted:
- * the list sorts by the names it shows (section 7).
- *
- * @param today - The calendar day today, '2026-12-08': a record is new for 14 days.
+ * The Lifts list: the visible lifts with their current 1RM and the day each was last
+ * lifted (its newest log, as Last sessions orders them). Unsorted: the list sorts by the
+ * names it shows (section 7).
  */
-export const listLiftOverviews = async (db: Database, today: string): Promise<LiftOverview[]> => {
+export const listLiftOverviews = async (db: Database): Promise<LiftOverview[]> => {
   const overviews: LiftOverview[] = [];
   for (const lift of await listLifts(db)) {
     if (lift.isHidden) continue;
     overviews.push({
       ...lift,
       currentOneRepMax: await getCurrentOneRepMax(db, lift.id),
-      newRecord: await getNewRecord(db, lift.id, today),
+      lastLiftedOn: (await listRecentLogDetails(db, lift.id, 1))[0]?.date ?? null,
     });
   }
   return overviews;

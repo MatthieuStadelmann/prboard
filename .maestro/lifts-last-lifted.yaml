@@ -1,0 +1,15 @@
+# Requirements section 7: each row says when the lift was last lifted ("Last 18 Dec"),
+# above the name; a lift never logged has no line. No record pill on the list.
+appId: app.prboard
+name: Last lifted on the Lifts list
+---
+- runFlow: shared/onboard-squat-140.yaml
+- assertNotVisible: { id: lift-row-backSquat-last-lifted }
+
+# A first log, saved today: the line appears with today's date.
+- tapOn: { id: lift-row-backSquat }
+- tapOn: { id: log-session }
+- tapOn: { id: save-log }
+- tapOn: { id: back }
+- assertVisible: { id: lift-row-backSquat-last-lifted, text: 'Last .*' }
+- assertNotVisible: { id: lift-row-deadlift-last-lifted }

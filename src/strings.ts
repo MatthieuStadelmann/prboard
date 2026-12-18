@@ -64,17 +64,10 @@ export const strings = {
       title: 'PR Board',
       setOneRepMax: 'Set 1RM',
       openHint: 'Opens the percentages and sessions',
-      /**
-       * A recent record under the lift's name: "New PR · 150 kg", "New 3RM · 125 kg". "New"
-       * says why it's there: colour alone didn't (section 7, N3).
-       */
-      /** The pill under a lift's name; the weight is on Lift detail (and in the VoiceOver label). */
-      newRecord: (reps: number) => (reps === 1 ? 'New PR' : `New ${reps}RM`),
+      /** Above the name: the day of the lift's last log (section 7). */
+      lastLifted: (day: string) => `Last ${day}`,
       /** Under the list: App Review wants the privacy policy reachable in the app. */
       privacyPolicy: 'Privacy policy',
-      /** What VoiceOver reads for that badge: "3RM" alone reads as "three R M". */
-      newRecordLabel: (reps: number, load: string) =>
-        reps === 1 ? `New personal record, ${load}` : `New ${reps}-rep record, ${load}`,
       /** The list's last row, shown only while a lift is hidden (section 7). */
       addLift: 'Add lift',
       addLiftHint: 'Shows the lifts you hid',
