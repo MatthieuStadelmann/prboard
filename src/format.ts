@@ -27,10 +27,15 @@ export const formatSet = (set: WeightAndReps, equipment: Equipment): string =>
   `${formatLoad(set.weightKg, equipment)} × ${set.reps}`;
 
 /** '2026-11-29' → '29 Nov'. */
-export const formatDay = (day: string): string => {
-  const [, month, date] = day.split('-').map(Number);
-  return `${date} ${strings.common.months[month - 1]}`;
-};
+/** '2026-11-27' → '27'. */
+export const formatDayOfMonth = (day: string): string => String(Number(day.split('-')[2]));
+
+/** '2026-11-27' → 'Nov'. */
+export const formatShortMonth = (day: string): string =>
+  strings.common.months[Number(day.split('-')[1]) - 1];
+
+export const formatDay = (day: string): string =>
+  `${formatDayOfMonth(day)} ${formatShortMonth(day)}`;
 
 /**
  * A day that has passed, with its year only when it isn't today's: '2026-12-17' → '17 Dec',

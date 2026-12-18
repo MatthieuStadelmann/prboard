@@ -7,7 +7,7 @@ Name story: every CrossFit box has a PR board on the wall. v0 is your personal b
 
 ## Palette ("Plates on paper", from 2026-12-15)
 
-White pages and Dinamo's light grey cards, ink for type and outlines. The colour comes from the bumper plates, bright like new ones; one red marks the PR. Rep records (2RM, 3RM, 5RM) are outlined ink pills, so no marker colour competes with the plates or the red. Was "Board on concrete" (concrete wall, whiteboard cards, one marker colour per rep record) until 2026-12-15.
+White pages and Dinamo's light grey cards, ink for type and outlines. The colour comes from the bumper plates, bright like new ones; one red marks the PR. Rep records (2RM, 3RM, 5RM) are outlined ink pills in plain words, like a tag ("3RM PR"), so no marker colour competes with the plates or the red. Was "Board on concrete" (concrete wall, whiteboard cards, one marker colour per rep record) until 2026-12-15.
 
 | Token    | Hex       | Use                                                                          |
 | -------- | --------- | ---------------------------------------------------------------------------- |
