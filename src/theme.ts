@@ -10,7 +10,7 @@ export const colors = {
   card: '#EBEBEB',
   /** Secondary text and labels: 4.5:1 or more on paper and on card. */
   muted: '#5E5D57',
-  /** The off track of a switch, a typed value's underline. */
+  /** The off track of a switch, a typed value's underline, the lines between Sessions rows. */
   line: '#D2D1CA',
   inactive: '#B5B4AD',
   /** Pressed states, the disabled button, the locked chip: a step darker than card. */
@@ -152,6 +152,8 @@ export const textStyles = {
    * reads smaller than its size, and 12 sits at the floor. Never for sentences.
    */
   label: { fontFamily: fonts.mono, fontSize: 13, color: colors.muted },
+  /** The day in Sessions' date column: "27" over "Nov". */
+  dayOfMonth: { fontFamily: fonts.mono, fontSize: 17, color: colors.ink },
   /** Mono one size up: dates on log rows, the % column, the unit on a Lifts row. */
   labelLarge: { fontFamily: fonts.mono, fontSize: 14, color: colors.muted },
   /** The smallest mono, at the floor: column headers, badges, "AMRAP" after a set. */
@@ -219,4 +221,6 @@ export const layout = {
    * so 16 above and below make the 44 pt minimum (HIG).
    */
   linkHitSlop: space.l,
+  /** Sessions' date column, "27" over "Nov": wide enough for "30" and "Sep". */
+  dateColumnWidth: 40,
 } as const;

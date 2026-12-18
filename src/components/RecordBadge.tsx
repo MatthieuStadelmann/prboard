@@ -3,9 +3,8 @@ import type { RepRecordCount } from '@/domain/prDetection';
 import { borderWidths, colors, radius, space, textStyles } from '@/theme';
 
 /**
- * A record's pill: filled marker red for the PR (1 rep), outlined ink for a rep record
- * (2RM, 3RM, 5RM; brand.md): the plates already bring the colours, and an outline never
- * reads as a plate. On session rows ("5RM PR").
+ * A record's pill on a session row, in plain words like a tag: filled marker red for the
+ * PR (1 rep), an ink outline for a rep record (2RM, 3RM, 5RM; brand.md).
  */
 export const RecordBadge = ({
   reps,
@@ -30,7 +29,7 @@ export const RecordBadge = ({
 
 const styles = StyleSheet.create({
   badge: {
-    ...textStyles.labelSmall,
+    ...textStyles.bodySmall,
     // Both have an edge, so the PR and a rep record are the same height.
     borderWidth: borderWidths.hairline,
     borderRadius: radius.pill,
