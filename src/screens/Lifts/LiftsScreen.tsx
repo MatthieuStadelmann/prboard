@@ -149,7 +149,7 @@ const styles = StyleSheet.create({
     minHeight: layout.tapTarget,
     paddingTop: space.l,
     paddingBottom: space.l,
-    marginHorizontal: layout.screenPadding,
+    paddingHorizontal: layout.screenPadding,
     borderBottomWidth: borderWidths.hairline,
     borderBottomColor: colors.ink,
   },
