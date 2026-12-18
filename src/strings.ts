@@ -204,6 +204,7 @@ export const strings = {
     lastSetAmrap: 'Last set AMRAP',
     note: 'Note',
     notePlaceholder: 'How did it feel?',
+    noteCount: (length: number, max: number) => `${length} / ${max}`,
     save: 'Save session',
     saveEdit: 'Save changes',
     delete: 'Delete log',
