@@ -149,9 +149,9 @@ const styles = StyleSheet.create({
     minHeight: layout.tapTarget,
     paddingTop: space.l,
     paddingBottom: space.l,
-    paddingHorizontal: layout.screenPadding,
+    marginHorizontal: layout.screenPadding,
     borderBottomWidth: borderWidths.hairline,
-    borderBottomColor: colors.ink,
+    borderBottomColor: colors.card,
   },
   content: {
     paddingHorizontal: layout.screenPadding,
