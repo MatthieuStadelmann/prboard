@@ -334,13 +334,10 @@ Run every feature through these before calling it specified:
 **Decided**
 
 - List shows each lift's 1RM, **alphabetically by the name shown, for now** (decided 2026-12-06): Back Squat, Bench Press, Deadlift, Front Squat, Strict Press, Strict Pull-Up. Each lift keeps its place whatever was logged, so the thumb learns where it is. A translated list sorts by its own names. "Most recently used first" was dropped: on a fresh install nothing is logged, so the list showed a fixed order that looked random, and with six lifts a stable place beats recency. Recency may come back when custom lifts make the list long.
-- **The Lifts list is about what's new** (decided 2026-12-05). At the box it's a way through: one tap to the lift. **The only colour on it is a new record's pill**: a fresh PR stands out in red, the way a new PR is written in red on the box wall. **No plate strip** (tried with the rebrand, removed 2026-12-15): each barbell 1RM drawn as bumper-coloured blocks under the name put blue, yellow and green on every card, so the red PR no longer stood out; cards without a strip (pull-ups, no 1RM) came out shorter; and at the box you load a %, not your 1RM. The plates stay where you load from: the 1RM on the bar and the plate chips on Lift detail (section 3), and the PR sheet. Not a dashboard: all the records belong on Progress (section 9).
-- **A record is new until the next session of that lift, 14 days at most** (N1, decided 2026-12-05). Deadlift 150 on Tuesday, deadlifts every 8 days: new for those 8 days, and the next deadlift log ends it (or brings its own new record). A pull-up PR with no pull-ups since: new for 14 days, then quiet. "Until you open the lift" was dropped: you log from the lift, so the record would be seen before it reached the list.
-- **Both count from the day lifted, the log's date** (decided 2026-12-05), as everywhere in the app. Lifted 1 Dec: new up to 14 Dec, quiet on 15 Dec. Logged late (on 8 Dec, dated 1 Dec): the same, 14 Dec. Backfilling old notebook sessions lights nothing up. The next session is a log dated after the record's; on the same date, one saved after it. Deleting that next session makes the record new again, if it's still within its 14 days.
-- **Every record counts, but only when it beats an earlier one** (N2, decided 2026-12-05): the PR and the 2RM, 3RM, 5RM. A first-ever record is a start, not news: the first 5-rep set, the first single (even when the PR sheet says "First tested 1RM"). A typed tested 1RM is something to beat (section 6): typed 150, then 155 × 1 → new. Equal beats nothing.
+- **The Lifts list is the way to the lift, and says when you last lifted it** (decided 2026-12-18, replaces "the Lifts list is about what's new" of 2026-12-05). At the box it's a way through: one tap to the lift. Each row: a mono line **"Last 17 Dec"** above the name, the name and the 1RM under it (the same pattern as Lift detail's "Tested 12 Nov · Change" above "Back Squat 140"). Canvas "PR Board — Lifts row with a new record", page "Last lifted date", P1. **No plate strip** (tried with the rebrand, removed 2026-12-15): each barbell 1RM drawn as bumper-coloured blocks under the name put blue, yellow and green on every card; cards without a strip (pull-ups, no 1RM) came out shorter; and at the box you load a %, not your 1RM. The plates stay where you load from: the 1RM on the bar and the plate chips on Lift detail (section 3), and the PR sheet. Not a dashboard: all the records belong on Progress (section 9).
+- **The date is the lift's last log** (decided 2026-12-18): the latest by the day lifted, then the one saved last (Last sessions' order). It's the log's date, as everywhere in the app: logged on 20 Dec for 16 Dec reads "Last 16 Dec". **The year only when it isn't this year** ("Last 12 Nov 2025"). Today is a date like any other ("Last 18 Dec", no "Today"). A 1RM set without a log (onboarding, Change) isn't lifting: **no log, no line**, just the name and the 1RM. Deleting the last log falls back to the one before, or to no line. Why a date: "what did I lift last", read before class. "Last" stays: a bare date by the 1RM reads as the 1RM's date (removed 2026-12-15, next). Tried on the canvas and dropped: the date under the name (L1, L2, L4, L5), under the 1RM (L3, R1–R3), and "Last lifted" spelled out.
+- **No record on the list** (decided 2026-12-18, replaces N1–N3b of 2026-12-05, built as a pill under the name). The PR sheet celebrates a record when it's saved and its badge stays on the log in Last sessions; on the list it repeated for up to 14 days something you knew, and it always described the last session, which the date now points to. Tried on the canvas and dropped: "New PR" as red text in the date line (L4b, L5, L7), under or above the 1RM (L6, L8: "New 3RM" by 120 kg reads as "3RM: 120", and "New PR" by a 1RM the PR sheet didn't change is false), a red date, a red dot, a red star, a red 1RM (P2–P5: a wordless mark can't say what it means). If the news is missed after use at the box, the red date (P2) is the cheapest to bring back. **The list has no colour**: the PR red stays on the PR sheet, Last sessions and History.
 - **No tested/estimated on the Lifts list, no 1RM date, no "No 1RM yet"** (decided 2026-12-15, after the badge made rows crowded). The list is the way to the lift, not where you read the %: Lift detail says "Estimated 12 Dec" right above the table you load from. On the list it was grey text on every row that rarely changed, and "No 1RM yet" repeated "Set 1RM". An estimated 1RM now looks like a tested one on the list; tapping the lift shows which. A short "est." beside the kg was weighed and dropped.
-- **A new record is a pill under the name** (N3, decided 2026-12-05, moved 2026-12-14 and 2026-12-15, pill again 2026-12-15 with the rebrand): "Back Squat", then under it a pill as on Last sessions: filled red "New PR", outlined ink "New 3RM". **No weight in the pill** (decided 2026-12-15): it's the big number beside it for a PR, and on Lift detail for a rep record; VoiceOver still reads it ("New 3-rep record, 125 kg"). The confetti that made it text (pills in four colours after a test week) is gone: rep records are outlined ink now, only the PR is red. Why "New": a bare "3RM" didn't say why it was there ("always show each lift's latest record" was weighed and dropped: old records read as news, and it reopens N2). Under the name, not on its line: a pill there wrapped under long names (tried 2026-12-14). The big number stays the 1RM.
-- **One badge per row: the fewest reps** (N3b, decided 2026-12-05), as on Last sessions. A ramp day with a new 2RM 130 and a new 3RM 130 shows "2RM 130"; the 3RM is on Lift detail. New records can only come from the lift's latest log anyway: the next session ends the earlier ones (N1).
 - Detail: % table, bar 20/15 toggle, last 3 sessions. **The way into Progress** (section 9) is a chart icon in the top bar, between back and the bar toggle (decided 2026-12-05): always there, since Progress always opens (G3), and it takes no height on a screen that's already full. Check it on the canvas before building.
 - **A pull-up 1RM of +0 is a word, not a big number** (decided 2026-12-14). "Bodyweight" set at number size crushed the lift name on Lift detail and shouted on the Lifts list. Lift detail: no big number; the word joins the source line ("Estimated 14 Dec · Bodyweight", then Change), and the % table's card (section 3) says it once more. Lifts list: the word at the "Set 1RM" size, in ink. PR sheet: the word at Lift detail's big-number size, not the sheet's 88.
 - **"Privacy policy" under the Lifts list** (decided 2026-12-14, UX review): an underlined mono link to prboard.app/privacy, opened in Safari. App Review guideline 5.1.1 wants the policy reachable inside the app, not only in App Store Connect.
@@ -368,30 +365,19 @@ Run every feature through these before calling it specified:
 | pull-ups +0 × 12                  | (none)           | Bodyweight × 12                         |
 | 5×5 @ 100 (set the 5RM), 1 @ 120  | (none)           | 3 Dec 5RM PR 100 × 5 (the record's set) |
 
-**Cases** (what's new on the Lifts list; deadlift PR 150 lifted 1 Dec)
+**Cases** (the date line on the Lifts list; today 18 Dec 2026)
 
-| Since then                                  | Today  | New?                          |
-| ------------------------------------------- | ------ | ----------------------------- |
-| no deadlift log                             | 8 Dec  | yes                           |
-| no deadlift log                             | 14 Dec | yes (last day)                |
-| no deadlift log                             | 15 Dec | no (14 days passed)           |
-| a deadlift log dated 9 Dec                  | 9 Dec  | no (next session)             |
-| a deadlift log dated 9 Dec, then deleted    | 10 Dec | yes again                     |
-| a deadlift log dated 20 Nov (backfilled)    | 8 Dec  | yes (dated before the record) |
-| a second deadlift log on 1 Dec, saved after | 2 Dec  | no (next session)             |
-| (the PR log itself saved on 8 Dec, late)    | 14 Dec | yes (counts from 1 Dec)       |
-
-**Cases** (which records are new)
-
-| Before                     | Log              | New on the list?              |
-| -------------------------- | ---------------- | ----------------------------- |
-| no 5-rep set               | 5×5 @ 95         | no (first 5RM: a start)       |
-| 5RM 95                     | 5×5 @ 100        | yes, 5RM 100                  |
-| 5RM 100                    | 5×5 @ 100        | no (equal)                    |
-| 146.5 estimated, no single | 100 × 1          | no (first single)             |
-| PR 100 (a logged single)   | 120 × 1          | yes, PR 120                   |
-| typed tested 150           | 155 × 1          | yes, PR 155 (beats the typed) |
-| 3RM 115, 2RM 125           | 130 × 2, 130 × 3 | yes, the row shows 2RM 130    |
+| Deadlift logs                                 | Line                 |
+| --------------------------------------------- | -------------------- |
+| one, dated 17 Dec                             | Last 17 Dec          |
+| one dated 18 Dec (today)                      | Last 18 Dec          |
+| dated 9 Dec, then one saved 20 Dec for 16 Dec | Last 16 Dec          |
+| two on 16 Dec                                 | Last 16 Dec          |
+| one, dated 12 Nov 2025                        | Last 12 Nov 2025     |
+| none, 1RM set in onboarding                   | no line              |
+| 9 Dec and 16 Dec, then 16 Dec deleted         | Last 9 Dec           |
+| only 16 Dec, then deleted                     | no line              |
+| 17 Dec set a new PR                           | Last 17 Dec (no tag) |
 
 **Open questions**
 
