@@ -133,7 +133,7 @@ export const Stepper = ({
           testID={testID && `${testID}-value`}
         >
           {display}
-          {unit && <Text style={textStyles.bigNumberUnit}> {unit}</Text>}
+          {unit ? <Text style={textStyles.bigNumberUnit}> {unit}</Text> : null}
         </Text>
       ) : (
         <Text style={styles.value} testID={testID && `${testID}-value`}>
