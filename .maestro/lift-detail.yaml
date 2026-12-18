@@ -27,7 +27,7 @@ name: Lift detail
 - tapOn: { id: set-one-rep-max }
 - tapOn: { id: set-weight-frontSquat }
 - inputText: '100'
-- tapOn: 'Your 1RM'
+- tapOn: { id: set-one-rep-max-title }
 - tapOn: { id: save-one-rep-max }
 - assertVisible: { id: one-rep-max-kg, text: '100' }
 - assertVisible: { id: percent-row-60-kg, text: '60' }
@@ -36,7 +36,7 @@ name: Lift detail
 - tapOn: { id: change-one-rep-max }
 - tapOn: { id: set-weight-frontSquat }
 - inputText: '100'
-- tapOn: 'Your 1RM'
+- tapOn: { id: set-one-rep-max-title }
 - repeat:
     times: 4
     commands:
@@ -51,7 +51,7 @@ name: Lift detail
 - tapOn: { id: set-one-rep-max }
 - tapOn: { id: set-weight-strictPullUp }
 - inputText: '20'
-- tapOn: 'Your 1RM'
+- tapOn: { id: set-one-rep-max-title }
 - tapOn: { id: save-one-rep-max }
 - assertNotVisible: { id: bar-20 }
 - assertVisible: { id: percent-row-80-kg, text: '16' }

@@ -11,7 +11,7 @@ appId: app.prboard
 - tapOn: { id: set-one-rep-max }
 - tapOn: { id: set-weight-backSquat }
 - inputText: '140'
-- tapOn: 'Your 1RM'
+- tapOn: { id: set-one-rep-max-title }
 - tapOn: { id: save-one-rep-max }
 - tapOn: { id: back }
 - extendedWaitUntil:

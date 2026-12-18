@@ -28,7 +28,7 @@ name: Onboarding
 - tapOn: { id: set-one-rep-max }
 - tapOn: { id: set-weight-backSquat }
 - inputText: '132.7'
-- tapOn: 'Your 1RM'
+- tapOn: { id: set-one-rep-max-title }
 - assertVisible: { id: set-weight-backSquat, text: '132.5' }
 # Above 400 and below the 15 kg bar are refused, with the reason. "Save 1RM" tapped
 # with 500 still being typed shows why and keeps the sheet open.
@@ -40,14 +40,15 @@ name: Onboarding
 - assertVisible: { id: save-one-rep-max }
 - tapOn: { id: set-weight-backSquat }
 - inputText: '10'
-- tapOn: 'Your 1RM'
+- tapOn: { id: set-one-rep-max-title }
 - assertVisible: 'The lightest bar is 15 kg'
-# A single is saved as tested (reps start at 1).
+# A single is the 1RM itself (reps start at 1), and Save says the kilos.
 - tapOn: { id: set-weight-backSquat }
 - inputText: '140'
-- tapOn: 'Your 1RM'
-- assertVisible: { id: one-rep-max-result-backSquat, text: '140 kg' }
-- assertVisible: 'Tested 1RM'
+- tapOn: { id: set-one-rep-max-title }
+- assertVisible: { id: one-rep-max-result-backSquat-value, text: '140 kg' }
+- assertNotVisible: { id: one-rep-max-result-backSquat-increase }
+- assertVisible: 'Save 140 kg'
 - tapOn: { id: save-one-rep-max }
 - assertVisible: { id: one-rep-max-kg, text: '140' }
 - assertVisible: { id: one-rep-max-source, text: 'Tested .*' }
@@ -58,7 +59,7 @@ name: Onboarding
 - tapOn: { id: set-one-rep-max }
 - tapOn: { id: set-weight-strictPullUp }
 - inputText: '0'
-- tapOn: 'Your 1RM'
+- tapOn: { id: set-one-rep-max-title }
 - tapOn: { id: save-one-rep-max }
 - tapOn: { id: back }
 
@@ -67,12 +68,11 @@ name: Onboarding
 - tapOn: { id: set-one-rep-max }
 - tapOn: { id: set-weight-deadlift }
 - inputText: '101'
-- tapOn: 'Your 1RM'
+- tapOn: { id: set-one-rep-max-title }
 - repeat:
     times: 4
     commands:
       - tapOn: { id: set-reps-deadlift-increase }
-- assertVisible: 'Estimated 1RM'
 - assertVisible: { id: estimate-deadlift-value, text: '117.5 kg' }
 # Reps stop at 8: above that there is no estimate (section 2).
 - repeat:

@@ -1,5 +1,7 @@
-import { Keyboard, Pressable, StyleSheet, Text } from 'react-native';
+import { Keyboard, Pressable, StyleSheet, Text, View } from 'react-native';
 import { PrimaryButton } from '@/components/PrimaryButton';
+import { EPLEY_MAX_REPS } from '@/domain/oneRepMax';
+import { formatLoadWithUnit } from '@/format';
 import { strings } from '@/strings';
 import { colors, layout, space, textStyles } from '@/theme';
 import { OneRepMaxField } from './OneRepMaxField';
@@ -8,8 +10,8 @@ import type { OneRepMaxDraftEntry } from './OneRepMaxField/hooks/useOneRepMaxDra
 const copy = strings.setOneRepMax;
 
 /**
- * The Set 1RM sheet as drawn: the 1RM is your best set; a single is the 1RM, more reps
- * estimate it. Tapping the sheet outside the field closes the number pad (it has no Done
+ * The Set 1RM sheet as drawn (canvas "PR Board — Estimate from a set", H): the lift, what
+ * to type, the set, the 1RM it gives big, and Save with the kilos. Tapping the sheet outside the field closes the number pad (it has no Done
  * key). Props in, callbacks out: the app's screen and the website both render it.
  */
 export const SetOneRepMaxView = ({
@@ -34,9 +36,16 @@ export const SetOneRepMaxView = ({
   onSave: () => void;
 }) => (
   <Pressable style={styles.sheet} onPress={Keyboard.dismiss} accessible={false}>
-    <Text style={textStyles.headerTitle} accessibilityRole="header">
-      {copy.title}
-    </Text>
+    <View style={styles.heading}>
+      <Text
+        style={textStyles.headerTitle}
+        accessibilityRole="header"
+        testID="set-one-rep-max-title"
+      >
+        {liftName}
+      </Text>
+      <Text style={textStyles.bodySmall}>{copy.lead(EPLEY_MAX_REPS)}</Text>
+    </View>
     <OneRepMaxField
       row={row}
       name={liftName}
@@ -47,7 +56,7 @@ export const SetOneRepMaxView = ({
       onNudgeEstimate={onNudgeEstimate}
     />
     <PrimaryButton
-      label={copy.cta}
+      label={copy.cta(row.oneRepMax && formatLoadWithUnit(row.oneRepMax.kg, row.equipment))}
       disabled={!canSave}
       testID="save-one-rep-max"
       onPress={onSave}
@@ -63,4 +72,5 @@ const styles = StyleSheet.create({
     paddingHorizontal: layout.screenPadding,
     backgroundColor: colors.paper,
   },
+  heading: { gap: space.s },
 });

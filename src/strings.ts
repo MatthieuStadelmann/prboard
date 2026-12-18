@@ -100,23 +100,17 @@ export const strings = {
     },
   },
   oneRepMaxField: {
-    bestSet: 'Your best set',
     setWeight: (lift: string) => `${lift} set weight in kg`,
     setReps: 'reps',
     /** Pull-ups, under the set: the weight counts the belt only (section 1). */
     beltOnly: 'Weight on the belt only.',
     /** Pull-ups, next to beltOnly: fills 0 in the weight. */
     useBodyweight: 'use bodyweight',
-    /** What the set gives, over the 1RM (section 2): 1 rep is tested, more estimated. */
-    result: { none: '1RM', tested: 'Tested 1RM', estimated: 'Estimated 1RM' },
+    /** Over the big number the set gives (section 2). */
+    result: '1RM',
     /** The estimate's stepper, for VoiceOver ("1RM" reads as "one R M"). */
     estimateLabel: 'Estimated one-rep max',
     hint: {
-      none: (maxReps: number) =>
-        `Type your heaviest single, or a set of up to ${maxReps} reps and PR Board estimates your 1RM.`,
-      tested: 'One rep: saved as your tested 1RM. More reps and PR Board estimates it.',
-      estimated: (reps: number) =>
-        `A guess from ${reps} reps, rounded down. Use\u00a0−\u00a0and\u00a0+ if it feels off.`,
       /** Pull-ups: Epley on the belt alone runs low (section 2, P9). */
       estimatedOnBelt:
         "Your bodyweight isn't counted, so this guesses low. Use\u00a0−\u00a0and\u00a0+ if it feels off.",
@@ -269,8 +263,10 @@ export const strings = {
     cta: (load: string) => `Save ${load}`,
   },
   setOneRepMax: {
-    title: 'Your 1RM',
-    cta: 'Save 1RM',
+    /** Under the lift's name, the same in every state, so the sheet never jumps (section 2). */
+    lead: (maxReps: number) =>
+      `Type a single, or a set of up to ${maxReps} reps and PR Board estimates your 1RM.`,
+    cta: (load: string | null) => (load ? `Save ${load}` : 'Save 1RM'),
   },
   typedWeight: {
     aboveMax: 'Max 400 kg',
