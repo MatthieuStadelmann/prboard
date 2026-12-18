@@ -126,7 +126,7 @@ const styles = StyleSheet.create({
     borderRadius: radius.field,
     backgroundColor: colors.surface,
   },
-  date: { width: layout.dateColumnWidth },
+  date: { minWidth: layout.dateColumnWidth },
   body: { flex: 1, gap: space.xxs },
   // "95 × 9 AMRAP": the marker after the set it describes (section 4).
   setLine: { flexDirection: 'row', alignItems: 'baseline', gap: space.s },

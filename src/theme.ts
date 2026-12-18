@@ -221,6 +221,6 @@ export const layout = {
    * so 16 above and below make the 44 pt minimum (HIG).
    */
   linkHitSlop: space.l,
-  /** Sessions' date column, "27" over "Nov": wide enough for "30" and "Sep". */
-  dateColumnWidth: 40,
+  /** Sessions' date column, "27" over "Nov": "30" and "Sep" fit; larger text widens it. */
+  dateColumnWidth: 28,
 } as const;

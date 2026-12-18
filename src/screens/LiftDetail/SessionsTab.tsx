@@ -60,7 +60,8 @@ export const SessionsTab = ({
 };
 
 const styles = StyleSheet.create({
-  months: { gap: space.xxl },
+  // As far below the tabs as the months are apart.
+  months: { gap: space.xxl, paddingTop: space.s },
   month: { gap: space.s },
   monthTitle: textStyles.label,
   empty: textStyles.bodySmall,
