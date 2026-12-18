@@ -1,5 +1,5 @@
 /** A route as the stack holds it: only what leaving Log session reads and keeps. */
-type StackRoute = { key: string; name: string; params?: object };
+export type StackRoute = { key: string; name: string; params?: object };
 
 /**
  * Where saving a log leaves the stack: Log session closes onto the Lift detail it came
