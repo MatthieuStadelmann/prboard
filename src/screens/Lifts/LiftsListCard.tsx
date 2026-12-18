@@ -12,7 +12,9 @@ import { colors, layout, radius, space } from '@/theme';
 
 /**
  * A card on the Lifts list: a lift's card and "+ Add lift" under them. Grey, rounded,
- * a row; Android's press feedback is the ripple, iOS cards dim.
+ * a row; Android's press feedback is the ripple, iOS cards turn a step darker. Opaque,
+ * never dimmed: swipe to hide keeps an ink "Hide" behind each card, and a see-through
+ * card showed it on every tap.
  *
  * @param style - Only for how the row lays out its content (gap, justifyContent).
  */
@@ -48,5 +50,5 @@ const styles = StyleSheet.create({
     // Keeps the Android ripple inside the rounded corners.
     overflow: 'hidden',
   },
-  pressed: { opacity: 0.6 },
+  pressed: { backgroundColor: colors.surface },
 });
