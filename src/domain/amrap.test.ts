@@ -38,9 +38,9 @@ describe('capRepsForEstimate', () => {
 describe('buildAmrapOffer', () => {
   // Requirements section 5, "when the AMRAP sheet comes up" (1RM 140).
   it.each([
-    [120, 8, { estimateKg: 152, isRepsCapped: false }],
-    [120, 10, { estimateKg: 152, isRepsCapped: true }], // "Counted as 8 reps"
-    [120, 7, { estimateKg: 148, isRepsCapped: false }],
+    [120, 8, { estimateKg: 152 }],
+    [120, 10, { estimateKg: 152 }],
+    [120, 7, { estimateKg: 148 }],
   ])('AMRAP %p × %p on 140 → %p', (weightKg, reps, expected) => {
     expect(buildAmrapOffer({ weightKg, reps }, 140, 'barbell')).toEqual({
       set: { weightKg, reps },

@@ -9,9 +9,11 @@ import { strings } from '@/strings';
 import { colors, fonts, layout, space, textStyles } from '@/theme';
 import { playLongPressHaptic } from '@/utils/haptics';
 import { AddLiftButton } from './AddLiftButton';
-import { DevRestartOnboardingLink } from './DevRestartOnboardingLink';
+import { DevLink } from './DevLink';
 import { HiddenLiftBar } from './HiddenLiftBar';
 import { useHiddenLiftNotice } from './hooks/useHiddenLiftNotice';
+import { useRestartOnboarding } from './hooks/useRestartOnboarding';
+import { useShowAmrapSheet } from './hooks/useShowAmrapSheet';
 import { useLiftOverviews } from './hooks/useLiftOverviews';
 import { LiftMenu } from './LiftMenu';
 import { LiftSummary } from './LiftSummary';
@@ -35,6 +37,8 @@ export const LiftsScreen = ({
   const notice = route.params?.hiddenLift;
   const { dismiss, undo } = useHiddenLiftNotice(notice, retry);
   const [menu, setMenu] = useState<{ lift: LiftOverview; frame: LiftCardFrame } | null>(null);
+  const { showAmrapSheet } = useShowAmrapSheet(lifts?.overviews ?? []);
+  const { confirmRestart } = useRestartOnboarding();
   if (hasFailed) return <ReadFailure onRetry={retry} />;
   if (!lifts) return <SafeAreaView style={styles.screen} />;
 
@@ -96,7 +100,20 @@ export const LiftsScreen = ({
             )}
           </View>
           <PrivacyFooter />
-          {__DEV__ && <DevRestartOnboardingLink />}
+          {__DEV__ && (
+            <>
+              <DevLink
+                label={strings.lifts.list.devShowAmrapSheet.link}
+                onPress={showAmrapSheet}
+                testID="dev-show-amrap-sheet"
+              />
+              <DevLink
+                label={strings.lifts.list.devRestartOnboarding.link}
+                onPress={confirmRestart}
+                testID="dev-restart-onboarding"
+              />
+            </>
+          )}
         </ScrollView>
       </View>
       {notice && <HiddenLiftBar liftName={strings.lifts.names[notice.key]} onUndo={undo} />}

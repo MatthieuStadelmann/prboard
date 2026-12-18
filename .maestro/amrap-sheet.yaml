@@ -25,7 +25,6 @@ name: AMRAP sheet
 - assertVisible: 'Your 1RM may be too low'
 - assertVisible: { id: amrap-offer-estimate-value, text: '152 kg' }
 - assertVisible: { id: amrap-offer-was, text: 'Was 140 kg · \+12 kg' }
-- assertNotVisible: { id: amrap-offer-reps-capped }
 
 # Closing it (swipe down, no Cancel) dismisses this AMRAP: the 1RM stays 140.
 - swipe: { from: 'Your 1RM may be too low', direction: DOWN }

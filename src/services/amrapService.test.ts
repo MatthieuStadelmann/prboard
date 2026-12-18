@@ -33,13 +33,12 @@ describe('the AMRAP sheet after a save', () => {
       set: { weightKg: 120, reps: 8 },
       estimateKg: 152,
       currentKg: 140,
-      isRepsCapped: false,
     });
   });
 
   it('120 × 10: 152, counted as 8 reps', async () => {
     const { amrapOffer } = await logAmrap('2026-12-10', 120, 10);
-    expect(amrapOffer).toMatchObject({ estimateKg: 152, isRepsCapped: true });
+    expect(amrapOffer).toMatchObject({ estimateKg: 152 });
   });
 
   it('an AMRAP that fits (120 × 6), or no AMRAP: no sheet', async () => {

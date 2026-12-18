@@ -18,8 +18,6 @@ export type AmrapOffer = {
   estimateKg: number;
   /** The 1RM it was checked against: "Was 140 kg", and the stepper's floor. */
   currentKg: number;
-  /** 9 reps or more, counted as 8: the sheet says so. */
-  isRepsCapped: boolean;
 };
 
 /**
@@ -71,7 +69,7 @@ export const findAmrapEstimateFloorKg = (currentKg: number): number =>
  *
  * @example
  * buildAmrapOffer({ weightKg: 120, reps: 10 }, 140, 'barbell')
- * // { set: { weightKg: 120, reps: 10 }, estimateKg: 152, currentKg: 140, isRepsCapped: true }
+ * // { set: { weightKg: 120, reps: 10 }, estimateKg: 152, currentKg: 140 }
  */
 export const buildAmrapOffer = (
   amrap: WeightAndReps,
@@ -86,6 +84,5 @@ export const buildAmrapOffer = (
           findAmrapEstimateFloorKg(currentKg),
         ),
         currentKg,
-        isRepsCapped: amrap.reps > EPLEY_MAX_REPS,
       }
     : null;
