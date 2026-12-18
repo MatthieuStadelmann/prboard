@@ -5,7 +5,7 @@ appId: app.prboard
 - tapOn: { id: set-one-rep-max }
 - tapOn: { id: 'set-weight-${LIFT}' }
 - inputText: ${KG}
-- tapOn: 'Your 1RM'
+- tapOn: { id: set-one-rep-max-title }
 - tapOn: { id: save-one-rep-max }
 - tapOn: { id: back }
 - extendedWaitUntil:

@@ -32,7 +32,8 @@ const HIT_SLOP = {
  * taps); its text and checks belong to the caller. Without it, VoiceOver adjusts the
  * value with a swipe up or down. `size="display"` is the big-number version (the AMRAP
  * sheet's estimate): the value at the 1RM's size with its `unit`, outlined round buttons
- * at the row's ends.
+ * at the row's ends. `isFixed` shows the value alone, the buttons' room kept, so the
+ * value doesn't move when stepping starts (Set 1RM: a single is the 1RM itself).
  */
 export const Stepper = ({
   value,
@@ -44,6 +45,7 @@ export const Stepper = ({
   display = String(value),
   unit,
   size = 'regular',
+  isFixed = false,
   typed,
   testID,
 }: {
@@ -57,6 +59,7 @@ export const Stepper = ({
   /** After the value, at the unit size of a big number: "kg". Display size only. */
   unit?: string;
   size?: 'regular' | 'display';
+  isFixed?: boolean;
   typed?: {
     text: string;
     onChangeText: (text: string) => void;
@@ -72,43 +75,48 @@ export const Stepper = ({
 
   const canDecrease = value - step >= min;
   const canIncrease = value + step <= max;
-  const button = (delta: number, isEnabled: boolean, suffix: string, a11yLabel: string) => (
-    <Pressable
-      accessibilityRole="button"
-      accessibilityLabel={a11yLabel}
-      testID={testID && `${testID}-${suffix}`}
-      disabled={!isEnabled}
-      hitSlop={HIT_SLOP}
-      onPress={() => stepBy(delta)}
-      onLongPress={() => startStepping(delta)}
-      delayLongPress={350}
-      onPressOut={stopStepping}
-      style={({ pressed }) => [
-        isDisplay ? styles.displayButton : styles.button,
-        pressed && styles.pressed,
-      ]}
-    >
-      {delta < 0 ? (
-        <MinusIcon size={iconSize} color={isEnabled ? colors.ink : colors.inactive} />
-      ) : (
-        <PlusIcon size={iconSize} color={isEnabled ? colors.ink : colors.inactive} />
-      )}
-    </Pressable>
-  );
+  const button = (delta: number, isEnabled: boolean, suffix: string, a11yLabel: string) =>
+    isFixed ? (
+      <View style={isDisplay ? styles.displayButtonRoom : styles.button} />
+    ) : (
+      <Pressable
+        accessibilityRole="button"
+        accessibilityLabel={a11yLabel}
+        testID={testID && `${testID}-${suffix}`}
+        disabled={!isEnabled}
+        hitSlop={HIT_SLOP}
+        onPress={() => stepBy(delta)}
+        onLongPress={() => startStepping(delta)}
+        delayLongPress={350}
+        onPressOut={stopStepping}
+        style={({ pressed }) => [
+          isDisplay ? styles.displayButton : styles.button,
+          pressed && styles.pressed,
+        ]}
+      >
+        {delta < 0 ? (
+          <MinusIcon size={iconSize} color={isEnabled ? colors.ink : colors.inactive} />
+        ) : (
+          <PlusIcon size={iconSize} color={isEnabled ? colors.ink : colors.inactive} />
+        )}
+      </Pressable>
+    );
 
   // Without typing, VoiceOver gets one adjustable element ("reps, 5"; swipe up or down)
   // instead of three stops: −, a bare "5", +. A typed weight keeps its own field.
   const adjustable: ViewProps = typed
     ? {}
-    : {
-        accessible: true,
-        accessibilityRole: 'adjustable',
-        accessibilityLabel: label,
-        accessibilityValue: { text: display },
-        accessibilityActions: [{ name: 'increment' }, { name: 'decrement' }],
-        onAccessibilityAction: ({ nativeEvent }) =>
-          stepBy(nativeEvent.actionName === 'increment' ? step : -step),
-      };
+    : isFixed
+      ? { accessible: true, accessibilityLabel: label, accessibilityValue: { text: display } }
+      : {
+          accessible: true,
+          accessibilityRole: 'adjustable',
+          accessibilityLabel: label,
+          accessibilityValue: { text: display },
+          accessibilityActions: [{ name: 'increment' }, { name: 'decrement' }],
+          onAccessibilityAction: ({ nativeEvent }) =>
+            stepBy(nativeEvent.actionName === 'increment' ? step : -step),
+        };
 
   return (
     <View style={[styles.row, isDisplay && styles.displayRow]} testID={testID} {...adjustable}>
@@ -180,5 +188,6 @@ const styles = StyleSheet.create({
     alignItems: 'center',
     justifyContent: 'center',
   },
+  displayButtonRoom: { width: layout.tapTarget, height: layout.tapTarget },
   displayValue: { ...textStyles.bigNumber, flexShrink: 1, textAlign: 'center' },
 });
