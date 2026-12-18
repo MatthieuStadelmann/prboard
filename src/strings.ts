@@ -127,11 +127,6 @@ export const strings = {
     /** At the end of the screen, not on the last lift on the list (section 7). */
     hideFromList: 'Hide from list',
     hideNote: 'Its 1RM and sessions stay.',
-    /** Section 5: an AMRAP well above what the % predicts. No number: the 8-rep estimate is low. */
-    amrapWarning: {
-      text: (set: string) => `Your AMRAP ${set} says your 1RM may be too low.`,
-      dismiss: 'Dismiss',
-    },
     percentTable: {
       percent: '%',
       kg: 'kg',
@@ -254,6 +249,18 @@ export const strings = {
       },
       cta: 'Save as tested 1RM',
     },
+  },
+  /** The AMRAP sheet after a save (section 5): an AMRAP well above what the % predicts. */
+  amrapOffer: {
+    /** "Back Squat · AMRAP 120 × 8". */
+    eyebrow: (lift: string, set: string) => `${lift} · AMRAP ${set}`,
+    title: 'Your 1RM may be too low',
+    estimate: 'Estimated 1RM',
+    /** Under the stepper: "Was 140 kg · +12 kg". */
+    was: (previous: string, gain: string) => `Was ${previous} · +${gain}`,
+    /** 9 reps or more: the estimate counts 8 (section 2). */
+    repsCapped: (reps: number) => `Counted as ${reps} reps. Use + if it feels low.`,
+    cta: (load: string) => `Save ${load}`,
   },
   setOneRepMax: {
     title: 'Your 1RM',

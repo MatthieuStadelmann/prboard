@@ -1,7 +1,5 @@
 import type { LiftKey } from '@/domain/lifts';
-import type { WeightAndReps } from '@/domain/logs';
 import {
-  draftFromAmrap,
   isEmptyDraft,
   readDraftOneRepMax,
   settleDraftText,
@@ -13,15 +11,9 @@ import { useSaveOneRepMax } from './useSaveOneRepMax';
  * The Set 1RM sheet: its field, and "Save 1RM", which works as soon as something is
  * typed. The field may still be focused when it's tapped, so the text is checked
  * here: a refused weight (500) shows its reason and the sheet stays open (section 2).
- *
- * @param amrap - Opened from the AMRAP warning: the field starts filled with it.
  */
-export const useSetOneRepMax = (
-  liftId: string,
-  liftKey: LiftKey,
-  amrap: WeightAndReps | undefined,
-) => {
-  const drafts = useOneRepMaxDrafts([liftKey], amrap ? { [liftKey]: draftFromAmrap(amrap) } : {});
+export const useSetOneRepMax = (liftId: string, liftKey: LiftKey) => {
+  const drafts = useOneRepMaxDrafts([liftKey]);
   const [{ draft, equipment }] = drafts.rows;
   const { save, isSaving } = useSaveOneRepMax(liftId);
 

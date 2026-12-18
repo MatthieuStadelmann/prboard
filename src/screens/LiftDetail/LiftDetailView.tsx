@@ -8,12 +8,10 @@ import { isBodyweightOnly } from '@/domain/lifts';
 import { buildPercentTable, isEveryRowBodyweight, resolveBarKg } from '@/domain/percentTable';
 import type { BarKg } from '@/domain/plates';
 import { formatLoad, formatLoadUnit, formatOneRepMaxSource } from '@/format';
-import type { AmrapWarning as Warning } from '@/services/amrapService';
 import type { LiftDetails } from '@/services/liftService';
 import type { LogSummary } from '@/services/logService';
 import { strings } from '@/strings';
 import { colors, layout, MAX_DISPLAY_FONT_SCALE, space, textStyles } from '@/theme';
-import { AmrapWarning } from './AmrapWarning';
 import { BarToggle } from './BarToggle';
 import { LastSessions } from './LastSessions';
 import { PercentTable } from './PercentTable';
@@ -21,38 +19,31 @@ import { PercentTable } from './PercentTable';
 const copy = strings.liftDetail;
 
 /**
- * Lift detail as drawn: the 1RM on the bar, % table with plates, bar toggle, the AMRAP
- * warning and last sessions (sections 3, 5, 7). Props in, callbacks out: the app's
+ * Lift detail as drawn: the 1RM on the bar, % table with plates, bar toggle and last
+ * sessions (sections 3, 7). Props in, callbacks out: the app's
  * screen and the website both render it.
  */
 export const LiftDetailView = ({
   lift,
   logs,
   hasMoreLogs,
-  amrapWarning,
   onBack,
   onPickBar,
   onSetOneRepMax,
   onLogSession,
   onOpenLog,
   onSeeAllLogs,
-  onChangeFromAmrap,
-  onDismissAmrap,
   onHide,
 }: {
   lift: LiftDetails;
   logs: LogSummary[];
   hasMoreLogs: boolean;
-  amrapWarning: Warning | null;
   onBack: () => void;
   onPickBar: (barKg: BarKg) => void;
   onSetOneRepMax: () => void;
   onLogSession: () => void;
   onOpenLog: (logId: string) => void;
   onSeeAllLogs: () => void;
-  /** The warning's Change: Set 1RM, filled with the AMRAP. */
-  onChangeFromAmrap: (warning: Warning) => void;
-  onDismissAmrap: () => void;
   onHide: () => void;
 }) => {
   const { currentOneRepMax: oneRepMax, equipment, key } = lift;
@@ -112,15 +103,6 @@ export const LiftDetailView = ({
         </View>
 
         {oneRepMax && barKg !== null && <LoadedBar totalKg={oneRepMax.kg} barKg={barKg} />}
-
-        {amrapWarning && (
-          <AmrapWarning
-            warning={amrapWarning}
-            equipment={equipment}
-            onChange={() => onChangeFromAmrap(amrapWarning)}
-            onDismiss={onDismissAmrap}
-          />
-        )}
 
         {percentRows && isEveryRowBodyweight(percentRows) ? (
           // A pull-up 1RM of +0: one card instead of eight "Bodyweight" rows (section 3).

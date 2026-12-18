@@ -10,6 +10,7 @@ import { useBoldTextSetting } from '@/boldText';
 import { DATABASE_FILE, prepareDatabase } from '@/db/database';
 import { OnboardingStatusProvider, useIsNotOnboarded, useIsOnboarded } from '@/onboardingStatus';
 import { AddLiftScreen } from '@/screens/AddLift/AddLiftScreen';
+import { AmrapOfferScreen } from '@/screens/AmrapOffer/AmrapOfferScreen';
 import { DayPickerScreen } from '@/screens/DayPicker/DayPickerScreen';
 import { HistoryScreen } from '@/screens/History/HistoryScreen';
 import { LiftDetailScreen } from '@/screens/LiftDetail/LiftDetailScreen';
@@ -57,6 +58,7 @@ const RootStack = createNativeStackNavigator({
         LogSession: LogSessionScreen,
         SetOneRepMax: { screen: SetOneRepMaxScreen, options: BOTTOM_SHEET },
         PrOffer: { screen: PrOfferScreen, options: BOTTOM_SHEET },
+        AmrapOffer: { screen: AmrapOfferScreen, options: BOTTOM_SHEET },
         DayPicker: { screen: DayPickerScreen, options: BOTTOM_SHEET },
         AddLift: { screen: AddLiftScreen, options: BOTTOM_SHEET },
       },
