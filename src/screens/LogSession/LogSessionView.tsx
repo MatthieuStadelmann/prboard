@@ -14,7 +14,7 @@ import { ScreenHeader } from '@/components/ScreenHeader';
 import { SegmentedToggle } from '@/components/SegmentedToggle';
 import { TypedWeightErrorMessage } from '@/components/TypedWeightErrorMessage';
 import type { Equipment } from '@/domain/lifts';
-import { endsOnAmrap, type LoggedSet } from '@/domain/logs';
+import { endsOnAmrap, type LoggedSet, NOTE_MAX_LENGTH } from '@/domain/logs';
 import { strings } from '@/strings';
 import { colors, field, fonts, layout, radius, space, textStyles } from '@/theme';
 import type { TypedWeightError } from '@/utils/typedWeightText';
@@ -24,6 +24,8 @@ import type { useSetWeights } from './hooks/useSetWeights';
 import { type FillWeightBox, SchemeParams } from './SchemeParams';
 import { SetEntry } from './SetEntry';
 import type { LogDraft, WeightMode } from './utils/logDraft';
+
+const NOTE_COUNT_FROM = 20;
 
 const copy = strings.logSession;
 const WEIGHT_MODES = [
@@ -169,10 +171,18 @@ export const LogSessionView = ({
         />
       </View>
       <View style={styles.noteField}>
-        <Text style={textStyles.label}>{copy.note}</Text>
+        <View style={styles.noteLabelLine}>
+          <Text style={textStyles.label}>{copy.note}</Text>
+          {draft.note.length >= NOTE_COUNT_FROM && (
+            <Text style={textStyles.label} testID="log-note-count">
+              {copy.noteCount(draft.note.length, NOTE_MAX_LENGTH)}
+            </Text>
+          )}
+        </View>
         <TextInput
           value={draft.note}
           onChangeText={onChangeNote}
+          maxLength={NOTE_MAX_LENGTH}
           placeholder={copy.notePlaceholder}
           placeholderTextColor={colors.muted}
           testID="log-note"
@@ -212,6 +222,7 @@ const styles = StyleSheet.create({
   },
   amrapLabel: { ...textStyles.body, flex: 1, fontFamily: fonts.medium, color: colors.ink },
   noteField: { gap: space.s, marginTop: space.m },
+  noteLabelLine: { flexDirection: 'row', justifyContent: 'space-between' },
   noteInput: {
     minHeight: 48,
     paddingVertical: 0,

@@ -183,6 +183,7 @@ Run every feature through these before calling it specified:
   - **A set's weight can be typed** (decided 2026-12-06, S2): tapping it opens the number pad; − + stay beside it for small changes. It follows what's typed and is checked like any typed weight (section 2): leaving it rounds it to 0.5; a refused weight (500) shows the reason under the set, goes back to the weight it had before typing, and Save stops so the user sees it, as for the kg box. Pull-ups type the weight on the belt ("16" shows "16", under "kg on belt"). Reps stay a stepper.
   - **A kg log counts for PRs like any other**: 105 × 2 can be a 2RM PR, a single a 1RM PR.
 - Fields: scheme, sets, note, date (default today).
+- **A note is at most 30 characters** (decided 2026-12-18): it fits on one Sessions row next to a record's pill (section 7), "Worked up to a heavy single." is 28. The field stops taking letters at 30 (a paste is cut); "24 / 30" shows next to "Note" from 20 characters. A note saved longer before the limit stays as it is until it's edited.
 - **A log has at least one set**: Save is disabled until there is one. A skipped day isn't logged (no note-only logs).
 - The date defaults to **today**, even after midnight (logging Monday's class at 00:30 shows Tuesday); the user fixes it with the date button. No time-of-day magic. Past dates are allowed; **future dates are not** (the date picker stops at today).
 - Two logs of the same lift on the same day are **allowed**, no warning.
