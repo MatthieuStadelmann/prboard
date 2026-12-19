@@ -60,6 +60,25 @@ export const LiftDetailView = ({
   // "Back Squat 140 kg" in the top bar once the title has scrolled away.
   const compactLoad = oneRepMax && ` ${formatLoadWithUnit(oneRepMax.kg, equipment)}`;
   const { scrollRef, onScroll, onTabsLayout, compactTitleOpacity, scrollToTop } = useCompactTitle();
+  const changeLink = (
+    <Pressable
+      accessibilityRole="button"
+      testID="change-one-rep-max"
+      hitSlop={layout.linkHitSlop}
+      onPress={onSetOneRepMax}
+    >
+      <Text style={styles.change}>{copy.changeOneRepMax}</Text>
+    </Pressable>
+  );
+  const sourceLine = oneRepMax && (
+    <View style={styles.sourceLine}>
+      <Text style={styles.source} testID="one-rep-max-source">
+        {formatOneRepMaxSource(oneRepMax)}
+        {isBodyweightOneRepMax && strings.common.separator + strings.common.bodyweight}
+      </Text>
+      {isBodyweightOneRepMax && changeLink}
+    </View>
+  );
 
   return (
     <View style={styles.screen}>
@@ -95,38 +114,29 @@ export const LiftDetailView = ({
       >
         <View style={styles.titleBlock}>
           <View style={styles.nameColumn}>
-            {oneRepMax && (
-              <View style={styles.sourceLine}>
-                <Text style={styles.source} testID="one-rep-max-source">
-                  {formatOneRepMaxSource(oneRepMax)}
-                  {isBodyweightOneRepMax && strings.common.separator + strings.common.bodyweight}
-                </Text>
-                <Pressable
-                  accessibilityRole="button"
-                  testID="change-one-rep-max"
-                  hitSlop={layout.linkHitSlop}
-                  onPress={onSetOneRepMax}
-                >
-                  <Text style={styles.change}>{copy.changeOneRepMax}</Text>
-                </Pressable>
-              </View>
-            )}
+            {sourceLine}
             <Text style={textStyles.title} dynamicTypeRamp="largeTitle" accessibilityRole="header">
               {strings.lifts.names[key]}
             </Text>
           </View>
           {oneRepMax && !isBodyweightOneRepMax && (
-            <View style={styles.oneRepMax}>
-              <Text
-                style={textStyles.bigNumber}
-                maxFontSizeMultiplier={MAX_DISPLAY_FONT_SCALE}
-                testID="one-rep-max-kg"
-              >
-                {formatLoad(oneRepMax.kg, equipment)}
-              </Text>
-              <Text style={textStyles.bigNumberUnit} maxFontSizeMultiplier={MAX_DISPLAY_FONT_SCALE}>
-                {formatLoadUnit(oneRepMax.kg, equipment)}
-              </Text>
+            <View style={styles.weightColumn}>
+              <View style={styles.oneRepMax}>
+                <Text
+                  style={textStyles.bigNumber}
+                  maxFontSizeMultiplier={MAX_DISPLAY_FONT_SCALE}
+                  testID="one-rep-max-kg"
+                >
+                  {formatLoad(oneRepMax.kg, equipment)}
+                </Text>
+                <Text
+                  style={textStyles.bigNumberUnit}
+                  maxFontSizeMultiplier={MAX_DISPLAY_FONT_SCALE}
+                >
+                  {formatLoadUnit(oneRepMax.kg, equipment)}
+                </Text>
+              </View>
+              {changeLink}
             </View>
           )}
         </View>
@@ -192,10 +202,11 @@ const styles = StyleSheet.create({
     paddingTop: space.m,
   },
   nameColumn: { flexShrink: 1, gap: space.s },
-  // With large text, "Change 1RM" drops under the date instead of running off the screen.
+  // With large text, a pull-up's "Change 1RM" drops under the date instead of running off the screen.
   sourceLine: { flexDirection: 'row', flexWrap: 'wrap', alignItems: 'center', gap: space.s },
   source: textStyles.label,
   change: textStyles.link,
   oneRepMax: { flexDirection: 'row', alignItems: 'baseline', gap: space.xs },
+  weightColumn: { alignItems: 'flex-end', gap: space.xs },
   footer: { paddingTop: space.m, paddingBottom: space.xl, paddingHorizontal: layout.screenPadding },
 });
