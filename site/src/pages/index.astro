@@ -104,6 +104,7 @@ const features: {
 ];
 
 const githubUrl = 'https://github.com/MatthieuStadelmann/prboard';
+const copyrightYear = new Date().getFullYear();
 ---
 
 <!doctype html>
@@ -229,7 +230,10 @@ const githubUrl = 'https://github.com/MatthieuStadelmann/prboard';
     </section>
 
     <footer class="site-footer">
-      <a href="/" class="site-name">PR Board</a>
+      <div class="site-footer-owner">
+        <a href="/" class="site-name">PR Board</a>
+        <span class="site-footer-copyright">© {copyrightYear} Matthieu Stadelmann</span>
+      </div>
       <div class="site-footer-links">
         <a href="/privacy/">Privacy</a>
         <a href="/disclaimer/">Disclaimer</a>

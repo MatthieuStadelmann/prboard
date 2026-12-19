@@ -446,6 +446,19 @@ body.landing {
   border-top: 1px solid var(--line);
 }
 
+.site-footer-owner {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: baseline;
+  gap: 4px 20px;
+}
+
+.site-footer-copyright {
+  color: var(--muted);
+  font-family: var(--mono);
+  font-size: var(--text-label);
+}
+
 .site-footer-links {
   display: flex;
   flex-wrap: wrap;
