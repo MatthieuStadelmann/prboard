@@ -282,7 +282,7 @@ export const strings = {
   setOneRepMax: {
     /** Under the lift's name, the same in every state, so the sheet never jumps (section 2). */
     lead: (maxReps: number) =>
-      `Type a single, or a set of up to ${maxReps} reps and PR Board estimates your 1RM.`,
+      `Type a single, or a set of up to ${maxReps} reps for an estimated 1RM.`,
     cta: (load: string | null) => (load ? `Save ${load}` : 'Save 1RM'),
   },
   typedWeight: {
