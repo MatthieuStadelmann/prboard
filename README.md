@@ -1,51 +1,47 @@
-# prboard
+# PR Board
 
-PR Board: Percentages, Plates & PRs. A free, local-first 1RM app for your box (1RM percentages, plate loading, a workout log and PR detection). Website: [prboard.app](https://prboard.app).
+![A minimal strength log for the box. PR Board helps you keep track of your progress. It also works out your percentages and the plates to load. Coming soon to iPhone and Android.](docs/readme/hero.png)
 
-## Setup
+<p align="center"><a href="https://prboard.app"><b>prboard.app</b></a></p>
 
-1. `npm install`
-2. **Fonts.** ABC Areal is free (Dinamo's free fonts licence), but the licence forbids putting the files in a public repository or on a public server, so they aren't in git. Download it from [Dinamo](https://abcdinamo.com/typefaces/areal) and copy these five files, unchanged (the licence also forbids converting them), into `assets/fonts/`:
-   - `ABC Areal/TTF/ABCAreal-Regular.ttf`
-   - `ABC Areal/TTF/ABCAreal-Medium.ttf`
-   - `ABC Areal/TTF/ABCAreal-Bold.ttf`
-   - `ABC Areal Semi Mono/TTF/ABCArealSemiMono-Regular.ttf`
-   - `ABC Areal Semi Mono/TTF/ABCArealSemiMono-Medium.ttf`
+<table>
+  <tr>
+    <td align="center" width="33%" valign="top">
+      <img src="docs/readme/prSheet.png" width="220" alt="A new PR: a 157.5 kg back squat; the 1RM was 150 kg." /><br />
+      <b>Know when you hit a PR.</b><br />
+      Lift more than your best and PR Board marks it.
+    </td>
+    <td align="center" width="33%" valign="top">
+      <img src="docs/readme/logSession.png" width="220" alt="Logging 3 sets of 3 at 75%, 112.5 kg; the last set was 2 reps." /><br />
+      <b>Log your lifts in a few taps.</b><br />
+      Pick sets, reps and a percentage to fill in every set.
+    </td>
+    <td align="center" width="33%" valign="top">
+      <img src="docs/readme/setOneRepMax.png" width="220" alt="120 kg for 5 reps gives an estimated 1RM of 140 kg." /><br />
+      <b>Estimate your 1RM.</b><br />
+      Enter a weight and how many reps you did. PR Board works out your 1RM.
+    </td>
+  </tr>
+</table>
 
-   The same files render the app icons (`swift scripts/render-icons.swift assets/fonts/ABCAreal-Medium.ttf assets`) and the website's share image (`scripts/og-image.html`, render command inside); only the rendered PNGs are committed.
+**Is PR Board really free?** Yes. No ads and nothing to buy.
 
-3. Build the dev client once (and again after adding a native dependency): `npm run ios` or `npm run android`. iOS needs the iOS platform installed in Xcode › Settings › Components.
-4. `npm start`
+**Where is my data?** Only on your phone. It works offline and needs no account.
 
-## Checks
+**How is my 1RM estimated?** PR Board uses the [Epley formula](https://en.wikipedia.org/wiki/One-repetition_maximum#Estimating_1RM).
 
-`npm run typecheck`, `npm run lint`, `npm test`
+**What counts as a PR?** Your heaviest single and your best weight for 2, 3 or 5 reps.
 
-## End-to-end tests
-
-[Maestro](https://maestro.mobile.dev) flows in `.maestro/`, one per requirements section (onboarding, Lifts list, Lift detail, Log session, PR detection). Each starts from a fresh install and opens the dev build on the local Metro.
-
-1. Install Maestro: `brew install mobile-dev-inc/tap/maestro`
-2. Start a simulator or emulator with the dev build installed, and `npm start`.
-3. Android only: `adb reverse tcp:8081 tcp:8081`
-4. `npm run e2e` (all flows) or `maestro test .maestro/log-session.yaml` (one).
-
-The flows wipe the app's data. Don't edit `src/` while they run: Fast Refresh reloads the app mid-flow.
-
-## Release (TestFlight)
-
-`npx testflight` builds the app on EAS and uploads it to TestFlight; the build number goes up by itself (`eas.json`). EAS talks to Apple with an App Store Connect team API key (Admin), not an Apple login, so it works with a security key as second factor. Keep the `.p8` outside the repo and pass it in the environment:
+## Development
 
 ```sh
-EXPO_ASC_API_KEY_PATH=/path/to/AuthKey_<KEY_ID>.p8 EXPO_ASC_KEY_ID=<KEY_ID> \
-EXPO_ASC_ISSUER_ID=<ISSUER_ID> EXPO_APPLE_TEAM_ID=<TEAM_ID> EXPO_APPLE_TEAM_TYPE=INDIVIDUAL \
-npx testflight
+npm install
+npm run ios     # or android: once, and after adding a native dependency
+npm start
 ```
 
-To upload a build that's already done: the same variables with `npx eas-cli submit -p ios --latest`.
-
-The Areal files must be in `assets/fonts/` on the machine you run it from: they aren't in git, and `.easignore` (used instead of `.gitignore` for the upload) lets them through. Keep `.easignore` in step with `.gitignore`.
+Add the ABC Areal font files to `assets/fonts/` first: their licence keeps them out of git. Fonts, checks, end-to-end tests and releases: [docs/development.md](docs/development.md).
 
 ## Licence
 
-The code is under the [MIT licence](LICENSE). The licence doesn't cover the PR Board name, logo or app icon (`assets/icon.png`, `assets/android-icon-*.png`, `assets/splash-icon.png`, and the icons and share image in `site/`): if you publish a fork, give it your own name and icon.
+Code under the [MIT licence](LICENSE). The PR Board name, logo, icons and share image aren't covered: give a fork its own.
