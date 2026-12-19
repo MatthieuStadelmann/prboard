@@ -93,6 +93,10 @@ export const TrashIcon = (props: IconProps) => (
   />
 );
 
+export const InfoCircleIcon = (props: IconProps) => (
+  <Icon {...props} paths={['M12 3a9 9 0 1 0 0 18a9 9 0 1 0 0-18z', 'M12 11v5.5', 'M12 7.5v.01']} />
+);
+
 export const ExclamationCircleIcon = (props: IconProps) => (
   <Icon
     strokeWidth={2}
