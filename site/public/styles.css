@@ -12,7 +12,7 @@
   --mono: 'ABC Areal Semi Mono', 'Fragment Mono', ui-monospace, Menlo, monospace;
   --radius: 24px;
   /* The landing page's type scale: seven sizes, nothing in between. */
-  --text-display: clamp(44px, 5.6vw, 80px); /* the hero headline */
+  --text-display: clamp(44px, 5vw, 72px); /* the hero headline */
   --text-heading: clamp(34px, 3.9vw, 56px); /* feature headlines, section titles */
   --text-title: clamp(22px, 2vw, 28px); /* FAQ questions */
   --text-lead: 21px; /* the line under the hero headline */
@@ -21,7 +21,7 @@
   --text-label: 14px; /* Semi Mono: feature names, the facts, footer links */
   --radius-panel: 28px; /* the grey panel behind each phone */
   --gutter: 36px;
-  --page-width: 1440px;
+  --page-width: 1200px;
   color-scheme: light;
 }
 
@@ -239,8 +239,9 @@ body.landing {
   text-underline-offset: 4px;
 }
 
-/* 1 · Hero and 2 · Features: text on 5 of 12 columns, the phone's panel on 6. The hero and
-   every second feature put the phone right; the others put it left. */
+/* 1 · Hero and 2 · Features: text and the phone's panel half and half, close to the middle
+   (after hevyapp.com). The hero and every second feature put the phone right; the others put
+   it left. */
 .feature {
   padding: 48px 0;
   display: grid;
@@ -250,7 +251,8 @@ body.landing {
 }
 
 .feature-text {
-  grid-column: 1 / span 5;
+  grid-column: 1 / span 6;
+  padding-right: 24px;
   grid-row: 1;
   min-width: 0;
   display: flex;
@@ -270,7 +272,9 @@ body.landing {
 }
 
 .features .feature:nth-child(odd) .feature-text {
-  grid-column: 8 / span 5;
+  grid-column: 7 / span 6;
+  padding-right: 0;
+  padding-left: 24px;
 }
 
 .features .feature:nth-child(odd) .feature-screen {
@@ -533,6 +537,7 @@ body.landing {
   .features .feature:nth-child(odd) .feature-text {
     grid-column: 1 / -1;
     grid-row: 1;
+    padding: 0;
   }
 
   .feature-screen,
