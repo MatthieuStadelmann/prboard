@@ -195,7 +195,11 @@ body.landing {
 }
 
 .site-header {
+  position: sticky;
+  top: 0;
+  z-index: 10;
   height: var(--header-height);
+  background: var(--white);
   display: flex;
   align-items: center;
   justify-content: space-between;
@@ -373,6 +377,7 @@ body.landing {
 }
 
 .faq-section {
+  scroll-margin-top: var(--header-height);
   padding-top: 120px;
   display: flex;
   flex-direction: column;
