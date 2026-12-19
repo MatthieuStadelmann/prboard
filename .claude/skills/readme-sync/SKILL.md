@@ -31,7 +31,7 @@ Skip it for changes no screen shows (services, repositories, other screens, test
 
 1. **Build and serve the site** from the branch's worktree. The ABC Areal WOFF2s must be in
    `site/public/fonts/` (gitignored), or the images come out in Arial: check with
-   `ls site/public/fonts/ABCAreal-*.woff2`; if they're missing, stop and ask Matthieu.
+   `ls site/public/fonts/{ABCAreal-Regular,ABCAreal-Medium,ABCAreal-Bold,ABCArealSemiMono-Regular}.woff2`: all four must be listed. If any is missing, stop and ask Matthieu. The script also stops when a font fails to load.
 
    ```sh
    npm run -s site:build && npm run site:preview -- --port 4322
