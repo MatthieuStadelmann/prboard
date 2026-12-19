@@ -318,6 +318,7 @@ body.landing {
 
 .hero-line {
   margin: 0;
+  color: var(--muted);
   font-size: var(--text-lead);
   line-height: 1.4;
   /* Two even lines, never "It" alone at the end of the first. */
@@ -345,6 +346,7 @@ body.landing {
 
 .feature-line {
   margin: 0;
+  color: var(--muted);
   font-size: var(--text-lead);
   line-height: 1.45;
   text-wrap: pretty;
@@ -427,6 +429,7 @@ body.landing {
 .faq-item p {
   grid-column: 8 / span 5;
   margin: 0;
+  color: var(--muted);
   font-size: var(--text-body);
   line-height: 1.45;
 }
