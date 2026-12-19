@@ -1,7 +1,6 @@
-/* Rebrand "the plates are the palette" (canvas "PR Board — A little more nerdy", page
-   "Rebrand · Plate colours"). ABC Areal's licence forbids public repos, so its files aren't
-   in git: the Pages deploy copies them into site/fonts from a private repo (see
-   .github/workflows/pages.yml). Without them, Arial and Fragment Mono stand in. */
+/* ABC Areal's licence forbids public repos, so its files aren't in git: the Pages deploy
+   copies them into site/public/fonts from a private repo (.github/workflows/pages.yml).
+   Without them, Arial and Fragment Mono stand in. */
 :root {
   --ink: #1a1915;
   --muted: #5e5d57;
@@ -11,17 +10,17 @@
   --sans: 'ABC Areal', Arial, Helvetica, sans-serif;
   --mono: 'ABC Areal Semi Mono', 'Fragment Mono', ui-monospace, Menlo, monospace;
   --radius: 24px;
-  /* The landing page's type scale: seven sizes, nothing in between. */
-  --text-display: clamp(44px, 5vw, 72px); /* the hero headline */
-  --text-heading: clamp(34px, 3.9vw, 56px); /* feature headlines, section titles */
-  --text-title: clamp(22px, 2vw, 28px); /* FAQ questions */
-  --text-lead: 21px; /* the line under each headline */
-  --text-body: 18px; /* answers, the site's name */
-  --text-ui: 17px; /* buttons, header links */
-  --text-label: 14px; /* Semi Mono: feature names, the facts, footer links */
-  --radius-panel: 28px; /* the grey panel behind each phone */
+  --radius-panel: 28px;
+  --text-display: clamp(2.75rem, 5vw, 4.5rem);
+  --text-heading: clamp(2.125rem, 3.9vw, 3.5rem);
+  --text-title: clamp(1.375rem, 2vw, 1.75rem);
+  --text-lead: 1.3125rem;
+  --text-body: 1.125rem;
+  --text-ui: 1.0625rem;
+  --text-label: 0.875rem;
   --gutter: 36px;
   --page-width: 1200px;
+  --header-height: 80px;
   color-scheme: light;
 }
 
@@ -39,7 +38,6 @@
   font-display: swap;
 }
 
-/* Only the PR number is bold. */
 @font-face {
   font-family: 'ABC Areal';
   src: url('/fonts/ABCAreal-Bold.woff2') format('woff2');
@@ -96,7 +94,7 @@ body {
   background: var(--white);
   color: var(--ink);
   font-family: var(--sans);
-  font-size: 1.0625rem;
+  font-size: var(--text-ui);
   line-height: 1.55;
 }
 
@@ -104,8 +102,12 @@ a {
   color: var(--ink);
 }
 
-/* Legal pages and 404: one grey card. */
-main {
+a:focus-visible {
+  outline: 2px solid var(--ink);
+  outline-offset: 3px;
+}
+
+.legal-card {
   max-width: 40rem;
   margin: 0 auto;
   padding: 1.5rem 1.5rem 2rem;
@@ -123,7 +125,7 @@ h1 {
 
 h2 {
   margin: 2rem 0 0.5rem;
-  font-size: 1.125rem;
+  font-size: var(--text-body);
   font-weight: 500;
 }
 
@@ -131,62 +133,37 @@ h2 {
   margin: 0 0 1.5rem;
   color: var(--muted);
   font-family: var(--mono);
-  font-size: 0.875rem;
+  font-size: var(--text-label);
 }
 
-nav {
+.legal-nav {
   max-width: 40rem;
   margin: 1rem auto 0;
   padding: 0 1.5rem;
   font-family: var(--mono);
-  font-size: 0.875rem;
+  font-size: var(--text-label);
 }
 
-nav a {
+.legal-nav a {
   margin-right: 1rem;
   text-decoration: none;
 }
 
-nav a:hover {
+.legal-nav a:hover,
+.site-nav a:hover,
+.site-footer a:hover {
   text-decoration: underline;
   text-underline-offset: 4px;
 }
-
-/* ---------- Landing page ----------
-   Canvas "PR Board — Features on the phone", artboard "Direction F · story scroll": white
-   page, regular-weight headings, the plate calculator as the hero, then one feature per
-   section with the app's real screen on a grey panel. No colour but the app's own screens. */
 
 body.landing {
   padding: 0 var(--gutter);
 }
 
-/* Smooth scroll to the sections, unless the visitor asked for less motion. */
 @media (prefers-reduced-motion: no-preference) {
   html {
     scroll-behavior: smooth;
   }
-}
-
-/* Buttons, as on hybridheroes.de: an ink pill for the main action. */
-.button {
-  display: inline-flex;
-  align-items: center;
-  justify-content: center;
-  min-height: 44px;
-  padding: 0 24px;
-  border-radius: 999px;
-  font-size: var(--text-ui);
-  font-weight: 500;
-  line-height: 1.2;
-  text-align: center;
-  text-decoration: none;
-}
-
-.button-main {
-  min-height: 48px;
-  background: var(--ink);
-  color: var(--white);
 }
 
 .site-header,
@@ -199,11 +176,11 @@ body.landing {
 }
 
 .site-header {
-  min-height: 80px;
+  height: var(--header-height);
   display: flex;
   align-items: center;
   justify-content: space-between;
-  gap: 12px 32px;
+  gap: 32px;
   border-bottom: 1px solid var(--line);
 }
 
@@ -212,36 +189,22 @@ body.landing {
   font-weight: 500;
   letter-spacing: -0.01em;
   text-decoration: none;
+  white-space: nowrap;
 }
 
 .site-nav {
-  max-width: none;
-  margin: 0;
-  padding: 0;
   display: flex;
   align-items: center;
   gap: 28px;
-  font-family: var(--sans);
-  font-size: var(--text-ui);
 }
 
 .site-nav a {
   display: inline-flex;
   align-items: center;
   min-height: 44px;
-  margin-right: 0;
   text-decoration: none;
 }
 
-.site-nav a:hover,
-.site-footer a:hover {
-  text-decoration: underline;
-  text-underline-offset: 4px;
-}
-
-/* 1 · Hero and 2 · Features: text and the phone's panel half and half, close to the middle
-   (after hevyapp.com). The hero and every second feature put the phone right; the others put
-   it left. */
 .feature {
   padding: var(--gutter) 0;
   display: grid;
@@ -263,8 +226,12 @@ body.landing {
 .feature-screen {
   grid-column: 7 / span 6;
   grid-row: 1;
+  height: calc(100svh - var(--header-height) - 2 * var(--gutter));
+  min-height: 560px;
+  max-height: 960px;
   padding: 0 24px;
   display: flex;
+  align-items: center;
   justify-content: center;
   border-radius: var(--radius-panel);
   background: var(--card);
@@ -278,27 +245,11 @@ body.landing {
   grid-column: 1 / span 6;
 }
 
-/* Every panel is the window's height less the header and a margin above and below, so the
-   hero fills the first screen and each feature the screen it scrolls to. */
-.hero {
-  padding-top: var(--gutter);
-}
-
-.feature-screen {
-  height: calc(100svh - 81px - 2 * var(--gutter));
-  min-height: 560px;
-  max-height: 960px;
-  padding-top: 0;
-  padding-bottom: 0;
-  align-items: center;
-}
-
 .hero .feature-text {
   gap: 24px;
 }
 
-.hero-kicker,
-.feature-name,
+.eyebrow,
 .hero-facts {
   margin: 0;
   font-family: var(--mono);
@@ -312,22 +263,28 @@ body.landing {
   font-weight: 400;
   line-height: 1;
   letter-spacing: -0.04em;
-  /* Even lines, never "box." alone. */
   text-wrap: balance;
 }
 
-.hero-line {
+.hero-lead {
   margin: 0;
   color: var(--muted);
   font-size: var(--text-lead);
   line-height: 1.4;
-  /* Two even lines, never "It" alone at the end of the first. */
   text-wrap: balance;
 }
 
-/* Not a link yet: the store badges replace it at launch. */
-.hero-cta {
-  margin-top: 8px;
+.hero-availability {
+  margin: 8px 0 0;
+  display: inline-flex;
+  align-items: center;
+  min-height: 48px;
+  padding: 0 24px;
+  border: 1px solid var(--ink);
+  border-radius: 999px;
+  font-size: var(--text-ui);
+  font-weight: 500;
+  line-height: 1.2;
 }
 
 .hero-facts {
@@ -344,7 +301,7 @@ body.landing {
   text-wrap: balance;
 }
 
-.feature-line {
+.feature-lead {
   margin: 0;
   color: var(--muted);
   font-size: var(--text-lead);
@@ -352,9 +309,6 @@ body.landing {
   text-wrap: pretty;
 }
 
-/* ---------- The app's screens ----------
-   react-native-web draws them at the app's size, 390 × 844 pt; the phone scales them. At
-   0.7692 the screen is 300 px wide, the phone 320. */
 .app-phone {
   --phone-scale: 0.7692;
   --bezel: 10px;
@@ -370,7 +324,6 @@ body.landing {
   box-sizing: content-box;
 }
 
-/* The Dynamic Island. */
 .app-phone::before {
   content: '';
   position: absolute;
@@ -400,7 +353,6 @@ body.landing {
   width: 0;
 }
 
-/* 3 · FAQ: one question per row on an ink rule, the question left and the answer right. */
 .faq-section {
   padding-top: 120px;
   display: flex;
@@ -434,7 +386,6 @@ body.landing {
   line-height: 1.45;
 }
 
-/* Footer: light, on a hairline. */
 .site-footer {
   margin-top: 96px;
   padding: 28px 0 40px;
@@ -474,39 +425,36 @@ body.landing {
   text-decoration: none;
 }
 
-/* The phones shrink with the window's height so their panels fit the screen:
-   header 81 + margins 72 + the phone (844 × scale + 2 bezels) + 80 of panel around it. */
 @media (min-width: 1001px) and (min-height: 1050px) {
   .feature .app-phone {
     --phone-scale: 0.9;
   }
 }
 
-@media (min-width: 761px) and (max-height: 900px) {
+@media (min-width: 1001px) and (max-height: 900px) {
   .feature .app-phone {
     --phone-scale: 0.68;
   }
 }
 
-@media (min-width: 761px) and (max-height: 845px) {
+@media (min-width: 1001px) and (max-height: 845px) {
   .feature .app-phone {
     --phone-scale: 0.62;
   }
 }
 
-@media (min-width: 761px) and (max-height: 795px) {
+@media (min-width: 1001px) and (max-height: 795px) {
   .feature .app-phone {
     --phone-scale: 0.56;
   }
 }
 
-@media (min-width: 761px) and (max-height: 745px) {
+@media (min-width: 1001px) and (max-height: 745px) {
   .feature .app-phone {
     --phone-scale: 0.5;
   }
 }
 
-/* Between tablet and laptop: a smaller phone, so the text keeps its room. */
 @media (max-width: 1000px) {
   :root {
     --gutter: 24px;
@@ -518,14 +466,13 @@ body.landing {
   }
 }
 
-/* Phones: one column, the text above its phone; the FAQ answer under its question. */
 @media (max-width: 760px) {
   :root {
     --gutter: 20px;
+    --header-height: 64px;
   }
 
   .site-header {
-    min-height: 64px;
     gap: 16px;
   }
 
@@ -561,11 +508,6 @@ body.landing {
     padding: 32px 16px;
   }
 
-  .hero-cta {
-    align-self: stretch;
-    min-height: 52px;
-  }
-
   .app-phone {
     --phone-scale: 0.6923;
   }
@@ -595,5 +537,11 @@ body.landing {
 
   .site-footer-links {
     gap: 0 22px;
+  }
+}
+
+@media (max-width: 359px) {
+  .app-phone {
+    --phone-scale: 0.59;
   }
 }

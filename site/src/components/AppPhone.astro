@@ -1,0 +1,14 @@
+---
+interface Props {
+  screenHtml: string;
+  label: string;
+}
+
+const { screenHtml, label } = Astro.props;
+---
+
+<div class="app-phone">
+  <div class="app-phone-screen" role="img" aria-label={label}>
+    <div inert set:html={screenHtml} />
+  </div>
+</div>

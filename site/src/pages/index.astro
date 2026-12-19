@@ -1,110 +1,99 @@
 ---
 import { renderAppScreens, type AppScreenName } from '../appScreens/appScreens';
+import AppPhone from '../components/AppPhone.astro';
 
-// What the page is, for search engines and AI answer engines. Keep the FAQ text in sync
-// with the page.
-const jsonLd = {
-        "@context": "https://schema.org",
-        "@graph": [
-          {
-            "@type": "WebSite",
-            "@id": "https://prboard.app/#website",
-            "url": "https://prboard.app/",
-            "name": "PR Board"
-          },
-          {
-            "@type": "MobileApplication",
-            "@id": "https://prboard.app/#app",
-            "name": "PR Board",
-            "url": "https://prboard.app/",
-            "description": "Every percentage of your 1RM with the plates to load per side, and a workout log that spots your PRs. Free. No account, no ads, no tracking.",
-            "operatingSystem": "iOS, Android",
-            "applicationCategory": "SportsApplication",
-            "isAccessibleForFree": true,
-            "featureList": ["Plate calculator", "Automatic PRs", "Workout log", "1RM calculator"],
-            "offers": {
-              "@type": "Offer",
-              "price": "0",
-              "priceCurrency": "EUR"
-            },
-            "image": "https://prboard.app/og.png",
-            "sameAs": ["https://github.com/MatthieuStadelmann/prboard"]
-          },
-          {
-            "@type": "FAQPage",
-            "@id": "https://prboard.app/#faq",
-            "mainEntity": [
-              {
-                "@type": "Question",
-                "name": "Is PR Board really free?",
-                "acceptedAnswer": {
-                  "@type": "Answer",
-                  "text": "Yes. No ads and nothing to buy."
-                }
-              },
-              {
-                "@type": "Question",
-                "name": "Where is my data?",
-                "acceptedAnswer": {
-                  "@type": "Answer",
-                  "text": "Only on your phone. It works offline and needs no account."
-                }
-              },
-              {
-                "@type": "Question",
-                "name": "How is my 1RM estimated?",
-                "acceptedAnswer": {
-                  "@type": "Answer",
-                  "text": "PR Board uses the Epley formula on a set of 2 to 8 reps."
-                }
-              },
-              {
-                "@type": "Question",
-                "name": "What counts as a PR?",
-                "acceptedAnswer": {
-                  "@type": "Answer",
-                  "text": "Your heaviest single and your best weight for 2, 3 or 5 reps."
-                }
-              }
-            ]
-          }
-        ]
-      };
+const siteUrl = Astro.site!.href;
+const ogImageUrl = new URL('og.png', siteUrl).href;
+const githubUrl = 'https://github.com/MatthieuStadelmann/prboard';
+const contactUrl = 'mailto:hello@prboard.app';
 
-const { html, css } = renderAppScreens();
+const title = 'PR Board: Percentages, Plates & PRs';
+const description =
+  'Every percentage of your 1RM with the plates to load per side, and a workout log that spots your PRs. Free. No account, no ads, no tracking.';
+const heroScreenLabel =
+  'PR Board: the percentage table for a 150 kg back squat, with the plates per side.';
 
 const features: {
-  name: string;
+  eyebrow: string;
   title: string;
-  line: string;
+  lead: string;
   screen: AppScreenName;
   screenLabel: string;
 }[] = [
   {
-    name: 'Automatic PRs',
+    eyebrow: 'Automatic PRs',
     title: 'Know when you hit a PR.',
-    line: 'Lift more than your best and PR Board marks it.',
+    lead: 'Lift more than your best and PR Board marks it.',
     screen: 'prSheet',
     screenLabel: 'PR Board: a new PR, a 157.5 kg back squat; the 1RM was 150 kg.',
   },
   {
-    name: 'Workout log',
+    eyebrow: 'Workout log',
     title: 'Log your lifts in a few taps.',
-    line: 'Pick 3 × 3 at 75% and all three sets are filled in. Edit any set that went differently.',
+    lead: 'Pick 3 × 3 at 75% and all three sets are filled in. Edit any set that went differently.',
     screen: 'logSession',
     screenLabel: 'PR Board: logging 3 sets of 3 at 75%, 112.5 kg; the last set was 2 reps.',
   },
   {
-    name: '1RM calculator',
+    eyebrow: '1RM calculator',
     title: 'Estimate your 1RM from a set.',
-    line: 'Enter a weight and 2 to 8 reps.',
+    lead: 'Enter a weight and 2 to 8 reps.',
     screen: 'setOneRepMax',
     screenLabel: 'PR Board: 120 kg for 5 reps gives an estimated 1RM of 140 kg.',
   },
 ];
 
-const githubUrl = 'https://github.com/MatthieuStadelmann/prboard';
-const copyrightYear = new Date().getFullYear();
+const faqs: { question: string; answer: string; link?: { text: string; href: string } }[] = [
+  { question: 'Is PR Board really free?', answer: 'Yes. No ads and nothing to buy.' },
+  {
+    question: 'Where is my data?',
+    answer: 'Only on your phone. It works offline and needs no account.',
+  },
+  {
+    question: 'How is my 1RM estimated?',
+    answer: 'PR Board uses the Epley formula on a set of 2 to 8 reps.',
+    link: {
+      text: 'Epley formula',
+      href: 'https://en.wikipedia.org/wiki/One-repetition_maximum#Estimating_1RM',
+    },
+  },
+  {
+    question: 'What counts as a PR?',
+    answer: 'Your heaviest single and your best weight for 2, 3 or 5 reps.',
+  },
+];
+
+const jsonLd = {
+  '@context': 'https://schema.org',
+  '@graph': [
+    { '@type': 'WebSite', '@id': `${siteUrl}#website`, url: siteUrl, name: 'PR Board' },
+    {
+      '@type': 'MobileApplication',
+      '@id': `${siteUrl}#app`,
+      name: 'PR Board',
+      url: siteUrl,
+      description,
+      operatingSystem: 'iOS, Android',
+      applicationCategory: 'SportsApplication',
+      isAccessibleForFree: true,
+      featureList: ['Plate calculator', ...features.map((feature) => feature.eyebrow)],
+      offers: { '@type': 'Offer', price: '0', priceCurrency: 'EUR' },
+      image: ogImageUrl,
+      sameAs: [githubUrl],
+    },
+    {
+      '@type': 'FAQPage',
+      '@id': `${siteUrl}#faq`,
+      mainEntity: faqs.map((faq) => ({
+        '@type': 'Question',
+        name: faq.question,
+        acceptedAnswer: { '@type': 'Answer', text: faq.answer },
+      })),
+    },
+  ],
+};
+
+const { html, css } = renderAppScreens();
 ---
 
 <!doctype html>
@@ -112,37 +101,26 @@ const copyrightYear = new Date().getFullYear();
   <head>
     <meta charset="utf-8" />
     <meta name="viewport" content="width=device-width, initial-scale=1" />
-    <title>PR Board: Percentages, Plates &amp; PRs · Free 1RM app for your box</title>
-    <meta
-      name="description"
-      content="Every percentage of your 1RM with the plates to load per side, and a workout log that spots your PRs. Free. No account, no ads, no tracking."
-    />
-    <link rel="canonical" href="https://prboard.app/" />
+    <title>{title} · Free 1RM app for your box</title>
+    <meta name="description" content={description} />
+    <link rel="canonical" href={siteUrl} />
 
     <meta property="og:type" content="website" />
     <meta property="og:site_name" content="PR Board" />
-    <meta property="og:url" content="https://prboard.app/" />
-    <meta property="og:title" content="PR Board: Percentages, Plates &amp; PRs" />
-    <meta
-      property="og:description"
-      content="Every percentage of your 1RM with the plates to load per side, and a workout log that spots your PRs. Free. No account, no ads, no tracking."
-    />
-    <meta property="og:image" content="https://prboard.app/og.png" />
+    <meta property="og:url" content={siteUrl} />
+    <meta property="og:title" content={title} />
+    <meta property="og:description" content={description} />
+    <meta property="og:image" content={ogImageUrl} />
     <meta property="og:image:width" content="1200" />
     <meta property="og:image:height" content="630" />
-    <meta
-      property="og:image:alt"
-      content="PR Board: the percentage table for a 150 kg back squat, with plates per side."
-    />
+    <meta property="og:image:alt" content={heroScreenLabel} />
     <meta name="twitter:card" content="summary_large_image" />
 
     <link rel="icon" type="image/png" sizes="32x32" href="/favicon-32.png" />
     <link rel="apple-touch-icon" href="/apple-touch-icon.png" />
     <link rel="stylesheet" href="/styles.css" />
 
-    <!-- What the page is, for search engines and AI answer engines. -->
     <script type="application/ld+json" set:html={JSON.stringify(jsonLd)} />
-    <!-- The app's screens' styles, as react-native-web made them. -->
     <Fragment set:html={css} />
   </head>
   <body class="landing">
@@ -151,94 +129,78 @@ const copyrightYear = new Date().getFullYear();
       <nav class="site-nav" aria-label="Sections">
         <a href="#features">Features</a>
         <a href="#faq">FAQ</a>
-        <a href="mailto:hello@prboard.app">Contact</a>
+        <a href={contactUrl}>Contact</a>
       </nav>
     </header>
 
-    <!-- 1 · Hero: the plate calculator, text left and the phone right. Canvas "PR Board —
-         Features on the phone", artboard "Direction F · story scroll". -->
-    <section class="feature hero">
-      <div class="feature-text">
-        <p class="hero-kicker">Percentages, plates and PRs.</p>
-        <h1 class="hero-title">A minimal strength log for the box.</h1>
-        <p class="hero-line">
-          PR Board works out your percentages and the plates to load. It also tracks your progress.
-        </p>
-        <span class="button button-main hero-cta">Coming soon to iPhone and Android</span>
-        <p class="hero-facts">Free · Open source · No account · No ads · No tracking</p>
-      </div>
-      <div class="feature-screen">
-        <div class="app-phone">
-          <div class="app-phone-screen">
-            <div
-              role="img"
-              aria-label="PR Board: the percentage table for a 150 kg back squat, with the plates per side."
-              set:html={html.liftDetail}
-            />
-          </div>
-        </div>
-      </div>
-    </section>
-
-    <!-- 2 · Features: one per section, the phone on alternate sides. -->
-    <div id="features" class="features">
-      {
-        features.map((feature) => (
-          <section class="feature" aria-labelledby={`feature-${feature.screen}`}>
-            <div class="feature-text">
-              <p class="feature-name">{feature.name}</p>
-              <h2 id={`feature-${feature.screen}`} class="feature-title">
-                {feature.title}
-              </h2>
-              <p class="feature-line">{feature.line}</p>
-            </div>
-            <div class="feature-screen">
-              <div class="app-phone">
-                <div class="app-phone-screen">
-                  <div role="img" aria-label={feature.screenLabel} set:html={html[feature.screen]} />
-                </div>
-              </div>
-            </div>
-          </section>
-        ))
-      }
-    </div>
-
-    <!-- 3 · Questions: one per row, the question left and the answer right. -->
-    <section id="faq" class="faq-section">
-      <h2 class="section-title">FAQ</h2>
-      <div class="faq">
-        <div class="faq-item">
-          <h3>Is PR Board really free?</h3>
-          <p>Yes. No ads and nothing to buy.</p>
-        </div>
-        <div class="faq-item">
-          <h3>Where is my data?</h3>
-          <p>Only on your phone. It works offline and needs no account.</p>
-        </div>
-        <div class="faq-item">
-          <h3>How is my 1RM estimated?</h3>
-          <p>
-            PR Board uses the <a href="https://en.wikipedia.org/wiki/One-repetition_maximum#Estimating_1RM" target="_blank" rel="noopener">Epley formula</a> on a set of 2 to 8 reps.
+    <main>
+      <section class="feature hero">
+        <div class="feature-text">
+          <p class="eyebrow">Percentages, plates and PRs.</p>
+          <h1 class="hero-title">A minimal strength log for the box.</h1>
+          <p class="hero-lead">
+            PR Board works out your percentages and the plates to load. It also tracks your
+            progress.
           </p>
+          <p class="hero-availability">Coming soon to iPhone and Android</p>
+          <p class="hero-facts">Free · Open source · No account · No ads · No tracking</p>
         </div>
-        <div class="faq-item">
-          <h3>What counts as a PR?</h3>
-          <p>Your heaviest single and your best weight for 2, 3 or 5 reps.</p>
+        <div class="feature-screen">
+          <AppPhone screenHtml={html.liftDetail} label={heroScreenLabel} />
         </div>
+      </section>
+
+      <div id="features" class="features">
+        {
+          features.map((feature) => (
+            <section class="feature" aria-labelledby={`feature-${feature.screen}`}>
+              <div class="feature-text">
+                <p class="eyebrow">{feature.eyebrow}</p>
+                <h2 id={`feature-${feature.screen}`} class="feature-title">
+                  {feature.title}
+                </h2>
+                <p class="feature-lead">{feature.lead}</p>
+              </div>
+              <div class="feature-screen">
+                <AppPhone screenHtml={html[feature.screen]} label={feature.screenLabel} />
+              </div>
+            </section>
+          ))
+        }
       </div>
-    </section>
+
+      <section id="faq" class="faq-section" aria-labelledby="faq-title">
+        <h2 id="faq-title" class="section-title">FAQ</h2>
+        <div>
+          {
+            faqs.map(({ question, answer, link }) => {
+              const [beforeLink, afterLink] = link ? answer.split(link.text) : [answer];
+              return (
+                <div class="faq-item">
+                  <h3>{question}</h3>
+                  <p>
+                    {beforeLink}
+                    {link && <a href={link.href}>{link.text}</a>}
+                    {afterLink}
+                  </p>
+                </div>
+              );
+            })
+          }
+        </div>
+      </section>
+    </main>
 
     <footer class="site-footer">
       <div class="site-footer-owner">
         <a href="/" class="site-name">PR Board</a>
-        <span class="site-footer-copyright">© {copyrightYear} Matthieu Stadelmann</span>
+        <span class="site-footer-copyright">© 2026 Matthieu Stadelmann</span>
       </div>
       <div class="site-footer-links">
         <a href="/privacy/">Privacy</a>
         <a href="/disclaimer/">Disclaimer</a>
-        <a href="mailto:hello@prboard.app">Support</a>
-        <a href={githubUrl}>Code →</a>
+        <a href={contactUrl}>Support</a>
+        <a href={githubUrl}>Code <span aria-hidden="true">→</span></a>
       </div>
     </footer>
   </body>

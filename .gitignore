@@ -44,13 +44,10 @@ yarn-error.*
 .claude/settings.local.json
 
 # Fonts whose licences forbid sharing the files in a public repo (see README).
-# ABC Areal (Dinamo free fonts licence): the app's fonts.
-assets/fonts/ABCAreal*
+# ABC Areal (Dinamo free fonts licence): the app's and the site's fonts, wherever a copy lands.
+**/ABCAreal*
 # General Sans (ITF FFL): the fonts before 2026-12-15, kept out in case old copies linger.
 assets/fonts/GeneralSans-*
-
-# ABC Areal (licence forbids public repos): the Pages deploy adds it from a private repo
-site/public/fonts/ABC*
 
 # The site's build output.
 site/dist/
