@@ -174,7 +174,6 @@ export const strings = {
   /** The sheet behind Lift detail's "…" (section 7). */
   liftSettings: {
     bar: 'Bar',
-    barNote: 'The % table loads this bar.',
     bar20: '20 kg',
     bar15: '15 kg',
     /** Not on the last lift on the list. */
