@@ -304,8 +304,8 @@ body.landing {
   align-items: center;
   min-height: 48px;
   padding: 0 24px;
-  border: 1px solid var(--ink);
   border-radius: 999px;
+  background: var(--card);
   font-size: var(--text-ui);
   font-weight: 500;
   line-height: 1.2;
