@@ -10,5 +10,10 @@ const OPTIONS = [
 
 /** "20 kg | 15 kg" in the lift settings sheet. */
 export const BarToggle = ({ barKg, onPick }: { barKg: BarKg; onPick: (barKg: BarKg) => void }) => (
-  <SegmentedToggle options={OPTIONS} value={barKg} onPick={onPick} accessibilityLabel={copy.bar} />
+  <SegmentedToggle
+    options={OPTIONS}
+    value={barKg}
+    onPick={onPick}
+    accessibilityLabel={copy.barWeight}
+  />
 );

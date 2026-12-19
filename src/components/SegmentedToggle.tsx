@@ -3,10 +3,10 @@ import { borderWidths, colors, radius, space, textStyles } from '@/theme';
 import { playSelectionHaptic } from '@/utils/haptics';
 
 /**
- * Two or three options in a pill, one picked: "Bar 20 | 15" on Lift detail, "% | kg"
- * on Log session.
+ * Two or three options in a pill, one picked: "20 kg | 15 kg" and "Yes | No" in the lift
+ * settings sheet, "% | kg" on Log session.
  */
-export const SegmentedToggle = <T extends string | number>({
+export const SegmentedToggle = <T extends string | number | boolean>({
   options,
   value,
   onPick,
@@ -22,7 +22,7 @@ export const SegmentedToggle = <T extends string | number>({
       const isOn = option.value === value;
       return (
         <Pressable
-          key={option.value}
+          key={String(option.value)}
           accessibilityRole="radio"
           accessibilityState={{ selected: isOn }}
           testID={option.testID}
