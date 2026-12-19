@@ -37,10 +37,7 @@ export const LiftSettingsScreen = ({
 
       {barKg !== null && (
         <View style={styles.barRow}>
-          <View style={styles.barText}>
-            <Text style={textStyles.strong}>{copy.bar}</Text>
-            <Text style={textStyles.footnote}>{copy.barNote}</Text>
-          </View>
+          <Text style={styles.barLabel}>{copy.bar}</Text>
           <BarToggle barKg={barKg} onPick={pickBar} />
         </View>
       )}
@@ -81,7 +78,7 @@ const styles = StyleSheet.create({
     justifyContent: 'space-between',
     gap: space.m,
   },
-  barText: { flexShrink: 1, gap: space.xs },
+  barLabel: { ...textStyles.strong, flexShrink: 1 },
   rule: { height: borderWidths.hairline, backgroundColor: colors.card },
   hide: { gap: space.xs },
   hideButton: { alignSelf: 'flex-start' },
