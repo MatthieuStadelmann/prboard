@@ -1,20 +1,21 @@
 import { Animated, Pressable, StyleSheet, Text, View } from 'react-native';
 import { BackButton } from '@/components/BackButton';
+import { MoreIcon } from '@/components/icons';
 import { PrimaryButton } from '@/components/PrimaryButton';
+import { RoundIconButton } from '@/components/RoundIconButton';
 import { isBodyweightOnly } from '@/domain/lifts';
-import { buildPercentTable, resolveBarKg } from '@/domain/percentTable';
-import type { BarKg } from '@/domain/plates';
+import { buildPercentTable, findTableBarKg } from '@/domain/percentTable';
 import { formatLoad, formatLoadUnit, formatLoadWithUnit, formatOneRepMaxSource } from '@/format';
 import type { LiftDetails } from '@/services/liftService';
 import type { LogSummary } from '@/services/logService';
 import { strings } from '@/strings';
 import { colors, layout, MAX_DISPLAY_FONT_SCALE, space, textStyles } from '@/theme';
-import { BarToggle } from './BarToggle';
 import { useCompactTitle } from './hooks/useCompactTitle';
 import { LiftDetailTabs } from './LiftDetailTabs';
 import { SessionsTab } from './SessionsTab';
 import type { LiftDetailTab } from './types';
 import type { MonthOfLogs } from './utils/groupLogsByMonth';
+import { hasLiftSettings } from './utils/hasLiftSettings';
 import { WeightsTab } from './WeightsTab';
 
 const copy = strings.liftDetail;
@@ -33,11 +34,10 @@ export const LiftDetailView = ({
   highlightedLogId,
   onPickTab,
   onBack,
-  onPickBar,
+  onOpenSettings,
   onSetOneRepMax,
   onLogSession,
   onOpenLog,
-  onHide,
 }: {
   lift: LiftDetails;
   months: MonthOfLogs<LogSummary>[];
@@ -47,16 +47,13 @@ export const LiftDetailView = ({
   highlightedLogId: string | null;
   onPickTab: (tab: LiftDetailTab) => void;
   onBack: () => void;
-  onPickBar: (barKg: BarKg) => void;
+  onOpenSettings: () => void;
   onSetOneRepMax: () => void;
   onLogSession: () => void;
   onOpenLog: (logId: string) => void;
-  onHide: () => void;
 }) => {
   const { currentOneRepMax: oneRepMax, equipment, key } = lift;
-  // Pull-ups have no bar; without a 1RM there's no table to switch.
-  const barKg =
-    oneRepMax && equipment === 'barbell' ? resolveBarKg(oneRepMax.kg, lift.chosenBarKg) : null;
+  const barKg = findTableBarKg(oneRepMax?.kg ?? null, equipment, lift.chosenBarKg);
   const percentRows = oneRepMax && buildPercentTable(oneRepMax.kg, barKg);
   // A pull-up 1RM of +0: the word joins the source line instead of a big number (section 7).
   const isBodyweightOneRepMax = !!oneRepMax && isBodyweightOnly(oneRepMax.kg, equipment);
@@ -78,7 +75,14 @@ export const LiftDetailView = ({
           {strings.lifts.names[key]}
           {oneRepMax && <Text style={styles.compactLoad}>{compactLoad}</Text>}
         </Animated.Text>
-        {barKg !== null && <BarToggle barKg={barKg} onPick={onPickBar} />}
+        {hasLiftSettings({ barKg, isLastOnList: lift.isLastOnList }) && (
+          <RoundIconButton
+            Icon={MoreIcon}
+            label={copy.settings}
+            testID="lift-settings"
+            onPress={onOpenSettings}
+          />
+        )}
       </View>
 
       {/* The tabs (second child) stick under the top bar once the title has scrolled away. */}
@@ -145,10 +149,8 @@ export const LiftDetailView = ({
             barKg={barKg}
             percentRows={percentRows}
             equipment={equipment}
-            canHide={!lift.isLastOnList}
             onSetOneRepMax={onSetOneRepMax}
             onLogSession={onLogSession}
-            onHide={onHide}
           />
         ) : (
           <SessionsTab

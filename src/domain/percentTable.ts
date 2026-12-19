@@ -1,4 +1,5 @@
 // Rules: docs/requirements.md, section 3.
+import type { Equipment } from './lifts';
 import { calculatePercentLoad } from './loads';
 import { BarKg, buildPlateBreakdown } from './plates';
 
@@ -29,6 +30,22 @@ const SMALL_ONE_REP_MAX_KG = 20;
  */
 export const resolveBarKg = (oneRepMaxKg: number, chosenBarKg: BarKg | null): BarKg =>
   chosenBarKg ?? (oneRepMaxKg < SMALL_ONE_REP_MAX_KG ? 15 : 20);
+
+/**
+ * The bar a lift's % table loads, or `null` when there's no bar to pick: pull-ups have
+ * none, and a lift without a 1RM has no table.
+ *
+ * @example
+ * findTableBarKg(140, 'barbell', null) // 20
+ * findTableBarKg(null, 'barbell', 15)  // null (no 1RM)
+ * findTableBarKg(16, 'bodyweight', null) // null (pull-ups)
+ */
+export const findTableBarKg = (
+  oneRepMaxKg: number | null,
+  equipment: Equipment,
+  chosenBarKg: BarKg | null,
+): BarKg | null =>
+  oneRepMaxKg !== null && equipment === 'barbell' ? resolveBarKg(oneRepMaxKg, chosenBarKg) : null;
 
 /**
  * The Lift detail % table: one row per `PERCENT_TABLE_PERCENTS`, each with the load

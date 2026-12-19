@@ -21,7 +21,8 @@ export const strings = {
   common: {
     /** A load drawn on the bar: Lift detail's 1RM, the PR sheet's new one. */
     loadedBar: {
-      perSide: 'Per side',
+      /** Names the bar: it's picked in the lift settings sheet, off this screen. */
+      perSide: (barKg: number) => `Per side · ${barKg} kg bar`,
       label: (load: string, barKg: number, plates: string) =>
         `${load} on the ${barKg} kg bar: ${plates} per side`,
       emptyBarLabel: (barKg: number) => `The empty ${barKg} kg bar`,
@@ -125,14 +126,10 @@ export const strings = {
     empty: '—',
   },
   liftDetail: {
-    barWeight: 'Bar weight',
-    bar20: 'Bar 20',
-    bar15: '15',
+    /** The "…" in the top bar. */
+    settings: 'Lift settings',
     change: 'Change',
     changeOneRepMax: 'Change 1RM',
-    /** At the end of Weights, not on the last lift on the list (section 7). */
-    hideFromList: 'Hide from list',
-    hideNote: 'Its 1RM and sessions stay.',
     percentTable: {
       percent: '%',
       kg: 'kg',
@@ -172,6 +169,16 @@ export const strings = {
       sessionsLabel: (count: number) => `Sessions, ${count} logged`,
     },
     noSessions: 'No sessions yet',
+  },
+  /** The sheet behind Lift detail's "…" (section 7). */
+  liftSettings: {
+    bar: 'Bar',
+    barNote: 'The % table loads this bar.',
+    bar20: '20 kg',
+    bar15: '15 kg',
+    /** Not on the last lift on the list. */
+    hideFromList: 'Hide from list',
+    hideNote: 'Its 1RM and sessions stay.',
   },
   sessionSummaries: {
     pr: 'PR',

@@ -13,6 +13,7 @@ import { AddLiftScreen } from '@/screens/AddLift/AddLiftScreen';
 import { AmrapOfferScreen } from '@/screens/AmrapOffer/AmrapOfferScreen';
 import { DayPickerScreen } from '@/screens/DayPicker/DayPickerScreen';
 import { LiftDetailScreen } from '@/screens/LiftDetail/LiftDetailScreen';
+import { LiftSettingsScreen } from '@/screens/LiftSettings/LiftSettingsScreen';
 import { LogSessionScreen } from '@/screens/LogSession/LogSessionScreen';
 import { LiftsScreen } from '@/screens/Lifts/LiftsScreen';
 import { PrOfferScreen } from '@/screens/PrOffer/PrOfferScreen';
@@ -59,6 +60,7 @@ const RootStack = createNativeStackNavigator({
         AmrapOffer: { screen: AmrapOfferScreen, options: BOTTOM_SHEET },
         DayPicker: { screen: DayPickerScreen, options: BOTTOM_SHEET },
         AddLift: { screen: AddLiftScreen, options: BOTTOM_SHEET },
+        LiftSettings: { screen: LiftSettingsScreen, options: BOTTOM_SHEET },
       },
     },
   },

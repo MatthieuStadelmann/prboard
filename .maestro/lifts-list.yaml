@@ -12,9 +12,9 @@ name: Lifts list, Hide from list and Add lift
 # All six on the list: nothing to add, so no "+ Add lift" row.
 - assertNotVisible: { id: add-lift }
 
-# Hide from Lift detail: back on the list, the lift is gone, with an Undo bar.
+# Hide from Lift detail's settings sheet: back on the list, the lift is gone, with an Undo bar.
 - tapOn: { id: lift-row-backSquat }
-- scrollUntilVisible: { element: { id: hide-from-list } }
+- tapOn: { id: lift-settings }
 - tapOn: { id: hide-from-list }
 - assertVisible: { text: 'Back Squat hidden' }
 - assertNotVisible: { id: lift-row-backSquat }
@@ -58,8 +58,12 @@ name: Lifts list, Hide from list and Add lift
 - assertNotVisible: { id: lift-row-backSquat-swipe-hide }
 # ...and the swipe isn't read as a tap: still on the list, not on Lift detail.
 - assertVisible: { id: lifts-title }
+# Its settings sheet holds the bar alone.
 - tapOn: { id: lift-row-backSquat }
+- tapOn: { id: lift-settings }
+- assertVisible: { id: bar-20 }
 - assertNotVisible: { id: hide-from-list }
+- tapOn: { point: '50%,10%' } # the scrim closes the sheet
 - tapOn: { id: back }
 # Bring them all back from Add lift, one tap each, the sheet staying open.
 - tapOn: { id: add-lift }

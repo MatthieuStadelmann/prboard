@@ -70,6 +70,11 @@ export const EyeOffIcon = (props: IconProps) => (
   />
 );
 
+/** The lift settings, top right of Lift detail. */
+export const MoreIcon = (props: IconProps) => (
+  <Icon strokeWidth={3} {...props} paths={['M5 12h.01', 'M12 12h.01', 'M19 12h.01']} />
+);
+
 export const MinusIcon = (props: IconProps) => (
   <Icon strokeWidth={2} {...props} paths={['M5 12h14']} />
 );

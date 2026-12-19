@@ -12,7 +12,6 @@ export const useLiftDetailData = (liftId: string) => {
 
   return {
     lift: liftRead.lift,
-    pickBar: liftRead.pickBar,
     months: sessionsRead.months,
     logCount: sessionsRead.logCount,
     hasFailed: liftRead.hasFailed || sessionsRead.hasFailed,
