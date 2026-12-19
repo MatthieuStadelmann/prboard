@@ -103,12 +103,11 @@ export const LiftDetailView = ({
                 </Text>
                 <Pressable
                   accessibilityRole="button"
-                  accessibilityLabel={copy.changeOneRepMax}
                   testID="change-one-rep-max"
                   hitSlop={layout.linkHitSlop}
                   onPress={onSetOneRepMax}
                 >
-                  <Text style={styles.change}>{copy.change}</Text>
+                  <Text style={styles.change}>{copy.changeOneRepMax}</Text>
                 </Pressable>
               </View>
             )}
@@ -193,7 +192,8 @@ const styles = StyleSheet.create({
     paddingTop: space.m,
   },
   nameColumn: { flexShrink: 1, gap: space.s },
-  sourceLine: { flexDirection: 'row', alignItems: 'center', gap: space.s },
+  // With large text, "Change 1RM" drops under the date instead of running off the screen.
+  sourceLine: { flexDirection: 'row', flexWrap: 'wrap', alignItems: 'center', gap: space.s },
   source: textStyles.label,
   change: textStyles.link,
   oneRepMax: { flexDirection: 'row', alignItems: 'baseline', gap: space.xs },

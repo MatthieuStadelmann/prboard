@@ -130,7 +130,6 @@ export const strings = {
   liftDetail: {
     /** The "…" in the top bar. */
     settings: 'Lift settings',
-    change: 'Change',
     changeOneRepMax: 'Change 1RM',
     percentTable: {
       percent: '%',
