@@ -61,7 +61,7 @@ export const LoadedBar = ({ totalKg, barKg }: { totalKg: number; barKg: BarKg })
         <Plates platesPerSide={platesPerSide} side="right" />
       </View>
       <View style={styles.caption}>
-        <Text style={textStyles.label}>{copy.perSide}</Text>
+        <Text style={textStyles.label}>{copy.perSide(barKg)}</Text>
         <Text style={styles.platesText}>
           {isEmpty ? emptyBarText : platesPerSide.map(formatKg).join(strings.common.separator)}
         </Text>
