@@ -15,8 +15,8 @@
   --text-display: clamp(44px, 5vw, 72px); /* the hero headline */
   --text-heading: clamp(34px, 3.9vw, 56px); /* feature headlines, section titles */
   --text-title: clamp(22px, 2vw, 28px); /* FAQ questions */
-  --text-lead: 21px; /* the line under the hero headline */
-  --text-body: 18px; /* feature lines, answers, the site's name */
+  --text-lead: 21px; /* the line under each headline */
+  --text-body: 18px; /* answers, the site's name */
   --text-ui: 17px; /* buttons, header links */
   --text-label: 14px; /* Semi Mono: feature names, the facts, footer links */
   --radius-panel: 28px; /* the grey panel behind each phone */
@@ -318,9 +318,10 @@ body.landing {
 
 .hero-line {
   margin: 0;
-  max-width: 28rem;
   font-size: var(--text-lead);
   line-height: 1.4;
+  /* Two even lines, never "It" alone at the end of the first. */
+  text-wrap: balance;
 }
 
 /* Not a link yet: the store badges replace it at launch. */
@@ -344,8 +345,7 @@ body.landing {
 
 .feature-line {
   margin: 0;
-  max-width: 26rem;
-  font-size: var(--text-body);
+  font-size: var(--text-lead);
   line-height: 1.45;
   text-wrap: pretty;
 }
