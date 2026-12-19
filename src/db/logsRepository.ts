@@ -30,7 +30,7 @@ export const getLogDetails = (db: Database, logId: string): Promise<LogDetails |
  * A lift's log rows, newest first: by date, and on the same date the one saved last
  * first. No `limit` = all of them.
  */
-export const listRecentLogDetails = (
+export const listLogDetails = (
   db: Database,
   liftId: string,
   limit?: number,

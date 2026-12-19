@@ -1,5 +1,5 @@
 import { Equipment } from './lifts';
-import { calculateOneRepMax, OneRepMax } from './oneRepMax';
+import { calculateOneRepMax, calculateOneRepMaxCappingReps, OneRepMax } from './oneRepMax';
 
 describe('calculateOneRepMax', () => {
   it.each<[number, number, Equipment, OneRepMax | null]>([
@@ -31,5 +31,26 @@ describe('calculateOneRepMax', () => {
     [400.5, 1, 'barbell', /above 400/],
   ])('%p kg × %p (%s) throws', (weight, reps, equipment, message) => {
     expect(() => calculateOneRepMax(weight, reps, equipment)).toThrow(message);
+  });
+});
+
+describe('calculateOneRepMaxCappingReps', () => {
+  it('counts 9 reps or more as 8, and leaves fewer alone', () => {
+    expect(calculateOneRepMaxCappingReps(120, 10, 'barbell')).toEqual({
+      kg: 152,
+      source: 'estimated',
+    });
+    expect(calculateOneRepMaxCappingReps(120, 8, 'barbell')).toEqual({
+      kg: 152,
+      source: 'estimated',
+    });
+    expect(calculateOneRepMaxCappingReps(120, 6, 'barbell')).toEqual({
+      kg: 144,
+      source: 'estimated',
+    });
+  });
+
+  it('refuses what calculateOneRepMax refuses', () => {
+    expect(() => calculateOneRepMaxCappingReps(10, 10, 'barbell')).toThrow('lightest bar');
   });
 });

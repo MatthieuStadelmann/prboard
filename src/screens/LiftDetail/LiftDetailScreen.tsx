@@ -5,7 +5,7 @@ import { ReadFailure } from '@/components/ReadFailure';
 import type { BarKg } from '@/domain/plates';
 import { colors } from '@/theme';
 import { useLiftDetailTab } from './hooks/useLiftDetailTab';
-import { useLiftDetailData } from './hooks/useLiftDetailData';
+import { useLiftDetailReads } from './hooks/useLiftDetailReads';
 import { LiftDetailView } from './LiftDetailView';
 
 /** Lift detail: wires its reads and navigation to `LiftDetailView`. */
@@ -21,7 +21,7 @@ export const LiftDetailScreen = ({
   const { liftId, savedLogId, chosenBarKg } = route.params;
   const navigation = useNavigation();
   const { key: routeKey } = useRoute();
-  const { lift: readLift, months, logCount, hasFailed, retry } = useLiftDetailData(liftId);
+  const { lift: readLift, months, logCount, hasFailed, retry } = useLiftDetailReads(liftId);
   const { tab, pickTab, highlightedLogId } = useLiftDetailTab(savedLogId);
   const lift = readLift && chosenBarKg ? { ...readLift, chosenBarKg } : readLift;
 
