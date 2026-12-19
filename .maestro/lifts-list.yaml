@@ -12,7 +12,7 @@ name: Lifts list, Hide from list and Add lift
 # All six on the list: nothing to add, so no "+ Add lift" row.
 - assertNotVisible: { id: add-lift }
 
-# Hide from Lift detail's settings sheet: "Show this lift" No keeps the sheet open and says
+# Hide from Lift detail's settings sheet: "Show on home screen" No keeps the sheet open and says
 # where the lift waits. Yes takes it back.
 - tapOn: { id: lift-row-backSquat }
 - tapOn: { id: lift-settings }

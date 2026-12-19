@@ -7,7 +7,7 @@ const OPTIONS = [
   { value: false, label: copy.no, testID: 'show-lift-no' },
 ] as const satisfies readonly { value: boolean; label: string; testID: string }[];
 
-/** "Show this lift: Yes | No" in the lift settings sheet. */
+/** "Show on home screen: Yes | No" in the lift settings sheet. */
 export const ShowLiftToggle = ({
   isShown,
   onPick,
