@@ -243,7 +243,7 @@ body.landing {
    (after hevyapp.com). The hero and every second feature put the phone right; the others put
    it left. */
 .feature {
-  padding: 48px 0;
+  padding: var(--gutter) 0;
   display: grid;
   grid-template-columns: repeat(12, minmax(0, 1fr));
   column-gap: 24px;
@@ -264,7 +264,7 @@ body.landing {
 .feature-screen {
   grid-column: 7 / span 6;
   grid-row: 1;
-  padding: 48px 24px;
+  padding: 0 24px;
   display: flex;
   justify-content: center;
   border-radius: var(--radius-panel);
@@ -281,13 +281,13 @@ body.landing {
   grid-column: 1 / span 6;
 }
 
-/* The hero fills the first screen: its panel is the window's height less the header and a
-   margin above and below. */
+/* Every panel is the window's height less the header and a margin above and below, so the
+   hero fills the first screen and each feature the screen it scrolls to. */
 .hero {
-  padding: var(--gutter) 0;
+  padding-top: var(--gutter);
 }
 
-.hero .feature-screen {
+.feature-screen {
   height: calc(100svh - 81px - 2 * var(--gutter));
   min-height: 560px;
   max-height: 960px;
@@ -461,34 +461,34 @@ body.landing {
   text-decoration: none;
 }
 
-/* The hero's phone shrinks with the window's height so its panel fits the first screen:
+/* The phones shrink with the window's height so their panels fit the screen:
    header 81 + margins 72 + the phone (844 × scale + 2 bezels) + 80 of panel around it. */
 @media (min-width: 1001px) and (min-height: 1050px) {
-  .hero .app-phone {
+  .feature .app-phone {
     --phone-scale: 0.9;
   }
 }
 
 @media (min-width: 761px) and (max-height: 900px) {
-  .hero .app-phone {
+  .feature .app-phone {
     --phone-scale: 0.68;
   }
 }
 
 @media (min-width: 761px) and (max-height: 845px) {
-  .hero .app-phone {
+  .feature .app-phone {
     --phone-scale: 0.62;
   }
 }
 
 @media (min-width: 761px) and (max-height: 795px) {
-  .hero .app-phone {
+  .feature .app-phone {
     --phone-scale: 0.56;
   }
 }
 
 @media (min-width: 761px) and (max-height: 745px) {
-  .hero .app-phone {
+  .feature .app-phone {
     --phone-scale: 0.5;
   }
 }
@@ -541,8 +541,7 @@ body.landing {
   }
 
   .feature-screen,
-  .features .feature:nth-child(odd) .feature-screen,
-  .hero .feature-screen {
+  .features .feature:nth-child(odd) .feature-screen {
     grid-column: 1 / -1;
     grid-row: 2;
     height: auto;
