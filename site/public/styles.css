@@ -583,6 +583,10 @@ body.landing {
     grid-column: 1 / -1;
     text-align: left;
   }
+
+  .site-footer-links + .site-footer-links {
+    align-items: flex-end;
+  }
 }
 
 @media (max-width: 359px) {
