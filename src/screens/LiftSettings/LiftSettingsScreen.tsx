@@ -1,18 +1,19 @@
 import type { StaticScreenProps } from '@react-navigation/native';
-import { Pressable, StyleSheet, Text, View } from 'react-native';
+import { StyleSheet, Text, View } from 'react-native';
 import { ReadFailure } from '@/components/ReadFailure';
 import { strings } from '@/strings';
 import { borderWidths, colors, layout, space, textStyles } from '@/theme';
 import { BarToggle } from './BarToggle';
-import { useHideFromList } from './hooks/useHideFromList';
 import { useLiftSettings } from './hooks/useLiftSettings';
+import { ShowLiftToggle } from './ShowLiftToggle';
 
 const copy = strings.liftSettings;
 
 /**
- * Canvas "PR Board — Lift detail tabs", artboard T3: the lift's bar and Hide from list,
- * from the "…" on Lift detail (section 7). Picking a bar keeps the sheet open; the % table
- * changes behind it.
+ * Canvas "PR Board — Lift detail tabs", artboard T3: the lift's bar weight and whether it
+ * shows on the Lifts list, from the "…" on Lift detail (section 7). Both are a pill and
+ * keep the sheet open: the % table changes behind it, and a hidden lift is gone from the
+ * list on the way back.
  */
 export const LiftSettingsScreen = ({
   route,
@@ -22,8 +23,10 @@ export const LiftSettingsScreen = ({
   liftDetailKey: string;
 }>) => {
   const { liftId, liftDetailKey } = route.params;
-  const { lift, barKg, pickBar, hasFailed, retry } = useLiftSettings(liftId, liftDetailKey);
-  const { hideFromList } = useHideFromList(liftId, lift?.key);
+  const { lift, barKg, pickBar, pickShown, hasFailed, retry } = useLiftSettings(
+    liftId,
+    liftDetailKey,
+  );
   if (hasFailed) return <ReadFailure onRetry={retry} />;
   if (!lift) return null;
   const canHide = !lift.isLastOnList;
@@ -36,8 +39,8 @@ export const LiftSettingsScreen = ({
       </Text>
 
       {barKg !== null && (
-        <View style={styles.barRow}>
-          <Text style={styles.barLabel}>{copy.bar}</Text>
+        <View style={styles.row}>
+          <Text style={styles.rowLabel}>{copy.barWeight}</Text>
           <BarToggle barKg={barKg} onPick={pickBar} />
         </View>
       )}
@@ -45,18 +48,16 @@ export const LiftSettingsScreen = ({
       {barKg !== null && canHide && <View style={styles.rule} />}
 
       {canHide && (
-        <View style={styles.hide}>
-          <Pressable
-            accessibilityRole="button"
-            accessibilityHint={copy.hideNote}
-            testID="hide-from-list"
-            hitSlop={layout.linkHitSlop}
-            style={styles.hideButton}
-            onPress={hideFromList}
-          >
-            <Text style={styles.hideText}>{copy.hideFromList}</Text>
-          </Pressable>
-          <Text style={textStyles.label}>{copy.hideNote}</Text>
+        <View style={styles.showLift}>
+          <View style={styles.row}>
+            <Text style={styles.rowLabel}>{copy.showLift}</Text>
+            <ShowLiftToggle isShown={!lift.isHidden} onPick={pickShown} />
+          </View>
+          {lift.isHidden && (
+            <Text style={textStyles.label} testID="hidden-note">
+              {copy.hiddenNote}
+            </Text>
+          )}
         </View>
       )}
     </View>
@@ -71,16 +72,14 @@ const styles = StyleSheet.create({
     paddingHorizontal: layout.screenPadding,
     backgroundColor: colors.paper,
   },
-  barRow: {
+  row: {
     flexDirection: 'row',
     flexWrap: 'wrap',
     alignItems: 'center',
     justifyContent: 'space-between',
     gap: space.m,
   },
-  barLabel: { ...textStyles.strong, flexShrink: 1 },
+  rowLabel: { ...textStyles.strong, flexShrink: 1 },
   rule: { height: borderWidths.hairline, backgroundColor: colors.card },
-  hide: { gap: space.xs },
-  hideButton: { alignSelf: 'flex-start' },
-  hideText: { ...textStyles.strong, textDecorationLine: 'underline' },
+  showLift: { gap: space.s },
 });

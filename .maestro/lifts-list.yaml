@@ -12,16 +12,24 @@ name: Lifts list, Hide from list and Add lift
 # All six on the list: nothing to add, so no "+ Add lift" row.
 - assertNotVisible: { id: add-lift }
 
-# Hide from Lift detail's settings sheet: back on the list, the lift is gone, with an Undo bar.
+# Hide from Lift detail's settings sheet: "Show on home screen" No keeps the sheet open and says
+# where the lift waits. Yes takes it back.
 - tapOn: { id: lift-row-backSquat }
 - tapOn: { id: lift-settings }
-- tapOn: { id: hide-from-list }
-- assertVisible: { text: 'Back Squat hidden' }
+- tapOn: { id: show-lift-no }
+- assertVisible: { id: hidden-note, text: 'Its 1RM and sessions stay. Add lift brings it back.' }
+- tapOn: { id: show-lift-yes }
+- assertNotVisible: { id: hidden-note }
+- tapOn: { id: show-lift-no }
+- tapOn: { point: '50%,10%' } # the scrim closes the sheet
+- tapOn: { id: back }
+# Back on the list it's gone, with no Undo bar: the sheet was the undo.
 - assertNotVisible: { id: lift-row-backSquat }
-# Undo puts it back with its 1RM.
-- tapOn: { id: undo-hide }
-- assertVisible: { id: lift-row-backSquat-kg, text: '140' }
 - assertNotVisible: { id: hidden-lift-bar }
+# Add lift brings it back with its 1RM.
+- tapOn: { id: add-lift }
+- tapOn: { id: add-lift-backSquat }
+- assertVisible: { id: lift-row-backSquat-kg, text: '140' }
 
 # Long-press a row: its menu hides it, and "+ Add lift" appears.
 - longPressOn: { id: lift-row-backSquat }
@@ -40,6 +48,13 @@ name: Lifts list, Hide from list and Add lift
 - tapOn: { id: lift-row-benchPress-swipe-hide }
 - assertNotVisible: { id: lift-row-benchPress }
 - assertVisible: { text: 'Bench Press hidden' }
+# Undo puts it back; hide it again for what follows.
+- tapOn: { id: undo-hide }
+- assertVisible: { id: lift-row-benchPress }
+- assertNotVisible: { id: hidden-lift-bar }
+- swipe: { from: { id: lift-row-benchPress }, direction: LEFT }
+- tapOn: { id: lift-row-benchPress-swipe-hide }
+- assertNotVisible: { id: lift-row-benchPress }
 
 # One lift stays: hide five, and the last one has no Hide from list.
 - longPressOn: { id: lift-row-deadlift }
@@ -58,11 +73,11 @@ name: Lifts list, Hide from list and Add lift
 - assertNotVisible: { id: lift-row-backSquat-swipe-hide }
 # ...and the swipe isn't read as a tap: still on the list, not on Lift detail.
 - assertVisible: { id: lifts-title }
-# Its settings sheet holds the bar alone.
+# Its settings sheet holds the bar weight alone.
 - tapOn: { id: lift-row-backSquat }
 - tapOn: { id: lift-settings }
 - assertVisible: { id: bar-20 }
-- assertNotVisible: { id: hide-from-list }
+- assertNotVisible: { id: show-lift-no }
 - tapOn: { point: '50%,10%' } # the scrim closes the sheet
 - tapOn: { id: back }
 # Bring them all back from Add lift, one tap each, the sheet staying open.

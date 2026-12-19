@@ -5,13 +5,14 @@ import { useDatabase } from '@/db/useDatabase';
 import { findTableBarKg } from '@/domain/percentTable';
 import type { BarKg } from '@/domain/plates';
 import { useReadOnFocus } from '@/hooks/useReadOnFocus';
-import { chooseBar, getLiftDetails } from '@/services/liftService';
+import { chooseBar, getLiftDetails, hideLift, showLift } from '@/services/liftService';
 import { showWriteFailure } from '@/utils/showWriteFailure';
 
 /**
- * The lift in the settings sheet, and its bar (section 3). `pickBar` flips the toggle at
- * once and saves it for this lift; once saved, Lift detail behind the sheet shows it
- * (the sheet stays open, section 7). A failed save flips it back.
+ * The lift in the settings sheet: its bar (section 3) and whether it's on the Lifts list
+ * (section 7). Both picks flip their toggle at once and save it, the sheet staying open;
+ * a failed save flips it back. A saved bar shows on Lift detail behind the sheet; a
+ * hidden lift leaves the Lifts list, which reads it again on the way back.
  *
  * @param liftDetailKey - The route key of the Lift detail that opened the sheet.
  */
@@ -45,5 +46,16 @@ export const useLiftSettings = (liftId: string, liftDetailKey: string) => {
     });
   };
 
-  return { lift, barKg: barKg ?? null, pickBar, hasFailed, retry };
+  const pickShown = async (isShown: boolean) => {
+    if (!lift || lift.isHidden === !isShown) return;
+    setLift((current) => current && { ...current, isHidden: !isShown });
+    try {
+      await (isShown ? showLift(db, liftId) : hideLift(db, liftId));
+    } catch {
+      setLift((current) => current && { ...current, isHidden: isShown });
+      showWriteFailure();
+    }
+  };
+
+  return { lift, barKg: barKg ?? null, pickBar, pickShown, hasFailed, retry };
 };

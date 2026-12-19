@@ -173,12 +173,15 @@ export const strings = {
   },
   /** The sheet behind Lift detail's "…" (section 7). */
   liftSettings: {
-    bar: 'Bar',
+    barWeight: 'Bar weight',
     bar20: '20 kg',
     bar15: '15 kg',
     /** Not on the last lift on the list. */
-    hideFromList: 'Hide from list',
-    hideNote: 'Its 1RM and sessions stay.',
+    showLift: 'Show on home screen',
+    yes: 'Yes',
+    no: 'No',
+    /** Under "Show on home screen" while No is picked. */
+    hiddenNote: 'Its 1RM and sessions stay. Add lift brings it back.',
   },
   sessionSummaries: {
     pr: 'PR',
