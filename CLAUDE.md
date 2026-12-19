@@ -54,6 +54,7 @@ Later, not v0: CSV export, custom lifts, an app icon setting (marker red and the
 - Branch per piece of work: `feat/…`, `fix/…`, `chore/…`. Never commit to `main` directly.
 - Conventional commits.
 - Before pushing: typecheck, lint and tests all green. New behaviour or a bug fix comes with a test.
+- A change to a screen, the theme or the site's copy that the README shows: run the `readme-sync` skill before pushing.
 - Signing keys, App Store credentials and EAS tokens never go in the repo.
 
 ## Design source
