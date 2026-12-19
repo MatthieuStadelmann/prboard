@@ -6,15 +6,14 @@ export const colors = {
   ink: '#1A1915',
   /** Screens, sheets, outlined controls, text on ink, the white 5 kg plate. */
   paper: '#FFFFFF',
-  /** Cards and fields: Dinamo's light grey. Muted text on it: 5.5:1. */
-  card: '#EBEBEB',
+  /** Cards and fields: Hybrid Heroes' light grey. Muted text on it: 5.7:1. */
+  card: '#EDEEEF',
   /** Secondary text and labels: 4.5:1 or more on paper and on card. */
   muted: '#5E5D57',
-  /** The off track of a switch, a typed value's underline. */
-  line: '#D2D1CA',
+  /** Disabled icons, a switch's off track, a typed value's underline, the bar. */
   inactive: '#B5B4AD',
   /** Pressed states, the disabled button, the locked chip: a step darker than card. */
-  surface: '#DCDCDC',
+  surface: '#E2E4E5',
   /**
    * Marker red. One job: marking PRs (and the logo; in the brand story it's the 25 kg
    * plate, which the app never suggests). Never on buttons; errors have their own red.
@@ -24,7 +23,7 @@ export const colors = {
    * Error red: error text, the edge of a refused field, and destructive actions ("Delete
    * log"). Never grey or ink (an error isn't secondary, nor ordinary text). Darker than
    * the PR red, and keeps its own shape (text with an icon, never a filled badge). 6.6:1
-   * on paper, 5.5:1 on card.
+   * on paper, 5.7:1 on card.
    */
   error: '#B42318',
   /** Behind the long-press menu: ink at a quarter, the list still readable under it. */

@@ -5,8 +5,8 @@
   --ink: #1a1915;
   --muted: #5e5d57;
   --white: #ffffff;
-  --card: #ebebeb;
-  --line: #d2d1ca;
+  --card: #edeeef;
+  --surface: #e2e4e5;
   --muted-on-ink: #a6a59e;
   --sans: 'ABC Areal', 'ABC Areal Fallback', Arial, Helvetica, sans-serif;
   --mono: 'ABC Areal Semi Mono', 'ABC Areal Semi Mono Fallback', 'Fragment Mono', monospace;
@@ -304,8 +304,8 @@ body.landing {
   align-items: center;
   min-height: 48px;
   padding: 0 24px;
-  border: 1px solid var(--ink);
   border-radius: 999px;
+  background: var(--card);
   font-size: var(--text-ui);
   font-weight: 500;
   line-height: 1.2;
@@ -391,7 +391,7 @@ body.landing {
   grid-template-columns: repeat(12, minmax(0, 1fr));
   column-gap: 24px;
   align-items: baseline;
-  border-top: 1px solid var(--line);
+  border-top: 1px solid var(--surface);
 }
 
 .faq-item h3 {

@@ -163,8 +163,8 @@ export const LogSessionView = ({
         <Switch
           value={endsOnAmrap(draft.sets)}
           onValueChange={onMarkLastSetAmrap}
-          trackColor={{ false: colors.line, true: colors.ink }}
-          ios_backgroundColor={colors.line}
+          trackColor={{ false: colors.inactive, true: colors.ink }}
+          ios_backgroundColor={colors.inactive}
           thumbColor={colors.paper}
           accessibilityLabel={copy.lastSetAmrap}
           testID="last-set-amrap"
