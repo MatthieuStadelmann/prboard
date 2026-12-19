@@ -200,15 +200,17 @@ const { html, css } = renderAppScreens();
     </main>
 
     <footer class="site-footer">
-      <div class="site-footer-owner">
-        <a href="/" class="site-name">PR Board</a>
-        <span class="site-footer-copyright">© 2026 Matthieu Stadelmann</span>
-      </div>
-      <div class="site-footer-links">
-        <a href="/privacy/">Privacy</a>
-        <a href="/disclaimer/">Disclaimer</a>
-        <a href={contactUrl}>Support</a>
-        <a href={githubUrl}>Code <span aria-hidden="true">→</span></a>
+      <div class="site-footer-grid">
+        <a href="/" class="site-footer-name">PR Board</a>
+        <div class="site-footer-links">
+          <a href="/privacy/">Privacy</a>
+          <a href="/disclaimer/">Disclaimer</a>
+        </div>
+        <div class="site-footer-links">
+          <a href={contactUrl}>Support</a>
+          <a href={githubUrl}>Code <span aria-hidden="true">↗</span></a>
+        </div>
+        <p class="site-footer-copyright">© 2026 Matthieu Stadelmann</p>
       </div>
     </footer>
   </body>
