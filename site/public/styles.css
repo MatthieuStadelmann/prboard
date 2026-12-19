@@ -200,6 +200,8 @@ body.landing {
   z-index: 10;
   height: var(--header-height);
   background: var(--white);
+  box-shadow: 0 0 0 100vmax var(--white);
+  clip-path: inset(-100vmax -100vmax 0 -100vmax);
   display: flex;
   align-items: center;
   justify-content: space-between;
