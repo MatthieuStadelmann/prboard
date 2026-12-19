@@ -13,8 +13,8 @@ White pages and Dinamo's light grey cards, ink for type and outlines. The colour
 | -------- | --------- | ---------------------------------------------------------------------------- |
 | ink      | `#1A1915` | text, icons, primary buttons, outlines, rep-record pills, wordmark, app icon |
 | paper    | `#FFFFFF` | screens, sheets, outlined controls, row lines on cards; text on ink          |
-| card     | `#EBEBEB` | cards and fields, no border                                                  |
-| muted    | `#5E5D57` | secondary text, labels (6.6:1 on paper, 5.5:1 on card)                       |
+| card     | `#EDEEEF` | cards and fields, no border                                                  |
+| muted    | `#5E5D57` | secondary text, labels (6.6:1 on paper, 5.7:1 on card)                       |
 | line     | `#D2D1CA` | a switch's off track, a typed value's underline                              |
 | surface  | `#DCDCDC` | pressed states, disabled button, the locked chip                             |
 | inactive | `#B5B4AD` | disabled stepper icons, onboarding progress                                  |
