@@ -47,3 +47,5 @@ The Areal files must be in `assets/fonts/` on the machine you run it from: they 
 ## README images
 
 The images in `docs/readme/` are the site's own hero and phones. After a change to the site or to a screen it shows, run the site (`npm run site:build && npm run site:preview`), then `node scripts/render-readme-images.mjs` (macOS, Chrome).
+
+Claude does this with the `readme-sync` skill (`.claude/skills/readme-sync/`), which also copies the site's text over.
