@@ -10,11 +10,10 @@ export const colors = {
   card: '#EDEEEF',
   /** Secondary text and labels: 4.5:1 or more on paper and on card. */
   muted: '#5E5D57',
-  /** The off track of a switch, a typed value's underline. */
-  line: '#D2D1CA',
+  /** Disabled icons, a switch's off track, a typed value's underline, the bar. */
   inactive: '#B5B4AD',
   /** Pressed states, the disabled button, the locked chip: a step darker than card. */
-  surface: '#DCDCDC',
+  surface: '#E2E4E5',
   /**
    * Marker red. One job: marking PRs (and the logo; in the brand story it's the 25 kg
    * plate, which the app never suggests). Never on buttons; errors have their own red.

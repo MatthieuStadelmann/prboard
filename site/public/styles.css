@@ -6,7 +6,7 @@
   --muted: #5e5d57;
   --white: #ffffff;
   --card: #edeeef;
-  --line: #d2d1ca;
+  --surface: #e2e4e5;
   --muted-on-ink: #a6a59e;
   --sans: 'ABC Areal', 'ABC Areal Fallback', Arial, Helvetica, sans-serif;
   --mono: 'ABC Areal Semi Mono', 'ABC Areal Semi Mono Fallback', 'Fragment Mono', monospace;
@@ -391,7 +391,7 @@ body.landing {
   grid-template-columns: repeat(12, minmax(0, 1fr));
   column-gap: 24px;
   align-items: baseline;
-  border-top: 1px solid var(--line);
+  border-top: 1px solid var(--surface);
 }
 
 .faq-item h3 {

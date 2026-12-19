@@ -170,7 +170,7 @@ const styles = StyleSheet.create({
     minHeight: 36,
     padding: 0,
     borderBottomWidth: borderWidths.outline,
-    borderBottomColor: colors.line,
+    borderBottomColor: colors.inactive,
   },
   inputInvalid: { borderBottomWidth: borderWidths.invalid, borderBottomColor: colors.error },
   value: {
