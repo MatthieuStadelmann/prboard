@@ -7,8 +7,8 @@
   --white: #ffffff;
   --card: #ebebeb;
   --line: #d2d1ca;
-  --sans: 'ABC Areal', Arial, Helvetica, sans-serif;
-  --mono: 'ABC Areal Semi Mono', 'Fragment Mono', ui-monospace, Menlo, monospace;
+  --sans: 'ABC Areal', 'ABC Areal Fallback', Arial, Helvetica, sans-serif;
+  --mono: 'ABC Areal Semi Mono', 'ABC Areal Semi Mono Fallback', 'Fragment Mono', monospace;
   --radius: 24px;
   --radius-panel: 28px;
   --text-display: clamp(2.75rem, 5vw, 4.5rem);
@@ -52,6 +52,25 @@
   font-display: swap;
 }
 
+/* Arial and Menlo sized to ABC Areal's metrics, so the text doesn't move when it arrives. */
+@font-face {
+  font-family: 'ABC Areal Fallback';
+  src: local('Arial'), local('ArialMT');
+  size-adjust: 99.7%;
+  ascent-override: 88.3%;
+  descent-override: 21.1%;
+  line-gap-override: 0%;
+}
+
+@font-face {
+  font-family: 'ABC Areal Semi Mono Fallback';
+  src: local('Menlo'), local('Menlo-Regular'), local('Courier New'), local('CourierNewPSMT');
+  size-adjust: 88.6%;
+  ascent-override: 99.3%;
+  descent-override: 23.7%;
+  line-gap-override: 0%;
+}
+
 @font-face {
   font-family: 'Fragment Mono';
   src: url('/fonts/FragmentMono-Regular.ttf') format('truetype');
@@ -63,25 +82,25 @@
 @font-face {
   font-family: 'ABCAreal-Regular';
   src: url('/fonts/ABCAreal-Regular.woff2') format('woff2');
-  font-display: swap;
+  font-display: block;
 }
 
 @font-face {
   font-family: 'ABCAreal-Medium';
   src: url('/fonts/ABCAreal-Medium.woff2') format('woff2');
-  font-display: swap;
+  font-display: block;
 }
 
 @font-face {
   font-family: 'ABCAreal-Bold';
   src: url('/fonts/ABCAreal-Bold.woff2') format('woff2');
-  font-display: swap;
+  font-display: block;
 }
 
 @font-face {
   font-family: 'ABCArealSemiMono-Regular';
   src: url('/fonts/ABCArealSemiMono-Regular.woff2') format('woff2');
-  font-display: swap;
+  font-display: block;
 }
 
 * {
