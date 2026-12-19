@@ -17,7 +17,7 @@ name: Lifts list, Hide from list and Add lift
 - tapOn: { id: lift-row-backSquat }
 - tapOn: { id: lift-settings }
 - tapOn: { id: show-lift-no }
-- assertVisible: { id: hidden-note, text: 'Its 1RM and sessions stay. Add lift brings it back.' }
+- assertVisible: { id: hidden-note, text: 'Nothing is deleted. You can bring it back anytime from Add lift.' }
 - tapOn: { id: show-lift-yes }
 - assertNotVisible: { id: hidden-note }
 - tapOn: { id: show-lift-no }

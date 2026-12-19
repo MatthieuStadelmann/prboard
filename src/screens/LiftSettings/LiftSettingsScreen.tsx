@@ -2,7 +2,9 @@ import type { StaticScreenProps } from '@react-navigation/native';
 import { StyleSheet, Text, View } from 'react-native';
 import { ReadFailure } from '@/components/ReadFailure';
 import { strings } from '@/strings';
-import { borderWidths, colors, layout, space, textStyles } from '@/theme';
+import { InfoCircleIcon } from '@/components/icons';
+import { useScaledIconSize } from '@/hooks/useScaledIconSize';
+import { borderWidths, colors, layout, radius, space, textStyles } from '@/theme';
 import { BarToggle } from './BarToggle';
 import { useLiftSettings } from './hooks/useLiftSettings';
 import { ShowLiftToggle } from './ShowLiftToggle';
@@ -27,6 +29,7 @@ export const LiftSettingsScreen = ({
     liftId,
     liftDetailKey,
   );
+  const { iconSize } = useScaledIconSize(18);
   if (hasFailed) return <ReadFailure onRetry={retry} />;
   if (!lift) return null;
   const canHide = !lift.isLastOnList;
@@ -54,9 +57,12 @@ export const LiftSettingsScreen = ({
             <ShowLiftToggle isShown={!lift.isHidden} onPick={pickShown} />
           </View>
           {lift.isHidden && (
-            <Text style={textStyles.label} testID="hidden-note">
-              {copy.hiddenNote}
-            </Text>
+            <View style={styles.hiddenNote}>
+              <InfoCircleIcon size={iconSize} color={colors.muted} />
+              <Text style={styles.hiddenNoteText} testID="hidden-note">
+                {copy.hiddenNote}
+              </Text>
+            </View>
           )}
         </View>
       )}
@@ -81,5 +87,14 @@ const styles = StyleSheet.create({
   },
   rowLabel: { ...textStyles.strong, flexShrink: 1 },
   rule: { height: borderWidths.hairline, backgroundColor: colors.card },
-  showLift: { gap: space.s },
+  showLift: { gap: space.m },
+  hiddenNote: {
+    flexDirection: 'row',
+    alignItems: 'center',
+    gap: space.s,
+    padding: space.m,
+    borderRadius: radius.field,
+    backgroundColor: colors.card,
+  },
+  hiddenNoteText: { ...textStyles.footnote, flexShrink: 1 },
 });

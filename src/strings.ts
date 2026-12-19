@@ -181,7 +181,7 @@ export const strings = {
     yes: 'Yes',
     no: 'No',
     /** Under "Show on home screen" while No is picked. */
-    hiddenNote: 'Its 1RM and sessions stay. Add lift brings it back.',
+    hiddenNote: 'Nothing is deleted. You can bring it back anytime from Add lift.',
   },
   sessionSummaries: {
     pr: 'PR',

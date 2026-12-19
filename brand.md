@@ -24,7 +24,7 @@ Plate colours in the plate breakdown follow the bumpers on the box floor (IWF): 
 
 ## Website buttons (from 2026-12-17)
 
-As on hybridheroes.de: the main action is an ink pill with white text (48 px high), a secondary one a grey `card` pill with ink text (44 px high). No yellow: the plate colours show on prboard.app only inside the app's own screens (decided 2026-12-17; replaces the 15 kg yellow main button of 2026-12-16).
+As on hybridheroes.de: the main action is an ink pill with white text (48 px high), a secondary one a grey `card` pill with ink text (44 px high). No yellow: the plate colours show on prboard.app only inside the app's own screens (decided 2026-12-17; replaces the 15 kg yellow main button of 2026-12-16). Toggles (one of two or three: "20 kg | 15 kg", "% | kg") sit on a `card` grey track with no outline, the picked option an ink pill with white text (2026-12-19: two outlined toggles in one sheet were a lot of black; a white pick was tried and read weaker).
 
 ## Type (from 2026-12-15)
 

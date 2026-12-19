@@ -1,5 +1,5 @@
 import { Pressable, StyleSheet, Text, View } from 'react-native';
-import { borderWidths, colors, radius, space, textStyles } from '@/theme';
+import { colors, radius, space, textStyles } from '@/theme';
 import { playSelectionHaptic } from '@/utils/haptics';
 
 /**
@@ -44,9 +44,7 @@ const styles = StyleSheet.create({
     flexDirection: 'row',
     gap: space.xs,
     padding: space.xs,
-    borderWidth: borderWidths.outline,
-    borderColor: colors.ink,
-    backgroundColor: colors.paper,
+    backgroundColor: colors.card,
     borderRadius: radius.pill,
   },
   option: {
