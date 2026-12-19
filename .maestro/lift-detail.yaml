@@ -55,6 +55,17 @@ name: Lift detail
 - assertVisible: { id: one-rep-max-kg, text: '116.5' }
 - assertVisible: { id: one-rep-max-source, text: 'Estimated .*' }
 
+# A 1RM no plates make (21.5 kg: 0.75 per side): no drawing, but the bar is still named.
+- tapOn: { id: back }
+- tapOn: { id: lift-row-deadlift }
+- tapOn: { id: set-one-rep-max }
+- tapOn: { id: set-weight-deadlift }
+- inputText: '21.5'
+- tapOn: { id: set-one-rep-max-title }
+- tapOn: { id: save-one-rep-max }
+- assertVisible: { id: one-rep-max-kg, text: '21.5' }
+- assertVisible: { id: loaded-bar, text: '20 kg bar' }
+
 # Pull-ups: no bar toggle, the load is on the belt.
 - tapOn: { id: back }
 - tapOn: { id: lift-row-strictPullUp }

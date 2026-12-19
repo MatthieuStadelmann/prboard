@@ -23,6 +23,8 @@ export const strings = {
     loadedBar: {
       /** Names the bar: it's picked in the lift settings sheet, off this screen. */
       perSide: (barKg: number) => `Per side · ${barKg} kg bar`,
+      /** When the plates can't make the load: the bar is still named. */
+      barOnly: (barKg: number) => `${barKg} kg bar`,
       label: (load: string, barKg: number, plates: string) =>
         `${load} on the ${barKg} kg bar: ${plates} per side`,
       emptyBarLabel: (barKg: number) => `The empty ${barKg} kg bar`,
