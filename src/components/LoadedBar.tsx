@@ -31,12 +31,18 @@ const Plates = ({ platesPerSide, side }: { platesPerSide: number[]; side: 'left'
 
 /**
  * A load drawn on the bar, then its plates written out: Lift detail's 1RM, the PR sheet's
- * new one. One VoiceOver stop. Nothing when the plates can't make the load (21.5 kg:
- * 0.75 per side).
+ * new one. One VoiceOver stop. When the plates can't make the load (21.5 kg: 0.75 per
+ * side), only the bar's name: it's the one place Lift detail says which bar the % table
+ * loads (section 7).
  */
 export const LoadedBar = ({ totalKg, barKg }: { totalKg: number; barKg: BarKg }) => {
   const platesPerSide = findPlateBreakdown(totalKg, barKg);
-  if (!platesPerSide) return null;
+  if (!platesPerSide)
+    return (
+      <Text style={textStyles.label} testID="loaded-bar">
+        {copy.barOnly(barKg)}
+      </Text>
+    );
   const isEmpty = platesPerSide.length === 0;
   return (
     <View
@@ -61,7 +67,7 @@ export const LoadedBar = ({ totalKg, barKg }: { totalKg: number; barKg: BarKg })
         <Plates platesPerSide={platesPerSide} side="right" />
       </View>
       <View style={styles.caption}>
-        <Text style={textStyles.label}>{copy.perSide(barKg)}</Text>
+        <Text style={styles.captionLabel}>{copy.perSide(barKg)}</Text>
         <Text style={styles.platesText}>
           {isEmpty ? emptyBarText : platesPerSide.map(formatKg).join(strings.common.separator)}
         </Text>
@@ -85,6 +91,21 @@ const styles = StyleSheet.create({
     backgroundColor: colors.ink,
   },
   shaft: { flex: 1, height: 5, backgroundColor: colors.inactive },
-  caption: { flexDirection: 'row', justifyContent: 'space-between', gap: space.m },
-  platesText: { ...textStyles.label, color: colors.ink, flexShrink: 1, textAlign: 'right' },
+  // With large text the plates drop under the label, right-aligned, instead of being
+  // squeezed beside it.
+  caption: {
+    flexDirection: 'row',
+    flexWrap: 'wrap',
+    justifyContent: 'space-between',
+    columnGap: space.m,
+    rowGap: space.xs,
+  },
+  captionLabel: { ...textStyles.label, flexShrink: 1 },
+  platesText: {
+    ...textStyles.label,
+    color: colors.ink,
+    flexGrow: 1,
+    flexShrink: 1,
+    textAlign: 'right',
+  },
 });
