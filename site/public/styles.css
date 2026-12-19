@@ -204,7 +204,6 @@ body.landing {
   align-items: center;
   justify-content: space-between;
   gap: 32px;
-  border-bottom: 1px solid var(--line);
 }
 
 .site-name {
