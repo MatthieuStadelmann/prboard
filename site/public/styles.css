@@ -458,8 +458,9 @@ body.landing {
 }
 
 .site-footer-copyright {
-  grid-column: 1 / -1;
   margin: 0;
+  align-self: end;
+  text-align: right;
   color: var(--muted-on-ink);
   font-family: var(--mono);
   font-size: var(--text-label);
@@ -577,8 +578,10 @@ body.landing {
     row-gap: 24px;
   }
 
-  .site-footer-name {
+  .site-footer-name,
+  .site-footer-copyright {
     grid-column: 1 / -1;
+    text-align: left;
   }
 }
 
