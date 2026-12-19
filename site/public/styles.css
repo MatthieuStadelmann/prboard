@@ -7,6 +7,7 @@
   --white: #ffffff;
   --card: #ebebeb;
   --line: #d2d1ca;
+  --muted-on-ink: #a6a59e;
   --sans: 'ABC Areal', 'ABC Areal Fallback', Arial, Helvetica, sans-serif;
   --mono: 'ABC Areal Semi Mono', 'ABC Areal Semi Mono Fallback', 'Fragment Mono', monospace;
   --radius: 24px;
@@ -459,6 +460,7 @@ body.landing {
 .site-footer-copyright {
   grid-column: 1 / -1;
   margin: 0;
+  color: var(--muted-on-ink);
   font-family: var(--mono);
   font-size: var(--text-label);
 }
