@@ -252,7 +252,6 @@ body.landing {
 
 .feature-text {
   grid-column: 1 / span 6;
-  padding-right: 24px;
   grid-row: 1;
   min-width: 0;
   display: flex;
@@ -273,8 +272,6 @@ body.landing {
 
 .features .feature:nth-child(odd) .feature-text {
   grid-column: 7 / span 6;
-  padding-right: 0;
-  padding-left: 24px;
 }
 
 .features .feature:nth-child(odd) .feature-screen {
@@ -537,7 +534,6 @@ body.landing {
   .features .feature:nth-child(odd) .feature-text {
     grid-column: 1 / -1;
     grid-row: 1;
-    padding: 0;
   }
 
   .feature-screen,
