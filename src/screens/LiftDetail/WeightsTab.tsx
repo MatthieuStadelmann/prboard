@@ -1,4 +1,4 @@
-import { Pressable, StyleSheet, Text, View } from 'react-native';
+import { StyleSheet, Text, View } from 'react-native';
 import { Card } from '@/components/Card';
 import { LoadedBar } from '@/components/LoadedBar';
 import { OutlineButton } from '@/components/OutlineButton';
@@ -6,25 +6,22 @@ import type { Equipment } from '@/domain/lifts';
 import { isEveryRowBodyweight, type PercentTableRow } from '@/domain/percentTable';
 import type { BarKg } from '@/domain/plates';
 import { strings } from '@/strings';
-import { layout, space, textStyles } from '@/theme';
+import { space, textStyles } from '@/theme';
 import { PercentTable } from './PercentTable';
 
 const copy = strings.liftDetail;
 
 /**
  * What you load from at the box (sections 3, 7): the 1RM on the bar, the % table with
- * plates, or the card that says why there's no table. Then the visible way to hide the
- * lift.
+ * plates, or the card that says why there's no table.
  */
 export const WeightsTab = ({
   oneRepMaxKg,
   barKg,
   percentRows,
   equipment,
-  canHide,
   onSetOneRepMax,
   onLogSession,
-  onHide,
 }: {
   /** `null` without a 1RM: no bar, no table. */
   oneRepMaxKg: number | null;
@@ -32,11 +29,8 @@ export const WeightsTab = ({
   barKg: BarKg | null;
   percentRows: PercentTableRow[] | null;
   equipment: Equipment;
-  /** False on the last lift on the list: one lift always stays. */
-  canHide: boolean;
   onSetOneRepMax: () => void;
   onLogSession: () => void;
-  onHide: () => void;
 }) => (
   <View style={styles.tab}>
     {oneRepMaxKg !== null && barKg !== null && <LoadedBar totalKg={oneRepMaxKg} barKg={barKg} />}
@@ -64,22 +58,6 @@ export const WeightsTab = ({
         </View>
       </Card>
     )}
-
-    {/* The visible way to hide (section 7); none on the last lift on the list. */}
-    {canHide && (
-      <View style={styles.hide}>
-        <Pressable
-          accessibilityRole="button"
-          accessibilityHint={copy.hideNote}
-          testID="hide-from-list"
-          hitSlop={layout.linkHitSlop}
-          onPress={onHide}
-        >
-          <Text style={textStyles.link}>{copy.hideFromList}</Text>
-        </Pressable>
-        <Text style={textStyles.label}>{copy.hideNote}</Text>
-      </View>
-    )}
   </View>
 );
 
@@ -88,5 +66,4 @@ const styles = StyleSheet.create({
   emptyCard: { gap: space.s, paddingVertical: space.l },
   // Side by side; under each other when large text makes them too wide.
   emptyActions: { flexDirection: 'row', flexWrap: 'wrap', gap: space.m, paddingTop: space.s },
-  hide: { alignItems: 'center', gap: space.xs, paddingTop: space.l },
 });

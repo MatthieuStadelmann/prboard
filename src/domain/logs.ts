@@ -62,4 +62,7 @@ export const haveSameSets = (before: LoggedSet[], after: LoggedSet[]): boolean =
   );
 
 /** Whether a log's last set was the AMRAP: the next log of the lift starts with the switch on. */
+/** A note fits on one Sessions row next to a record's pill (section 4). */
+export const NOTE_MAX_LENGTH = 30;
+
 export const endsOnAmrap = (sets: LoggedSet[]): boolean => sets.at(-1)?.isAmrap ?? false;

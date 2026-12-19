@@ -4,7 +4,7 @@ import { colors, radius, space } from '@/theme';
 
 /**
  * The grey card the lists and tables sit in: the Lifts list, the
- * % table, Log session's sets, Lift detail's empty states, the AMRAP sheet's estimate.
+ * Sessions tab's months, the % table, Log session's sets, Lift detail's empty states, the AMRAP sheet's estimate.
  *
  * @param style - Only for padding and gap (the % table and the empty states have more room).
  */

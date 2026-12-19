@@ -5,8 +5,6 @@ import { defineConfig } from 'astro/config';
 const appSource = fileURLToPath(new URL('../src/', import.meta.url));
 const shim = (file) => fileURLToPath(new URL(`./src/appScreens/shims/${file}`, import.meta.url));
 
-// prboard.app. The phones show the app's own screens: its React Native views, rendered
-// to HTML and CSS by react-native-web when the site builds. Visitors get no React.
 export default defineConfig({
   site: 'https://prboard.app',
   integrations: [react()],

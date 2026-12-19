@@ -21,7 +21,10 @@ export const strings = {
   common: {
     /** A load drawn on the bar: Lift detail's 1RM, the PR sheet's new one. */
     loadedBar: {
-      perSide: 'Per side',
+      /** Names the bar: it's picked in the lift settings sheet, off this screen. */
+      perSide: (barKg: number) => `Per side · ${barKg} kg bar`,
+      /** When the plates can't make the load: the bar is still named. */
+      barOnly: (barKg: number) => `${barKg} kg bar`,
       label: (load: string, barKg: number, plates: string) =>
         `${load} on the ${barKg} kg bar: ${plates} per side`,
       emptyBarLabel: (barKg: number) => `The empty ${barKg} kg bar`,
@@ -125,14 +128,9 @@ export const strings = {
     empty: '—',
   },
   liftDetail: {
-    barWeight: 'Bar weight',
-    bar20: 'Bar 20',
-    bar15: '15',
-    change: 'Change',
+    /** The "…" in the top bar. */
+    settings: 'Lift settings',
     changeOneRepMax: 'Change 1RM',
-    /** At the end of Weights, not on the last lift on the list (section 7). */
-    hideFromList: 'Hide from list',
-    hideNote: 'Its 1RM and sessions stay.',
     percentTable: {
       percent: '%',
       kg: 'kg',
@@ -173,6 +171,15 @@ export const strings = {
     },
     noSessions: 'No sessions yet',
   },
+  /** The sheet behind Lift detail's "…" (section 7). */
+  liftSettings: {
+    bar: 'Bar',
+    bar20: '20 kg',
+    bar15: '15 kg',
+    /** Not on the last lift on the list. */
+    hideFromList: 'Hide from list',
+    hideNote: 'Its 1RM and sessions stay.',
+  },
   sessionSummaries: {
     pr: 'PR',
     /** After the log's set when that set was the AMRAP: "95 × 9 AMRAP". */
@@ -204,6 +211,7 @@ export const strings = {
     lastSetAmrap: 'Last set AMRAP',
     note: 'Note',
     notePlaceholder: 'How did it feel?',
+    noteCount: (length: number, max: number) => `${length} / ${max}`,
     save: 'Save session',
     saveEdit: 'Save changes',
     delete: 'Delete log',
@@ -272,7 +280,7 @@ export const strings = {
   setOneRepMax: {
     /** Under the lift's name, the same in every state, so the sheet never jumps (section 2). */
     lead: (maxReps: number) =>
-      `Type a single, or a set of up to ${maxReps} reps and PR Board estimates your 1RM.`,
+      `Type a single, or a set of up to ${maxReps} reps for an estimated 1RM.`,
     cta: (load: string | null) => (load ? `Save ${load}` : 'Save 1RM'),
   },
   typedWeight: {

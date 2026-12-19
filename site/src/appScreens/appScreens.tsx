@@ -47,11 +47,10 @@ const liftDetail = (
     highlightedLogId={null}
     onPickTab={noop}
     onBack={noop}
-    onPickBar={noop}
+    onOpenSettings={noop}
     onSetOneRepMax={noop}
     onLogSession={noop}
     onOpenLog={noop}
-    onHide={noop}
   />
 );
 

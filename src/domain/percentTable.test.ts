@@ -1,6 +1,8 @@
+import type { Equipment } from './lifts';
 import { BarKg } from './plates';
 import {
   buildPercentTable,
+  findTableBarKg,
   isEveryRowBodyweight,
   mergeSameWeightRows,
   resolveBarKg,
@@ -63,6 +65,18 @@ describe('resolveBarKg', () => {
     [140, 15, 15], // the user's choice wins
   ])('1RM %p, chosen %p → bar %p', (oneRepMax, chosen, expected) => {
     expect(resolveBarKg(oneRepMax, chosen)).toBe(expected);
+  });
+});
+
+describe('findTableBarKg', () => {
+  it.each<[string, number | null, Equipment, BarKg | null, BarKg | null]>([
+    ['barbell, never toggled', 140, 'barbell', null, 20],
+    ['barbell, 1RM below 20', 18, 'barbell', null, 15],
+    ['barbell, the choice wins', 140, 'barbell', 15, 15],
+    ['barbell without a 1RM: no table', null, 'barbell', 15, null],
+    ['pull-ups: no bar', 16, 'bodyweight', null, null],
+  ])('%s', (_, oneRepMax, equipment, chosen, expected) => {
+    expect(findTableBarKg(oneRepMax, equipment, chosen)).toBe(expected);
   });
 });
 

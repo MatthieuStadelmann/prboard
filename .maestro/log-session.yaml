@@ -46,6 +46,11 @@ name: Log session
 # so the log holds the 5RM and the row shows that set, not the 115 × 6 (section 7).
 - tapOn: { id: log-note }
 - inputText: 'felt heavy, belt'
+# A note stops at 30 characters, so it fits on a Sessions row (section 4); the count
+# shows from 20.
+- inputText: ', knee a bit off, slept badly'
+- assertVisible: { id: log-note, text: 'felt heavy, belt, knee a bit o' }
+- assertVisible: { id: log-note-count, text: '30 / 30' }
 # hideKeyboard is unreliable on iOS: tap outside the note instead.
 - tapOn: { id: set-0-label }
 - tapOn: { id: save-log }
