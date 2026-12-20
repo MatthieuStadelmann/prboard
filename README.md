@@ -18,8 +18,8 @@
     </td>
     <td align="center" width="33%" valign="top">
       <img src="site/public/screens/prSheet.webp" width="220" alt="A new PR: a 157.5 kg back squat; the 1RM was 150 kg." /><br />
-      <b>Know when you hit a PR.</b><br />
-      Lift more than your best and PR Board marks it.
+      <b>Never miss a PR.</b><br />
+      Save your session and PR Board tells you when you beat your best.
     </td>
   </tr>
 </table>
