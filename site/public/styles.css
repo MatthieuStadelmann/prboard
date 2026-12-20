@@ -317,7 +317,7 @@ body.landing {
   color: var(--muted);
   font-size: var(--text-lead);
   line-height: 1.4;
-  text-wrap: balance;
+  text-wrap: pretty;
 }
 
 .hero-availability {
@@ -550,7 +550,6 @@ body.landing {
     display: inline;
   }
 
-  .hero-lead,
   .feature-title,
   .section-title {
     text-wrap: pretty;
