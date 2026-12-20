@@ -19,7 +19,7 @@
     <td align="center" width="33%" valign="top">
       <img src="site/public/screens/setOneRepMax.webp" width="220" alt="120 kg for 5 reps gives an estimated 1RM of 140 kg." /><br />
       <b>Estimate your 1RM.</b><br />
-      Enter a weight and how many reps you did. PR Board works out your 1RM.
+      Enter your best set, PR Board does the maths.
     </td>
   </tr>
 </table>
