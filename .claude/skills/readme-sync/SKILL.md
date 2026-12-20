@@ -1,6 +1,7 @@
 ---
 name: readme-sync
-description: Keep the README's images and text in step with the app and the website. Use after
+description: Keep the site's and the README's phone images, and the README's text, in step with
+  the app and the website. Use after
   any change to a screen the README shows (Lift detail, PR sheet, Log session, Set 1RM
   and the components they use), to src/theme.ts, src/strings.ts, src/components/, to the
   site's look (site/public/styles.css) or to the landing page's copy
@@ -9,10 +10,13 @@ description: Keep the README's images and text in step with the app and the webs
 
 # README sync
 
-The website's phones update by themselves: the site renders the app's own screens when it
-builds, and every push to main that touches `src/` or `site/` redeploys it. The README
-can't: GitHub shows it from committed PNGs and plain text. This skill brings both back in
-step, in the same branch and commit series as the change that moved them.
+The website and the README show the app's screens as committed images:
+`site/public/screens/<screen>.webp`, one phone each, used by the landing page and the README
+alike. They're rendered from the hidden page `/app-screens/`, which renders the app's own
+screens when the site builds; `docs/readme/hero.png` is the landing page's hero. Nothing
+updates them by itself, and the README also repeats the site's copy as plain text. This
+skill brings images and text back in step, in the same branch and commit series as the
+change that moved them.
 
 ## When it applies
 
@@ -42,16 +46,18 @@ Skip it for changes no screen shows (services, repositories, other screens, test
 2. **Render the images** (macOS, Google Chrome):
 
    ```sh
-   node scripts/render-readme-images.mjs http://localhost:4322
+   node scripts/render-screen-images.mjs http://localhost:4322
    ```
 
-   It rewrites `docs/readme/hero.png` and one PNG per feature phone (`prSheet.png`,
-   `logSession.png`, `setOneRepMax.png`).
+   It rewrites one WebP per screen on `/app-screens/` in `site/public/screens/`
+   (`liftDetail`, `prSheet`, `logSession`, `setOneRepMax`), then `docs/readme/hero.png`
+   from the landing page with those new images in it. The preview still serves the old
+   WebPs until the next `site:build`.
 
-3. **Look at what changed.** `git status docs/readme/` lists the images that differ; open
-   each one and check it shows what the change meant to show (and nothing cut off). A PNG
-   can differ by a few pixels with no visible change: keep it anyway, it's the current
-   render.
+3. **Look at what changed.** `git status site/public/screens/ docs/readme/` lists the
+   images that differ; open each one and check it shows what the change meant to show (and
+   nothing cut off). An image can differ by a few pixels with no visible change: keep it
+   anyway, it's the current render.
 
 4. **Sync the text.** The README repeats the landing page's copy. Compare and copy over,
    word for word:
@@ -62,11 +68,13 @@ Skip it for changes no screen shows (services, repositories, other screens, test
    - the hero's headline, line and "Coming soon" text → the hero image's alt text;
    - each feature's `screenLabel` (without the "PR Board: " prefix) → its image's `alt`.
 
-   A feature added or removed on the site means a column added or removed in the table, and
-   a new phone image (the script names it after the feature's `screen`).
+   A feature added or removed on the site means a column added or removed in the table. A
+   new screen goes in `site/src/appScreens/appScreens.tsx`; the script renders every screen
+   there and names the image after it.
 
 5. **Commit** the images and the README together, as their own commit on the same branch:
-   `docs(readme): images and copy in step with <the change>`.
+   `docs(readme): images and copy in step with <the change>`. The site deploys the new
+   WebPs with that commit.
 
 6. **Stop the preview server** you started (by its process id).
 
