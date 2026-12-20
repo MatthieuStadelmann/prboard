@@ -1,6 +1,6 @@
 # PR Board
 
-![A minimal strength log for the box. PR Board helps you keep track of your progress. It also works out your percentages and the plates to load. Coming soon to iPhone and Android.](docs/readme/hero.png)
+![A minimal strength log for the box. A free, open-source app to keep track of your progress. It also works out your percentages and the plates to load. Coming soon to iPhone and Android.](docs/readme/hero.png)
 
 <p align="center"><a href="https://prboard.app"><b>prboard.app</b></a></p>
 
