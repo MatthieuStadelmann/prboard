@@ -682,4 +682,18 @@ body.landing {
       calc(100cqh * 416 / 870)
     );
   }
+
+  /* The hero isn't one screen tall (its text is longer), so its phone can't follow its card.
+     It takes the height the features' phones get instead: the screen minus the header and
+     about 240px of text and padding, so the first phone is no bigger than the next ones. */
+  .hero .feature-screen {
+    padding: 20px 16px;
+  }
+
+  .hero .app-phone-image {
+    --phone-width: min(
+      calc(390px * var(--phone-scale) + 2 * var(--bezel)),
+      calc((100svh - var(--header-height) - 240px) * 416 / 870)
+    );
+  }
 }
