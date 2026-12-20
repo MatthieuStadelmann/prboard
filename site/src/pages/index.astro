@@ -154,7 +154,7 @@ const { html, css } = renderAppScreens();
           </p>
           <p class="hero-availability">Coming soon to iPhone and Android</p>
         </div>
-        <div class="feature-screen">
+        <div class="feature-screen reveal">
           <AppPhone screenHtml={html.liftDetail} label={heroScreenLabel} />
         </div>
       </section>
@@ -162,7 +162,7 @@ const { html, css } = renderAppScreens();
       <div class="features">
         {
           features.map((feature) => (
-            <section class="feature" aria-labelledby={`feature-${feature.screen}`}>
+            <section class="feature reveal" aria-labelledby={`feature-${feature.screen}`}>
               <div class="feature-text">
                 <p class="eyebrow">{feature.eyebrow}</p>
                 <h2 id={`feature-${feature.screen}`} class="feature-title">
@@ -225,7 +225,7 @@ const { html, css } = renderAppScreens();
         },
         { rootMargin: '0px 0px -10% 0px' },
       );
-      document.querySelectorAll('.feature-screen').forEach((card) => revealOnce.observe(card));
+      document.querySelectorAll('.reveal').forEach((block) => revealOnce.observe(block));
     </script>
   </body>
 </html>

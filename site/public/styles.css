@@ -184,7 +184,7 @@ body.landing {
     scroll-behavior: smooth;
   }
 
-  .reveal-ready .feature-screen {
+  .reveal-ready .reveal {
     opacity: 0.4;
     transform: translateY(40px);
     transition:
@@ -192,7 +192,7 @@ body.landing {
       transform 0.7s ease-out 0.1s;
   }
 
-  .reveal-ready .feature-screen.is-revealed {
+  .reveal-ready .reveal.is-revealed {
     opacity: 1;
     transform: none;
   }
