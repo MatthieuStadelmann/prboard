@@ -1,17 +1,20 @@
 import { Buffer } from 'node:buffer';
 import { spawn } from 'node:child_process';
-import { mkdtempSync, rmSync, writeFileSync } from 'node:fs';
+import { existsSync, mkdtempSync, readFileSync, rmSync, writeFileSync } from 'node:fs';
 import { tmpdir } from 'node:os';
 import { join } from 'node:path';
 
 const siteUrl = process.argv[2] ?? 'http://localhost:4321';
-const outputDir = new URL('../docs/readme/', import.meta.url);
+const screensUrl = new URL('app-screens/', siteUrl).href;
+const repoRoot = new URL('../', import.meta.url);
+const screensDir = 'site/public/screens/';
 const chromePath = '/Applications/Google Chrome.app/Contents/MacOS/Google Chrome';
 const port = 9334;
+const webpQuality = 90;
 
 const sleep = (ms) => new Promise((resolve) => setTimeout(resolve, ms));
 
-const profileDir = mkdtempSync(join(tmpdir(), 'readme-images-'));
+const profileDir = mkdtempSync(join(tmpdir(), 'screen-images-'));
 const chrome = spawn(
   chromePath,
   [
@@ -41,12 +44,11 @@ try {
   await new Promise((resolve) => (socket.onopen = resolve));
   let lastId = 0;
   const pending = new Map();
-  const eventWaiters = new Map();
+  const eventHandlers = new Map();
   socket.onmessage = (event) => {
     const message = JSON.parse(event.data);
     if (message.method) {
-      eventWaiters.get(message.method)?.(message.params);
-      eventWaiters.delete(message.method);
+      eventHandlers.get(message.method)?.(message.params);
       return;
     }
     const call = pending.get(message.id);
@@ -66,7 +68,13 @@ try {
       pending.set(id, { method, resolve, reject });
       socket.send(JSON.stringify({ id, method, params }));
     });
-  const nextEvent = (method) => new Promise((resolve) => eventWaiters.set(method, resolve));
+  const nextEvent = (method) =>
+    new Promise((resolve) =>
+      eventHandlers.set(method, (params) => {
+        eventHandlers.delete(method);
+        resolve(params);
+      }),
+    );
   const evaluate = async (expression) => {
     const { result, exceptionDetails } = await send('Runtime.evaluate', {
       expression,
@@ -79,23 +87,40 @@ try {
     return result.value;
   };
 
+  const open = async (url) => {
+    const loaded = nextEvent('Page.loadEventFired');
+    const { errorText } = await send('Page.navigate', { url });
+    if (errorText) {
+      throw new Error(`Could not open ${url} (${errorText}): is the site preview running?`);
+    }
+    await loaded;
+    const fontsThatFailed = await evaluate(`document.fonts.ready.then(() =>
+      [...document.fonts].filter((font) => font.status === 'error').map((font) => font.family))`);
+    if (fontsThatFailed.length > 0) {
+      throw new Error(
+        `Fonts missing from site/public/fonts/: ${[...new Set(fontsThatFailed)].join(', ')}`,
+      );
+    }
+  };
+
   const boundsOf = (selector, { marginX, marginY }) =>
     evaluate(`(() => {
       const element = document.querySelector(${JSON.stringify(selector)});
-      if (!element) throw new Error(${JSON.stringify(`Nothing matches ${selector} on ${siteUrl}`)});
+      if (!element) throw new Error(${JSON.stringify(`Nothing matches ${selector}`)});
       const box = element.getBoundingClientRect();
       return { x: box.left - ${marginX}, y: box.top + scrollY - ${marginY},
                width: box.width + ${2 * marginX}, height: box.height + ${2 * marginY}, scale: 1 };
     })()`);
 
-  const capture = async (fileName, clip) => {
+  const capture = async (path, clip, format) => {
     const { data } = await send('Page.captureScreenshot', {
-      format: 'png',
+      format,
+      ...(format === 'webp' && { quality: webpQuality }),
       clip,
       captureBeyondViewport: true,
     });
-    writeFileSync(new URL(fileName, outputDir), Buffer.from(data, 'base64'));
-    console.log(`docs/readme/${fileName}`);
+    writeFileSync(new URL(path, repoRoot), Buffer.from(data, 'base64'));
+    console.log(path);
   };
 
   await send('Emulation.setDeviceMetricsOverride', {
@@ -108,34 +133,46 @@ try {
     features: [{ name: 'prefers-reduced-motion', value: 'reduce' }],
   });
   await send('Page.enable');
-  const loaded = nextEvent('Page.loadEventFired');
-  const { errorText } = await send('Page.navigate', { url: siteUrl });
-  if (errorText) {
-    throw new Error(`Could not open ${siteUrl} (${errorText}): is the site preview running?`);
-  }
-  await loaded;
-  const fontsThatFailed = await evaluate(`document.fonts.ready.then(() =>
-    [...document.fonts].filter((font) => font.status === 'error').map((font) => font.family))`);
-  if (fontsThatFailed.length > 0) {
-    throw new Error(
-      `Fonts missing from site/public/fonts/: ${[...new Set(fontsThatFailed)].join(', ')}`,
-    );
-  }
 
-  await capture('hero.png', await boundsOf('.hero', { marginX: 48, marginY: 0 }));
-
+  await open(screensUrl);
   await send('Emulation.setDefaultBackgroundColorOverride', { color: { r: 0, g: 0, b: 0, a: 0 } });
-  await evaluate(`document.body.style.background = 'transparent';
-    document.querySelectorAll('.feature-screen').forEach((panel) => (panel.style.background = 'transparent'))`);
-  const phoneCount = await evaluate(`document.querySelectorAll('.features .app-phone').length`);
-  if (phoneCount === 0) throw new Error(`No feature phones on ${siteUrl}`);
-  for (let index = 0; index < phoneCount; index++) {
-    const selector = `.features .feature:nth-child(${index + 1}) .app-phone`;
-    const screen = await evaluate(
-      `document.querySelector(${JSON.stringify(selector)}).closest('.feature').querySelector('h2').id.replace('feature-', '')`,
-    );
-    await capture(`${screen}.png`, await boundsOf(selector, { marginX: 48, marginY: 48 }));
+  const screenNames = await evaluate(
+    `[...document.querySelectorAll('[data-screen]')].map((screen) => screen.dataset.screen)`,
+  );
+  if (screenNames.length === 0) throw new Error(`No screens on ${screensUrl}`);
+  for (const name of screenNames) {
+    const phone = await boundsOf(`[data-screen="${name}"] .app-phone`, { marginX: 0, marginY: 0 });
+    await capture(`${screensDir}${name}.webp`, phone, 'webp');
   }
+  await send('Emulation.setDefaultBackgroundColorOverride');
+
+  // astro preview serves site/dist, built before these images: the hero gets the new ones.
+  eventHandlers.set('Fetch.requestPaused', ({ requestId, request }) => {
+    const path = `${screensDir}${new URL(request.url).pathname.split('/').pop()}`;
+    if (!existsSync(new URL(path, repoRoot))) return send('Fetch.continueRequest', { requestId });
+    return send('Fetch.fulfillRequest', {
+      requestId,
+      responseCode: 200,
+      responseHeaders: [{ name: 'Content-Type', value: 'image/webp' }],
+      body: readFileSync(new URL(path, repoRoot)).toString('base64'),
+    });
+  });
+  await send('Fetch.enable', { patterns: [{ urlPattern: '*/screens/*.webp' }] });
+  await open(siteUrl);
+  await evaluate(`new Promise((resolve) => {
+    const page = document.documentElement;
+    const resolveWhenShown = () => page.classList.contains('fonts-ready') && resolve();
+    new MutationObserver(resolveWhenShown).observe(page, { attributeFilter: ['class'] });
+    resolveWhenShown();
+  })`);
+  await evaluate(`document.querySelector('.hero img').decode().catch(() => {
+    throw new Error(${JSON.stringify(`The hero image did not load on ${siteUrl}`)});
+  })`);
+  await capture(
+    'docs/readme/hero.png',
+    await boundsOf('.hero', { marginX: 48, marginY: 0 }),
+    'png',
+  );
 } finally {
   socket?.close();
   chrome.kill();

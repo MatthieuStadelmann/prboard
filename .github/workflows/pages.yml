@@ -1,7 +1,8 @@
 name: Website
 
-# Builds site/ (prboard.app, an Astro site) and publishes it to GitHub Pages. The home page
-# renders the app's own screens from src/, so a change there redeploys the site too.
+# Builds site/ (prboard.app, an Astro site) and publishes it to GitHub Pages. The hidden
+# /app-screens/ page renders the app's own screens from src/, so a change there redeploys
+# the site too.
 on:
   push:
     branches: [main]
