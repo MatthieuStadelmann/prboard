@@ -130,7 +130,19 @@ const { html, css } = renderAppScreens();
     />
     <link rel="stylesheet" href="/styles.css" />
     <script is:inline>
-      document.documentElement.classList.add('reveal-ready');
+      {
+        const page = document.documentElement;
+        page.classList.add('reveal-ready');
+        const showHero = () =>
+          requestAnimationFrame(() =>
+            requestAnimationFrame(() => page.classList.add('fonts-ready')),
+          );
+        const heroFonts = ['400 1em "ABC Areal"', '500 1em "ABC Areal"', '400 1em "ABC Areal Semi Mono"'];
+        Promise.race([
+          Promise.all(heroFonts.map((font) => document.fonts.load(font))),
+          new Promise((resolve) => setTimeout(resolve, 1000)),
+        ]).finally(showHero);
+      }
     </script>
 
     <script type="application/ld+json" set:html={JSON.stringify(jsonLd)} />
@@ -155,7 +167,7 @@ const { html, css } = renderAppScreens();
           </p>
           <p class="hero-availability">Coming soon to iPhone and Android</p>
         </div>
-        <div class="feature-screen reveal">
+        <div class="feature-screen">
           <AppPhone screenHtml={html.liftDetail} label={heroScreenLabel} />
         </div>
       </section>

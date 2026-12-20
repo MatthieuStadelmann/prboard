@@ -184,7 +184,8 @@ body.landing {
     scroll-behavior: smooth;
   }
 
-  .reveal-ready .reveal {
+  .reveal-ready .reveal,
+  .reveal-ready .hero {
     opacity: 0.4;
     transform: translateY(40px);
     transition:
@@ -192,10 +193,15 @@ body.landing {
       transform 0.7s ease-out 0.1s;
   }
 
-  .reveal-ready .reveal.is-revealed {
+  .reveal-ready .reveal.is-revealed,
+  .reveal-ready.fonts-ready .hero {
     opacity: 1;
     transform: none;
   }
+}
+
+.reveal-ready:not(.fonts-ready) .hero {
+  opacity: 0;
 }
 
 .site-header,
