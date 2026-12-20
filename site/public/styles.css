@@ -12,9 +12,9 @@
   --mono: 'ABC Areal Semi Mono', 'ABC Areal Semi Mono Fallback', 'Fragment Mono', monospace;
   --radius: 24px;
   --radius-panel: 28px;
-  --text-display: clamp(2rem, 4vw, 3.5rem);
-  --text-heading: clamp(1.75rem, 2.8vw, 2.5rem);
-  --text-title: clamp(1.125rem, 1.5vw, 1.375rem);
+  --text-display: 3rem;
+  --text-heading: 2.5rem;
+  --text-title: 1.375rem;
   --text-lead: 1rem;
   --text-body: 1rem;
   --text-ui: 1rem;
@@ -317,7 +317,7 @@ body.landing {
   color: var(--muted);
   font-size: var(--text-lead);
   line-height: 1.4;
-  text-wrap: balance;
+  text-wrap: pretty;
 }
 
 .hero-availability {
@@ -526,6 +526,9 @@ body.landing {
 @media (max-width: 1000px) {
   :root {
     --gutter: 24px;
+    --text-display: 2.25rem;
+    --text-heading: 2rem;
+    --text-title: 1.25rem;
   }
 
   .app-phone-image {
@@ -538,13 +541,15 @@ body.landing {
   :root {
     --gutter: 20px;
     --header-height: 64px;
+    --text-display: 2rem;
+    --text-heading: 1.75rem;
+    --text-title: 1.125rem;
   }
 
   .hero-title-break {
     display: inline;
   }
 
-  .hero-lead,
   .feature-title,
   .section-title {
     text-wrap: pretty;
