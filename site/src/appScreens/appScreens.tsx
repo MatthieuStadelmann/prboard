@@ -178,9 +178,10 @@ export const renderAppScreens = () => {
 const styles = StyleSheet.create({
   screen: { ...SCREEN, backgroundColor: colors.paper, overflow: 'hidden' },
   safeArea: { flex: 1, paddingTop: 59, paddingBottom: 34 },
-  scrim: { ...StyleSheet.absoluteFill, backgroundColor: IOS_SCRIM },
+  scrim: { ...StyleSheet.absoluteFill, zIndex: 1, backgroundColor: IOS_SCRIM },
   sheet: {
     position: 'absolute',
+    zIndex: 2,
     left: 0,
     right: 0,
     bottom: 0,
@@ -188,6 +189,7 @@ const styles = StyleSheet.create({
     borderTopLeftRadius: 24,
     borderTopRightRadius: 24,
     backgroundColor: colors.paper,
+    overflow: 'hidden',
   },
   grabber: {
     position: 'absolute',

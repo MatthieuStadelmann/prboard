@@ -1,0 +1,37 @@
+---
+import { renderAppScreens, type AppScreenName } from '../appScreens/appScreens';
+import AppPhone from '../components/AppPhone.astro';
+
+const { html, css } = renderAppScreens();
+const screenNames = Object.keys(html) as AppScreenName[];
+---
+
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="robots" content="noindex" />
+    <title>PR Board: app screens</title>
+    <link rel="stylesheet" href="/styles.css" />
+    <Fragment set:html={css} />
+    <style is:global>
+      body.app-screens {
+        margin: 0;
+        padding: 0;
+        display: flex;
+        flex-wrap: wrap;
+        gap: 40px;
+        background: transparent;
+      }
+    </style>
+  </head>
+  <body class="app-screens">
+    {
+      screenNames.map((name) => (
+        <div data-screen={name}>
+          <AppPhone screenHtml={html[name]} label={name} />
+        </div>
+      ))
+    }
+  </body>
+</html>

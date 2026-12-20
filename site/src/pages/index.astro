@@ -1,8 +1,7 @@
 ---
 import { createHash } from 'node:crypto';
 import styles from '../../public/styles.css?raw';
-import { renderAppScreens, type AppScreenName } from '../appScreens/appScreens';
-import AppPhone from '../components/AppPhone.astro';
+import type { AppScreenName } from '../appScreens/appScreens';
 
 const siteUrl = Astro.site!.href;
 const stylesUrl = `/styles.css?v=${createHash('sha256').update(styles).digest('hex').slice(0, 10)}`;
@@ -13,6 +12,7 @@ const contactUrl = 'mailto:hello@prboard.app';
 const title = 'PR Board: Percentages, Plates & PRs';
 const description =
   'Every percentage of your 1RM with the plates to load per side, and a workout log that spots your PRs. Free. No account, no ads, no tracking.';
+const phoneImageSize = { width: 416, height: 870 };
 const heroScreenLabel =
   'PR Board: the percentage table for a 150 kg back squat, with the plates per side.';
 
@@ -95,8 +95,6 @@ const jsonLd = {
     },
   ],
 };
-
-const { html, css } = renderAppScreens();
 ---
 
 <!doctype html>
@@ -123,7 +121,6 @@ const { html, css } = renderAppScreens();
     <link rel="apple-touch-icon" href="/apple-touch-icon.png" />
     <link rel="preload" href="/fonts/ABCAreal-Regular.woff2" as="font" type="font/woff2" crossorigin />
     <link rel="preload" href="/fonts/ABCAreal-Medium.woff2" as="font" type="font/woff2" crossorigin />
-    <link rel="preload" href="/fonts/ABCAreal-Bold.woff2" as="font" type="font/woff2" crossorigin />
     <link
       rel="preload"
       href="/fonts/ABCArealSemiMono-Regular.woff2"
@@ -149,7 +146,6 @@ const { html, css } = renderAppScreens();
     </script>
 
     <script type="application/ld+json" set:html={JSON.stringify(jsonLd)} />
-    <Fragment set:html={css} />
   </head>
   <body class="landing">
     <header class="site-header">
@@ -171,7 +167,14 @@ const { html, css } = renderAppScreens();
           <p class="hero-availability">Coming soon to iPhone and Android</p>
         </div>
         <div class="feature-screen">
-          <AppPhone screenHtml={html.liftDetail} label={heroScreenLabel} />
+          <img
+            class="app-phone-image"
+            src="/screens/liftDetail.webp"
+            alt={heroScreenLabel}
+            {...phoneImageSize}
+            loading="eager"
+            fetchpriority="high"
+          />
         </div>
       </section>
 
@@ -187,7 +190,14 @@ const { html, css } = renderAppScreens();
                 <p class="feature-lead">{feature.lead}</p>
               </div>
               <div class="feature-screen">
-                <AppPhone screenHtml={html[feature.screen]} label={feature.screenLabel} />
+                <img
+                  class="app-phone-image"
+                  src={`/screens/${feature.screen}.webp`}
+                  alt={feature.screenLabel}
+                  {...phoneImageSize}
+                  loading="lazy"
+                  decoding="async"
+                />
               </div>
             </section>
           ))

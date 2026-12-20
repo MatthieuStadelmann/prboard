@@ -44,8 +44,8 @@ To upload a build that's already done: the same variables with `npx eas-cli subm
 
 The Areal files must be in `assets/fonts/` on the machine you run it from: they aren't in git, and `.easignore` (used instead of `.gitignore` for the upload) lets them through. Keep `.easignore` in step with `.gitignore`.
 
-## README images
+## Screen images (site and README)
 
-The images in `docs/readme/` are the site's own hero and phones. After a change to the site or to a screen it shows, run the site (`npm run site:build && npm run site:preview`), then `node scripts/render-readme-images.mjs` (macOS, Chrome).
+The phones on prboard.app and in the README are images: `site/public/screens/<screen>.webp`, rendered from the hidden page `/app-screens/` (`site/src/pages/app-screens.astro`, the app's own screens at full size). `docs/readme/hero.png` is the landing page's hero. After a change to the site or to a screen it shows, run the site (`npm run site:build && npm run site:preview`), then `node scripts/render-screen-images.mjs` (macOS, Chrome), and commit the images.
 
 Claude does this with the `readme-sync` skill (`.claude/skills/readme-sync/`), which also copies the site's text over.
