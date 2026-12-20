@@ -120,6 +120,7 @@ const { html, css } = renderAppScreens();
     <link rel="apple-touch-icon" href="/apple-touch-icon.png" />
     <link rel="preload" href="/fonts/ABCAreal-Regular.woff2" as="font" type="font/woff2" crossorigin />
     <link rel="preload" href="/fonts/ABCAreal-Medium.woff2" as="font" type="font/woff2" crossorigin />
+    <link rel="preload" href="/fonts/ABCAreal-Bold.woff2" as="font" type="font/woff2" crossorigin />
     <link
       rel="preload"
       href="/fonts/ABCArealSemiMono-Regular.woff2"
@@ -128,6 +129,21 @@ const { html, css } = renderAppScreens();
       crossorigin
     />
     <link rel="stylesheet" href="/styles.css" />
+    <script is:inline>
+      {
+        const page = document.documentElement;
+        page.classList.add('reveal-ready');
+        const showHero = () =>
+          requestAnimationFrame(() =>
+            requestAnimationFrame(() => page.classList.add('fonts-ready')),
+          );
+        const heroFonts = ['400 1em "ABC Areal"', '500 1em "ABC Areal"', '400 1em "ABC Areal Semi Mono"'];
+        Promise.race([
+          Promise.all(heroFonts.map((font) => document.fonts.load(font))),
+          new Promise((resolve) => setTimeout(resolve, 1000)),
+        ]).finally(showHero);
+      }
+    </script>
 
     <script type="application/ld+json" set:html={JSON.stringify(jsonLd)} />
     <Fragment set:html={css} />
@@ -144,14 +160,12 @@ const { html, css } = renderAppScreens();
     <main>
       <section class="feature hero">
         <div class="feature-text">
-          <p class="eyebrow">Percentages, plates and PRs.</p>
-          <h1 class="hero-title">A minimal strength log for the box.</h1>
+          <h1 class="hero-title">A minimal strength log <br class="hero-title-break" />for the box.</h1>
           <p class="hero-lead">
-            PR Board helps you keep track of your progress. It also works out your percentages and
-            the plates to load.
+            A free, open-source app to keep track of your progress. It also works out your
+            percentages and the plates to load.
           </p>
           <p class="hero-availability">Coming soon to iPhone and Android</p>
-          <p class="hero-facts">Free · Open source · No account · No ads · No tracking</p>
         </div>
         <div class="feature-screen">
           <AppPhone screenHtml={html.liftDetail} label={heroScreenLabel} />
@@ -161,7 +175,7 @@ const { html, css } = renderAppScreens();
       <div class="features">
         {
           features.map((feature) => (
-            <section class="feature" aria-labelledby={`feature-${feature.screen}`}>
+            <section class="feature reveal" aria-labelledby={`feature-${feature.screen}`}>
               <div class="feature-text">
                 <p class="eyebrow">{feature.eyebrow}</p>
                 <h2 id={`feature-${feature.screen}`} class="feature-title">
@@ -177,7 +191,7 @@ const { html, css } = renderAppScreens();
         }
       </div>
 
-      <section id="faq" class="faq-section" aria-labelledby="faq-title">
+      <section id="faq" class="faq-section reveal" aria-labelledby="faq-title">
         <h2 id="faq-title" class="section-title">FAQ</h2>
         <div>
           {
@@ -213,5 +227,18 @@ const { html, css } = renderAppScreens();
         <p class="site-footer-copyright">© 2026 Matthieu Stadelmann</p>
       </div>
     </footer>
+    <script>
+      const revealOnce = new IntersectionObserver(
+        (entries) => {
+          for (const entry of entries) {
+            if (!entry.isIntersecting) continue;
+            entry.target.classList.add('is-revealed');
+            revealOnce.unobserve(entry.target);
+          }
+        },
+        { rootMargin: '0px 0px -10% 0px' },
+      );
+      document.querySelectorAll('.reveal').forEach((block) => revealOnce.observe(block));
+    </script>
   </body>
 </html>
