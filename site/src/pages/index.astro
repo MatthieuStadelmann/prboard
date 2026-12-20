@@ -128,6 +128,9 @@ const { html, css } = renderAppScreens();
       crossorigin
     />
     <link rel="stylesheet" href="/styles.css" />
+    <script is:inline>
+      document.documentElement.classList.add('reveal-ready');
+    </script>
 
     <script type="application/ld+json" set:html={JSON.stringify(jsonLd)} />
     <Fragment set:html={css} />
@@ -213,5 +216,18 @@ const { html, css } = renderAppScreens();
         <p class="site-footer-copyright">© 2026 Matthieu Stadelmann</p>
       </div>
     </footer>
+    <script>
+      const revealOnce = new IntersectionObserver(
+        (entries) => {
+          for (const entry of entries) {
+            if (!entry.isIntersecting) continue;
+            entry.target.classList.add('is-revealed');
+            revealOnce.unobserve(entry.target);
+          }
+        },
+        { rootMargin: '0px 0px -10% 0px' },
+      );
+      document.querySelectorAll('.feature-screen').forEach((card) => revealOnce.observe(card));
+    </script>
   </body>
 </html>

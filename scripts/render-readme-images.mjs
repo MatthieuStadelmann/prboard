@@ -104,6 +104,9 @@ try {
     deviceScaleFactor: 2,
     mobile: false,
   });
+  await send('Emulation.setEmulatedMedia', {
+    features: [{ name: 'prefers-reduced-motion', value: 'reduce' }],
+  });
   await send('Page.enable');
   const loaded = nextEvent('Page.loadEventFired');
   const { errorText } = await send('Page.navigate', { url: siteUrl });
