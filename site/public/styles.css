@@ -580,7 +580,7 @@ body.landing {
   }
 
   .app-phone {
-    --phone-scale: 0.6923;
+    --phone-scale: 0.6;
   }
 
   .faq-section {
@@ -616,11 +616,5 @@ body.landing {
 
   .site-footer-links + .site-footer-links {
     align-items: flex-end;
-  }
-}
-
-@media (max-width: 359px) {
-  .app-phone {
-    --phone-scale: 0.59;
   }
 }
