@@ -24,25 +24,25 @@ const features: {
   screenLabel: string;
 }[] = [
   {
-    eyebrow: 'Automatic PRs',
-    title: 'Know when you hit a PR.',
-    lead: 'Lift more than your best and PR Board marks it.',
-    screen: 'prSheet',
-    screenLabel: 'PR Board: a new PR, a 157.5 kg back squat; the 1RM was 150 kg.',
+    eyebrow: 'Your 1RM',
+    title: 'Add your 1RM.',
+    lead: 'Not sure? Enter your best set, PR Board does the maths.',
+    screen: 'setOneRepMax',
+    screenLabel: 'PR Board: 120 kg for 5 reps gives an estimated 1RM of 140 kg.',
   },
   {
     eyebrow: 'Workout log',
-    title: 'Log your lifts in a few taps.',
+    title: 'Log your session in a few taps.',
     lead: 'Pick sets, reps and a percentage to fill in every set.',
     screen: 'logSession',
     screenLabel: 'PR Board: logging 3 sets of 3 at 75%, 112.5 kg; the last set was 2 reps.',
   },
   {
-    eyebrow: '1RM calculator',
-    title: 'Estimate your 1RM.',
-    lead: 'Enter your best set, PR Board does the maths.',
-    screen: 'setOneRepMax',
-    screenLabel: 'PR Board: 120 kg for 5 reps gives an estimated 1RM of 140 kg.',
+    eyebrow: 'Automatic PRs',
+    title: 'Never miss a PR.',
+    lead: 'Save your session and PR Board tells you when you beat your best.',
+    screen: 'prSheet',
+    screenLabel: 'PR Board: a new PR, a 157.5 kg back squat; the 1RM was 150 kg.',
   },
 ];
 
@@ -161,8 +161,8 @@ const jsonLd = {
         <div class="feature-text">
           <h1 class="hero-title">A minimal strength log <br class="hero-title-break" />for the box.</h1>
           <p class="hero-lead">
-            A free, open-source app to keep track of your progress. It also works out your
-            percentages and the plates to load.
+            A free, open-source app to keep track of your progress. It also works out every
+            percentage of your 1RM and the plates for each side of the bar.
           </p>
           <p class="hero-availability">Coming soon to iPhone and Android</p>
         </div>
@@ -249,7 +249,7 @@ const jsonLd = {
             revealOnce.unobserve(entry.target);
           }
         },
-        { rootMargin: '0px 0px -10% 0px' },
+        { rootMargin: '0px 0px -20% 0px' },
       );
       document.querySelectorAll('.reveal').forEach((block) => revealOnce.observe(block));
     </script>

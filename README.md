@@ -1,25 +1,25 @@
 # PR Board
 
-![A minimal strength log for the box. A free, open-source app to keep track of your progress. It also works out your percentages and the plates to load. Coming soon to iPhone and Android.](docs/readme/hero.png)
+![A minimal strength log for the box. A free, open-source app to keep track of your progress. It also works out every percentage of your 1RM and the plates for each side of the bar. Coming soon to iPhone and Android.](docs/readme/hero.png)
 
 <p align="center"><a href="https://prboard.app"><b>prboard.app</b></a></p>
 
 <table>
   <tr>
     <td align="center" width="33%" valign="top">
-      <img src="site/public/screens/prSheet.webp" width="220" alt="A new PR: a 157.5 kg back squat; the 1RM was 150 kg." /><br />
-      <b>Know when you hit a PR.</b><br />
-      Lift more than your best and PR Board marks it.
+      <img src="site/public/screens/setOneRepMax.webp" width="220" alt="120 kg for 5 reps gives an estimated 1RM of 140 kg." /><br />
+      <b>Add your 1RM.</b><br />
+      Not sure? Enter your best set, PR Board does the maths.
     </td>
     <td align="center" width="33%" valign="top">
       <img src="site/public/screens/logSession.webp" width="220" alt="Logging 3 sets of 3 at 75%, 112.5 kg; the last set was 2 reps." /><br />
-      <b>Log your lifts in a few taps.</b><br />
+      <b>Log your session in a few taps.</b><br />
       Pick sets, reps and a percentage to fill in every set.
     </td>
     <td align="center" width="33%" valign="top">
-      <img src="site/public/screens/setOneRepMax.webp" width="220" alt="120 kg for 5 reps gives an estimated 1RM of 140 kg." /><br />
-      <b>Estimate your 1RM.</b><br />
-      Enter your best set, PR Board does the maths.
+      <img src="site/public/screens/prSheet.webp" width="220" alt="A new PR: a 157.5 kg back squat; the 1RM was 150 kg." /><br />
+      <b>Never miss a PR.</b><br />
+      Save your session and PR Board tells you when you beat your best.
     </td>
   </tr>
 </table>

@@ -22,6 +22,7 @@
   --gutter: 36px;
   --page-width: 1200px;
   --header-height: 80px;
+  --ease-out: cubic-bezier(0.22, 1, 0.36, 1);
   color-scheme: light;
 }
 
@@ -184,19 +185,42 @@ body.landing {
     scroll-behavior: smooth;
   }
 
-  .reveal-ready .reveal,
+  /* A feature's text comes in first and its phone a beat later, rather than the whole
+     section moving as one block (with the phone's big shadow) while you scroll. */
+  .reveal-ready .reveal:not(.feature),
+  .reveal-ready .feature.reveal > *,
   .reveal-ready .hero {
-    opacity: 0.4;
-    transform: translateY(40px);
+    opacity: 0;
+    transform: translateY(24px);
     transition:
-      opacity 0.8s ease-out 0.1s,
-      transform 0.7s ease-out 0.1s;
+      opacity 0.6s var(--ease-out),
+      transform 0.8s var(--ease-out);
   }
 
-  .reveal-ready .reveal.is-revealed,
+  .reveal-ready .feature.reveal > .feature-screen {
+    transition-delay: 0.12s;
+  }
+
+  .reveal-ready .reveal.is-revealed:not(.feature),
+  .reveal-ready .feature.reveal.is-revealed > *,
   .reveal-ready.fonts-ready .hero {
     opacity: 1;
     transform: none;
+  }
+}
+
+/* Scrolling settles on one section at a time. Proximity, not mandatory: a mandatory snap
+   fights the phone's momentum and can keep the FAQ and the footer out of reach. Short
+   screens (a phone on its side) scroll freely. */
+@media (min-height: 560px) {
+  html {
+    scroll-snap-type: y proximity;
+  }
+
+  .features .feature,
+  .faq-section {
+    scroll-snap-align: start;
+    scroll-margin-top: var(--header-height);
   }
 }
 
@@ -627,5 +651,35 @@ body.landing {
 
   .site-footer-links + .site-footer-links {
     align-items: flex-end;
+  }
+}
+
+/* On a phone, each feature fills the screen under the header, so scrolling goes one
+   section at a time: the text keeps its height and the phone image shrinks to fit the rest
+   (up to its usual size). */
+@media (max-width: 760px) and (min-height: 560px) {
+  .features .feature {
+    display: flex;
+    flex-direction: column;
+    align-items: stretch;
+    gap: 20px;
+    box-sizing: border-box;
+    height: calc(100svh - var(--header-height));
+    padding: 16px 0 20px;
+  }
+
+  .features .feature .feature-screen {
+    flex: 1;
+    min-height: 0;
+    padding: 20px 16px;
+    container-type: size;
+  }
+
+  /* The phone's width (and its corner radius with it) follows the card's height. */
+  .features .feature .app-phone-image {
+    --phone-width: min(
+      calc(390px * var(--phone-scale) + 2 * var(--bezel)),
+      calc(100cqh * 416 / 870)
+    );
   }
 }
