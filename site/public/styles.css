@@ -12,10 +12,10 @@
   --mono: 'ABC Areal Semi Mono', 'ABC Areal Semi Mono Fallback', 'Fragment Mono', monospace;
   --radius: 24px;
   --radius-panel: 28px;
-  --text-display: clamp(2.25rem, 4vw, 3.5rem);
+  --text-display: clamp(2rem, 4vw, 3.5rem);
   --text-heading: clamp(1.75rem, 2.8vw, 2.5rem);
   --text-title: clamp(1.125rem, 1.5vw, 1.375rem);
-  --text-lead: 1.125rem;
+  --text-lead: 1rem;
   --text-body: 1rem;
   --text-ui: 1rem;
   --text-label: 0.875rem;
@@ -552,8 +552,8 @@ body.landing {
   }
 
   .feature {
-    padding: 32px 0;
-    row-gap: 28px;
+    padding: 48px 0;
+    row-gap: 32px;
   }
 
   .feature-text,
