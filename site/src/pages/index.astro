@@ -121,13 +121,6 @@ const jsonLd = {
     <link rel="apple-touch-icon" href="/apple-touch-icon.png" />
     <link rel="preload" href="/fonts/ABCAreal-Regular.woff2" as="font" type="font/woff2" crossorigin />
     <link rel="preload" href="/fonts/ABCAreal-Medium.woff2" as="font" type="font/woff2" crossorigin />
-    <link
-      rel="preload"
-      href="/fonts/ABCArealSemiMono-Regular.woff2"
-      as="font"
-      type="font/woff2"
-      crossorigin
-    />
     <link rel="stylesheet" href={stylesUrl} />
     <script is:inline>
       {
@@ -137,7 +130,8 @@ const jsonLd = {
           requestAnimationFrame(() =>
             requestAnimationFrame(() => page.classList.add('fonts-ready')),
           );
-        const heroFonts = ['400 1em "ABC Areal"', '500 1em "ABC Areal"', '400 1em "ABC Areal Semi Mono"'];
+        // Only what the hero uses: Semi Mono first shows in the features' eyebrows below it.
+        const heroFonts = ['400 1em "ABC Areal"', '500 1em "ABC Areal"'];
         Promise.race([
           Promise.all(heroFonts.map((font) => document.fonts.load(font))),
           new Promise((resolve) => setTimeout(resolve, 1000)),
