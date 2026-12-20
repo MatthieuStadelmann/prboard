@@ -528,6 +528,13 @@ body.landing {
     --header-height: 64px;
   }
 
+  .hero-title,
+  .hero-lead,
+  .feature-title,
+  .section-title {
+    text-wrap: pretty;
+  }
+
   .site-header {
     gap: 16px;
   }
