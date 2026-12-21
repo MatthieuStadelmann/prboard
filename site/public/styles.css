@@ -187,7 +187,11 @@ body.landing {
 
   /* A feature's text comes in first and its phone a beat later, rather than the whole
      section moving as one block (with the phone's big shadow) while you scroll. */
-  .reveal-ready .reveal:not(.feature),
+  .reveal-ready .reveal:not(.feature) {
+    opacity: 0;
+    transition: opacity 0.6s var(--ease-out);
+  }
+
   .reveal-ready .feature.reveal > *,
   .reveal-ready .hero {
     opacity: 0;
@@ -206,21 +210,6 @@ body.landing {
   .reveal-ready.fonts-ready .hero {
     opacity: 1;
     transform: none;
-  }
-}
-
-/* Scrolling settles on one section at a time. Proximity, not mandatory: a mandatory snap
-   fights the phone's momentum and can keep the FAQ and the footer out of reach. Short
-   screens (a phone on its side) scroll freely. */
-@media (min-height: 560px) {
-  html {
-    scroll-snap-type: y proximity;
-  }
-
-  .features .feature,
-  .faq-section {
-    scroll-snap-align: start;
-    scroll-margin-top: var(--header-height);
   }
 }
 
@@ -654,9 +643,8 @@ body.landing {
   }
 }
 
-/* On a phone, each feature fills the screen under the header, so scrolling goes one
-   section at a time: the text keeps its height and the phone image shrinks to fit the rest
-   (up to its usual size). */
+/* On a phone, each feature fills the screen under the header: the text keeps its height
+   and the phone image shrinks to fit the rest (up to its usual size). */
 @media (max-width: 760px) and (min-height: 560px) {
   .features .feature {
     display: flex;
