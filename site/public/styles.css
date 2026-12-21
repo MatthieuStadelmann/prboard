@@ -185,31 +185,32 @@ body.landing {
     scroll-behavior: smooth;
   }
 
-  /* A feature's text comes in first and its phone a beat later, rather than the whole
-     section moving as one block (with the phone's big shadow) while you scroll. */
-  .reveal-ready .reveal:not(.feature) {
-    opacity: 0;
-    transition: opacity 0.6s var(--ease-out);
-  }
-
+  /* A section's text comes in first and its phone a beat later, rather than the whole
+     section moving as one block (with the phone's big shadow). */
   .reveal-ready .feature.reveal > *,
-  .reveal-ready .hero {
+  .reveal-ready .hero > * {
     opacity: 0;
-    transform: translateY(24px);
+    transform: translateY(8px);
     transition:
       opacity 0.6s var(--ease-out),
-      transform 0.8s var(--ease-out);
+      transform 0.6s var(--ease-out);
   }
 
-  .reveal-ready .feature.reveal > .feature-screen {
-    transition-delay: 0.12s;
+  .reveal-ready .feature.reveal > .feature-screen,
+  .reveal-ready .hero > .feature-screen {
+    transition-delay: 60ms;
   }
 
-  .reveal-ready .reveal.is-revealed:not(.feature),
   .reveal-ready .feature.reveal.is-revealed > *,
-  .reveal-ready.fonts-ready .hero {
+  .reveal-ready.fonts-ready .hero > * {
     opacity: 1;
     transform: none;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .hero {
+    transition: opacity 0.2s ease;
   }
 }
 
