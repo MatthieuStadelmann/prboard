@@ -1,7 +1,9 @@
-import { Pressable, StyleSheet, Text, View } from 'react-native';
+import { Pressable, StyleSheet, Text } from 'react-native';
+import Animated, { useReducedMotion } from 'react-native-reanimated';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
 import { strings } from '@/strings';
 import { colors, floatingShadow, layout, radius, space, textStyles } from '@/theme';
+import { fadeIn, fadeOut, riseIn } from './utils/listMotion';
 
 const copy = strings.lifts.list;
 
@@ -11,8 +13,11 @@ const copy = strings.lifts.list;
  */
 export const HiddenLiftBar = ({ liftName, onUndo }: { liftName: string; onUndo: () => void }) => {
   const insets = useSafeAreaInsets();
+  const isReduceMotionOn = useReducedMotion();
   return (
-    <View
+    <Animated.View
+      entering={isReduceMotionOn ? fadeIn : riseIn}
+      exiting={fadeOut}
       style={[styles.bar, { bottom: insets.bottom + space.l }]}
       accessibilityLiveRegion="polite"
       testID="hidden-lift-bar"
@@ -27,7 +32,7 @@ export const HiddenLiftBar = ({ liftName, onUndo }: { liftName: string; onUndo: 
       >
         <Text style={styles.undoText}>{copy.undo}</Text>
       </Pressable>
-    </View>
+    </Animated.View>
   );
 };
 

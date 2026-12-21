@@ -223,3 +223,25 @@ export const layout = {
   /** Sessions' day column: "30" fits; larger text widens it. */
   dateColumnWidth: 24,
 } as const;
+
+/**
+ * How things move: short, ease-out, never from nothing. The curve starts fast, so the
+ * change shows the moment it's caused.
+ */
+export const motion = {
+  /** A finger landing on a button. */
+  pressMs: 120,
+  /** Something appearing: the Undo bar, the long-press menu, a lift coming back. */
+  enterMs: 200,
+  /** Something leaving: a hidden lift, the Undo bar. */
+  exitMs: 150,
+  /** The other lifts closing or opening the gap. */
+  moveMs: 250,
+  /** Strong ease-out, as cubic-bezier control points. */
+  easeOut: [0.23, 1, 0.32, 1],
+  /** On-screen movement, as cubic-bezier control points. */
+  easeInOut: [0.77, 0, 0.175, 1],
+  pressedScale: 0.97,
+  /** The long-press menu grows from this, out of the card it belongs to. */
+  menuStartScale: 0.95,
+} as const;

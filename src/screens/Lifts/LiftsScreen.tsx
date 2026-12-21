@@ -1,6 +1,7 @@
 import { type StaticScreenProps, useNavigation } from '@react-navigation/native';
 import { useState } from 'react';
 import { ScrollView, StyleSheet, Text, View } from 'react-native';
+import Animated, { LayoutAnimationConfig } from 'react-native-reanimated';
 import { SafeAreaView } from 'react-native-safe-area-context';
 import { ReadFailure } from '@/components/ReadFailure';
 import { useHideLift } from '@/hooks/useHideLift';
@@ -21,6 +22,7 @@ import { LiftSummary } from './LiftSummary';
 import { PrivacyFooter } from './PrivacyFooter';
 import { SwipeToHide } from './SwipeToHide';
 import type { HiddenLiftNotice, LiftCardFrame } from './types';
+import { fadeIn, fadeOut, liftsMove } from './utils/listMotion';
 
 const copy = strings.lifts.list;
 
@@ -77,31 +79,39 @@ export const LiftsScreen = ({
         </View>
         {/* Six lifts fit most phones, but not a small one with a large text size. */}
         <ScrollView contentContainerStyle={styles.content}>
-          <View style={styles.lifts}>
-            {overviews.map((lift) => (
-              <SwipeToHide
-                key={lift.id}
-                isEnabled={canHide}
-                onHide={() => hideLift(lift)}
-                testID={`lift-row-${lift.key}-swipe-hide`}
-              >
-                <LiftSummary
-                  lift={lift}
-                  today={today}
-                  onPress={() => navigation.navigate('LiftDetail', { liftId: lift.id })}
-                  onLongPress={(frame) => {
-                    playLongPressHaptic();
-                    setMenu({ lift, frame });
-                  }}
-                  onHide={canHide ? () => hideLift(lift) : undefined}
-                />
-              </SwipeToHide>
-            ))}
-            {lifts.hasHiddenLifts && (
-              <AddLiftButton onPress={() => navigation.navigate('AddLift')} />
-            )}
-          </View>
-          <PrivacyFooter />
+          {/* Hiding a lift closes its gap, Undo opens it again; the first draw doesn't animate. */}
+          <LayoutAnimationConfig skipEntering>
+            <View style={styles.lifts}>
+              {overviews.map((lift) => (
+                <Animated.View key={lift.id} layout={liftsMove} entering={fadeIn} exiting={fadeOut}>
+                  <SwipeToHide
+                    isEnabled={canHide}
+                    onHide={() => hideLift(lift)}
+                    testID={`lift-row-${lift.key}-swipe-hide`}
+                  >
+                    <LiftSummary
+                      lift={lift}
+                      today={today}
+                      onPress={() => navigation.navigate('LiftDetail', { liftId: lift.id })}
+                      onLongPress={(frame) => {
+                        playLongPressHaptic();
+                        setMenu({ lift, frame });
+                      }}
+                      onHide={canHide ? () => hideLift(lift) : undefined}
+                    />
+                  </SwipeToHide>
+                </Animated.View>
+              ))}
+              {lifts.hasHiddenLifts && (
+                <Animated.View layout={liftsMove} entering={fadeIn} exiting={fadeOut}>
+                  <AddLiftButton onPress={() => navigation.navigate('AddLift')} />
+                </Animated.View>
+              )}
+            </View>
+          </LayoutAnimationConfig>
+          <Animated.View layout={liftsMove}>
+            <PrivacyFooter />
+          </Animated.View>
           {__DEV__ && (
             <>
               <DevLink
