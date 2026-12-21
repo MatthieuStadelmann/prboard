@@ -1,9 +1,10 @@
 import { Modal, Pressable, StyleSheet, Text, useWindowDimensions, View } from 'react-native';
+import Animated, { cubicBezier, useReducedMotion } from 'react-native-reanimated';
 import { EyeOffIcon } from '@/components/icons';
 import { useScaledIconSize } from '@/hooks/useScaledIconSize';
 import type { LiftOverview } from '@/services/liftService';
 import { strings } from '@/strings';
-import { colors, floatingShadow, layout, radius, space, textStyles } from '@/theme';
+import { colors, floatingShadow, layout, motion, radius, space, textStyles } from '@/theme';
 import { LiftSummary } from './LiftSummary';
 import type { LiftCardFrame } from './types';
 
@@ -11,6 +12,16 @@ import type { LiftCardFrame } from './types';
 const MENU_WIDTH = 250;
 /** Room the menu needs under the card; less than that and it opens above it. */
 const MENU_ROOM = 120;
+
+/** The menu grows out of the card, from the edge it hangs on, while the scrim fades in. */
+const menuEntrance = {
+  animationName: {
+    from: { opacity: 0, transform: [{ scale: motion.menuStartScale }] },
+    to: { opacity: 1, transform: [{ scale: 1 }] },
+  },
+  animationDuration: motion.enterMs,
+  animationTimingFunction: cubicBezier(...motion.easeOut),
+} as const;
 
 /**
  * Canvas "PR Board — Edit lifts at scale", artboard H2: a long-pressed lift lifted above
@@ -39,6 +50,7 @@ export const LiftMenu = ({
   const menuPosition = opensAbove
     ? { bottom: windowHeight - frame.y + space.s }
     : { top: frame.y + frame.height + space.s };
+  const isReduceMotionOn = useReducedMotion();
 
   return (
     <Modal
@@ -67,13 +79,15 @@ export const LiftMenu = ({
       >
         <LiftSummary lift={lift} today={today} />
       </View>
-      <View
+      <Animated.View
         accessibilityRole="menu"
         accessibilityLabel={strings.lifts.names[lift.key]}
         style={[
           styles.menu,
           menuPosition,
           { left: frame.x, width: Math.min(MENU_WIDTH, frame.width) },
+          !isReduceMotionOn && menuEntrance,
+          !isReduceMotionOn && (opensAbove ? styles.growsUp : styles.growsDown),
         ]}
       >
         <Pressable
@@ -89,7 +103,7 @@ export const LiftMenu = ({
           </Text>
           <EyeOffIcon size={iconSize} color={canHide ? colors.ink : colors.inactive} />
         </Pressable>
-      </View>
+      </Animated.View>
     </Modal>
   );
 };
@@ -113,6 +127,8 @@ const styles = StyleSheet.create({
     paddingVertical: space.s,
     paddingHorizontal: space.l,
   },
+  growsDown: { transformOrigin: 'top left' },
+  growsUp: { transformOrigin: 'bottom left' },
   pressed: { backgroundColor: colors.surface },
   dimmed: { color: colors.inactive },
 });
