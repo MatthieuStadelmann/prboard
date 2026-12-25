@@ -223,32 +223,19 @@ const jsonLd = {
       </div>
     </footer>
     <script>
-      const imageReady = (image: HTMLImageElement) => image.decode().catch(() => {});
-
-      const atMostOneSecond = (wait: Promise<unknown>) =>
-        Promise.race([wait, new Promise((resolve) => setTimeout(resolve, 1000))]);
-
-      const scrolledIntoView = (element: Element) =>
-        new Promise<void>((resolve) => {
-          const observer = new IntersectionObserver(
-            (entries) => {
-              if (!entries.some((entry) => entry.isIntersecting)) return;
-              observer.disconnect();
-              resolve();
-            },
-            { rootMargin: '0px 0px -25% 0px' },
-          );
-          observer.observe(element);
-        });
-
-      const revealFeature = async (feature: Element) => {
-        const phoneReady = imageReady(feature.querySelector('.app-phone-image')!);
-        await scrolledIntoView(feature);
-        await atMostOneSecond(phoneReady);
-        feature.classList.add('is-revealed');
-      };
-
-      document.querySelectorAll('.features .feature').forEach(revealFeature);
+      const revealOnce = new IntersectionObserver(
+        (entries) => {
+          for (const entry of entries) {
+            if (!entry.isIntersecting) continue;
+            entry.target.classList.add('is-revealed');
+            revealOnce.unobserve(entry.target);
+          }
+        },
+        { rootMargin: '-48px' },
+      );
+      document
+        .querySelectorAll('.features .feature')
+        .forEach((feature) => revealOnce.observe(feature));
     </script>
   </body>
 </html>
