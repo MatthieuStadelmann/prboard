@@ -26,21 +26,21 @@ const features: {
   {
     eyebrow: 'Your 1RM',
     title: 'Add your 1RM.',
-    lead: 'Not sure? Enter your best set, PR Board does the maths.',
+    lead: 'Not sure? Enter a heavy set of up to 8 reps to get an estimate.',
     screen: 'setOneRepMax',
     screenLabel: 'PR Board: 120 kg for 5 reps gives an estimated 1RM of 140 kg.',
   },
   {
     eyebrow: 'Workout log',
     title: 'Log your session in a few taps.',
-    lead: 'Pick sets, reps and a percentage to fill in every set.',
+    lead: 'Just pick your sets, reps and percentage.',
     screen: 'logSession',
     screenLabel: 'PR Board: logging 3 sets of 3 at 75%, 112.5 kg; the last set was 2 reps.',
   },
   {
     eyebrow: 'Automatic PRs',
     title: 'Never miss a PR.',
-    lead: 'Save your session and PR Board tells you when you beat your best.',
+    lead: 'PR Board tells you when you beat your 1RM or your best 2, 3 or 5 reps.',
     screen: 'prSheet',
     screenLabel: 'PR Board: a new PR, a 157.5 kg back squat; the 1RM was 150 kg.',
   },
@@ -50,11 +50,11 @@ const faqs: { question: string; answer: string; link?: { text: string; href: str
   { question: 'Is PR Board really free?', answer: 'Yes. No ads and nothing to buy.' },
   {
     question: 'Where is my data?',
-    answer: 'Only on your phone. It works offline and needs no account.',
+    answer: 'On your phone. PR Board works offline and needs no account.',
   },
   {
     question: 'How is my 1RM estimated?',
-    answer: 'PR Board uses the Epley formula.',
+    answer: 'From the weight and reps you enter, using the Epley formula.',
     link: {
       text: 'Epley formula',
       href: 'https://en.wikipedia.org/wiki/One-repetition_maximum#Estimating_1RM',
@@ -62,7 +62,7 @@ const faqs: { question: string; answer: string; link?: { text: string; href: str
   },
   {
     question: 'What counts as a PR?',
-    answer: 'Your heaviest single and your best weight for 2, 3 or 5 reps.',
+    answer: 'Your heaviest weight for 1, 2, 3 or 5 reps.',
   },
 ];
 
@@ -155,8 +155,8 @@ const jsonLd = {
         <div class="feature-text">
           <h1 class="hero-title">A minimal strength log <br class="hero-title-break" />for the box.</h1>
           <p class="hero-lead">
-            A free, open-source app to keep track of your progress. It also works out every
-            percentage of your 1RM and the plates for each side of the bar.
+            A free, open-source app that tracks your progress and works out the plates on each side
+            of the bar for every percentage of your 1RM.
           </p>
           <p class="hero-availability">Coming soon to iPhone and Android</p>
         </div>
