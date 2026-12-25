@@ -187,7 +187,6 @@ body.landing {
 
 @media (prefers-reduced-motion: no-preference) {
   .reveal-ready .features .feature {
-    will-change: opacity, transform;
     transition:
       opacity 0.8s ease-out 0.1s,
       transform 0.7s ease-out 0.1s;
@@ -196,6 +195,7 @@ body.landing {
   .reveal-ready .features .feature:not(.is-revealed) {
     opacity: 0.4;
     transform: translateY(40px);
+    will-change: opacity, transform;
   }
 }
 
@@ -576,7 +576,7 @@ body.landing {
     grid-row: 2;
     height: auto;
     min-height: 0;
-    padding: 32px 16px;
+    padding: 20px 16px;
   }
 
   .app-phone-image {
@@ -623,38 +623,11 @@ body.landing {
    and the phone image shrinks to fit the rest (up to its usual size). */
 @media (max-width: 760px) and (min-height: 560px) {
   .features .feature {
-    display: flex;
-    flex-direction: column;
-    align-items: stretch;
     gap: 20px;
-    box-sizing: border-box;
-    height: calc(100svh - var(--header-height));
     padding: 16px 0 20px;
   }
 
-  .features .feature .feature-screen {
-    flex: 1;
-    min-height: 0;
-    padding: 20px 16px;
-    container-type: size;
-  }
-
-  /* The phone's width (and its corner radius with it) follows the card's height. */
-  .features .feature .app-phone-image {
-    --phone-width: min(
-      calc(390px * var(--phone-scale) + 2 * var(--bezel)),
-      calc(100cqh * 416 / 870)
-    );
-  }
-
-  /* The hero isn't one screen tall (its text is longer), so its phone can't follow its card.
-     It takes the height the features' phones get instead: the screen minus the header and
-     about 240px of text and padding, so the first phone is no bigger than the next ones. */
-  .hero .feature-screen {
-    padding: 20px 16px;
-  }
-
-  .hero .app-phone-image {
+  .feature .app-phone-image {
     --phone-width: min(
       calc(390px * var(--phone-scale) + 2 * var(--bezel)),
       calc((100svh - var(--header-height) - 240px) * 416 / 870)
