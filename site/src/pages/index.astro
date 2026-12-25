@@ -119,24 +119,12 @@ const jsonLd = {
 
     <link rel="icon" type="image/png" sizes="32x32" href="/favicon-32.png" />
     <link rel="apple-touch-icon" href="/apple-touch-icon.png" />
+    <link rel="preload" href="/screens/liftDetail.webp" as="image" type="image/webp" fetchpriority="high" />
     <link rel="preload" href="/fonts/ABCAreal-Regular.woff2" as="font" type="font/woff2" crossorigin />
     <link rel="preload" href="/fonts/ABCAreal-Medium.woff2" as="font" type="font/woff2" crossorigin />
     <link rel="stylesheet" href={stylesUrl} />
     <script is:inline>
-      {
-        const page = document.documentElement;
-        page.classList.add('reveal-ready');
-        const showHero = () =>
-          requestAnimationFrame(() =>
-            requestAnimationFrame(() => page.classList.add('fonts-ready')),
-          );
-        // Only what the hero uses: Semi Mono first shows in the features' eyebrows below it.
-        const heroFonts = ['400 1em "ABC Areal"', '500 1em "ABC Areal"'];
-        Promise.race([
-          Promise.all(heroFonts.map((font) => document.fonts.load(font))),
-          new Promise((resolve) => setTimeout(resolve, 1000)),
-        ]).finally(showHero);
-      }
+      document.documentElement.classList.add('reveal-ready');
     </script>
 
     <script type="application/ld+json" set:html={JSON.stringify(jsonLd)} />
@@ -168,6 +156,7 @@ const jsonLd = {
             {...phoneImageSize}
             loading="eager"
             fetchpriority="high"
+            decoding="sync"
           />
         </div>
       </section>
@@ -175,7 +164,7 @@ const jsonLd = {
       <div class="features">
         {
           features.map((feature) => (
-            <section class="feature reveal" aria-labelledby={`feature-${feature.screen}`}>
+            <section class="feature" aria-labelledby={`feature-${feature.screen}`}>
               <div class="feature-text">
                 <p class="eyebrow">{feature.eyebrow}</p>
                 <h2 id={`feature-${feature.screen}`} class="feature-title">
@@ -189,8 +178,8 @@ const jsonLd = {
                   src={`/screens/${feature.screen}.webp`}
                   alt={feature.screenLabel}
                   {...phoneImageSize}
-                  loading="lazy"
-                  decoding="async"
+                  loading="eager"
+                  fetchpriority="low"
                 />
               </div>
             </section>
@@ -235,17 +224,32 @@ const jsonLd = {
       </div>
     </footer>
     <script>
-      const revealOnce = new IntersectionObserver(
-        (entries) => {
-          for (const entry of entries) {
-            if (!entry.isIntersecting) continue;
-            entry.target.classList.add('is-revealed');
-            revealOnce.unobserve(entry.target);
-          }
-        },
-        { rootMargin: '0px 0px -20% 0px' },
-      );
-      document.querySelectorAll('.reveal').forEach((block) => revealOnce.observe(block));
+      const imageReady = (image: HTMLImageElement) => image.decode().catch(() => {});
+
+      const atMostOneSecond = (wait: Promise<unknown>) =>
+        Promise.race([wait, new Promise((resolve) => setTimeout(resolve, 1000))]);
+
+      const scrolledIntoView = (element: Element) =>
+        new Promise<void>((resolve) => {
+          const observer = new IntersectionObserver(
+            (entries) => {
+              if (!entries.some((entry) => entry.isIntersecting)) return;
+              observer.disconnect();
+              resolve();
+            },
+            { rootMargin: '0px 0px -25% 0px' },
+          );
+          observer.observe(element);
+        });
+
+      const revealFeature = async (feature: Element) => {
+        const phoneReady = imageReady(feature.querySelector('.app-phone-image')!);
+        await scrolledIntoView(feature);
+        await atMostOneSecond(phoneReady);
+        feature.classList.add('is-revealed');
+      };
+
+      document.querySelectorAll('.features .feature').forEach(revealFeature);
     </script>
   </body>
 </html>
