@@ -22,7 +22,6 @@
   --gutter: 36px;
   --page-width: 1200px;
   --header-height: 80px;
-  --ease-out: cubic-bezier(0.22, 1, 0.36, 1);
   color-scheme: light;
 }
 
@@ -184,38 +183,20 @@ body.landing {
   html {
     scroll-behavior: smooth;
   }
+}
 
-  /* A section's text comes in first and its phone a beat later, rather than the whole
-     section moving as one block (with the phone's big shadow). */
-  .reveal-ready .feature.reveal > *,
-  .reveal-ready .hero > * {
-    opacity: 0;
-    transform: translateY(8px);
+@media (prefers-reduced-motion: no-preference) {
+  .reveal-ready .features .feature {
+    will-change: opacity, transform;
     transition:
-      opacity 0.6s var(--ease-out),
-      transform 0.6s var(--ease-out);
+      opacity 0.8s ease-out 0.1s,
+      transform 0.7s ease-out 0.1s;
   }
 
-  .reveal-ready .feature.reveal > .feature-screen,
-  .reveal-ready .hero > .feature-screen {
-    transition-delay: 60ms;
+  .reveal-ready .features .feature:not(.is-revealed) {
+    opacity: 0.4;
+    transform: translateY(40px);
   }
-
-  .reveal-ready .feature.reveal.is-revealed > *,
-  .reveal-ready.fonts-ready .hero > * {
-    opacity: 1;
-    transform: none;
-  }
-}
-
-@media (prefers-reduced-motion: reduce) {
-  .hero {
-    transition: opacity 0.2s ease;
-  }
-}
-
-.reveal-ready:not(.fonts-ready) .hero {
-  opacity: 0;
 }
 
 .site-header,

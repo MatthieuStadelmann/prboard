@@ -159,12 +159,6 @@ try {
   });
   await send('Fetch.enable', { patterns: [{ urlPattern: '*/screens/*.webp' }] });
   await open(siteUrl);
-  await evaluate(`new Promise((resolve) => {
-    const page = document.documentElement;
-    const resolveWhenShown = () => page.classList.contains('fonts-ready') && resolve();
-    new MutationObserver(resolveWhenShown).observe(page, { attributeFilter: ['class'] });
-    resolveWhenShown();
-  })`);
   await evaluate(`document.querySelector('.hero img').decode().catch(() => {
     throw new Error(${JSON.stringify(`The hero image did not load on ${siteUrl}`)});
   })`);
