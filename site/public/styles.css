@@ -3,7 +3,6 @@
    Without them, Arial and Fragment Mono stand in. */
 :root {
   --ink: #1a1915;
-  --muted: #5e5d57;
   --white: #ffffff;
   --card: #edeeef;
   --surface: #e2e4e5;
@@ -12,8 +11,8 @@
   --mono: 'ABC Areal Semi Mono', 'ABC Areal Semi Mono Fallback', 'Fragment Mono', monospace;
   --radius: 24px;
   --radius-panel: 28px;
-  --text-display: 3rem;
-  --text-heading: 2.5rem;
+  --text-display: min(3rem, 4.5vw);
+  --text-heading: 2.25rem;
   --text-title: 1.375rem;
   --text-lead: 1rem;
   --text-body: 1rem;
@@ -116,6 +115,8 @@ body {
   font-family: var(--sans);
   font-size: var(--text-ui);
   line-height: 1.55;
+  -webkit-font-smoothing: antialiased;
+  -moz-osx-font-smoothing: grayscale;
 }
 
 a {
@@ -151,7 +152,6 @@ h2 {
 
 .meta {
   margin: 0 0 1.5rem;
-  color: var(--muted);
   font-family: var(--mono);
   font-size: var(--text-label);
 }
@@ -258,7 +258,7 @@ body.landing {
   display: flex;
   flex-direction: column;
   align-items: flex-start;
-  gap: 8px;
+  gap: 12px;
 }
 
 .feature-screen {
@@ -288,7 +288,7 @@ body.landing {
 }
 
 .eyebrow {
-  margin: 0 0 8px;
+  margin: 0 0 4px;
   font-family: var(--mono);
   font-size: var(--text-label);
   line-height: 1.4;
@@ -298,8 +298,8 @@ body.landing {
   margin: 0;
   font-size: var(--text-display);
   font-weight: 400;
-  line-height: 1;
-  letter-spacing: -0.04em;
+  line-height: 1.12;
+  letter-spacing: -0.015em;
   text-wrap: balance;
 }
 
@@ -309,9 +309,8 @@ body.landing {
 
 .hero-lead {
   margin: 0;
-  color: var(--muted);
   font-size: var(--text-lead);
-  line-height: 1.4;
+  line-height: 1.5;
   text-wrap: pretty;
 }
 
@@ -324,7 +323,6 @@ body.landing {
   border: 1px solid var(--ink);
   border-radius: 999px;
   font-size: var(--text-ui);
-  font-weight: 500;
   line-height: 1.2;
 }
 
@@ -333,17 +331,19 @@ body.landing {
   margin: 0;
   font-size: var(--text-heading);
   font-weight: 400;
-  line-height: 1.02;
-  letter-spacing: -0.035em;
+  line-height: 1.15;
+  letter-spacing: -0.01em;
   text-wrap: balance;
+}
+
+.feature-title {
+  max-width: 12em;
 }
 
 .feature-lead {
   margin: 0;
-  color: var(--muted);
   font-size: var(--text-lead);
-  line-height: 1.45;
-  text-wrap: pretty;
+  line-height: 1.5;
 }
 
 .app-phone-image {
@@ -418,17 +418,16 @@ body.landing {
   grid-column: 1 / span 6;
   margin: 0;
   font-size: var(--text-title);
-  font-weight: 400;
-  line-height: 1.15;
-  letter-spacing: -0.02em;
+  font-weight: 500;
+  line-height: 1.25;
+  letter-spacing: -0.01em;
 }
 
 .faq-item p {
   grid-column: 8 / span 5;
   margin: 0;
-  color: var(--muted);
   font-size: var(--text-body);
-  line-height: 1.45;
+  line-height: 1.5;
 }
 
 .site-footer {
@@ -543,11 +542,6 @@ body.landing {
 
   .hero-title-break {
     display: inline;
-  }
-
-  .feature-title,
-  .section-title {
-    text-wrap: pretty;
   }
 
   .site-header {
