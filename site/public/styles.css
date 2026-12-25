@@ -273,6 +273,7 @@ body.landing {
   justify-content: center;
   border-radius: var(--radius-panel);
   background: var(--card);
+  overflow: clip;
 }
 
 .features .feature:nth-child(odd) .feature-text {
@@ -297,9 +298,9 @@ body.landing {
 .hero-title {
   margin: 0;
   font-size: var(--text-display);
-  font-weight: 400;
+  font-weight: 500;
   line-height: 1.12;
-  letter-spacing: -0.015em;
+  letter-spacing: -0.03em;
   text-wrap: balance;
 }
 
@@ -330,9 +331,9 @@ body.landing {
 .section-title {
   margin: 0;
   font-size: var(--text-heading);
-  font-weight: 400;
+  font-weight: 500;
   line-height: 1.15;
-  letter-spacing: -0.01em;
+  letter-spacing: -0.03em;
   text-wrap: balance;
 }
 
@@ -420,7 +421,7 @@ body.landing {
   font-size: var(--text-title);
   font-weight: 500;
   line-height: 1.25;
-  letter-spacing: -0.01em;
+  letter-spacing: -0.02em;
 }
 
 .faq-item p {
