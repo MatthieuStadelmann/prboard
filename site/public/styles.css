@@ -288,13 +288,6 @@ body.landing {
   gap: 16px;
 }
 
-.eyebrow {
-  margin: 0 0 4px;
-  font-family: var(--mono);
-  font-size: var(--text-label);
-  line-height: 1.4;
-}
-
 .hero-title {
   margin: 0;
   font-size: var(--text-display);
@@ -488,6 +481,12 @@ body.landing {
   font-size: var(--text-label);
 }
 
+@media (min-width: 761px) {
+  .features .feature:nth-child(even) .feature-text {
+    justify-self: end;
+  }
+}
+
 @media (min-width: 1001px) and (min-height: 1050px) {
   .feature .app-phone-image {
     --phone-scale: 0.9;
@@ -626,6 +625,10 @@ body.landing {
   .features .feature {
     gap: 20px;
     padding: 16px 0 20px;
+  }
+
+  .features .feature:not(:last-child) {
+    padding-bottom: 48px;
   }
 
   .feature .app-phone-image {

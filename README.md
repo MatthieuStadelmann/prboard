@@ -14,7 +14,7 @@
     <td align="center" width="33%" valign="top">
       <img src="site/public/screens/logSession.webp" width="220" alt="Logging 3 sets of 3 at 75%, 112.5 kg; the last set was 2 reps." /><br />
       <b>Log your session.</b><br />
-      Just pick your sets, reps and percentage.
+      Pick your sets, reps and percentage to fill in the weights. Then change any set that went differently.
     </td>
     <td align="center" width="33%" valign="top">
       <img src="site/public/screens/prSheet.webp" width="220" alt="A new PR: a 157.5 kg back squat; the 1RM was 150 kg." /><br />
