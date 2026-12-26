@@ -17,28 +17,24 @@ const heroScreenLabel =
   'PR Board: the percentage table for a 150 kg back squat, with the plates per side.';
 
 const features: {
-  eyebrow: string;
   title: string;
   lead: string;
   screen: AppScreenName;
   screenLabel: string;
 }[] = [
   {
-    eyebrow: 'Your 1RM',
     title: 'Add your 1RM.',
     lead: 'Not sure? Enter a heavy set of up to 8 reps to get an estimate.',
     screen: 'setOneRepMax',
     screenLabel: 'PR Board: 120 kg for 5 reps gives an estimated 1RM of 140 kg.',
   },
   {
-    eyebrow: 'Workout log',
     title: 'Log your session.',
-    lead: 'Just pick your sets, reps and percentage.',
+    lead: 'Pick your sets, reps and percentage to fill in the weights. Then change any set that went differently.',
     screen: 'logSession',
     screenLabel: 'PR Board: logging 3 sets of 3 at 75%, 112.5 kg; the last set was 2 reps.',
   },
   {
-    eyebrow: 'Automatic PRs',
     title: 'Never miss a PR.',
     lead: 'PR Board tells you when you beat your 1RM or your best 2,\u00a03\u00a0or\u00a05\u00a0reps.',
     screen: 'prSheet',
@@ -79,7 +75,7 @@ const jsonLd = {
       operatingSystem: 'iOS, Android',
       applicationCategory: 'SportsApplication',
       isAccessibleForFree: true,
-      featureList: ['Plate calculator', ...features.map((feature) => feature.eyebrow)],
+      featureList: ['Plate calculator', 'Your 1RM', 'Workout log', 'Automatic PRs'],
       offers: { '@type': 'Offer', price: '0', priceCurrency: 'EUR' },
       image: ogImageUrl,
       sameAs: [githubUrl],
@@ -165,7 +161,6 @@ const jsonLd = {
           features.map((feature) => (
             <section class="feature" aria-labelledby={`feature-${feature.screen}`}>
               <div class="feature-text">
-                <p class="eyebrow">{feature.eyebrow}</p>
                 <h2 id={`feature-${feature.screen}`} class="feature-title">
                   {feature.title}
                 </h2>
