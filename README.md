@@ -13,7 +13,7 @@
     </td>
     <td align="center" width="33%" valign="top">
       <img src="site/public/screens/logSession.webp" width="220" alt="Logging 3 sets of 3 at 75%, 112.5 kg; the last set was 2 reps." /><br />
-      <b>Log your session in a few taps.</b><br />
+      <b>Log your session.</b><br />
       Just pick your sets, reps and percentage.
     </td>
     <td align="center" width="33%" valign="top">
