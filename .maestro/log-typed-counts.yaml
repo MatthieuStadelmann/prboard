@@ -1,0 +1,53 @@
+# Requirements section 4: sets, reps and % typed on the number pad.
+appId: app.prboard
+name: Log session, typed sets, reps and %
+---
+- runFlow: shared/onboard-squat-140.yaml
+- tapOn: { id: lift-row-backSquat }
+- tapOn: { id: log-session }
+
+# The % refills every set as it's typed: 81 % of 140 → 112.5.
+- tapOn: { id: scheme-percent-value }
+- inputText: '81'
+- assertVisible: { id: log-summary, text: '81% of 140 kg' }
+- assertVisible: { id: set-0-weight-value, text: '112.5' }
+
+# The scheme's reps go to every set; one set's reps only to that set.
+- tapOn: { id: scheme-reps-value }
+- inputText: '3'
+- assertVisible: { id: set-1-reps-value, text: '3' }
+- tapOn: { id: set-1-reps-value }
+- inputText: '12'
+- tapOn: { id: set-0-label }
+- assertVisible: { id: set-0-reps-value, text: '3' }
+- assertVisible: { id: set-1-reps-value, text: '12' }
+
+# "10" sets passes through "1" and keeps set 2 as it was.
+- tapOn: { id: scheme-sets-value }
+- inputText: '10'
+- tapOn: { id: set-0-label }
+- assertVisible: { id: set-1-reps-value, text: '12' }
+- tapOn: { id: scheme-sets-value }
+- inputText: '2'
+- tapOn: { id: set-0-label }
+- assertNotVisible: { id: set-2-label }
+
+# Out of range: the reason, the number from before typing, and Save stops.
+- tapOn: { id: scheme-percent-value }
+- inputText: '20'
+- tapOn: { id: set-0-label }
+- assertVisible: { id: scheme-count-error, text: '30 to 100%' }
+- assertVisible: { id: scheme-percent-value, text: '81' }
+- tapOn: { id: set-1-reps-value }
+- inputText: '99'
+- tapOn: { id: save-log }
+- assertVisible: { id: set-1-reps-error, text: '1 to 30 reps' }
+- assertVisible: { id: set-1-reps-value, text: '12' }
+
+# Save straight from the number pad saves what's shown.
+- tapOn: { id: set-1-reps-value }
+- inputText: '4'
+- tapOn: { id: save-log }
+- tapOn: { id: session-0 }
+- assertVisible: { id: set-1-reps-value, text: '4' }
+- assertVisible: { id: scheme-percent-value, text: '81' }

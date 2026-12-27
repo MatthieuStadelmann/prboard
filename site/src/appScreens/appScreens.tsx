@@ -122,6 +122,12 @@ const screens = {
           changeText: noop,
           settle: () => true,
         }}
+        typedCounts={{
+          textFor: () => null,
+          errorFor: () => null,
+          changeText: noop,
+          settle: () => true,
+        }}
         canSave
         onBack={noop}
         onPickDay={noop}

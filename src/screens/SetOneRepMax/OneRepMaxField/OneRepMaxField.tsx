@@ -1,7 +1,7 @@
 import { Pressable, StyleSheet, Text, TextInput, View } from 'react-native';
 import { Card } from '@/components/Card';
 import { Stepper } from '@/components/Stepper';
-import { TypedWeightErrorMessage } from '@/components/TypedWeightErrorMessage';
+import { TypedValueErrorMessage } from '@/components/TypedValueErrorMessage';
 import { EPLEY_MAX_REPS } from '@/domain/oneRepMax';
 import { lightestLoadKg, MAX_LOAD_KG } from '@/domain/plates';
 import { formatLoad, formatLoadUnit } from '@/format';
@@ -82,7 +82,12 @@ export const OneRepMaxField = ({
             </Pressable>
           </View>
         )}
-        {error && <TypedWeightErrorMessage error={error} testID={`one-rep-max-error-${key}`} />}
+        {error && (
+          <TypedValueErrorMessage
+            message={strings.typedWeight[error]}
+            testID={`one-rep-max-error-${key}`}
+          />
+        )}
       </View>
 
       <Card style={styles.result}>

@@ -34,8 +34,9 @@ export const useLogDraft = (initial: LogDraft, percentBase: PercentBase) => {
     switchMode: (mode: WeightMode) => setDraft((current) => switchMode(current, mode)),
     changeSchemeReps: (reps: number) => setDraft((current) => changeSchemeReps(current, reps)),
     changeSetCount: (count: number) => setDraft((current) => changeSetCount(current, count)),
-    changeSet: (index: number, set: LoggedSet) =>
-      setDraft((current) => changeSet(current, index, set)),
+    changeSet: (index: number, change: Partial<LoggedSet>) =>
+      setDraft((current) => changeSet(current, index, change)),
+    replaceDraft: setDraft,
     markLastSetAmrap: (isOn: boolean) => setDraft((current) => markLastSetAmrap(current, isOn)),
     changeNote: (note: string) => setDraft((current) => ({ ...current, note })),
     changeDate: (date: string) => setDraft((current) => ({ ...current, date })),

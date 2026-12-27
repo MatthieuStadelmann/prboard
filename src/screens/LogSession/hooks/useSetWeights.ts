@@ -24,7 +24,7 @@ export const useSetWeights = ({
 }: {
   sets: LoggedSet[];
   equipment: Equipment;
-  onChange: (index: number, set: LoggedSet) => void;
+  onChange: (index: number, change: Pick<LoggedSet, 'weightKg'>) => void;
 }) => {
   /** What's being typed per set, and the set's weight when typing started. */
   const [typing, setTyping] = useState<Record<number, { text: string; startKg: number }>>({});
@@ -37,7 +37,7 @@ export const useSetWeights = ({
     setTyping((all) => without(all, index));
     if (error) {
       setErrors((all) => ({ ...all, [index]: error }));
-      onChange(index, { ...sets[index], weightKg: typed.startKg });
+      onChange(index, { weightKg: typed.startKg });
     }
     return error === null;
   };
@@ -52,7 +52,7 @@ export const useSetWeights = ({
       }));
       setErrors((all) => without(all, index));
       const kg = readFillKgChange(text, equipment, sets[index].weightKg);
-      if (kg !== null) onChange(index, { ...sets[index], weightKg: kg });
+      if (kg !== null) onChange(index, { weightKg: kg });
     },
     settle,
     /** `false` when a weight was refused: Save stops so the user sees why. */

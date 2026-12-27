@@ -12,7 +12,7 @@ import { Card } from '@/components/Card';
 import { PrimaryButton } from '@/components/PrimaryButton';
 import { ScreenHeader } from '@/components/ScreenHeader';
 import { SegmentedToggle } from '@/components/SegmentedToggle';
-import { TypedWeightErrorMessage } from '@/components/TypedWeightErrorMessage';
+import { TypedValueErrorMessage } from '@/components/TypedValueErrorMessage';
 import type { Equipment } from '@/domain/lifts';
 import { endsOnAmrap, type LoggedSet, NOTE_MAX_LENGTH } from '@/domain/logs';
 import { strings } from '@/strings';
@@ -21,7 +21,7 @@ import type { TypedWeightError } from '@/utils/typedWeightText';
 import { DayButton } from './DayButton';
 import { DeleteLogButton } from './DeleteLogButton';
 import type { useSetWeights } from './hooks/useSetWeights';
-import { type FillWeightBox, SchemeParams } from './SchemeParams';
+import { type FillWeightBox, SchemeParams, type TypedCounts } from './SchemeParams';
 import { SetEntry } from './SetEntry';
 import type { LogDraft, WeightMode } from './utils/logDraft';
 
@@ -36,7 +36,7 @@ const WEIGHT_MODES = [
 /**
  * Log session as drawn, new or edited: "% | kg", scheme, sets, note, day. Canvas gaps:
  * no "Build to heavy" (not in v0, a build is logged in kg), no "% | kg" switch, 1 %
- * steps, a typed weight and reps stepper on every set. Props in, callbacks out: the
+ * steps, typed weight and reps on every set. Props in, callbacks out: the
  * app's screen and the website both render it.
  */
 export const LogSessionView = ({
@@ -50,6 +50,7 @@ export const LogSessionView = ({
   summary,
   fillWeight,
   setWeights,
+  typedCounts,
   canSave,
   onBack,
   onPickDay,
@@ -79,6 +80,7 @@ export const LogSessionView = ({
     ReturnType<typeof useSetWeights>,
     'textFor' | 'errorFor' | 'changeText' | 'settle'
   >;
+  typedCounts: TypedCounts;
   canSave: boolean;
   onBack: () => void;
   onPickDay: () => void;
@@ -86,126 +88,140 @@ export const LogSessionView = ({
   onChangeSetCount: (count: number) => void;
   onChangeSchemeReps: (reps: number) => void;
   onChangePercent: (percent: number) => void;
-  onChangeSet: (index: number, set: LoggedSet) => void;
+  onChangeSet: (index: number, change: Partial<LoggedSet>) => void;
   onMarkLastSetAmrap: (isOn: boolean) => void;
   onChangeNote: (note: string) => void;
   onSave: () => void;
   onDelete: () => void;
-}) => (
-  <KeyboardAvoidingView
-    style={styles.screen}
-    behavior={Platform.OS === 'ios' ? 'padding' : undefined}
-  >
-    <ScreenHeader
-      eyebrow={isEditing ? copy.editEyebrow : copy.eyebrow}
-      title={liftName}
-      onBack={onBack}
-      trailing={<DayButton day={draft.date} today={today} onPress={onPickDay} />}
-    />
-
-    {/* Ten sets and a note don't fit on any phone. */}
-    <ScrollView
-      contentContainerStyle={styles.content}
-      keyboardShouldPersistTaps="handled"
-      keyboardDismissMode="on-drag"
+}) => {
+  const schemeCountError =
+    typedCounts.errorFor('sets') ?? typedCounts.errorFor('reps') ?? typedCounts.errorFor('percent');
+  return (
+    <KeyboardAvoidingView
+      style={styles.screen}
+      behavior={Platform.OS === 'ios' ? 'padding' : undefined}
     >
-      {/* A lift with no 1RM has no %: always kg, no switch. */}
-      {canSwitchMode && (
-        <View style={styles.modeRow}>
-          <SegmentedToggle
-            options={WEIGHT_MODES}
-            value={draft.mode}
-            onPick={onSwitchMode}
-            accessibilityLabel={copy.weightMode.label}
-          />
-        </View>
-      )}
-      <SchemeParams
-        draft={draft}
-        equipment={equipment}
-        showsPercent={showsPercent}
-        onChangeSetCount={onChangeSetCount}
-        onChangeReps={onChangeSchemeReps}
-        onChangePercent={onChangePercent}
-        fillWeight={fillWeight}
+      <ScreenHeader
+        eyebrow={isEditing ? copy.editEyebrow : copy.eyebrow}
+        title={liftName}
+        onBack={onBack}
+        trailing={<DayButton day={draft.date} today={today} onPress={onPickDay} />}
       />
-      {/* "77% of 140 kg" in %; in kg, why a typed weight was refused, if it was. */}
-      <View style={styles.schemeNote}>
-        {fillWeight.error ? (
-          <TypedWeightErrorMessage error={fillWeight.error} testID="scheme-kg-error" />
-        ) : (
-          summary && (
-            <Text style={textStyles.footnote} testID="log-summary">
-              {summary}
-            </Text>
-          )
+
+      {/* Ten sets and a note don't fit on any phone. */}
+      <ScrollView
+        contentContainerStyle={styles.content}
+        keyboardShouldPersistTaps="handled"
+        keyboardDismissMode="on-drag"
+      >
+        {/* A lift with no 1RM has no %: always kg, no switch. */}
+        {canSwitchMode && (
+          <View style={styles.modeRow}>
+            <SegmentedToggle
+              options={WEIGHT_MODES}
+              value={draft.mode}
+              onPick={onSwitchMode}
+              accessibilityLabel={copy.weightMode.label}
+            />
+          </View>
         )}
-      </View>
-      <Card>
-        {draft.sets.map((set, index) => (
-          <SetEntry
-            key={index}
-            index={index}
-            set={set}
-            equipment={equipment}
-            isLast={index === draft.sets.length - 1}
-            weightText={setWeights.textFor(index)}
-            weightError={setWeights.errorFor(index)}
-            onChangeWeightText={(text) => setWeights.changeText(index, text)}
-            onSettleWeight={() => setWeights.settle(index)}
-            onChange={(changed) => onChangeSet(index, changed)}
-          />
-        ))}
-      </Card>
-      {/* One switch for the last set: at the box the AMRAP is always the last (section 4). */}
-      <View style={styles.amrapRow}>
-        <Text style={styles.amrapLabel}>{copy.lastSetAmrap}</Text>
-        <Switch
-          value={endsOnAmrap(draft.sets)}
-          onValueChange={onMarkLastSetAmrap}
-          trackColor={{ false: colors.inactive, true: colors.ink }}
-          ios_backgroundColor={colors.inactive}
-          thumbColor={colors.paper}
-          accessibilityLabel={copy.lastSetAmrap}
-          testID="last-set-amrap"
+        <SchemeParams
+          draft={draft}
+          equipment={equipment}
+          showsPercent={showsPercent}
+          onChangeSetCount={onChangeSetCount}
+          onChangeReps={onChangeSchemeReps}
+          onChangePercent={onChangePercent}
+          fillWeight={fillWeight}
+          typedCounts={typedCounts}
         />
-      </View>
-      <View style={styles.noteField}>
-        <View style={styles.noteLabelLine}>
-          <Text style={textStyles.label}>{copy.note}</Text>
-          {draft.note.length >= NOTE_COUNT_FROM && (
-            <Text style={textStyles.label} testID="log-note-count">
-              {copy.noteCount(draft.note.length, NOTE_MAX_LENGTH)}
-            </Text>
+        {/* Why a typed number was refused, if one was; else "77% of 140 kg" in %. */}
+        <View style={styles.schemeNote}>
+          {schemeCountError ? (
+            <TypedValueErrorMessage message={schemeCountError} testID="scheme-count-error" />
+          ) : fillWeight.error ? (
+            <TypedValueErrorMessage
+              message={strings.typedWeight[fillWeight.error]}
+              testID="scheme-kg-error"
+            />
+          ) : (
+            summary && (
+              <Text style={textStyles.footnote} testID="log-summary">
+                {summary}
+              </Text>
+            )
           )}
         </View>
-        <TextInput
-          value={draft.note}
-          onChangeText={onChangeNote}
-          maxLength={NOTE_MAX_LENGTH}
-          placeholder={copy.notePlaceholder}
-          placeholderTextColor={colors.muted}
-          testID="log-note"
-          style={styles.noteInput}
+        <Card>
+          {draft.sets.map((set, index) => (
+            <SetEntry
+              key={index}
+              index={index}
+              set={set}
+              equipment={equipment}
+              isLast={index === draft.sets.length - 1}
+              weightText={setWeights.textFor(index)}
+              weightError={setWeights.errorFor(index)}
+              onChangeWeightText={(text) => setWeights.changeText(index, text)}
+              onSettleWeight={() => setWeights.settle(index)}
+              repsText={typedCounts.textFor({ repsOfSet: index })}
+              repsError={typedCounts.errorFor({ repsOfSet: index })}
+              onChangeRepsText={(text) => typedCounts.changeText({ repsOfSet: index }, text)}
+              onSettleReps={typedCounts.settle}
+              onChange={(change) => onChangeSet(index, change)}
+            />
+          ))}
+        </Card>
+        {/* One switch for the last set: at the box the AMRAP is always the last (section 4). */}
+        <View style={styles.amrapRow}>
+          <Text style={styles.amrapLabel}>{copy.lastSetAmrap}</Text>
+          <Switch
+            value={endsOnAmrap(draft.sets)}
+            onValueChange={onMarkLastSetAmrap}
+            trackColor={{ false: colors.inactive, true: colors.ink }}
+            ios_backgroundColor={colors.inactive}
+            thumbColor={colors.paper}
+            accessibilityLabel={copy.lastSetAmrap}
+            testID="last-set-amrap"
+          />
+        </View>
+        <View style={styles.noteField}>
+          <View style={styles.noteLabelLine}>
+            <Text style={textStyles.label}>{copy.note}</Text>
+            {draft.note.length >= NOTE_COUNT_FROM && (
+              <Text style={textStyles.label} testID="log-note-count">
+                {copy.noteCount(draft.note.length, NOTE_MAX_LENGTH)}
+              </Text>
+            )}
+          </View>
+          <TextInput
+            value={draft.note}
+            onChangeText={onChangeNote}
+            maxLength={NOTE_MAX_LENGTH}
+            placeholder={copy.notePlaceholder}
+            placeholderTextColor={colors.muted}
+            testID="log-note"
+            style={styles.noteInput}
+          />
+        </View>
+        {isEditing && (
+          <View style={styles.deleteRow}>
+            <DeleteLogButton onPress={onDelete} />
+          </View>
+        )}
+      </ScrollView>
+
+      <View style={styles.footer}>
+        <PrimaryButton
+          label={isEditing ? copy.saveEdit : copy.save}
+          disabled={!canSave}
+          testID="save-log"
+          onPress={onSave}
         />
       </View>
-      {isEditing && (
-        <View style={styles.deleteRow}>
-          <DeleteLogButton onPress={onDelete} />
-        </View>
-      )}
-    </ScrollView>
-
-    <View style={styles.footer}>
-      <PrimaryButton
-        label={isEditing ? copy.saveEdit : copy.save}
-        disabled={!canSave}
-        testID="save-log"
-        onPress={onSave}
-      />
-    </View>
-  </KeyboardAvoidingView>
-);
+    </KeyboardAvoidingView>
+  );
+};
 
 const styles = StyleSheet.create({
   screen: { flex: 1, backgroundColor: colors.paper },
