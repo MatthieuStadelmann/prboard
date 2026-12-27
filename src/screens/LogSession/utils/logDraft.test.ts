@@ -1,5 +1,6 @@
 import type { Log } from '@/domain/logs';
 import {
+  canSaveDraft,
   changeFillKg,
   changePercent,
   changeSchemeReps,
@@ -281,6 +282,27 @@ describe('hasChanged', () => {
     const at83 = changePercent(at82, 83, squat);
     expect(weights(at83)).toEqual(weights(at82));
     expect(hasChanged(at82, at83)).toBe(true);
+  });
+});
+
+describe('canSaveDraft', () => {
+  it('saves a new log as it was pre-filled', () => {
+    expect(canSaveDraft(newSquatLog(), { isNewLog: true, isChanged: false })).toBe(true);
+  });
+
+  it('waits for a change on a saved log, and waits again once it is undone', () => {
+    const start = newSquatLog();
+    const canSaveEdit = (draft: LogDraft) =>
+      canSaveDraft(draft, { isNewLog: false, isChanged: hasChanged(start, draft) });
+    const fewerSets = changeSetCount(start, 2);
+    expect(canSaveEdit(start)).toBe(false);
+    expect(canSaveEdit(fewerSets)).toBe(true);
+    expect(canSaveEdit(changeSetCount(fewerSets, 3))).toBe(false);
+  });
+
+  it('never saves a log without a set', () => {
+    const empty = changeSetCount(newSquatLog(), 0);
+    expect(canSaveDraft(empty, { isNewLog: true, isChanged: true })).toBe(false);
   });
 });
 

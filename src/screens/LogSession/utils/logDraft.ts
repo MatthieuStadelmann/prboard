@@ -175,10 +175,16 @@ export const pickPercentToSave = (
   return draft.mode === 'percent' ? draft.percent : null;
 };
 
-/** Whether leaving should ask "Discard this log?". */
+/** Whether leaving should ask "Discard this log?", and an edited log has something to save. */
 export const hasChanged = (before: LogDraft, after: LogDraft): boolean =>
   before.date !== after.date ||
   before.mode !== after.mode ||
   before.note !== after.note ||
   before.percent !== after.percent ||
   !haveSameSets(before.sets, after.sets);
+
+/** A new log saves as pre-filled; a saved one waits for a change (section 4). */
+export const canSaveDraft = (
+  draft: LogDraft,
+  { isNewLog, isChanged }: { isNewLog: boolean; isChanged: boolean },
+): boolean => draft.sets.length > 0 && (isNewLog || isChanged);
