@@ -1,6 +1,5 @@
 import { useNavigation } from '@react-navigation/native';
 import { Alert } from 'react-native';
-import type { Equipment } from '@/domain/lifts';
 import { useDatabase } from '@/db/useDatabase';
 import { deleteLog, previewLogDeletion } from '@/services/logService';
 import { formatLoadWithUnit } from '@/format';
@@ -15,12 +14,10 @@ const copy = strings.logSession.deleteConfirm;
  */
 export const useDeleteLog = ({
   logId,
-  equipment,
   leave,
 }: {
   /** `undefined` for a new log: nothing to delete. */
   logId: string | undefined;
-  equipment: Equipment;
   leave: (exit: () => void) => void;
 }) => {
   const db = useDatabase();
@@ -32,10 +29,10 @@ export const useDeleteLog = ({
     const message =
       preview &&
       (preview.restoredKg === null
-        ? copy.leavesNone(formatLoadWithUnit(preview.removedKg, equipment))
+        ? copy.leavesNone(formatLoadWithUnit(preview.removedKg))
         : copy.restores(
-            formatLoadWithUnit(preview.removedKg, equipment),
-            formatLoadWithUnit(preview.restoredKg, equipment),
+            formatLoadWithUnit(preview.removedKg),
+            formatLoadWithUnit(preview.restoredKg),
           ));
     Alert.alert(copy.title, message ?? undefined, [
       { text: copy.cancel, style: 'cancel' },

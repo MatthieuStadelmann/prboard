@@ -32,7 +32,6 @@ export const strings = {
     back: 'Back',
     close: 'Close',
     kg: 'kg',
-    bodyweight: 'Bodyweight',
     months: MONTHS,
     monthNames: MONTH_NAMES,
     tested: (day: string) => `Tested ${day}`,
@@ -114,8 +113,6 @@ export const strings = {
     setReps: 'reps',
     /** Pull-ups, under the set: the weight counts the belt only (section 1). */
     beltOnly: 'Weight on the belt only.',
-    /** Pull-ups, next to beltOnly: fills 0 in the weight. */
-    useBodyweight: 'use bodyweight',
     /** Over the big number the set gives (section 2). */
     result: '1RM',
     /** The estimate's stepper, for VoiceOver ("1RM" reads as "one R M"). */
@@ -125,7 +122,7 @@ export const strings = {
       estimatedOnBelt:
         "Your bodyweight isn't counted, so this guesses low. Use\u00a0−\u00a0and\u00a0+ if it feels off.",
       /** Pull-ups: 2 or more reps at bodyweight give no 1RM (section 2). */
-      bodyweightForReps: "Bodyweight sets don't give a 1RM. Add weight or do a single.",
+      bodyweightForReps: "Sets at 0 kg don't give a 1RM. Add weight or do a single.",
     },
     empty: '—',
   },
@@ -148,7 +145,6 @@ export const strings = {
           `${range}, ${load}, ${plates} per side`,
         emptyBar: (range: string, load: string) => `${range}, ${load}, empty bar`,
         onBelt: (range: string, load: string) => `${range}, ${load} on the belt`,
-        bodyweight: (range: string) => `${range}, bodyweight`,
       },
     },
     emptyBar: 'Empty bar',
@@ -157,9 +153,9 @@ export const strings = {
       body: "Set one to see your percentages and plates. Don't know it? Log a session and PR Board offers one from your sets.",
       cta: 'Set 1RM',
     },
-    /** Replaces the % table when the pull-up 1RM is +0: every row would say Bodyweight. */
-    bodyweightOnly: {
-      title: 'Bodyweight at every percentage',
+    /** Replaces the % table when the pull-up 1RM is +0: every row would say 0. */
+    nothingOnBelt: {
+      title: '0 kg at every percentage',
       body: 'Add weight on the belt and log it to see your weights here.',
     },
     logSession: 'Log session',
@@ -284,8 +280,7 @@ export const strings = {
   },
   setOneRepMax: {
     /** Under the lift's name, the same in every state, so the sheet never jumps (section 2). */
-    lead: (maxReps: number) =>
-      `Type a single, or a set of up to ${maxReps} reps for an estimated 1RM.`,
+    lead: (maxReps: number) => `Type a single or a set of up to ${maxReps} reps.`,
     cta: (load: string | null) => (load ? `Save ${load}` : 'Save 1RM'),
   },
   typedWeight: {

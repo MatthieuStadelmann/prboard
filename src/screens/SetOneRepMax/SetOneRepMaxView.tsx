@@ -20,7 +20,6 @@ export const SetOneRepMaxView = ({
   canSave,
   onChangeText,
   onSettleText,
-  onFillBodyweight,
   onChangeReps,
   onNudgeEstimate,
   onSave,
@@ -30,7 +29,6 @@ export const SetOneRepMaxView = ({
   canSave: boolean;
   onChangeText: (text: string) => void;
   onSettleText: () => void;
-  onFillBodyweight: () => void;
   onChangeReps: (reps: number) => void;
   onNudgeEstimate: (kg: number) => void;
   onSave: () => void;
@@ -51,12 +49,11 @@ export const SetOneRepMaxView = ({
       name={liftName}
       onChangeText={onChangeText}
       onSettleText={onSettleText}
-      onFillBodyweight={onFillBodyweight}
       onChangeReps={onChangeReps}
       onNudgeEstimate={onNudgeEstimate}
     />
     <PrimaryButton
-      label={copy.cta(row.oneRepMax && formatLoadWithUnit(row.oneRepMax.kg, row.equipment))}
+      label={copy.cta(row.oneRepMax && formatLoadWithUnit(row.oneRepMax.kg))}
       disabled={!canSave}
       testID="save-one-rep-max"
       onPress={onSave}

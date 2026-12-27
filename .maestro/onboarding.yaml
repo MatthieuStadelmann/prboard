@@ -61,7 +61,7 @@ name: Onboarding
 - inputText: '0'
 - tapOn: { id: set-one-rep-max-title }
 - tapOn: { id: set-reps-strictPullUp-increase }
-- assertVisible: "Bodyweight sets don't give a 1RM. Add weight or do a single."
+- assertVisible: "Sets at 0 kg don't give a 1RM. Add weight or do a single."
 - assertVisible: { id: save-one-rep-max, enabled: false }
 - tapOn: { id: set-reps-strictPullUp-decrease }
 - tapOn: { id: save-one-rep-max }
@@ -99,7 +99,7 @@ name: Onboarding
 # The Lifts list: the 1RMs set, the other lifts still without one.
 - assertVisible: { id: lift-row-backSquat-kg, text: '140' }
 - assertVisible: { id: lift-row-deadlift-kg, text: '118' }
-- assertVisible: { id: lift-row-strictPullUp-kg, text: 'Bodyweight' }
+- assertVisible: { id: lift-row-strictPullUp-kg, text: '0' }
 - assertVisible: { id: lift-row-frontSquat-set-one-rep-max }
 
 # Onboarding is shown once: a relaunch opens on the Lifts list.

@@ -7,8 +7,8 @@
 export type Equipment = 'barbell' | 'bodyweight';
 
 /**
- * A pull-up with nothing on the belt: the load is the lifter's bodyweight alone, written
- * as the word "Bodyweight" (section 1). Epley on it is 0, so it never estimates a 1RM.
+ * A pull-up with nothing on the belt: the load is the lifter's bodyweight alone.
+ * Epley on it is 0, so it never estimates a 1RM.
  */
 export const isBodyweightOnly = (kg: number, equipment: Equipment): boolean =>
   equipment === 'bodyweight' && kg === 0;

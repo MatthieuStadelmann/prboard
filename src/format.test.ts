@@ -1,8 +1,5 @@
-import type { Equipment } from '@/domain/lifts';
 import {
   formatDay,
-  formatLoad,
-  formatLoadUnit,
   formatLoadWithUnit,
   formatMonth,
   formatOneRepMaxSource,
@@ -10,46 +7,23 @@ import {
   formatSet,
 } from './format';
 
-describe('formatLoad', () => {
-  it.each<[number, Equipment, string]>([
-    [113.5, 'barbell', '113.5'],
-    [140, 'barbell', '140'],
-    [16, 'bodyweight', '16'], // section 1: no "+" on the belt weight
-    [0.5, 'bodyweight', '0.5'],
-    [0, 'bodyweight', 'Bodyweight'], // section 1: 0 is written "Bodyweight"
-  ])('%p (%s) → %p', (kg, equipment, expected) => {
-    expect(formatLoad(kg, equipment)).toBe(expected);
-  });
-});
-
-describe('formatLoadUnit', () => {
-  it.each<[number, Equipment, string]>([
-    [140, 'barbell', 'kg'],
-    [16, 'bodyweight', 'kg'],
-    [0, 'bodyweight', ''], // "Bodyweight" is a word: no unit after it
-  ])('%p (%s) → %p', (kg, equipment, expected) => {
-    expect(formatLoadUnit(kg, equipment)).toBe(expected);
-  });
-});
-
 describe('formatLoadWithUnit', () => {
-  it.each<[number, Equipment, string]>([
-    [145, 'barbell', '145 kg'],
-    [16, 'bodyweight', '16 kg'],
-    [0, 'bodyweight', 'Bodyweight'],
-  ])('%p (%s) → %p', (kg, equipment, expected) => {
-    expect(formatLoadWithUnit(kg, equipment)).toBe(expected);
+  it.each([
+    [140, '140 kg'],
+    [113.5, '113.5 kg'],
+    [0, '0 kg'], // section 1: a pull-up without a belt
+  ])('%p → %p', (kg, expected) => {
+    expect(formatLoadWithUnit(kg)).toBe(expected);
   });
 });
 
 describe('formatSet', () => {
   // Requirements section 7, Sessions rows.
-  it.each<[number, number, Equipment, string]>([
-    [113.5, 9, 'barbell', '113.5 × 9'],
-    [16, 3, 'bodyweight', '16 × 3'],
-    [0, 12, 'bodyweight', 'Bodyweight × 12'],
-  ])('%p × %p (%s) → %p', (weightKg, reps, equipment, expected) => {
-    expect(formatSet({ weightKg, reps }, equipment)).toBe(expected);
+  it.each([
+    [113.5, 9, '113.5 × 9'],
+    [0, 12, '0 × 12'],
+  ])('%p × %p → %p', (weightKg, reps, expected) => {
+    expect(formatSet({ weightKg, reps })).toBe(expected);
   });
 });
 

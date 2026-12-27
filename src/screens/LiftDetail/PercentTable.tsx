@@ -12,8 +12,8 @@ import {
   type PercentRange,
   type PercentTableRow,
 } from '@/domain/percentTable';
-import { isBodyweightOnly, type Equipment } from '@/domain/lifts';
-import { formatKg, formatLoad, formatLoadWithUnit } from '@/format';
+import type { Equipment } from '@/domain/lifts';
+import { formatKg, formatLoadWithUnit } from '@/format';
 import { strings } from '@/strings';
 import { colors, divider, radius, space, STACKED_LAYOUT_FONT_SCALE, textStyles } from '@/theme';
 import { buildPlateStyle, plateTextColor } from '@/components/plateLook';
@@ -47,16 +47,11 @@ const PlateBreakdown = ({
 );
 
 /** What VoiceOver reads for a row, as one stop instead of three. */
-const describeRow = (
-  { fromPercent, toPercent, kg, platesPerSide }: PercentRange,
-  equipment: Equipment,
-) => {
+const describeRow = ({ fromPercent, toPercent, kg, platesPerSide }: PercentRange) => {
   const labels = copy.percentTable.rowLabel;
   const range = labels.range(fromPercent, toPercent);
-  const load = formatLoadWithUnit(kg, equipment);
-  if (platesPerSide === null) {
-    return isBodyweightOnly(kg, equipment) ? labels.bodyweight(range) : labels.onBelt(range, load);
-  }
+  const load = formatLoadWithUnit(kg);
+  if (platesPerSide === null) return labels.onBelt(range, load);
   return platesPerSide.length > 0
     ? labels.plates(range, load, platesPerSide.map(formatKg).join(', '))
     : labels.emptyBar(range, load);
@@ -114,7 +109,7 @@ export const PercentTable = ({
           ]}
           testID={`percent-row-${row.fromPercent}`}
           accessible
-          accessibilityLabel={describeRow(row, equipment)}
+          accessibilityLabel={describeRow(row)}
         >
           <View style={styles.loadLine}>
             <Text style={[styles.percent, percentColumn]}>
@@ -124,7 +119,7 @@ export const PercentTable = ({
               style={[styles.kg, row.platesPerSide && kgColumn]}
               testID={`percent-row-${row.fromPercent}-kg`}
             >
-              {formatLoad(row.kg, equipment)}
+              {formatKg(row.kg)}
             </Text>
           </View>
           {row.platesPerSide && (

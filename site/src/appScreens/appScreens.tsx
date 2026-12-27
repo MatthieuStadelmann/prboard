@@ -87,9 +87,8 @@ const screens = {
       <PrOfferView
         kg={157.5}
         eyebrow={strings.prOffer.newOneRepMax.eyebrow}
-        body={strings.prOffer.newOneRepMax.body(formatLoadWithUnit(ONE_REP_MAX_KG, 'barbell'))}
+        body={strings.prOffer.newOneRepMax.body(formatLoadWithUnit(ONE_REP_MAX_KG))}
         cta={strings.prOffer.newOneRepMax.cta}
-        equipment="barbell"
         barKg={20}
         isSaving={false}
         onAccept={noop}
@@ -112,7 +111,7 @@ const screens = {
           fillKg: 112.5,
         }}
         today={TODAY}
-        currentOneRepMax={formatLoadWithUnit(ONE_REP_MAX_KG, 'barbell')}
+        currentOneRepMax={formatLoadWithUnit(ONE_REP_MAX_KG)}
         showsPercent
         fillWeight={{ text: '112.5', changeText: noop, settle: noop, error: null }}
         setWeights={{
@@ -151,7 +150,6 @@ const screens = {
         canSave
         onChangeText={noop}
         onSettleText={noop}
-        onFillBodyweight={noop}
         onChangeReps={noop}
         onNudgeEstimate={noop}
         onSave={noop}

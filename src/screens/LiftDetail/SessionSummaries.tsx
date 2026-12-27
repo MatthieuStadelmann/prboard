@@ -2,7 +2,6 @@ import { useEffect, useState } from 'react';
 import { Animated, Pressable, StyleSheet, Text, View } from 'react-native';
 import { Card } from '@/components/Card';
 import { RecordBadge } from '@/components/RecordBadge';
-import type { Equipment } from '@/domain/lifts';
 import { formatDay, formatDayOfMonth, formatSet } from '@/format';
 import type { LogSummary } from '@/services/logService';
 import { strings } from '@/strings';
@@ -41,13 +40,11 @@ const SavedHighlight = () => {
  */
 export const SessionSummaries = ({
   logs,
-  equipment,
   onOpenLog,
   firstIndex,
   highlightedLogId,
 }: {
   logs: LogSummary[];
-  equipment: Equipment;
   onOpenLog: (logId: string) => void;
   firstIndex: number;
   highlightedLogId: string | null;
@@ -77,7 +74,7 @@ export const SessionSummaries = ({
           <View style={styles.body}>
             <View style={styles.setLine}>
               <Text style={textStyles.value} testID={`${testID}-set`}>
-                {formatSet(log.set, equipment)}
+                {formatSet(log.set)}
               </Text>
               {log.set.isAmrap && (
                 <Text style={textStyles.labelSmall} testID={`${testID}-amrap`}>

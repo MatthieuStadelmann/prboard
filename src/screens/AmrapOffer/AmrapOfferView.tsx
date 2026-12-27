@@ -5,14 +5,11 @@ import { Stepper } from '@/components/Stepper';
 import { AMRAP_ESTIMATE_STEP_KG, type AmrapOffer } from '@/domain/amrap';
 import type { Equipment } from '@/domain/lifts';
 import { MAX_LOAD_KG } from '@/domain/plates';
-import { formatKg, formatLoad, formatLoadUnit, formatLoadWithUnit, formatSet } from '@/format';
+import { formatKg, formatLoadWithUnit, formatSet } from '@/format';
 import { strings } from '@/strings';
 import { colors, layout, space, textStyles } from '@/theme';
 
 const copy = strings.amrapOffer;
-
-/** The gain under the stepper, in plain kilos even on pull-ups: "2 kg", never "Bodyweight". */
-const formatGain = (kg: number) => `${formatKg(kg)} ${strings.common.kg}`;
 
 /**
  * The AMRAP sheet as drawn (canvas "PR Board — AMRAP", H3): which AMRAP, "Your 1RM may
@@ -40,13 +37,11 @@ export const AmrapOfferView = ({
   onChangeKg: (kg: number) => void;
   onSave: () => void;
 }) => {
-  const load = formatLoadWithUnit(kg, equipment);
+  const load = formatLoadWithUnit(kg);
   return (
     <View style={styles.sheet} testID="amrap-offer">
       <View style={styles.heading}>
-        <Text style={textStyles.label}>
-          {copy.eyebrow(liftName, formatSet(offer.set, equipment))}
-        </Text>
+        <Text style={textStyles.label}>{copy.eyebrow(liftName, formatSet(offer.set))}</Text>
         <Text style={textStyles.headerTitle} accessibilityRole="header">
           {copy.title}
         </Text>
@@ -61,18 +56,15 @@ export const AmrapOfferView = ({
             min={floorKg}
             max={MAX_LOAD_KG}
             step={AMRAP_ESTIMATE_STEP_KG}
-            display={formatLoad(kg, equipment)}
-            unit={formatLoadUnit(kg, equipment)}
+            display={formatKg(kg)}
+            unit={strings.common.kg}
             size="display"
             label={strings.oneRepMaxField.estimateLabel}
             testID="amrap-offer-estimate"
           />
         </View>
         <Text style={[textStyles.label, styles.was]} testID="amrap-offer-was">
-          {copy.was(
-            formatLoadWithUnit(offer.currentKg, equipment),
-            formatGain(kg - offer.currentKg),
-          )}
+          {copy.was(formatLoadWithUnit(offer.currentKg), formatLoadWithUnit(kg - offer.currentKg))}
         </Text>
       </Card>
 

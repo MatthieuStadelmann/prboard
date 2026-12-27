@@ -22,7 +22,6 @@ export const SetOneRepMaxScreen = ({
       canSave={canSave}
       onChangeText={(text) => drafts.changeText(liftKey, text)}
       onSettleText={() => drafts.settleText(liftKey)}
-      onFillBodyweight={() => drafts.fillBodyweight(liftKey)}
       onChangeReps={(reps) => drafts.changeReps(liftKey, reps)}
       onNudgeEstimate={(kg) => drafts.nudgeEstimate(liftKey, kg)}
       onSave={confirm}

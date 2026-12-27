@@ -51,11 +51,7 @@ export const LoadedBar = ({ totalKg, barKg }: { totalKg: number; barKg: BarKg })
       accessibilityLabel={
         isEmpty
           ? copy.emptyBarLabel(barKg)
-          : copy.label(
-              formatLoadWithUnit(totalKg, 'barbell'),
-              barKg,
-              platesPerSide.map(formatKg).join(', '),
-            )
+          : copy.label(formatLoadWithUnit(totalKg), barKg, platesPerSide.map(formatKg).join(', '))
       }
       testID="loaded-bar"
     >

@@ -1,5 +1,4 @@
 import { StyleSheet, Text, View } from 'react-native';
-import type { Equipment } from '@/domain/lifts';
 import { formatMonth } from '@/format';
 import type { LogSummary } from '@/services/logService';
 import { strings } from '@/strings';
@@ -14,12 +13,10 @@ import type { MonthOfLogs } from './utils/groupLogsByMonth';
  */
 export const SessionsTab = ({
   months,
-  equipment,
   highlightedLogId,
   onOpenLog,
 }: {
   months: MonthOfLogs<LogSummary>[];
-  equipment: Equipment;
   /** The log just saved, highlighted once. */
   highlightedLogId: string | null;
   onOpenLog: (logId: string) => void;
@@ -47,7 +44,6 @@ export const SessionsTab = ({
           </Text>
           <SessionSummaries
             logs={logs}
-            equipment={equipment}
             onOpenLog={onOpenLog}
             firstIndex={firstIndexes[index]}
             highlightedLogId={highlightedLogId}

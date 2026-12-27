@@ -23,7 +23,7 @@ describe('readDraftOneRepMax', () => {
     ['100 × 5: 116.67 down', set('100', 5), 'barbell', { kg: 116.5, source: 'estimated' }],
     ['101 × 5: 117.83 down', set('101', 5), 'barbell', { kg: 117.5, source: 'estimated' }],
     ['a weight that would be refused', set('500', 1), 'barbell', null],
-    ['pull-up 0 × 1 (use bodyweight)', set('0', 1), 'bodyweight', { kg: 0, source: 'tested' }],
+    ['pull-up 0 × 1', set('0', 1), 'bodyweight', { kg: 0, source: 'tested' }],
     ['pull-up 0 × 3: no estimate', set('0', 3), 'bodyweight', null],
     ['pull-up 5 × 3: belt only', set('5', 3), 'bodyweight', { kg: 5.5, source: 'estimated' }],
   ])('%s', (_, draft, equipment, expected) => {

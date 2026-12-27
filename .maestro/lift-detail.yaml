@@ -77,10 +77,11 @@ name: Lift detail
 - assertNotVisible: { id: loaded-bar }
 - assertVisible: { id: percent-row-80-kg, text: '16' }
 
-# A pull-up 1RM of +0, with the "Use bodyweight" shortcut: one card instead of eight "Bodyweight" rows.
+# A pull-up 1RM of 0: one card instead of eight "0" rows.
 - tapOn: { id: change-one-rep-max }
-- tapOn: { id: bodyweight-strictPullUp }
-- assertVisible: { id: set-weight-strictPullUp, text: '0' }
+- tapOn: { id: set-weight-strictPullUp }
+- inputText: '0'
+- tapOn: { id: set-one-rep-max-title }
 - tapOn: { id: save-one-rep-max }
 - assertVisible: { id: bodyweight-only }
 - assertNotVisible: { id: percent-row-60-kg }

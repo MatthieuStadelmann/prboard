@@ -1,11 +1,11 @@
 import { describeOffer } from './describeOffer';
 
-const barbell = { equipment: 'barbell' as const, previousKg: null };
+const noPrevious = { previousKg: null };
 
 describe('describeOffer', () => {
   it('names the set a first 1RM comes from, and how it is saved', () => {
     const described = describeOffer({
-      ...barbell,
+      ...noPrevious,
       offer: {
         kind: 'firstOneRepMax',
         oneRepMax: { kg: 116, source: 'estimated' },
@@ -25,18 +25,18 @@ describe('describeOffer', () => {
       kind: 'newOneRepMax' as const,
       oneRepMax: { kg: 145, source: 'tested' as const },
     };
-    expect(describeOffer({ ...barbell, previousKg: 140, offer })).toMatchObject({
+    expect(describeOffer({ ...noPrevious, previousKg: 140, offer })).toMatchObject({
       kg: 145,
       eyebrow: 'New PR',
       body: 'Your 1RM was 140 kg.',
       cta: 'Update 1RM',
     });
-    expect(describeOffer({ ...barbell, offer }).body).toBe('');
+    expect(describeOffer({ ...noPrevious, offer }).body).toBe('');
   });
 
   it('calls a first heaviest single that hits the estimate a first tested 1RM', () => {
     const described = describeOffer({
-      ...barbell,
+      ...noPrevious,
       offer: {
         kind: 'heaviestSingle',
         oneRepMax: { kg: 120, source: 'tested' },
@@ -54,7 +54,7 @@ describe('describeOffer', () => {
 
   it('says when a later single stays under a higher estimate', () => {
     const described = describeOffer({
-      ...barbell,
+      ...noPrevious,
       offer: {
         kind: 'heaviestSingle',
         oneRepMax: { kg: 115, source: 'tested' },

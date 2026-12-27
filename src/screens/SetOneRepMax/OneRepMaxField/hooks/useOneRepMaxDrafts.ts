@@ -46,9 +46,6 @@ export const useOneRepMaxDrafts = (visibleKeys: LiftKey[]) => {
   const settleText = (key: LiftKey) =>
     update(key, ({ draft }) => settleDraftText(draft, findEquipment(key)));
 
-  /** Pull-ups' "use bodyweight": a shortcut for typing 0; the reps stay. */
-  const fillBodyweight = (key: LiftKey) => changeText(key, '0');
-
   /** A new rep count makes a new 1RM, so the nudge starts over. */
   const changeReps = (key: LiftKey, reps: number) =>
     update(key, (current) => ({ ...current, draft: { ...current.draft, reps, nudgeKg: 0 } }));
@@ -73,5 +70,5 @@ export const useOneRepMaxDrafts = (visibleKeys: LiftKey[]) => {
     };
   });
 
-  return { rows, changeText, settleText, fillBodyweight, changeReps, nudgeEstimate };
+  return { rows, changeText, settleText, changeReps, nudgeEstimate };
 };

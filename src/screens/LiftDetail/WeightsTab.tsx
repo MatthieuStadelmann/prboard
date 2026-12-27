@@ -36,10 +36,10 @@ export const WeightsTab = ({
     {oneRepMaxKg !== null && barKg !== null && <LoadedBar totalKg={oneRepMaxKg} barKg={barKg} />}
 
     {percentRows && isEveryRowBodyweight(percentRows) ? (
-      // A pull-up 1RM of +0: one card instead of eight "Bodyweight" rows (section 3).
+      // A pull-up 1RM of +0: one card instead of eight "0" rows (section 3).
       <Card style={styles.emptyCard} testID="bodyweight-only">
-        <Text style={textStyles.strong}>{copy.bodyweightOnly.title}</Text>
-        <Text style={textStyles.body}>{copy.bodyweightOnly.body}</Text>
+        <Text style={textStyles.strong}>{copy.nothingOnBelt.title}</Text>
+        <Text style={textStyles.body}>{copy.nothingOnBelt.body}</Text>
       </Card>
     ) : percentRows ? (
       <PercentTable rows={percentRows} equipment={equipment} />

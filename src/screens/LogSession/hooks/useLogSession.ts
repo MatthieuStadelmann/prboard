@@ -79,7 +79,7 @@ export const useLogSession = (
 
   const { leave } = useDiscardGuard(editor.isChanged);
   const { save, isSaving } = useSaveLog({ lift, logId: log?.id, leave });
-  const { confirmDelete } = useDeleteLog({ logId: log?.id, equipment, leave });
+  const { confirmDelete } = useDeleteLog({ logId: log?.id, leave });
 
   return {
     today,
@@ -87,7 +87,7 @@ export const useLogSession = (
     fillWeight,
     setWeights,
     /** "140 kg"; `null` with no 1RM, so no % and no "% | kg" switch. */
-    currentOneRepMax: percentBase && formatLoadWithUnit(percentBase.oneRepMaxKg, equipment),
+    currentOneRepMax: percentBase && formatLoadWithUnit(percentBase.oneRepMaxKg),
     showsPercent: percentBase !== null && !isKg,
     switchMode: (mode: WeightMode) => {
       if (mode === 'kg') fillWeight.show(draft.fillKg);
