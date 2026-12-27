@@ -83,7 +83,7 @@ export const useLogSession = (
   const typedCounts = useTypedCounts({
     draft,
     percentBase,
-    onChange: editor.replaceDraft,
+    onChange: editor.applyTypedCounts,
   });
   const isKg = draft.mode === 'kg';
 
@@ -161,7 +161,10 @@ export const useLogSession = (
       }
     },
     canSave:
-      canSaveDraft(draft, { isNewLog: log === null, isChanged: editor.isChanged }) && !isSaving,
+      canSaveDraft(draft, {
+        isNewLog: log === null,
+        isChanged: editor.isChanged || typedCounts.isTypingRefused,
+      }) && !isSaving,
     confirmDelete,
   };
 };

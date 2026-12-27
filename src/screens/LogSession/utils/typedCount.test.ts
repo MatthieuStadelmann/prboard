@@ -1,5 +1,10 @@
 import { changeSet, createLogDraft, type LogDraft } from './logDraft';
-import { applyTypedCount, isTypedCountRefused, type TypedCountField } from './typedCount';
+import {
+  applyTypedCount,
+  isTypedCountRefused,
+  mergeTypedCounts,
+  type TypedCountField,
+} from './typedCount';
 
 const squat = { oneRepMaxKg: 140, barKg: 20 as const };
 
@@ -59,6 +64,21 @@ describe('applyTypedCount', () => {
   ])('leaves the log as it was: %p typed %p', (field, text) => {
     const start = handEdited();
     expect(applyTypedCount(start, field, text, squat)).toBe(start);
+  });
+});
+
+describe('mergeTypedCounts', () => {
+  it('keeps a day picked between two digits', () => {
+    const start = handEdited();
+    const current = {
+      ...applyTypedCount(start, 'reps', '1', squat),
+      date: '2026-12-24',
+      note: 'heavy',
+    };
+    const draft = mergeTypedCounts(current, applyTypedCount(start, 'reps', '12', squat));
+    expect(draft.date).toBe('2026-12-24');
+    expect(draft.note).toBe('heavy');
+    expect(draft.reps).toBe(12);
   });
 });
 

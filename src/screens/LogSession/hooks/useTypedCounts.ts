@@ -34,6 +34,8 @@ export const useTypedCounts = ({
   const [refusedField, setRefusedField] = useState<TypedCountField | null>(null);
 
   return {
+    /** A number out of range is on screen: Save must be tappable to say why. */
+    isTypingRefused: typing !== null && isTypedCountRefused(typing.text, typing.field),
     /** What's being typed in that field; `null` when it shows its number. */
     textFor: (field: TypedCountField): string | null =>
       typing && isSameField(typing.field, field) ? typing.text : null,

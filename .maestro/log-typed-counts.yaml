@@ -51,3 +51,11 @@ name: Log session, typed sets, reps and %
 - tapOn: { id: session-0 }
 - assertVisible: { id: set-1-reps-value, text: '4' }
 - assertVisible: { id: scheme-percent-value, text: '81' }
+
+# A saved log with no other change: Save still says why a number is refused.
+- assertVisible: { id: save-log, enabled: false }
+- tapOn: { id: set-1-reps-value }
+- inputText: '99'
+- tapOn: { id: save-log }
+- assertVisible: { id: set-1-reps-error, text: '1 to 30 reps' }
+- assertVisible: { id: save-log, enabled: false }

@@ -57,6 +57,13 @@ export const applyTypedCount = (
     : changeCount(start, field, count, percentBase);
 };
 
+/** The day and the note can change while a count is being typed: they stay as they are now. */
+export const mergeTypedCounts = (current: LogDraft, typed: LogDraft): LogDraft => ({
+  ...typed,
+  date: current.date,
+  note: current.note,
+});
+
 /** Whether leaving the field with this text shows the range. Empty is just no change. */
 export const isTypedCountRefused = (text: string, field: TypedCountField): boolean =>
   text.trim() !== '' && readTypedCount(text, field) === null;
