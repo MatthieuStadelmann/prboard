@@ -107,7 +107,7 @@ export const LogSessionView = ({
       keyboardDismissMode="on-drag"
     >
       {/* A lift with no 1RM has no %: always kg, no switch. */}
-      {currentOneRepMax && (
+      {currentOneRepMax !== null && (
         <View style={styles.modeRow}>
           <SegmentedToggle
             options={WEIGHT_MODES}
