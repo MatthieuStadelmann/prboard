@@ -7,6 +7,7 @@ import { formatLoadWithUnit } from '@/format';
 import type { LiftDetails } from '@/services/liftService';
 import { strings } from '@/strings';
 import {
+  canSaveDraft,
   createLogDraft,
   draftFromLog,
   PercentBase,
@@ -159,7 +160,8 @@ export const useLogSession = (
         save({ ...draft, percent: pickPercentToSave(draft, percentBase, log?.percent ?? null) });
       }
     },
-    canSave: draft.sets.length > 0 && !isSaving,
+    canSave:
+      canSaveDraft(draft, { isNewLog: log === null, isChanged: editor.isChanged }) && !isSaving,
     confirmDelete,
   };
 };

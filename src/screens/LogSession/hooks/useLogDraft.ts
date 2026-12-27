@@ -16,7 +16,8 @@ import {
 
 /**
  * The log being filled in: the scheme pre-fills the sets, the user fixes the
- * exceptions (section 4). `isChanged` drives "Discard this log?".
+ * exceptions (section 4). `isChanged` drives "Discard this log?" and
+ * an edited log's Save.
  *
  * @param initial - Read once, on the first render.
  */
