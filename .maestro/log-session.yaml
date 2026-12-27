@@ -72,9 +72,12 @@ name: Log session
 - tapOn: { id: session-0 }
 - assertVisible: 'Edit log'
 - assertVisible: { id: set-2-label, text: 'AMRAP' }
+# Nothing to save until something changes.
+- assertVisible: { id: save-log, enabled: false }
 # One set fewer: the marker moves to the new last set.
 - tapOn: { id: scheme-sets-decrease }
 - assertVisible: { id: set-1-label, text: 'AMRAP' }
+- assertVisible: { id: save-log, enabled: true }
 - tapOn: { id: save-log }
 - assertVisible: { id: session-0-set, text: '115 × 5' }
 
