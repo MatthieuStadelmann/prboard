@@ -17,8 +17,8 @@ name: Log session in kg
 - assertNotVisible: { id: scheme-percent }
 - assertVisible: { id: scheme-kg, text: '105' }
 - assertVisible: { id: set-2-weight-value, text: '105' }
-# In kg there's no line under the scheme: the sets show the weight.
-- assertNotVisible: { id: log-summary }
+# The 1RM stays beside the switch, so nothing moves.
+- assertVisible: { id: log-one-rep-max, text: '1RM 140 kg' }
 
 # The kg box fills every set; the scheme's reps too.
 - tapOn: { id: scheme-kg }

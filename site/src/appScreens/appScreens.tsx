@@ -112,9 +112,8 @@ const screens = {
           fillKg: 112.5,
         }}
         today={TODAY}
-        canSwitchMode
+        currentOneRepMax={formatLoadWithUnit(ONE_REP_MAX_KG, 'barbell')}
         showsPercent
-        summary={strings.logSession.summary(75, formatLoadWithUnit(ONE_REP_MAX_KG, 'barbell'))}
         fillWeight={{ text: '112.5', changeText: noop, settle: noop, error: null }}
         setWeights={{
           textFor: (index) => formatKg(loggedSets[index].weightKg),

@@ -132,7 +132,7 @@ export const textStyles = {
   /** Smaller titles in a header next to a back button. */
   headerTitle: { fontFamily: fonts.medium, fontSize: 22, letterSpacing: -0.5, color: colors.ink },
   body: { fontFamily: fonts.regular, fontSize: 16, lineHeight: 22, color: colors.muted },
-  /** Small sentences: the welcome footnote, the log summary (iOS Footnote 13/18). */
+  /** Small sentences: the welcome footnote (iOS Footnote 13/18). */
   footnote: { fontFamily: fonts.regular, fontSize: 13, lineHeight: 18, color: colors.muted },
   /** The Welcome screen's next steps: body, one size up. */
   bodyLarge: { fontFamily: fonts.regular, fontSize: 17, lineHeight: 24, color: colors.muted },

@@ -45,9 +45,8 @@ export const LogSessionView = ({
   isEditing,
   draft,
   today,
-  canSwitchMode,
+  currentOneRepMax,
   showsPercent,
-  summary,
   fillWeight,
   setWeights,
   canSave,
@@ -69,11 +68,9 @@ export const LogSessionView = ({
   isEditing: boolean;
   draft: LogDraft;
   today: string;
-  /** The "% | kg" switch: only a lift with a 1RM has a %. */
-  canSwitchMode: boolean;
+  /** "140 kg", beside the "% | kg" switch; `null` with no 1RM: no %, so no switch. */
+  currentOneRepMax: string | null;
   showsPercent: boolean;
-  /** "77% of 140 kg" under the scheme; `null` in kg. */
-  summary: string | null;
   fillWeight: FillWeightBox & { error: TypedWeightError | null };
   setWeights: Pick<
     ReturnType<typeof useSetWeights>,
@@ -110,7 +107,7 @@ export const LogSessionView = ({
       keyboardDismissMode="on-drag"
     >
       {/* A lift with no 1RM has no %: always kg, no switch. */}
-      {canSwitchMode && (
+      {currentOneRepMax && (
         <View style={styles.modeRow}>
           <SegmentedToggle
             options={WEIGHT_MODES}
@@ -118,6 +115,9 @@ export const LogSessionView = ({
             onPick={onSwitchMode}
             accessibilityLabel={copy.weightMode.label}
           />
+          <Text style={styles.currentOneRepMax} testID="log-one-rep-max">
+            {copy.currentOneRepMax(currentOneRepMax)}
+          </Text>
         </View>
       )}
       <SchemeParams
@@ -129,16 +129,9 @@ export const LogSessionView = ({
         onChangePercent={onChangePercent}
         fillWeight={fillWeight}
       />
-      {/* "77% of 140 kg" in %; in kg, why a typed weight was refused, if it was. */}
-      <View style={styles.schemeNote}>
-        {fillWeight.error ? (
+      <View style={styles.schemeError}>
+        {fillWeight.error && (
           <TypedWeightErrorMessage error={fillWeight.error} testID="scheme-kg-error" />
-        ) : (
-          summary && (
-            <Text style={textStyles.footnote} testID="log-summary">
-              {summary}
-            </Text>
-          )
         )}
       </View>
       <Card>
@@ -210,8 +203,15 @@ export const LogSessionView = ({
 const styles = StyleSheet.create({
   screen: { flex: 1, backgroundColor: colors.paper },
   content: { paddingTop: space.l, paddingHorizontal: layout.screenPadding, paddingBottom: space.m },
-  modeRow: { alignItems: 'flex-start', marginBottom: space.m },
-  schemeNote: { marginTop: space.m, marginBottom: space.s },
+  modeRow: {
+    flexDirection: 'row',
+    alignItems: 'center',
+    justifyContent: 'space-between',
+    gap: space.m,
+    marginBottom: space.m,
+  },
+  currentOneRepMax: { ...textStyles.label, flexShrink: 1 },
+  schemeError: { marginTop: space.m, marginBottom: space.s },
   amrapRow: {
     flexDirection: 'row',
     alignItems: 'center',

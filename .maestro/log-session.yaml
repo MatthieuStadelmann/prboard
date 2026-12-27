@@ -13,8 +13,8 @@ name: Log session
     commands:
       - tapOn: { id: scheme-percent-increase }
 - assertVisible: { id: scheme-percent-value, text: '81' }
-# The line under the scheme names the 1RM the % is of.
-- assertVisible: { id: log-summary, text: '81% of 140 kg' }
+# Beside the "% | kg" switch: the 1RM the % is of.
+- assertVisible: { id: log-one-rep-max, text: '1RM 140 kg' }
 - assertVisible: { id: set-0-weight-value, text: '112.5' }
 - assertVisible: { id: set-2-weight-value, text: '112.5' }
 

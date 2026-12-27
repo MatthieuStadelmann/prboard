@@ -5,7 +5,6 @@ import type { Log } from '@/domain/logs';
 import { resolveBarKg } from '@/domain/percentTable';
 import { formatLoadWithUnit } from '@/format';
 import type { LiftDetails } from '@/services/liftService';
-import { strings } from '@/strings';
 import {
   createLogDraft,
   draftFromLog,
@@ -20,8 +19,6 @@ import { useLogDraft } from './useLogDraft';
 import { useSaveLog } from './useSaveLog';
 import { useSetWeights } from './useSetWeights';
 
-const copy = strings.logSession;
-
 /** The 1RM and bar the % works from; pull-ups have no bar, a lift with no 1RM no %. */
 const findPercentBase = (lift: LiftDetails): PercentBase =>
   lift.currentOneRepMax && {
@@ -34,8 +31,8 @@ const findPercentBase = (lift: LiftDetails): PercentBase =>
 
 /**
  * Log session's controller: the draft (pre-filled from the scheme, or from the saved
- * log when editing), "%" or kg, the typed kg box and set weights, the line under the
- * scheme, and Save / Delete behind the "Discard this log?" guard.
+ * log when editing), "%" or kg, the typed kg box and set weights, and
+ * Save / Delete behind the "Discard this log?" guard.
  */
 export const useLogSession = (
   lift: LiftDetails,
@@ -83,19 +80,13 @@ export const useLogSession = (
   const { save, isSaving } = useSaveLog({ lift, logId: log?.id, leave });
   const { confirmDelete } = useDeleteLog({ logId: log?.id, equipment, leave });
 
-  // "77% of 140 kg": the sets already show the weight; in kg there's nothing to add.
-  const summary =
-    percentBase && !isKg
-      ? copy.summary(draft.percent, formatLoadWithUnit(percentBase.oneRepMaxKg, equipment))
-      : null;
-
   return {
     today,
     editor,
     fillWeight,
     setWeights,
-    /** The "% | kg" switch: only a lift with a 1RM has a %. */
-    canSwitchMode: percentBase !== null,
+    /** "140 kg"; `null` with no 1RM, so no % and no "% | kg" switch. */
+    currentOneRepMax: percentBase && formatLoadWithUnit(percentBase.oneRepMaxKg, equipment),
     showsPercent: percentBase !== null && !isKg,
     switchMode: (mode: WeightMode) => {
       if (mode === 'kg') fillWeight.show(draft.fillKg);
@@ -105,7 +96,6 @@ export const useLogSession = (
       setWeights.forgetTyping();
       editor.changePercent(percent);
     },
-    summary,
     /**
      * Save straight from a number pad: a refused weight stops it (both are checked). The
      * pad closes either way, so the next digit typed doesn't land after the 90 a refused
