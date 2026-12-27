@@ -1,131 +1,73 @@
-import { useEffect, useState } from 'react';
-import { Animated, Pressable, StyleSheet, Text, View } from 'react-native';
+import { StyleSheet } from 'react-native';
+import Animated from 'react-native-reanimated';
 import { Card } from '@/components/Card';
-import { RecordBadge } from '@/components/RecordBadge';
+import { SwipeAction } from '@/components/SwipeAction';
 import type { Equipment } from '@/domain/lifts';
-import { formatDay, formatDayOfMonth, formatSet } from '@/format';
+import type { RowFrame } from '@/hooks/useLongPressFrame';
 import type { LogSummary } from '@/services/logService';
 import { strings } from '@/strings';
-import { colors, divider, layout, radius, space, textStyles } from '@/theme';
-
-const copy = strings.sessionSummaries;
-
-// The saved row shows at once, then fades (section 7).
-const HIGHLIGHT_HOLD_MS = 600;
-const HIGHLIGHT_FADE_MS = 1200;
-
-/** Behind the row of a log just saved: a darker grey that fades out once. */
-const SavedHighlight = () => {
-  const [opacity] = useState(() => new Animated.Value(1));
-  useEffect(() => {
-    const fade = Animated.timing(opacity, {
-      toValue: 0,
-      delay: HIGHLIGHT_HOLD_MS,
-      duration: HIGHLIGHT_FADE_MS,
-      useNativeDriver: true,
-    });
-    fade.start();
-    return () => fade.stop();
-  }, [opacity]);
-  return <Animated.View pointerEvents="none" style={[styles.highlight, { opacity }]} />;
-};
+import { colors } from '@/theme';
+import { fadeIn, fadeOut, rowsMove } from '@/utils/listMotion';
+import { SessionSummary } from './SessionSummary';
 
 /**
- * A month of logs in a grey card, one row each (section 7, canvas "PR Board — Lift detail
- * tabs", H3): the day as a column ("27"; the month is the header above), the log's set big with the note
- * under it, the record's pill on the right.
+ * A month of logs in a grey card, one row each (section 7). A row opens its log; swiping it
+ * left uncovers "Delete", a long-press opens its menu.
  *
- * @param firstIndex - Row `n` gets `session-${n}`, its badge, set and AMRAP marker
- *   `…-pr`, `…-rep-record`, `…-set`, `…-amrap`; `n` counts on across the months.
+ * @param firstIndex - Row `n` gets `session-${n}`, the "Delete" behind it
+ *   `session-${n}-swipe-delete`; `n` counts on across the months.
  * @param highlightedLogId - The log just saved: its row is highlighted, then fades.
  */
 export const SessionSummaries = ({
   logs,
   equipment,
-  onOpenLog,
   firstIndex,
   highlightedLogId,
+  onOpenLog,
+  onOpenMenu,
+  onSwipeOpen,
+  onDeleteLog,
 }: {
   logs: LogSummary[];
   equipment: Equipment;
-  onOpenLog: (logId: string) => void;
   firstIndex: number;
   highlightedLogId: string | null;
+  onOpenLog: (logId: string) => void;
+  onOpenMenu: (log: LogSummary, frame: RowFrame) => void;
+  /** A row is sliding open; gets the way to close it again. */
+  onSwipeOpen: (close: () => void) => void;
+  onDeleteLog: (logId: string) => void;
 }) => (
-  <Card>
+  <Card layout={rowsMove} style={styles.card}>
     {logs.map((log, index) => {
       const testID = `session-${firstIndex + index}`;
       return (
-        <Pressable
-          key={log.id}
-          accessibilityRole="button"
-          testID={testID}
-          onPress={() => onOpenLog(log.id)}
-          style={({ pressed }) => [
-            styles.row,
-            index < logs.length - 1 && styles.divider,
-            pressed && styles.pressed,
-          ]}
-        >
-          {log.id === highlightedLogId && <SavedHighlight />}
-          <Text
-            style={[textStyles.dayOfMonth, styles.date]}
-            accessibilityLabel={formatDay(log.date)}
+        <Animated.View key={log.id} layout={rowsMove} entering={fadeIn} exiting={fadeOut}>
+          <SwipeAction
+            label={strings.logSession.deleteConfirm.delete}
+            color={colors.error}
+            onPress={() => onDeleteLog(log.id)}
+            onWillOpen={onSwipeOpen}
+            testID={`${testID}-swipe-delete`}
           >
-            {formatDayOfMonth(log.date)}
-          </Text>
-          <View style={styles.body}>
-            <View style={styles.setLine}>
-              <Text style={textStyles.value} testID={`${testID}-set`}>
-                {formatSet(log.set, equipment)}
-              </Text>
-              {log.set.isAmrap && (
-                <Text style={textStyles.labelSmall} testID={`${testID}-amrap`}>
-                  {copy.amrap}
-                </Text>
-              )}
-            </View>
-            {log.note !== '' && (
-              <Text style={textStyles.bodySmall} numberOfLines={1}>
-                {log.note}
-              </Text>
-            )}
-          </View>
-          {log.recordReps === 1 ? (
-            <RecordBadge
-              reps={1}
-              label={copy.pr}
-              accessibilityLabel={copy.prLabel}
-              testID={`${testID}-pr`}
+            <SessionSummary
+              log={log}
+              equipment={equipment}
+              isHighlighted={log.id === highlightedLogId}
+              hasDivider={index < logs.length - 1}
+              onPress={() => onOpenLog(log.id)}
+              onLongPress={(frame) => onOpenMenu(log, frame)}
+              onDelete={() => onDeleteLog(log.id)}
+              testID={testID}
             />
-          ) : log.recordReps !== null ? (
-            <RecordBadge
-              reps={log.recordReps}
-              label={copy.repRecord(log.recordReps)}
-              accessibilityLabel={copy.repRecordLabel(log.recordReps)}
-              testID={`${testID}-rep-record`}
-            />
-          ) : null}
-        </Pressable>
+          </SwipeAction>
+        </Animated.View>
       );
     })}
   </Card>
 );
 
 const styles = StyleSheet.create({
-  row: { flexDirection: 'row', alignItems: 'center', gap: space.m, paddingVertical: space.m },
-  divider,
-  pressed: { backgroundColor: colors.surface },
-  // A little past the row's edges, so the words don't touch the highlight's.
-  highlight: {
-    ...StyleSheet.absoluteFill,
-    left: -space.s,
-    right: -space.s,
-    borderRadius: radius.field,
-    backgroundColor: colors.surface,
-  },
-  date: { minWidth: layout.dateColumnWidth },
-  body: { flex: 1, gap: space.xxs },
-  // "95 × 9 AMRAP": the marker after the set it describes (section 4).
-  setLine: { flexDirection: 'row', alignItems: 'baseline', gap: space.s },
+  // Rows run edge to edge, so the red behind them fills the card's round corners.
+  card: { paddingVertical: 0, paddingHorizontal: 0, overflow: 'hidden' },
 });

@@ -3,7 +3,7 @@ import Animated, { useReducedMotion } from 'react-native-reanimated';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
 import { strings } from '@/strings';
 import { colors, floatingShadow, layout, radius, space, textStyles } from '@/theme';
-import { fadeIn, fadeOut, riseIn } from './utils/listMotion';
+import { fadeIn, fadeOut, riseIn } from '@/utils/listMotion';
 
 const copy = strings.lifts.list;
 
