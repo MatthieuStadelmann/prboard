@@ -1,7 +1,7 @@
 // Rules: docs/requirements.md, section 3.
 import type { Equipment } from './lifts';
-import { calculatePercentLoad } from './loads';
-import { BarKg, buildPlateBreakdown } from './plates';
+import { calculatePercentLoad, type PercentBase } from './loads';
+import { type BarKg, buildPlateBreakdown } from './plates';
 
 /** The rows of the Lift detail % table. */
 export const PERCENT_TABLE_PERCENTS = [60, 65, 70, 75, 80, 85, 90, 95] as const;
@@ -48,38 +48,64 @@ export const findTableBarKg = (
   oneRepMaxKg !== null && equipment === 'barbell' ? resolveBarKg(oneRepMaxKg, chosenBarKg) : null;
 
 /**
+ * What a lift's percentages are taken from, or `null` when there are none: no 1RM yet, or
+ * a pull-up without a bodyweight (its % counts bodyweight + belt, section 3).
+ *
+ * @example
+ * findPercentBase({ oneRepMaxKg: 140, equipment: 'barbell', chosenBarKg: null, bodyweightKg: null })
+ * // { oneRepMaxKg: 140, barKg: 20 }
+ */
+export const findPercentBase = ({
+  oneRepMaxKg,
+  equipment,
+  chosenBarKg,
+  bodyweightKg,
+}: {
+  oneRepMaxKg: number | null;
+  equipment: Equipment;
+  chosenBarKg: BarKg | null;
+  bodyweightKg: number | null;
+}): PercentBase | null => {
+  if (oneRepMaxKg === null) return null;
+  if (equipment === 'barbell') {
+    return { oneRepMaxKg, barKg: resolveBarKg(oneRepMaxKg, chosenBarKg) };
+  }
+  return bodyweightKg === null ? null : { oneRepMaxKg, bodyweightKg };
+};
+
+/**
  * The Lift detail % table: one row per `PERCENT_TABLE_PERCENTS`, each with the load
  * (see `calculatePercentLoad`) and its plates per side. Rows that land on the same
  * weight are all kept.
  *
- * @param oneRepMaxKg - The lift's current 1RM, tested or estimated.
- * @param barKg - The bar (see `resolveBarKg`), or `null` for pull-ups: then `kg` is the
- *   weight added on the belt (`0` = bodyweight) and there are no plates per side.
+ * @param base - From `findPercentBase`. On pull-ups `kg` is the weight on the belt and
+ *   there are no plates per side.
  * @returns 8 rows, 60 % to 95 %.
- * @throws If `oneRepMaxKg` is outside 0 to `MAX_LOAD_KG` (see `calculatePercentLoad`).
+ * @throws If the 1RM is outside 0 to `MAX_LOAD_KG` (see `calculatePercentLoad`).
  * @example
- * buildPercentTable(25, 20)[7] // { percent: 95, kg: 22.5, platesPerSide: [1.25] }
+ * buildPercentTable({ oneRepMaxKg: 25, barKg: 20 })[7]
+ * // { percent: 95, kg: 22.5, platesPerSide: [1.25] }
  */
-export const buildPercentTable = (oneRepMaxKg: number, barKg: BarKg | null): PercentTableRow[] =>
+export const buildPercentTable = (base: PercentBase): PercentTableRow[] =>
   PERCENT_TABLE_PERCENTS.map((percent) => {
-    const kg = calculatePercentLoad(oneRepMaxKg, percent, barKg);
+    const kg = calculatePercentLoad(base, percent);
     return {
       percent,
       kg,
-      platesPerSide: barKg === null ? null : buildPlateBreakdown(kg, barKg),
+      platesPerSide: 'barKg' in base ? buildPlateBreakdown(kg, base.barKg) : null,
     };
   });
 
 /**
- * Whether every row is bodyweight (a pull-up 1RM of +0): the table then has nothing to
- * tell, and Lift detail shows one card instead of eight "Bodyweight" rows. A table where
+ * Whether every row is bodyweight (a pull-up 1RM of a few kilos on the belt): the table then has nothing to
+ * tell, and Lift detail shows one card instead of eight "0" rows. A table where
  * only some rows round to 0 is still shown.
  *
  * @param rows - From `buildPercentTable`.
  * @returns `true` if every row's load is 0.
  * @example
- * isEveryRowBodyweight(buildPercentTable(0, null)) // true
- * isEveryRowBodyweight(buildPercentTable(5, null)) // false
+ * isEveryRowBodyweight(buildPercentTable({ oneRepMaxKg: 3, bodyweightKg: 80 }))  // true
+ * isEveryRowBodyweight(buildPercentTable({ oneRepMaxKg: 20, bodyweightKg: 80 })) // false
  */
 export const isEveryRowBodyweight = (rows: PercentTableRow[]): boolean =>
   rows.every((row) => row.kg === 0);
@@ -98,7 +124,7 @@ export type PercentRange = Omit<PercentTableRow, 'percent'> & {
  *
  * @param rows - From `buildPercentTable`.
  * @example
- * mergeSameWeightRows(buildPercentTable(25, 20))
+ * mergeSameWeightRows(buildPercentTable({ oneRepMaxKg: 25, barKg: 20 }))
  * // [{ fromPercent: 60, toPercent: 85, kg: 20, platesPerSide: [] },
  * //  { fromPercent: 90, toPercent: 95, kg: 22.5, platesPerSide: [1.25] }]
  */

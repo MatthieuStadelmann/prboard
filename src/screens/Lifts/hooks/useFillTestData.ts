@@ -3,11 +3,13 @@ import { toCalendarDay } from '@/domain/dates';
 import { useDatabase } from '@/db/useDatabase';
 import { saveTypedOneRepMax, type LiftOverview } from '@/services/liftService';
 import { acceptPrOffer, saveNewLog } from '@/services/logService';
+import { saveBodyweight } from '@/services/profileService';
 import { strings } from '@/strings';
 import { showWriteFailure } from '@/utils/showWriteFailure';
 import {
   buildTestSets,
   planTestSessions,
+  TEST_BODYWEIGHT_KG,
   TEST_START_ONE_REP_MAX_KG,
   TEST_WEEKS,
 } from '../utils/testData';
@@ -28,6 +30,7 @@ export const useFillTestData = (lifts: LiftOverview[], reload: () => void) => {
   const fill = async () => {
     const today = new Date();
     try {
+      await saveBodyweight(db, TEST_BODYWEIGHT_KG);
       for (const [index, lift] of lifts.entries()) {
         let oneRepMaxKg = TEST_START_ONE_REP_MAX_KG[lift.key];
         await saveTypedOneRepMax(

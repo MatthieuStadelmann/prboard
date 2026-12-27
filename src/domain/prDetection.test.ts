@@ -69,7 +69,7 @@ describe('findPrOffer', () => {
   ])(
     'current %p, heaviest single %p, log %p → %p',
     (oneRepMax, heaviestSingleKg, sets, expected) => {
-      expect(findPrOffer(toSets(sets), { oneRepMax, heaviestSingleKg }, 'barbell')).toEqual(
+      expect(findPrOffer(toSets(sets), { oneRepMax, heaviestSingleKg }, 'barbell', null)).toEqual(
         expected,
       );
     },
@@ -78,18 +78,28 @@ describe('findPrOffer', () => {
   it.each<[OneRepMax | null, number | null, string, PrOffer | null]>([
     [estimated(0), null, '0 × 1', heaviest(0, null, 0)], // bodyweight single hits the estimate
     [tested(0), 0, '5 × 1', newPr(5)],
-    [null, null, '16 × 3, 16 × 3, 0 × 9', first(estimated(17.5), '16 × 3')], // 17.6, down
+    [null, null, '16 × 3, 16 × 3, 0 × 9', first(estimated(25.5), '16 × 3')], // 105.6 − 80; 0 × 9 gives none
     [null, null, '0 × 14', null], // bodyweight AMRAP: no estimate
-    [null, null, '0 × 5, 0 × 5', null], // bodyweight for reps: no estimate
-    [null, null, '0 × 1, 0 × 5', first(tested(0), '0 × 1')],
+    [null, null, '0 × 5, 0 × 5', first(estimated(13), '0 × 5')], // 93.33 − 80, down
   ])(
     'pull-ups: current %p, heaviest single %p, log %p → %p',
     (oneRepMax, heaviestSingleKg, sets, expected) => {
-      expect(findPrOffer(toSets(sets), { oneRepMax, heaviestSingleKg }, 'bodyweight')).toEqual(
+      expect(findPrOffer(toSets(sets), { oneRepMax, heaviestSingleKg }, 'bodyweight', 80)).toEqual(
         expected,
       );
     },
   );
+});
+
+describe('findPrOffer, a pull-up with no bodyweight known', () => {
+  const nothingYet = { oneRepMax: null, heaviestSingleKg: null };
+
+  it('offers a single, and nothing from more reps', () => {
+    expect(findPrOffer(toSets('0 × 5, 10 × 1'), nothingYet, 'bodyweight', null)).toEqual(
+      first(tested(10), '10 × 1'),
+    );
+    expect(findPrOffer(toSets('0 × 5'), nothingYet, 'bodyweight', null)).toBeNull();
+  });
 });
 
 describe('findPrHolder', () => {

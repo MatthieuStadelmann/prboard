@@ -13,6 +13,7 @@ import {
   saveEditedLog,
   saveNewLog,
 } from './logService';
+import { saveBodyweight } from './profileService';
 import {
   createLogServiceTestDatabase,
   currentKg,
@@ -93,6 +94,7 @@ describe('saveNewLog', () => {
   });
 
   it('offers a first 1RM for a lift without one', async () => {
+    await saveBodyweight(db, 80);
     const { prOffer } = await saveNewLog(db, {
       liftId: pullUpId,
       date: '2026-11-29',
@@ -102,7 +104,7 @@ describe('saveNewLog', () => {
     });
     expect(prOffer).toEqual({
       kind: 'firstOneRepMax',
-      oneRepMax: { kg: 17.5, source: 'estimated' },
+      oneRepMax: { kg: 25.5, source: 'estimated' },
       fromSet: { weightKg: 16, reps: 3, isAmrap: false },
     });
   });
@@ -279,6 +281,7 @@ describe('deleting a log', () => {
   });
 
   it('deleting the log that set the only 1RM leaves the lift without one', async () => {
+    await saveBodyweight(db, 80);
     const log = await saveLogAndAcceptPr(db, {
       liftId: pullUpId,
       date: '2026-11-29',
@@ -286,7 +289,7 @@ describe('deleting a log', () => {
       percent: null,
       sets: sets([16, 3]),
     });
-    expect(await previewLogDeletion(db, log.id)).toEqual({ removedKg: 17.5, restoredKg: null });
+    expect(await previewLogDeletion(db, log.id)).toEqual({ removedKg: 25.5, restoredKg: null });
 
     await deleteLog(db, log.id);
     expect(await getCurrentOneRepMax(db, pullUpId)).toBeNull();

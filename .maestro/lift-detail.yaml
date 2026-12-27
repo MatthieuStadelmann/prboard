@@ -66,16 +66,30 @@ name: Lift detail
 - assertVisible: { id: one-rep-max-kg, text: '21.5' }
 - assertVisible: { id: loaded-bar, text: '20 kg bar' }
 
-# Pull-ups: no bar toggle, the load is on the belt.
+# Pull-ups: no bar toggle, and the % counts bodyweight + belt: +20 at 80 kg is 100.
 - tapOn: { id: back }
 - tapOn: { id: lift-row-strictPullUp }
 - tapOn: { id: set-one-rep-max }
 - tapOn: { id: set-weight-strictPullUp }
 - inputText: '20'
 - tapOn: { id: set-one-rep-max-title }
+- tapOn: { id: bodyweight }
+- inputText: '80'
+- tapOn: { id: set-one-rep-max-title }
 - tapOn: { id: save-one-rep-max }
 - assertNotVisible: { id: loaded-bar }
-- assertVisible: { id: percent-row-80-kg, text: '16' }
+- assertVisible: { id: percent-row-60-kg, text: '0' }
+- assertVisible: { id: percent-row-90-kg, text: '10' }
+- assertVisible: { id: counts-bodyweight }
+
+# The "…" changes the bodyweight: +20 at 100 kg is 120, 90 % is 108.
+- tapOn: { id: lift-settings }
+- tapOn: { id: bodyweight }
+- eraseText: 5
+- inputText: '100'
+- tapOn: 'Strict Pull-Up'
+- swipe: { start: '50%,60%', end: '50%,98%' }
+- assertVisible: { id: percent-row-90-kg, text: '8' }
 
 # A pull-up 1RM of 0: one card instead of eight "0" rows.
 - tapOn: { id: change-one-rep-max }

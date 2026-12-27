@@ -42,42 +42,48 @@ export const roundToStep = (kg: number, stepKg: number): number => {
 export const roundToHalfKilo = (kg: number): number => roundToStep(kg, 0.5);
 
 /**
+ * What a % is taken from: the 1RM on its bar, or on pull-ups the 1RM on the belt with the
+ * bodyweight that is lifted with it.
+ */
+export type PercentBase =
+  { oneRepMaxKg: number; barKg: BarKg } | { oneRepMaxKg: number; bodyweightKg: number };
+
+/**
  * The weight to lift for a % of a 1RM, as the % table and the log-session pre-fill
  * suggest it. On a bar: the nearest 2.5 kg (`SUGGESTED_BARBELL_STEP_KG`), never above
  * the 1RM (if rounding goes above, the 1RM itself, 0.5 lower if the plates can't make
- * it), raised to the bar if below it.
+ * it), raised to the bar if below it; always safe to pass to `buildPlateBreakdown`.
  *
- * The result is always safe to pass to `buildPlateBreakdown`.
+ * On pull-ups the % is of bodyweight + belt (section 3), and the load is what's left for
+ * the belt: the nearest 0.5 kg, `0` when the bodyweight alone is enough.
  *
- * @param oneRepMaxKg - The current 1RM, 0 to `MAX_LOAD_KG`. For pull-ups, the weight added on the belt.
+ * @param base - The current 1RM, 0 to `MAX_LOAD_KG`, and its bar or bodyweight.
  * @param percent - The percentage as a whole number, above 0 up to 100: `81`, not `0.81`.
- * @param barKg - The bar, or `null` for pull-ups (no bar: the load is rounded to
- *   0.5 kg, and `0` means bodyweight).
  * @returns The load in kg.
- * @throws If `oneRepMaxKg` is outside 0 to `MAX_LOAD_KG` or not a number, or if
+ * @throws If the 1RM is outside 0 to `MAX_LOAD_KG` or not a number, or if
  *   `percent` is outside above 0 to 100 or not a number.
  * @example
- * calculatePercentLoad(140, 81, 20)  // 112.5 (113.4)
- * calculatePercentLoad(155, 75, 20)  // 115 (116.25 is a midpoint: down)
- * calculatePercentLoad(139, 100, 20) // 139 (140 would beat the 1RM)
- * calculatePercentLoad(25, 60, 20)   // 20 (below the bar: empty bar)
- * calculatePercentLoad(20, 81, null) // 16 (pull-up, +16 kg on the belt)
+ * calculatePercentLoad({ oneRepMaxKg: 140, barKg: 20 }, 81)  // 112.5 (113.4)
+ * calculatePercentLoad({ oneRepMaxKg: 155, barKg: 20 }, 75)  // 115 (116.25 is a midpoint: down)
+ * calculatePercentLoad({ oneRepMaxKg: 139, barKg: 20 }, 100) // 139 (140 would beat the 1RM)
+ * calculatePercentLoad({ oneRepMaxKg: 25, barKg: 20 }, 60)   // 20 (below the bar: empty bar)
+ * calculatePercentLoad({ oneRepMaxKg: 20, bodyweightKg: 80 }, 90) // 10 (90 of 100 kg)
  */
-export const calculatePercentLoad = (
-  oneRepMaxKg: number,
-  percent: number,
-  barKg: BarKg | null,
-): number => {
+export const calculatePercentLoad = (base: PercentBase, percent: number): number => {
+  const { oneRepMaxKg } = base;
   if (!Number.isFinite(oneRepMaxKg) || oneRepMaxKg < 0 || oneRepMaxKg > MAX_LOAD_KG) {
     throw new Error(`1RM must be between 0 and ${MAX_LOAD_KG} kg: ${oneRepMaxKg}`);
   }
   if (!Number.isFinite(percent) || percent <= 0 || percent > 100) {
     throw new Error(`Percent must be above 0, up to 100: ${percent}`);
   }
+  if ('bodyweightKg' in base) {
+    const totalKg = ((oneRepMaxKg + base.bodyweightKg) * percent) / 100;
+    return Math.max(roundToHalfKilo(totalKg - base.bodyweightKg), 0);
+  }
+  const { barKg } = base;
   // Multiply first, divide last: 75 * 81 is exact, 75 * 0.81 is not.
   const exactKg = (oneRepMaxKg * percent) / 100;
-  // A 1RM sits on the 0.5 kg step, so the pull-up load can't round above it.
-  if (barKg === null) return roundToHalfKilo(exactKg);
   // Rounding to 2.5 can go above a 1RM that isn't on the 2.5 step (139 @ 100 % → 140).
   const load = Math.min(roundToStep(exactKg, SUGGESTED_BARBELL_STEP_KG), oneRepMaxKg);
   if (load <= barKg) return barKg;

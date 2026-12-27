@@ -13,6 +13,7 @@ import {
 } from '@/db/liftsRepository';
 import { countLogs, listLogDetails } from '@/db/logsRepository';
 import { addOneRepMax, getCurrentOneRepMax, OneRepMaxEntry } from '@/db/oneRepMaxesRepository';
+import { getBodyweightKg } from '@/db/profileRepository';
 import { LiftKey, LIFTS } from '@/domain/lifts';
 import { OneRepMax } from '@/domain/oneRepMax';
 import { BarKg } from '@/domain/plates';
@@ -149,6 +150,8 @@ export type LiftDetails = Lift & {
   currentOneRepMax: OneRepMaxEntry | null;
   /** The only lift on the Lifts list: no "Hide from list", one lift stays (section 7). */
   isLastOnList: boolean;
+  /** What the lifter weighs, for pull-up estimates and percentages; `null` = not known. */
+  bodyweightKg: number | null;
 };
 
 /**
@@ -163,6 +166,7 @@ export const getLiftDetails = async (db: Database, liftId: string): Promise<Lift
     ...lift,
     currentOneRepMax: await getCurrentOneRepMax(db, liftId),
     isLastOnList: visible.length === 1 && visible[0].id === liftId,
+    bodyweightKg: await getBodyweightKg(db),
   };
 };
 

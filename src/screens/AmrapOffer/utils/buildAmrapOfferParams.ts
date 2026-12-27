@@ -7,10 +7,9 @@ import type { AmrapOfferParams } from '../types';
 export const buildAmrapOfferParams = (
   log: Pick<Log, 'id' | 'liftId' | 'date'>,
   offer: AmrapOffer,
-  lift: Pick<Lift, 'key' | 'equipment'>,
+  lift: Pick<Lift, 'key'>,
 ): AmrapOfferParams => ({
   log: { id: log.id, liftId: log.liftId, date: log.date },
   offer,
   liftKey: lift.key,
-  equipment: lift.equipment,
 });

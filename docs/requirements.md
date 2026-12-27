@@ -39,7 +39,7 @@ Run every feature through these before calling it specified:
 - Breakdown is per side, using the **fewest plates**. "Biggest plate first" is not enough: for 1.5 per side it takes 1.25 and gets stuck on 0.25; the answer is 1 + 0.5.
 - Ties (same number of plates): the **heaviest plates win**, compared from the top. 30 per side is 20 + 10, not 15 + 15; 45 per side is 20 + 20 + 5, not 20 + 15 + 10.
 - Only the % table shows plates. Logged weights (`112.5 × 3`) never get a breakdown, for now.
-- **Strict pull-ups are in v0.** Their weight is **only what's added on the belt** (that's how the box counts it); the app never needs bodyweight. `0` kg = bodyweight only (e.g. the AMRAP set). No bar, so no bar toggle and no per-side breakdown. Its % table rounds to 1.25 kg (81 % of +20 = +16.2 → `+16.25`), and a row that rounds to `0` reads **`0`**.
+- **Strict pull-ups are in v0.** Their weight, logged and as a 1RM, is **only what's added on the belt**; estimates and percentages count the bodyweight too (sections 2 and 3). `0` kg = bodyweight only (e.g. the AMRAP set). No bar, so no bar toggle and no per-side breakdown. Its % table rounds to 1.25 kg (91 % of +20 at 80 kg = +11 → `+11.25`), and a row that rounds to `0` reads **`0`**.
 - **Nothing on the belt is "0 kg", never the word "Bodyweight"** (decided 2026-12-27, replaces the word of 2026-12-14). The Set 1RM sheet said it three times ("use bodyweight", the big 1RM, "Save Bodyweight"), at number size it shouted, and it sounded like the app knew what you weigh. As a number it needs no exception: Lift detail, the Lifts list and the PR sheet show "0 kg" like any 1RM, a set reads "0 × 12".
 - **No "+" on pull-up weights** (decided 2026-12-14): the app shows a pull-up weight as plain kilos, `20 kg`, everywhere (Lifts list, % table, Log session, Sessions, PR sheet, chart). Where the screen doesn't already say so, a few words say it's on the belt: "Weight on the belt only." on the Set 1RM sheet, "on the belt" over the % table, "kg on belt" over the Log session weights. The Lifts list stays plain ("Strict Pull-Up 20 kg"): you typed that number, and "on the belt" on every visit is noise. This file still writes `+20` for a pull-up weight, to tell it from a barbell's; the app shows `20`.
 - **Pull-up weights move in quarter kilos** (decided 2026-12-03): people hang a single 1.25 on the belt, so `+1.25`, `+3.75`, `+16.25` can be typed, stepped to and logged. `+0.25` and `+0.75` can't (no plate makes them). Barbell lifts stay on 0.5 kg: the bar doubles every plate. The rule follows the equipment, not the lift: a later belt lift (dips) gets the same.
@@ -48,52 +48,52 @@ Run every feature through these before calling it specified:
 
 **Cases**
 
-| Input                    | Expected                                               |
-| ------------------------ | ------------------------------------------------------ |
-| round `60`               | `60`                                                   |
-| round `113.4`            | `113.5`                                                |
-| round `113.6`            | `113.5`                                                |
-| round `113.8`            | `114`                                                  |
-| round `113.25`           | `113` (half-step goes down)                            |
-| round `113.75`           | `113.5` (half-step goes down)                          |
-| round `100 * 0.65`       | `65` (float noise ignored)                             |
-| 139 × 100 %, bar 20      | `139` (140 would beat the 1RM)                         |
-| 116.5 × 100 %, bar 20    | `116.5` (117.5 would beat the 1RM)                     |
-| 21.5 × 100 %, bar 20     | `21` (21.5 can't be loaded)                            |
-| 140 × 81 %, bar 20       | `112.5` (113.4, nearest 2.5)                           |
-| 140 × 82 %, bar 20       | `115` (114.8)                                          |
-| 155 × 75 %, bar 20       | `115` (116.25 is a midpoint: down)                     |
-| 155 × 65 %, bar 20       | `100` (100.75), per side `[20, 20]`                    |
-| 27 × 80 %, bar 20        | `22.5` (21.6)                                          |
-| 25 × 60 %, bar 20        | `20` (15, raised to the bar)                           |
-| pull-up 81 % of +20      | `+16.25` (16.2; not built yet: `+16`)                  |
-| pull-up 95 % of +20      | `+18.75` (not built yet: `+19`)                        |
-| pull-up 1RM +0, any %    | `0`                                                    |
-| never toggled, 1RM 18    | bar 15                                                 |
-| never toggled, 1RM 20    | bar 20                                                 |
-| user chose 20, 1RM 18    | bar 20 (choice wins)                                   |
-| user chose 15, 1RM 140   | bar 15 (choice wins)                                   |
-| pull-up 60 % of +0.5     | `0` (0.3 → 0; not built yet: `+0.5`)                   |
-| pull-up typed 1.25       | `+1.25` (one plate on the belt; not built yet: `+1`)   |
-| pull-up typed 0.75       | not kept: no plate makes it (not built yet: `+0.5`)    |
-| plates for 20, bar 20    | per side `[]` (empty bar)                              |
-| plates for 21, bar 20    | per side `[0.5]`                                       |
-| plates for 22.5, bar 20  | per side `[1.25]`                                      |
-| plates for 23, bar 20    | per side `[1, 0.5]` (biggest-first gets stuck)         |
-| plates for 24, bar 20    | per side `[1, 1]`                                      |
-| plates for 24.5, bar 20  | per side `[1.25, 1]`                                   |
-| plates for 30, bar 15    | per side `[5, 2.5]`                                    |
-| plates for 60, bar 20    | per side `[20]`                                        |
-| plates for 70, bar 20    | per side `[20, 5]` (tie with 15 + 10)                  |
-| plates for 80, bar 20    | per side `[20, 10]` (tie with 15 + 15)                 |
-| plates for 110, bar 20   | per side `[20, 20, 5]` (no 25s; tie with 20 + 15 + 10) |
-| plates for 113.5, bar 20 | per side `[20, 20, 5, 1.25, 0.5]`                      |
-| plates for 131, bar 20   | per side `[20, 20, 15, 0.5]`                           |
-| plates for 132.5, bar 20 | per side `[20, 20, 15, 1.25]`                          |
-| plates for 400, bar 20   | per side nine 20s + one 10 (the maximum)               |
-| plates for 20.5, bar 20  | error: can't be loaded                                 |
-| plates for 113.4, bar 20 | error: not a 0.5 kg step (round first)                 |
-| plates for 15, bar 20    | error: below the bar                                   |
+| Input                      | Expected                                               |
+| -------------------------- | ------------------------------------------------------ |
+| round `60`                 | `60`                                                   |
+| round `113.4`              | `113.5`                                                |
+| round `113.6`              | `113.5`                                                |
+| round `113.8`              | `114`                                                  |
+| round `113.25`             | `113` (half-step goes down)                            |
+| round `113.75`             | `113.5` (half-step goes down)                          |
+| round `100 * 0.65`         | `65` (float noise ignored)                             |
+| 139 × 100 %, bar 20        | `139` (140 would beat the 1RM)                         |
+| 116.5 × 100 %, bar 20      | `116.5` (117.5 would beat the 1RM)                     |
+| 21.5 × 100 %, bar 20       | `21` (21.5 can't be loaded)                            |
+| 140 × 81 %, bar 20         | `112.5` (113.4, nearest 2.5)                           |
+| 140 × 82 %, bar 20         | `115` (114.8)                                          |
+| 155 × 75 %, bar 20         | `115` (116.25 is a midpoint: down)                     |
+| 155 × 65 %, bar 20         | `100` (100.75), per side `[20, 20]`                    |
+| 27 × 80 %, bar 20          | `22.5` (21.6)                                          |
+| 25 × 60 %, bar 20          | `20` (15, raised to the bar)                           |
+| pull-up +20 at 80 kg, 91 % | `+11.25` (11; not built yet: `+11`)                    |
+| pull-up +20 at 80 kg, 95 % | `+15`                                                  |
+| pull-up +20 at 80 kg, 80 % | `0` (80 of 100 kg: bodyweight is enough)               |
+| never toggled, 1RM 18      | bar 15                                                 |
+| never toggled, 1RM 20      | bar 20                                                 |
+| user chose 20, 1RM 18      | bar 20 (choice wins)                                   |
+| user chose 15, 1RM 140     | bar 15 (choice wins)                                   |
+| pull-up 60 % of +0.5       | `0` (0.3 → 0; not built yet: `+0.5`)                   |
+| pull-up typed 1.25         | `+1.25` (one plate on the belt; not built yet: `+1`)   |
+| pull-up typed 0.75         | not kept: no plate makes it (not built yet: `+0.5`)    |
+| plates for 20, bar 20      | per side `[]` (empty bar)                              |
+| plates for 21, bar 20      | per side `[0.5]`                                       |
+| plates for 22.5, bar 20    | per side `[1.25]`                                      |
+| plates for 23, bar 20      | per side `[1, 0.5]` (biggest-first gets stuck)         |
+| plates for 24, bar 20      | per side `[1, 1]`                                      |
+| plates for 24.5, bar 20    | per side `[1.25, 1]`                                   |
+| plates for 30, bar 15      | per side `[5, 2.5]`                                    |
+| plates for 60, bar 20      | per side `[20]`                                        |
+| plates for 70, bar 20      | per side `[20, 5]` (tie with 15 + 10)                  |
+| plates for 80, bar 20      | per side `[20, 10]` (tie with 15 + 15)                 |
+| plates for 110, bar 20     | per side `[20, 20, 5]` (no 25s; tie with 20 + 15 + 10) |
+| plates for 113.5, bar 20   | per side `[20, 20, 5, 1.25, 0.5]`                      |
+| plates for 131, bar 20     | per side `[20, 20, 15, 0.5]`                           |
+| plates for 132.5, bar 20   | per side `[20, 20, 15, 1.25]`                          |
+| plates for 400, bar 20     | per side nine 20s + one 10 (the maximum)               |
+| plates for 20.5, bar 20    | error: can't be loaded                                 |
+| plates for 113.4, bar 20   | error: not a 0.5 kg step (round first)                 |
+| plates for 15, bar 20      | error: below the bar                                   |
 
 **Open questions** (pull-ups in quarter kilos, before building it)
 
@@ -110,36 +110,38 @@ Run every feature through these before calling it specified:
 - **The Set 1RM sheet is one form: your best set** (decided 2026-12-14, canvas "PR Board — Estimate from a set", option D). "Your best set": the weight (number pad) × reps (stepper, 1 to 8, starts at 1). Under a line, the result, which keeps its place so the sheet doesn't jump when the reps change: 1 rep → "Tested 1RM" and the weight; 2 to 8 → "Estimated 1RM" in a stepper to nudge, with "A guess from 5 reps, rounded down. Use − and + if it feels off." Nothing typed: "1RM —" and "Type your heaviest single, or a set of up to 8 reps and PR Board estimates your 1RM." This replaces the "I know my 1RM" / "Estimate from a set" switch: a typed 1RM was already a set of 1, and the estimate (a bare `+5.5` from 5 × 3, top right, above the set it came from) read as a number nobody typed. Tried on the canvas: a label on the old layout (still read bottom up) and a big result number (too loud for a form).- **The Set 1RM sheet is one form: your best set** (decided 2026-12-14, canvas "PR Board — Estimate from a set", option D). "Your best set": the weight (number pad) × reps (stepper, 1 to 8, starts at 1). Under a line, the result, which keeps its place so the sheet doesn't jump when the reps change: 1 rep → "Tested 1RM" and the weight; 2 to 8 → "Estimated 1RM" in a stepper to nudge, with "A guess from 5 reps, rounded down. Use − and + if it feels off." Nothing typed: "1RM —" and "Type your heaviest single, or a set of up to 8 reps and PR Board estimates your 1RM." This replaces the "I know my 1RM" / "Estimate from a set" switch: a typed 1RM was already a set of 1, and the estimate (a bare `+5.5` from 5 × 3, top right, above the set it came from) read as a number nobody typed. Tried on the canvas: a label on the old layout (still read bottom up) and a big result number (too loud for a form).
 - **The Set 1RM sheet leads with what to type, and doesn't jump** (decided 2026-12-18, canvas "PR Board — Estimate from a set", H; replaces the labels and hints above). Top to bottom: the lift as the title ("Back Squat"), then one line that never changes, "Type a single or a set of up to 8 reps." (one line on the phone, 2026-12-27), the set (weight × reps), and the 1RM big in a grey card, "1RM" over it, as on the AMRAP sheet. A single shows the weight; 2 to 8 reps show the estimate between round − and +, whose room is kept at 1 rep, so nothing moves when the reps change. The button says the kilos, "Save 140 kg" ("Save 1RM" while nothing is typed). Why: "Your 1RM", then "Your best set", then "Tested 1RM" named one thing three times, and the result row and the hint changed height between 1 and 2 reps.
   - **No "tested" or "estimated" on the sheet**, and no hint under the 1RM ("A guess from 5 reps, rounded down…" is gone; − and + say it can be nudged). The rule doesn't change: a single is saved as tested and counts as your PR (P17, kept 2026-12-18: a logged 135 × 1 under a typed 140 does nothing), more reps are saved as estimated. Lift detail still says "Tested 12 Nov" / "Estimated 29 Nov".
-  - **Pull-ups**: the belt line stays under the set; an estimate adds "Your bodyweight isn't counted, so this guesses low." under the card, its two lines kept on every pull-up so the sheet doesn't jump. A single without a belt shows "0 kg" (section 1).
-- **Pull-up estimates count the belt only, and say so** (P9, decided 2026-12-14). Epley runs on the belt weight, so 5 × 3 gives 5.5 where the real estimate (80 kg bodyweight) is about 13.5. It guesses low, which is the safe side, like rounding down. The estimate keeps its note: "Your bodyweight isn't counted, so this guesses low. Use − and + if it feels off." Dropping estimates for pull-ups (tested only) was rejected: few people know a pull-up single, a typed guess is worse than Epley's, and the first-1RM offer and the AMRAP warning (section 5) use the same estimate. The real fix needs bodyweight, after v0: `(bodyweight + belt) × (1 + reps / 30) − bodyweight`.
+  - **Pull-ups** ask for the bodyweight under the belt line, "80 kg bodyweight" (2026-12-27), filled in from last time. Save waits for it, a single included: the % table needs it.
+- **Pull-up estimates count the bodyweight** (P9, decided 2026-12-27; was the belt only, with a note that it guesses low): `(bodyweight + belt) × (1 + reps / 30) − bodyweight`, rounded down to 0.5 kg. So pull-ups work like every other lift: any set of up to 8 reps gives a 1RM. This is what calculators and studies use, and it's about right on average, but no study was found that tests it on 3 to 8 reps: for one person expect about 6 kg either way (our own calculation, from Sánchez-Moreno 2017). − and + are there for that, as on a barbell. Tried the same day and dropped: no 1RM from sets at 0 kg, and singles only (both simpler, but pull-ups then behaved unlike the other lifts). Not known = no estimate, only a single counts.
+- **The bodyweight is one number for the whole app, 30 to 250 kg**, asked where it's first needed: the Set 1RM sheet, or a pull-up log (section 4). Changed later in the pull-ups' settings sheet (section 7), or on Set 1RM. A new one changes the next estimates and the % table; saved 1RMs never change. It moves to app settings once that screen exists.
 - **No estimate above 8 reps** (decided 2026-12-12, was 10). Epley, like every formula, falls apart at high reps (100 × 15 would claim 150), and is usually trusted up to about 8, so a set of 9+ reps (mostly AMRAPs) gives no estimate at all: it's still logged, it just never becomes a 1RM. Epley stays: no formula is clearly better below that. On the Set 1RM sheet the reps stepper goes from 1 to 8.
 - A 1RM is **capped at 400 kg**, tested or estimated (400 × 8 would claim 506). So no % row can go above the 400 kg max.
 - A lift can exist without a 1RM. Its empty state on Lift detail offers both ways to get one: "Set 1RM" (a single, or a set of up to 8 reps), or a first log (section 5, **P8**): "Set one to see your percentages and plates. Don't know it? Log a session and PR Board offers one from your sets."
 - A lift keeps a **history** of 1RMs (value, tested/estimated, date); the current 1RM is the **last entry saved** (not the latest date: a backdated PR, **P6**, is dated in the past but still current; two entries on the same date are no problem). A new PR adds an entry, never overwrites. Enables undo (**P5**) and, later, progress charts and share cards.
-- **A pull-up set at bodyweight for 2 or more reps gives no 1RM** (decided 2026-12-27; was an estimate of 0). Epley on 0 is 0, so 8 reps said "1RM: Bodyweight", when 8 reps means the max is above it. On the Set 1RM sheet the 1RM stays "—", the note under it says "Sets at 0 kg don't give a 1RM. Add weight or do a single." and Save is greyed; a first log of only such sets offers nothing (section 5). A bodyweight single is still a tested 1RM, and 1RMs already saved stay. **Counting bodyweight in the estimate is parked** (P9): each rep counted wrong moves it by about 3 kg for someone of 90 kg, and all of it lands on the belt. To look at again for weighted sets once there are tested singles to check it against.
 - Steppers make bad input impossible: reps start at **1**, weight at **15** (the lightest bar), or **0** for pull-ups (bodyweight). The estimate function throws on anything else, with a clear message (`weight below the lightest bar: 12`); that's a bug in our code, never shown to the user. A **failed attempt** (150 × 0) is not logged: the app stores only what was done; "missed 150" goes in the note.
 - **Typing a weight** (the set's weight on the Set 1RM sheet): a **number pad**, since a 0.5 stepper is 280 taps to 140. On leaving the field it's rounded to 0.5 like a load (132.7 → 132.5), then checked: above 400 shows "Max 400 kg", below 15 on a barbell shows "The lightest bar is 15 kg", and the value isn't kept. 0 is fine on pull-ups (bodyweight). Empty = no 1RM. **"Save 1RM" works as soon as something is typed** (decided 2026-12-06): tapping it checks the value, so 500 shows "Max 400 kg" and the sheet stays open, instead of a greyed button that never says why. Tapping the sheet outside the field closes the number pad (it has no Done key). Steppers stay for nudging: per-set weight (which can also be typed, section 4) and reps, reps for an estimate (1 to 8), and the estimate itself.
 
 **Cases**
 
-| Input               | Expected                                                     |
-| ------------------- | ------------------------------------------------------------ |
-| 140 kg × 1          | `{ kg: 140, source: 'tested' }`                              |
-| 100 kg × 5          | `{ kg: 116.5, source: 'estimated' }` (116.67, down)          |
-| 101 kg × 5          | `{ kg: 117.5, source: 'estimated' }` (117.83, down, not 118) |
-| 100 kg × 8          | `{ kg: 126.5, source: 'estimated' }` (126.67, down)          |
-| 100 kg × 9          | no estimate (`null`): above 8 reps                           |
-| 400 kg × 8          | `{ kg: 400, source: 'estimated' }` (506, capped at 400)      |
-| pull-up +0 × 1      | `{ kg: 0, source: 'tested' }` (bodyweight)                   |
-| pull-up +0 × 8      | no estimate (`null`): bodyweight for reps                    |
-| 12 kg × 5 (barbell) | error: below the lightest bar                                |
-| 100 kg × 0          | error: reps below 1                                          |
-| typed 132.7         | 132.5                                                        |
-| typed 132.75        | 132.5 (half-step goes down, like a load)                     |
-| typed 14.8 barbell  | 15 (rounded first, then checked)                             |
-| typed 500           | "Max 400 kg", not kept                                       |
-| typed 10 barbell    | "The lightest bar is 15 kg", not kept                        |
-| typed 0 pull-up     | 0 (bodyweight)                                               |
+| Input                                | Expected                                                     |
+| ------------------------------------ | ------------------------------------------------------------ |
+| 140 kg × 1                           | `{ kg: 140, source: 'tested' }`                              |
+| 100 kg × 5                           | `{ kg: 116.5, source: 'estimated' }` (116.67, down)          |
+| 101 kg × 5                           | `{ kg: 117.5, source: 'estimated' }` (117.83, down, not 118) |
+| 100 kg × 8                           | `{ kg: 126.5, source: 'estimated' }` (126.67, down)          |
+| 100 kg × 9                           | no estimate (`null`): above 8 reps                           |
+| 400 kg × 8                           | `{ kg: 400, source: 'estimated' }` (506, capped at 400)      |
+| pull-up +0 × 1                       | `{ kg: 0, source: 'tested' }` (bodyweight)                   |
+| pull-up +0 × 5, 80 kg                | `{ kg: 13, source: 'estimated' }` (93.33 − 80, down)         |
+| pull-up +5 × 3, 80 kg                | `{ kg: 13.5, source: 'estimated' }` (93.5 − 80)              |
+| pull-up +5 × 3, bodyweight not known | no estimate (`null`)                                         |
+| 12 kg × 5 (barbell)                  | error: below the lightest bar                                |
+| 100 kg × 0                           | error: reps below 1                                          |
+| typed 132.7                          | 132.5                                                        |
+| typed 132.75                         | 132.5 (half-step goes down, like a load)                     |
+| typed 14.8 barbell                   | 15 (rounded first, then checked)                             |
+| typed 500                            | "Max 400 kg", not kept                                       |
+| typed 10 barbell                     | "The lightest bar is 15 kg", not kept                        |
+| typed 0 pull-up                      | 0 (bodyweight)                                               |
 
 ## 3. % table (`src/domain/percentTable.ts`)
 
@@ -147,8 +149,10 @@ Run every feature through these before calling it specified:
 
 - Rows 60, 65, … 95 % (8 rows), each with kg and plates per side.
 - Based on the **current** 1RM (the newest, tested or estimated). The header says which: "Tested 12 Nov" / "Estimated 29 Nov". No other styling for estimates.
-- Rows that land on the same weight are **merged into one row with a % range** (decided 2026-12-14, was "all shown"): a light 1RM on the 20 kg bar read "Empty bar" six times, now "60–85% 20 Empty bar". Small pull-up weights merge the same way. The loads only go up the table, so equal rows are always neighbours. VoiceOver reads "60 to 85%, 20 kg, empty bar".
-- **A pull-up 1RM of +0 shows no table** (decided 2026-12-12): every row would say "0", so one card says it once instead: "0 kg at every percentage. Add weight on the belt and log it to see your weights here." No buttons (Log session is in the footer, Change above). The rule is "every row is 0", not "1RM is 0": with the 1.25 kg rounding a 1RM of +0.5 also lands every row on 0. A table where only some rows are 0 is shown, those rows reading "0".
+- Rows that land on the same weight are **merged into one row with a % range** (decided 2026-12-14, was "all shown"): a light 1RM on the 20 kg bar read "Empty bar" six times, now "60–85% 20 Empty bar". Pull-up rows merge the same way (+20 at 80 kg: "60–80% 0"). The loads only go up the table, so equal rows are always neighbours. VoiceOver reads "60 to 85%, 20 kg, empty bar".
+- **On pull-ups the % is of bodyweight + belt** (decided 2026-12-27; was the belt alone). 80 kg with a +20 1RM lifts 100: 80 % is 80, so nothing on the belt; 90 % is +10. Of the belt alone, "80 %" was +16, really 96 % of the max. Wendler, StrongFirst and most calculators count the total; the box doesn't say which it means. The app says it under the table: "Percentages count your bodyweight (80 kg) and the belt." Many rows are 0, which is right: lighter than that needs a band.
+- **No bodyweight yet: a card instead of the table**, "Add your bodyweight. Pull-up percentages count your bodyweight and the belt together.", with a button to the settings sheet. For 1RMs saved before the app asked, or a single logged without it. Log session then works in kg.
+- **When every row is 0, one card says it once**: "0 kg at every percentage. Your bodyweight is enough up to 95% of your 1RM." (+4 or less at 80 kg.) A table where only some rows are 0 is shown.
 - Bar toggle is **remembered per lift**. A lift the user has never toggled defaults to the **15 kg bar when its 1RM is below 20**, else 20. Once the user toggles it, **their choice wins** for that lift, whatever the 1RM does later. Pull-ups have no toggle. The toggle lives in the lift settings sheet (section 7).
 
 **Cases**
@@ -158,8 +162,8 @@ Run every feature through these before calling it specified:
 | 1RM 25, bar 20           | 60–85%: 20 ("Empty bar"); 90–95%: 22.5              |
 | 1RM 25, bar 20, 95 % row | 22.5, per side `[1.25]` (23.75 is a midpoint: down) |
 | 1RM 155, bar 20          | 92.5, 100, 107.5, 115, 125, 132.5, 140, 147.5       |
-| pull-up 1RM +5           | 60–65%: +3; 70–75%: +3.5; 80–85%: +4; 90–95%: +4.5  |
-| pull-up 1RM +0           | no table: the "0 kg at every percentage" card       |
+| pull-up +20 at 80 kg     | 60–80%: 0; 85%: +5; 90%: +10; 95%: +15              |
+| pull-up +4 at 80 kg      | no table: the "0 kg at every percentage" card       |
 
 ## 4. Log session
 
@@ -180,6 +184,7 @@ Run every feature through these before calling it specified:
 - **One lift per log.** Opened from that lift's detail screen; a class with a main lift and pull-ups is two quick logs.
 - **Naming:** a **log** is one lift on one day with its sets. **Workout** is kept for a whole class (several lifts, the WOD) if that comes later: logs would then get an optional link to it. Screen wording ("Log session", "Sessions") is decided per screen in `strings.ts`.
 - **The kg box** (kg mode, and always for a lift with **no 1RM**): one weight typed on the number pad that fills every set; it starts at the bar (0 for pull-ups) for a lift with no 1RM. A first log of a lift with no 1RM can become its first 1RM (**P8**).
+- **A pull-up log asks for the bodyweight until it's known**, new or edited (2026-12-27), under the sets: "Your 1RM and percentages need your bodyweight". Optional: without it the log saves, and only a single can offer a 1RM. Edited too, because new sets are checked for a 1RM again (section 5): without a bodyweight an old estimate would go and nothing would replace it.
   - **The sets follow the box as you type**, so Save straight from the number pad saves what's shown. Only a real change refills: focusing the box and leaving it changes nothing, so hand-edited sets survive.
   - A text that isn't a weight yet ("1" on the way to "140") changes nothing. Leaving the box (or tapping Save) rounds it and checks it like any typed weight (section 2); a refused weight shows the error, the box (and the sets) go back to the weight it showed before typing, and Save stops so the user sees it. Not the 50 applied on the way to 500 (decided 2026-12-07: a typo shouldn't leave a weight nobody meant).
 - **Each set's weight and reps can be changed** on its own. A missed rep is just fewer reps (planned 5, got 4 → log 4); no "miss" marker, since the plan isn't stored. Design gap: editing reps per set needs work on the canvas.
@@ -206,24 +211,24 @@ Run every feature through these before calling it specified:
 
 **Cases** (pre-fill)
 
-| 1RM         | Scheme                                                 | Bar  | Sets filled with                                                      |
-| ----------- | ------------------------------------------------------ | ---- | --------------------------------------------------------------------- |
-| 140         | 3 × 5 @ 81 %                                           | 20   | 112.5, 112.5, 112.5 (113.4)                                           |
-| 140         | % changed 81 → 82                                      | 20   | 115, 115, 115 (114.8)                                                 |
-| 140         | % changed 82 → 83                                      | 20   | 115, 115, 115 (116.2: same bar)                                       |
-| 140         | set 1 changed to 114                                   | 20   | 114, 112.5, 112.5 (a logged weight keeps its 0.5 kg step)             |
-| 139         | 1 × 1 @ 100 %                                          | 20   | 139 (140 would beat the 1RM, section 1)                               |
-| 140         | 3 × 5 @ 81 %, reopened                                 | 20   | shows 81 % (worked back from 112.5 it would read 80)                  |
-| 145 (PR)    | the 81 % log, reopened                                 | 20   | still 81 %, sets unchanged                                            |
-| +20 pull-up | 2 × 3 @ 80 %                                           | none | +16.25, +16.25 (not built yet: +16, +16)                              |
-| none        | kg box typed 140                                       | 20   | 140, 140, 140                                                         |
-| none        | kg box 100 focused, left                               | 20   | unchanged (hand edits kept)                                           |
-| none        | kg box typed 500, Save                                 | 20   | "Max 400 kg", not saved; box back to 20, as before typing             |
-| 110 (bench) | kg 90, 3 × 3; set 2 typed 100; set 3 typed 105, reps 2 | 20   | 90 × 3, 100 × 3, 105 × 2; no % saved                                  |
-| 140         | 3 × 5 @ 81 %, switched to kg                           | 20   | 112.5 × 5 three times, unchanged; the box shows 112.5                 |
-| 140         | kg, set 2 typed 100, switched to "%"                   | 20   | unchanged until the % stepper is touched, which refills all           |
-| 140         | set 2 typed 500, Save                                  | 20   | "Max 400 kg" under set 2, back to its weight before typing; not saved |
-| 140         | a kg log (no saved %), reopened                        | 20   | opens in kg; the box shows the first set's weight                     |
+| 1RM                | Scheme                                                 | Bar  | Sets filled with                                                      |
+| ------------------ | ------------------------------------------------------ | ---- | --------------------------------------------------------------------- |
+| 140                | 3 × 5 @ 81 %                                           | 20   | 112.5, 112.5, 112.5 (113.4)                                           |
+| 140                | % changed 81 → 82                                      | 20   | 115, 115, 115 (114.8)                                                 |
+| 140                | % changed 82 → 83                                      | 20   | 115, 115, 115 (116.2: same bar)                                       |
+| 140                | set 1 changed to 114                                   | 20   | 114, 112.5, 112.5 (a logged weight keeps its 0.5 kg step)             |
+| 139                | 1 × 1 @ 100 %                                          | 20   | 139 (140 would beat the 1RM, section 1)                               |
+| 140                | 3 × 5 @ 81 %, reopened                                 | 20   | shows 81 % (worked back from 112.5 it would read 80)                  |
+| 145 (PR)           | the 81 % log, reopened                                 | 20   | still 81 %, sets unchanged                                            |
+| +20 pull-up, 80 kg | 2 × 3 @ 90 %                                           | none | +10, +10                                                              |
+| none               | kg box typed 140                                       | 20   | 140, 140, 140                                                         |
+| none               | kg box 100 focused, left                               | 20   | unchanged (hand edits kept)                                           |
+| none               | kg box typed 500, Save                                 | 20   | "Max 400 kg", not saved; box back to 20, as before typing             |
+| 110 (bench)        | kg 90, 3 × 3; set 2 typed 100; set 3 typed 105, reps 2 | 20   | 90 × 3, 100 × 3, 105 × 2; no % saved                                  |
+| 140                | 3 × 5 @ 81 %, switched to kg                           | 20   | 112.5 × 5 three times, unchanged; the box shows 112.5                 |
+| 140                | kg, set 2 typed 100, switched to "%"                   | 20   | unchanged until the % stepper is touched, which refills all           |
+| 140                | set 2 typed 500, Save                                  | 20   | "Max 400 kg" under set 2, back to its weight before typing; not saved |
+| 140                | a kg log (no saved %), reopened                        | 20   | opens in kg; the box shows the first set's weight                     |
 
 **Open questions**
 
@@ -240,7 +245,7 @@ Run every feature through these before calling it specified:
 - **Every new heaviest single below an estimated 1RM brings the sheet** (decided 2026-12-05). Closed at 100, then 120 × 1 and 135 × 1 on later weeks: a sheet each time, and the badge moves each time.
 - Wording (draft): eyebrow "First tested 1RM" (the first single) or "New PR" (later ones), the kg, "Your first real single." or "Heavier than your 100 kg single.", then "Your estimate is higher: 146.5 kg. Saving it sets your percentages from 100 kg.", button "Save as tested 1RM".
 - **Only singles can be a 1RM PR.** A 1-rep set heavier than the current 1RM beats it (142 × 1 beats 140). A multi-rep set never does, whatever its Epley estimate (113.5 × 8 → est. 143.5 is not a PR), whether the current 1RM is tested or estimated, and it brings up no sheet. To act on a strong multi-rep set, use Change on lift detail. An AMRAP is the exception for the 1RM, not for the PR (next).
-- **An AMRAP is a 1RM signal, not a record** (decided 2026-12-12). The box's last set is an AMRAP at the weight of the 5s, to check the 1RM: 5 or 6 reps at 85 % means it fits, 8 means you've outgrown it (the "+" set of 5/3/1 works the same way). So an AMRAP holds no record of its own (records stay 1, 2, 3 and 5 reps), but an AMRAP well above what the % predicts **warns that the 1RM may be too low** (decided 2026-12-12), with a sheet that offers the estimate (decided 2026-12-18, next). Epley's full estimate would jump the 1RM by more than any program does (120 × 8 on 140 → 152, where 5/3/1 adds 2.5 to 5 kg a cycle), so the sheet shows it in a stepper to take less, and nothing saves without a tap. **Bodyweight pull-up AMRAPs** (+0 × 12) get the label but never warn: Epley on +0 is 0 and v0 stores no bodyweight (P9); a weighted one (+10 × 7) warns like a barbell AMRAP. Found on 2026-12-11: 3 × 5 @ 100 then 100 × 8 AMRAP showed "5RM PR 100 × 5" and the 8 nowhere; the row still shows the 5 (next), the 8 now carries its label in the log and brings the warning when strong.
+- **An AMRAP is a 1RM signal, not a record** (decided 2026-12-12). The box's last set is an AMRAP at the weight of the 5s, to check the 1RM: 5 or 6 reps at 85 % means it fits, 8 means you've outgrown it (the "+" set of 5/3/1 works the same way). So an AMRAP holds no record of its own (records stay 1, 2, 3 and 5 reps), but an AMRAP well above what the % predicts **warns that the 1RM may be too low** (decided 2026-12-12), with a sheet that offers the estimate (decided 2026-12-18, next). Epley's full estimate would jump the 1RM by more than any program does (120 × 8 on 140 → 152, where 5/3/1 adds 2.5 to 5 kg a cycle), so the sheet shows it in a stepper to take less, and nothing saves without a tap. **Pull-up AMRAPs** warn like any other (2026-12-27): the 3 % counts bodyweight + belt, as the estimate does (80 kg, 1RM +10: +0 × 12, read as 8, gives +21 and warns). Without a bodyweight there is no estimate, so no warning. Found on 2026-12-11: 3 × 5 @ 100 then 100 × 8 AMRAP showed "5RM PR 100 × 5" and the 8 nowhere; the row still shows the 5 (next), the 8 now carries its label in the log and brings the warning when strong.
 - **A 1-rep AMRAP is still a single** (decided 2026-12-14): 145 × 1 marked AMRAP on a 140 1RM offers the PR like any single. A single is a single; the switch only changes how 2 or more reps count.
 - **A lift with no 1RM: an AMRAP can give the first 1RM** (decided 2026-12-14). 120 × 8 AMRAP as the first log offers "first 1RM 152, estimated" like any set; there's no 1RM to warn against yet.
 - **An AMRAP never counts toward a rep record, not even the 5RM** (decided 2026-12-12). In the box's program the AMRAP follows two sets of 5 **at the same weight**, which already hold the 5RM there: counting 100 × 8 as a 5 would only tie them (the first keeps it), so it would change which set the row shows, not which record you hold. "5RM PR 100 × 5" is accurate: the badge says 5RM, the set is the 5 that earned it. Revisit if the box programs AMRAP-only days (100 × 8 with no 5s before it).
@@ -250,7 +255,6 @@ Run every feature through these before calling it specified:
   - **Saving sets the 1RM in one tap**, no Set 1RM sheet in between. It's saved as **estimated**, dated **the AMRAP log's day** (not today: a log entered late lines up with the chart, section 9). A tested 1RM becomes an estimated one ("Tested 12 Nov · 140" → "Estimated 18 Dec · 152"); the 140 single stays the **PR** and keeps its badge, since the PR and the 1RM are two numbers. Change on Lift detail could already do this.
   - **The stepper never goes below the current 1RM + 0.5**: lower would say the 1RM is too high, which isn't this sheet's question.
   - **9+ reps**: the estimate counts 8, with no line saying so (decided 2026-12-18: the sheet stays one number and one button; + is there if it feels low).
-  - **Weighted pull-ups**: always the full belt line from Set 1RM, "Your bodyweight isn't counted, so this guesses low. Use − and + if it feels off." (P9; full line decided 2026-12-18).
   - **Closing the sheet dismisses that AMRAP** (`amrapWarningDismissedAt` on the log): the sheet comes once per AMRAP. **No card on Lift detail any more**, no push notification, nothing on the Lifts list. To act later, Change next to the 1RM.
   - **One sheet per save: the PR wins.** A log with a single that brings the PR sheet and a strong AMRAP (145 × 1, then 120 × 8 AMRAP on 140) shows only the PR sheet: a real single beats a guess. The AMRAP then says nothing (with no card, nothing is left to show it); Change is there.
   - **It's about the lift's latest AMRAP**, checked against the 1RM when the log is saved. The sheet comes up when a save makes the latest AMRAP warn and it wasn't dismissed (cases below).
@@ -265,7 +269,7 @@ Run every feature through these before calling it specified:
 - **Saving a new log runs PR detection; so does an edit that changes the sets.** Editing a PR log's sets removes the entry it set, then checks again: 145 edited to 142 → offers "New 1RM: 142" (still beats 140); edited to 138 → no sheet, 1RM back to 140. Editing an old 138 × 1 up to 142 × 1 offers the PR. An edit of the **note or date alone** keeps the 1RM the log set (its date follows the log's) and shows no sheet, so fixing a typo can't lose a PR.
 - **A backdated log is compared with today's 1RM**, not the one on its date. Current 145 (29 Nov), log dated 15 Nov with 143 × 1 → not a PR. With 148 × 1 → PR: it becomes current, dated 15 Nov. No PRs are slotted into the past.
 - **Declining the offer is not remembered.** The 1RM stays as it was, and any later save with a single above it offers again (including editing that same log).
-- **A lift with no 1RM is the one exception to singles only**: there's nothing to beat, so the first log offers a first 1RM. It offers the **higher** of the heaviest single (tested) and the best Epley estimate (estimated): 90 × 1 and 90 × 5 → 105 estimated. On a tie, tested wins (99 × 1 and 90 × 3 → 99 tested). Sets above 8 reps and bodyweight pull-ups for reps give no estimate (section 2): a first log of only 100 × 15 offers nothing. Same as "estimate from a set" on the Set 1RM sheet.
+- **A lift with no 1RM is the one exception to singles only**: there's nothing to beat, so the first log offers a first 1RM. It offers the **higher** of the heaviest single (tested) and the best Epley estimate (estimated): 90 × 1 and 90 × 5 → 105 estimated. On a tie, tested wins (99 × 1 and 90 × 3 → 99 tested). Sets above 8 reps, and pull-ups for reps while the bodyweight isn't known, give no estimate (section 2): a first log of only 100 × 15 offers nothing. Same as "estimate from a set" on the Set 1RM sheet.
 - **The first-1RM sheet names the set** and says what saving does (decided 2026-12-03): "Estimated from 90 × 8. Save it to see your weights for every percentage." or "Your heaviest single, 100 × 1. Save it…". The button says how the 1RM is stored: "Save as estimated 1RM" or "Save as tested 1RM" (2026-12-05). When several sets give the same 1RM, the first one is named.
 
 **Cases**
@@ -376,7 +380,8 @@ Run every feature through these before calling it specified:
 - **Lift settings are a sheet, from a "…" in the top bar** (decided 2026-12-19, D2; canvas "PR Board — Lift detail tabs", T3). Under the lift's name, two rows with the same pill (2026-12-19: a pill beside an underlined link read as two kinds of control): **"Bar weight" 20 kg | 15 kg** (no note: the caption on Weights shows what it changed) and **"Show on home screen" Yes | No** (the place the lift leaves, named; "Show this lift" didn't say where, "Keep" read as delete, "Lifts list" isn't a name users see. Risk taken: on iPhone "Home Screen" is also the phone's app icons). No shows "Nothing is deleted. You can bring it back anytime from Add lift." under the row, as an info note (an info icon and the sentence in a grey box, 2026-12-19: a bare mono line under a row of label and pill looked misplaced). **Both keep the sheet open**: No hides the lift at once, Yes puts it back, and on the way back the Lifts list no longer has it, with no Undo bar (the toggle was the undo). The bar toggle leaves the header: a bar is set once per lift and rarely changed (section 3), so it needn't be on screen every visit. A sheet, not a page: two rows leave a page empty, the loaded bar changes behind the scrim, and it's how the app changes a lift elsewhere (Set 1RM, Add lift). A page comes back if custom lifts bring more (rename, delete).
   - **Picking a bar keeps the sheet open**: the pill picks a value, as everywhere, and closes nothing. The loaded bar and its caption change above the sheet; a wrong tap is one more tap. The scrim or a swipe down closes it.
   - **The bar is named under the loaded bar: "Per side · 20 kg bar"**. With the toggle gone from the header nothing said which bar the plates are for, and a 1RM under 20 kg starts on the 15 kg bar unasked.
-  - **No "…" when the sheet would be empty**: no bar to pick (a pull-up, or a barbell lift without a 1RM, which has no table to load) on the last lift on the list (it can't be hidden). A dimmed item with a reason was weighed and dropped. On the last barbell lift the sheet holds only the bar.
+  - **On pull-ups the sheet holds the bodyweight** where a barbell has its bar (2026-12-27). It saves as it's typed.
+  - **No "…" when the sheet would be empty**: no bar to pick (a barbell lift without a 1RM, which has no table to load) on the last lift on the list (it can't be hidden). A dimmed item with a reason was weighed and dropped. On the last barbell lift the sheet holds only the bar.
   - **Hiding from the sheet** closes it and goes back to the Lifts list ("After hiding", below).
 - **"Privacy policy" under the Lifts list** (decided 2026-12-14, UX review): an underlined mono link to prboard.app/privacy, opened in Safari. App Review guideline 5.1.1 wants the policy reachable inside the app, not only in App Store Connect.
 - **Add lift and Hide from list replace Edit lifts** (direction decided 2026-12-15, after a UX review; built the same day, with the six lifts, ahead of a bigger catalog). The chip wall stopped working around 10–12 lifts: ticks scatter, and a chip can't say which hidden lift has sessions. Hiding is nothing deleted: a hidden lift's 1RMs and logs come back when it's added again. Sketches: canvas "PR Board — Edit lifts at scale" (B1, B2, H1–H3).
@@ -384,7 +389,7 @@ Run every feature through these before calling it specified:
   - **Add lift is a sheet**: the lifts not on your list, grouped (Squat, Press, Olympic…) once there are groups worth naming, search once the catalog is long, "Create a lift" at the bottom once custom lifts exist (with six lifts: none of the three, just the lifts A to Z). **Adding keeps the sheet open** (built 2026-12-15): the lift leaves the sheet and joins the list behind it, so bringing back three lifts is three taps; adding the last one closes the sheet. A hidden lift with history says so ("110 kg · 9 sessions"), so adding it back is the way to undo a hide. The same sheet is the onboarding picker that comes back with more lifts (section 6).
   - **Three ways to hide, one result**: swipe left on a row ("Hide", ink, not red: nothing is deleted), long-press a row ("Hide from list"), and "Show on home screen: No" in the lift settings sheet (the "…" on Lift detail). Swipe alone can't be found, so the sheet is the visible way. The underlined link at the end of Weights went with the sheet (2026-12-19). VoiceOver gets a "Hide" action on each row.
   - **After hiding**: back on the Lifts list, an ink bar "Strict Press hidden · Undo", gone after a few seconds or on the next tap, after a swipe or a long-press. Not after the settings sheet, which keeps its toggle and stays open (2026-12-19).
-  - **One lift stays**, on every path: no "Show on home screen" in the last lift's settings sheet (no "…" at all on a pull-up), its menu item dimmed, its swipe doesn't open.
+  - **One lift stays**, on every path: no "Show on home screen" in the last lift's settings sheet (a pull-up keeps its bodyweight there), its menu item dimmed, its swipe doesn't open.
   - **New lifts from an app update arrive hidden**: they wait in Add lift, so nobody's list grows by itself. An in-app marker tells you they're there (E1).
 - **A hidden lift's data is still exported** (once export exists, section 8): its logs and 1RMs appear in the CSV like any other lift's. A hidden lift with nothing logged has nothing to export.
 - **The red PR badge sits on the log holding your heaviest single** (decided 2026-12-05); when that single is a typed 1RM (section 6), no log has it. A heavier single moves it; deleting that log moves it back. A saved estimate never gets it, not even the first 1RM. **Rep records (2RM, 3RM, 5RM) get a second badge**: a white pill with an ink edge in plain words, "3RM PR", like a tag, white so it stands out on the grey card (decided 2026-12-18, canvas "PR Board — Lift detail tabs"; the label says which record, so no colour code to learn: one hue per rep count read as no order, a ladder of one colour made the 5RM the faintest). A log that holds several shows the lowest rep count (1RM over 2RM over 3RM…).
@@ -428,7 +433,7 @@ Run every feature through these before calling it specified:
 - Local-first storage and the sync-ready schema: see the product principles in `CLAUDE.md`.
 - **CSV export is not in v0** (later, with custom lifts, when other boxes use the app). Few people use export; it's a trust signal ("your data is yours"), not a backup, since the app can't import a CSV. Starting idea for later: one row per set (`date, lift, set, weight_kg, reps, note`), the note repeated per set, deleted logs left out; the 1RM history still to decide.
 - **Backup in v0 = the phone's own backup** (iCloud Backup on iPhone, Google auto backup on Android, 25 MB per app). Not covered: backups turned off, or switching between iPhone and Android. Before release: one real test (log, back up, restore on another phone, logs are there). Real backup/sync comes later with accounts (friends PR board).
-- **No bodyweight stored in v0.** Pull-ups store only the weight on the belt (+16; 1RM +20). A bodyweight history can be its own table later without changing anything saved.
+- **The bodyweight is stored once** (2026-12-27), in the one-row `profile` table: the latest, no history. Pull-ups still store only the weight on the belt (+16; 1RM +20). A history can be its own table later without changing anything saved.
 - **A log's date is a calendar day** (`2026-11-30`), not a moment in time: Monday's class stays Monday wherever the phone is (logged in New York, read back in Germany). "Today" is the phone's local date. Exact moments live in `createdAt` / `updatedAt` (sync later).
 
 ## 9. Progress (v0, with the rep PRs of section 5)
@@ -442,7 +447,7 @@ Run every feature through these before calling it specified:
 - **Its own screen, opened from Lift detail** (G4). Lift detail stays as it is, plus a way in. The Progress screen holds the chart, the rep labels and the lift's records (1RM, 2RM, 3RM, 5RM). The list of logs is Lift detail's Sessions tab (section 7), not Progress.
 - **Time range: 3 months / 1 year / All**, a small toggle above the chart, 3 months by default. The 1RM line enters from the left at the 1RM current on the range's first day (a 140 set 6 months ago is a flat line at 140 across the 3 months).
 - **Few points: the same screen, with a hint** (G3). Progress always opens; with no logs it shows the 1RM line and "Log a session to see your progress." The first point appears after the first log.
-- **Pull-ups use the same chart** (G6): points at the belt weight ("16 ×3"), bodyweight sets on the zero line with their reps ("BW ×12"). Bodyweight progress reads from the labels until bodyweight is stored (P9).
+- **Pull-ups use the same chart** (G6): points at the belt weight ("16 ×3"), bodyweight sets on the zero line with their reps ("BW ×12"). Bodyweight progress reads from the labels.
 - **Drawn with `react-native-svg`, no chart library** (G7). Scales and axis ticks are plain functions in `src/domain/`, unit-tested; the view only draws.
 
 **Cases** (a log's point)

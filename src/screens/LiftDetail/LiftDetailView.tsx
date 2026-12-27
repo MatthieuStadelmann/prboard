@@ -3,7 +3,7 @@ import { BackButton } from '@/components/BackButton';
 import { MoreIcon } from '@/components/icons';
 import { PrimaryButton } from '@/components/PrimaryButton';
 import { RoundIconButton } from '@/components/RoundIconButton';
-import { buildPercentTable, findTableBarKg } from '@/domain/percentTable';
+import { buildPercentTable, findPercentBase, findTableBarKg } from '@/domain/percentTable';
 import { formatKg, formatLoadWithUnit, formatOneRepMaxSource } from '@/format';
 import type { LiftDetails } from '@/services/liftService';
 import type { LogSummary } from '@/services/logService';
@@ -53,7 +53,12 @@ export const LiftDetailView = ({
 }) => {
   const { currentOneRepMax: oneRepMax, equipment, key } = lift;
   const barKg = findTableBarKg(oneRepMax?.kg ?? null, equipment, lift.chosenBarKg);
-  const percentRows = oneRepMax && buildPercentTable(oneRepMax.kg, barKg);
+  const percentBase = findPercentBase({
+    oneRepMaxKg: oneRepMax?.kg ?? null,
+    equipment,
+    chosenBarKg: lift.chosenBarKg,
+    bodyweightKg: lift.bodyweightKg,
+  });
   // "Back Squat 140 kg" in the top bar once the title has scrolled away.
   const compactLoad = oneRepMax && ` ${formatLoadWithUnit(oneRepMax.kg)}`;
   const { scrollRef, onScroll, onTabsLayout, compactTitleOpacity, scrollToTop } = useCompactTitle();
@@ -72,7 +77,7 @@ export const LiftDetailView = ({
           {strings.lifts.names[key]}
           {oneRepMax && <Text style={styles.compactLoad}>{compactLoad}</Text>}
         </Animated.Text>
-        {hasLiftSettings({ barKg, isLastOnList: lift.isLastOnList }) && (
+        {hasLiftSettings({ barKg, equipment, isLastOnList: lift.isLastOnList }) && (
           <RoundIconButton
             Icon={MoreIcon}
             label={copy.settings}
@@ -145,9 +150,11 @@ export const LiftDetailView = ({
           <WeightsTab
             oneRepMaxKg={oneRepMax?.kg ?? null}
             barKg={barKg}
-            percentRows={percentRows}
+            percentRows={percentBase && buildPercentTable(percentBase)}
+            bodyweightKg={lift.bodyweightKg}
             equipment={equipment}
             onSetOneRepMax={onSetOneRepMax}
+            onAddBodyweight={onOpenSettings}
             onLogSession={onLogSession}
           />
         ) : (

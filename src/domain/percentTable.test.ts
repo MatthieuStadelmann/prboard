@@ -1,7 +1,9 @@
 import type { Equipment } from './lifts';
-import { BarKg } from './plates';
+import type { PercentBase } from './loads';
+import type { BarKg } from './plates';
 import {
   buildPercentTable,
+  findPercentBase,
   findTableBarKg,
   isEveryRowBodyweight,
   mergeSameWeightRows,
@@ -9,17 +11,25 @@ import {
 } from './percentTable';
 
 describe('buildPercentTable', () => {
-  it.each<[string, number, BarKg | null, number[]]>([
-    ['1RM 25 on the 20 kg bar', 25, 20, [20, 20, 20, 20, 20, 20, 22.5, 22.5]],
-    ['1RM 155 on the 20 kg bar', 155, 20, [92.5, 100, 107.5, 115, 125, 132.5, 140, 147.5]],
-    ['pull-up 1RM +5', 5, null, [3, 3, 3.5, 3.5, 4, 4, 4.5, 4.5]],
-    ['pull-up 1RM +0', 0, null, [0, 0, 0, 0, 0, 0, 0, 0]],
-  ])('rows 60 → 95 %%, %s', (_, oneRepMax, bar, expected) => {
-    expect(buildPercentTable(oneRepMax, bar).map((row) => row.kg)).toEqual(expected);
+  it.each<[string, PercentBase, number[]]>([
+    [
+      '1RM 25 on the 20 kg bar',
+      { oneRepMaxKg: 25, barKg: 20 },
+      [20, 20, 20, 20, 20, 20, 22.5, 22.5],
+    ],
+    [
+      '1RM 155 on the 20 kg bar',
+      { oneRepMaxKg: 155, barKg: 20 },
+      [92.5, 100, 107.5, 115, 125, 132.5, 140, 147.5],
+    ],
+    ['pull-up +20 at 80 kg', { oneRepMaxKg: 20, bodyweightKg: 80 }, [0, 0, 0, 0, 0, 5, 10, 15]],
+    ['pull-up +0 at 80 kg', { oneRepMaxKg: 0, bodyweightKg: 80 }, [0, 0, 0, 0, 0, 0, 0, 0]],
+  ])('rows 60 → 95 %%, %s', (_, base, expected) => {
+    expect(buildPercentTable(base).map((row) => row.kg)).toEqual(expected);
   });
 
   it('1RM 140 on the 20 kg bar, rows with plates', () => {
-    expect(buildPercentTable(140, 20)).toEqual([
+    expect(buildPercentTable({ oneRepMaxKg: 140, barKg: 20 })).toEqual([
       { percent: 60, kg: 85, platesPerSide: [20, 10, 2.5] }, // tie with 15 + 15 + 2.5
       { percent: 65, kg: 90, platesPerSide: [20, 15] },
       { percent: 70, kg: 97.5, platesPerSide: [20, 15, 2.5, 1.25] },
@@ -32,14 +42,14 @@ describe('buildPercentTable', () => {
   });
 
   it('1RM 25 on the 20 kg bar: empty bars, then plates on the 95 % row', () => {
-    const rows = buildPercentTable(25, 20);
+    const rows = buildPercentTable({ oneRepMaxKg: 25, barKg: 20 });
     expect(rows[0]).toEqual({ percent: 60, kg: 20, platesPerSide: [] });
     expect(rows[7]).toEqual({ percent: 95, kg: 22.5, platesPerSide: [1.25] });
   });
 
   it('never suggests the 1 or the 0.5, nor more than two change plates per side', () => {
     for (let oneRepMaxKg = 20; oneRepMaxKg <= 400; oneRepMaxKg += 0.5) {
-      for (const { platesPerSide } of buildPercentTable(oneRepMaxKg, 20)) {
+      for (const { platesPerSide } of buildPercentTable({ oneRepMaxKg, barKg: 20 })) {
         const changePlates = (platesPerSide ?? []).filter((plate) => plate < 5);
         expect(changePlates.length).toBeLessThanOrEqual(2);
         expect(changePlates.every((plate) => plate === 2.5 || plate === 1.25)).toBe(true);
@@ -48,11 +58,15 @@ describe('buildPercentTable', () => {
   });
 
   it('pull-ups have no plates per side', () => {
-    expect(buildPercentTable(20, null).every((row) => row.platesPerSide === null)).toBe(true);
+    expect(
+      buildPercentTable({ oneRepMaxKg: 20, bodyweightKg: 80 }).every(
+        (row) => row.platesPerSide === null,
+      ),
+    ).toBe(true);
   });
 
   it('throws for a 1RM above 400', () => {
-    expect(() => buildPercentTable(400.5, 20)).toThrow(/between 0 and 400/);
+    expect(() => buildPercentTable({ oneRepMaxKg: 400.5, barKg: 20 })).toThrow(/between 0 and 400/);
   });
 });
 
@@ -80,38 +94,64 @@ describe('findTableBarKg', () => {
   });
 });
 
+describe('findPercentBase', () => {
+  const pullUp = { equipment: 'bodyweight', chosenBarKg: null } as const;
+
+  it('is the 1RM on its bar, or with the bodyweight on pull-ups', () => {
+    expect(
+      findPercentBase({
+        oneRepMaxKg: 18,
+        equipment: 'barbell',
+        chosenBarKg: null,
+        bodyweightKg: 80,
+      }),
+    ).toEqual({ oneRepMaxKg: 18, barKg: 15 });
+    expect(findPercentBase({ ...pullUp, oneRepMaxKg: 20, bodyweightKg: 80 })).toEqual({
+      oneRepMaxKg: 20,
+      bodyweightKg: 80,
+    });
+  });
+
+  it('is null without a 1RM, and on pull-ups without a bodyweight', () => {
+    expect(findPercentBase({ ...pullUp, oneRepMaxKg: null, bodyweightKg: 80 })).toBeNull();
+    expect(findPercentBase({ ...pullUp, oneRepMaxKg: 20, bodyweightKg: null })).toBeNull();
+  });
+});
+
 describe('isEveryRowBodyweight', () => {
-  it.each<[string, number, BarKg | null, boolean]>([
-    ['pull-up 1RM +0', 0, null, true],
-    ['pull-up 1RM +0.5 (every row rounds up to +0.5)', 0.5, null, false],
-    ['pull-up 1RM +5', 5, null, false],
-    ['1RM 25 on the 20 kg bar (empty bars are not bodyweight)', 25, 20, false],
-  ])('%s → %s', (_, oneRepMax, bar, expected) => {
-    expect(isEveryRowBodyweight(buildPercentTable(oneRepMax, bar))).toBe(expected);
+  it.each<[string, PercentBase, boolean]>([
+    ['pull-up +0 at 80 kg', { oneRepMaxKg: 0, bodyweightKg: 80 }, true],
+    ['pull-up +4 at 80 kg (95 % is 79.8)', { oneRepMaxKg: 4, bodyweightKg: 80 }, true],
+    ['pull-up +5 at 80 kg (95 % is 80.75)', { oneRepMaxKg: 5, bodyweightKg: 80 }, false],
+    ['1RM 25 on the 20 kg bar (empty bars are not 0)', { oneRepMaxKg: 25, barKg: 20 }, false],
+  ])('%s → %s', (_, base, expected) => {
+    expect(isEveryRowBodyweight(buildPercentTable(base))).toBe(expected);
   });
 });
 
 describe('mergeSameWeightRows', () => {
-  const ranges = (oneRepMaxKg: number, barKg: BarKg | null) =>
-    mergeSameWeightRows(buildPercentTable(oneRepMaxKg, barKg)).map(
-      ({ fromPercent, toPercent, kg }) => [fromPercent, toPercent, kg],
-    );
+  const ranges = (base: PercentBase) =>
+    mergeSameWeightRows(buildPercentTable(base)).map(({ fromPercent, toPercent, kg }) => [
+      fromPercent,
+      toPercent,
+      kg,
+    ]);
 
   it('shows a light 1RM on the 20 kg bar as two rows, not "Empty bar" six times', () => {
-    expect(ranges(25, 20)).toEqual([
+    expect(ranges({ oneRepMaxKg: 25, barKg: 20 })).toEqual([
       [60, 85, 20],
       [90, 95, 22.5],
     ]);
   });
 
   it('keeps the plates of the merged weight', () => {
-    const [emptyBar, last] = mergeSameWeightRows(buildPercentTable(25, 20));
+    const [emptyBar, last] = mergeSameWeightRows(buildPercentTable({ oneRepMaxKg: 25, barKg: 20 }));
     expect(emptyBar.platesPerSide).toEqual([]);
     expect(last.platesPerSide).toEqual([1.25]);
   });
 
   it('leaves a table with no equal weights as eight rows', () => {
-    expect(ranges(155, 20)).toEqual([
+    expect(ranges({ oneRepMaxKg: 155, barKg: 20 })).toEqual([
       [60, 60, 92.5],
       [65, 65, 100],
       [70, 70, 107.5],
@@ -123,12 +163,12 @@ describe('mergeSameWeightRows', () => {
     ]);
   });
 
-  it('merges small pull-up weights the same way', () => {
-    expect(ranges(5, null)).toEqual([
-      [60, 65, 3],
-      [70, 75, 3.5],
-      [80, 85, 4],
-      [90, 95, 4.5],
+  it('merges the pull-up rows bodyweight covers', () => {
+    expect(ranges({ oneRepMaxKg: 20, bodyweightKg: 80 })).toEqual([
+      [60, 80, 0],
+      [85, 85, 5],
+      [90, 90, 10],
+      [95, 95, 15],
     ]);
   });
 });

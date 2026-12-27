@@ -1,4 +1,5 @@
 import type { LiftKey } from '@/domain/lifts';
+import { useTypedBodyweight } from '@/hooks/useTypedBodyweight';
 import {
   isEmptyDraft,
   readDraftOneRepMax,
@@ -11,26 +12,43 @@ import { useSaveOneRepMax } from './useSaveOneRepMax';
  * The Set 1RM sheet: its field, and "Save 1RM", which works as soon as something is
  * typed. The field may still be focused when it's tapped, so the text is checked
  * here: a refused weight (500) shows its reason and the sheet stays open (section 2).
- * Bodyweight for reps gives no 1RM, so Save is greyed and the note under the 1RM says why.
+ * Pull-ups ask for the bodyweight too: Save waits for both.
  */
-export const useSetOneRepMax = (liftId: string, liftKey: LiftKey) => {
-  const drafts = useOneRepMaxDrafts([liftKey]);
-  const [{ draft, equipment, isBodyweightForReps }] = drafts.rows;
+export const useSetOneRepMax = (
+  liftId: string,
+  liftKey: LiftKey,
+  savedBodyweightKg: number | null,
+) => {
+  const typedBodyweight = useTypedBodyweight(savedBodyweightKg);
+  const { bodyweightKg } = typedBodyweight;
+  const drafts = useOneRepMaxDrafts([liftKey], bodyweightKg);
+  const [{ draft, equipment }] = drafts.rows;
   const { save, isSaving } = useSaveOneRepMax(liftId);
+  const bodyweight =
+    equipment === 'barbell'
+      ? null
+      : {
+          ...typedBodyweight,
+          changeText: (text: string) => {
+            typedBodyweight.changeText(text);
+            drafts.clearNudge(liftKey);
+          },
+        };
 
   const confirm = () => {
+    const isBodyweightOk = bodyweight ? bodyweight.settle() : true;
     const settled = settleDraftText(draft, equipment);
-    const oneRepMax = settled.error ? null : readDraftOneRepMax(settled.draft, equipment);
-    if (!oneRepMax) {
-      drafts.settleText(liftKey);
-      return;
-    }
-    save(oneRepMax);
+    const oneRepMax = settled.error
+      ? null
+      : readDraftOneRepMax(settled.draft, equipment, bodyweightKg);
+    if (settled.error) drafts.settleText(liftKey);
+    if (oneRepMax && isBodyweightOk) save(oneRepMax, bodyweight && bodyweightKg);
   };
 
   return {
     drafts,
-    canSave: !isEmptyDraft(draft) && !isBodyweightForReps && !isSaving,
+    bodyweight,
+    canSave: !isEmptyDraft(draft) && bodyweight?.text.trim() !== '' && !isSaving,
     confirm,
   };
 };

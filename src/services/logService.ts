@@ -22,6 +22,7 @@ import {
   softDeleteOneRepMaxSetByLog,
   updateOneRepMaxDateForLog,
 } from '@/db/oneRepMaxesRepository';
+import { getBodyweightKg } from '@/db/profileRepository';
 import {
   DatedSet,
   getSets,
@@ -169,16 +170,20 @@ const detectOffers = async (db: Database, log: Log): Promise<Omit<SavedLog, 'log
   const lift = await getLift(db, log.liftId);
   if (!lift) throw new Error(`Unknown lift: ${log.liftId}`);
   const current = await getCurrentOneRepMax(db, log.liftId);
+  const bodyweightKg = await getBodyweightKg(db);
   const heaviestSingle = findPrHolder(await listRealSingles(db, log.liftId, log.id));
   const prOffer = findPrOffer(
     log.sets,
     { oneRepMax: current, heaviestSingleKg: heaviestSingle?.kg ?? null },
     lift.equipment,
+    bodyweightKg,
   );
   return {
     prOffer,
     amrapOffer:
-      prOffer || !current ? null : await findAmrapOffer(db, log, current.kg, lift.equipment),
+      prOffer || !current
+        ? null
+        : await findAmrapOffer(db, log, current.kg, lift.equipment, bodyweightKg),
     comparedOneRepMaxKg: current?.kg ?? null,
   };
 };

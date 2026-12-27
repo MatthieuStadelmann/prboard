@@ -2,6 +2,7 @@ import { Keyboard, Pressable, StyleSheet, Text, View } from 'react-native';
 import { PrimaryButton } from '@/components/PrimaryButton';
 import { EPLEY_MAX_REPS } from '@/domain/oneRepMax';
 import { formatLoadWithUnit } from '@/format';
+import type { TypedBodyweightField } from '@/hooks/useTypedBodyweight';
 import { strings } from '@/strings';
 import { colors, layout, space, textStyles } from '@/theme';
 import { OneRepMaxField } from './OneRepMaxField';
@@ -17,6 +18,7 @@ const copy = strings.setOneRepMax;
 export const SetOneRepMaxView = ({
   liftName,
   row,
+  bodyweight,
   canSave,
   onChangeText,
   onSettleText,
@@ -26,6 +28,8 @@ export const SetOneRepMaxView = ({
 }: {
   liftName: string;
   row: OneRepMaxDraftEntry;
+  /** `null` on a barbell. */
+  bodyweight: TypedBodyweightField | null;
   canSave: boolean;
   onChangeText: (text: string) => void;
   onSettleText: () => void;
@@ -46,6 +50,7 @@ export const SetOneRepMaxView = ({
     </View>
     <OneRepMaxField
       row={row}
+      bodyweight={bodyweight}
       name={liftName}
       onChangeText={onChangeText}
       onSettleText={onSettleText}

@@ -1,4 +1,5 @@
 import { useState } from 'react';
+import type { PercentBase } from '@/domain/loads';
 import type { LoggedSet } from '@/domain/logs';
 import {
   changeFillKg,
@@ -9,7 +10,6 @@ import {
   hasChanged,
   LogDraft,
   markLastSetAmrap,
-  PercentBase,
   switchMode,
   WeightMode,
 } from '../utils/logDraft';
@@ -21,7 +21,7 @@ import {
  *
  * @param initial - Read once, on the first render.
  */
-export const useLogDraft = (initial: LogDraft, percentBase: PercentBase) => {
+export const useLogDraft = (initial: LogDraft, percentBase: PercentBase | null) => {
   const [start] = useState(initial);
   const [draft, setDraft] = useState(initial);
 

@@ -47,11 +47,12 @@ export type PrBaseline = {
  * @param sets - The log's sets. Weights and reps come from steppers, so they are valid.
  * @param baseline - Today's 1RM and the heaviest single before this log.
  * @param equipment - `'barbell'` or `'bodyweight'` (strict pull-ups).
+ * @param bodyweightKg - For pull-up estimates; `null` = not known, so only a single counts.
  * @returns The offer, or `null` when nothing is offered.
  * @example
- * findPrOffer([{ weightKg: 142, reps: 1 }], { oneRepMax: { kg: 140, source: 'tested' }, heaviestSingleKg: 140 }, 'barbell')
+ * findPrOffer([{ weightKg: 142, reps: 1 }], { oneRepMax: { kg: 140, source: 'tested' }, heaviestSingleKg: 140 }, 'barbell', null)
  * // { kind: 'newOneRepMax', oneRepMax: { kg: 142, source: 'tested' } }
- * findPrOffer([{ weightKg: 140, reps: 1 }], { oneRepMax: { kg: 146.5, source: 'estimated' }, heaviestSingleKg: null }, 'barbell')
+ * findPrOffer([{ weightKg: 140, reps: 1 }], { oneRepMax: { kg: 146.5, source: 'estimated' }, heaviestSingleKg: null }, 'barbell', null)
  * // { kind: 'heaviestSingle', oneRepMax: { kg: 140, source: 'tested' },
  * //   previousSingleKg: null, estimatedKg: 146.5 }
  */
@@ -59,10 +60,13 @@ export const findPrOffer = (
   sets: LoggedSet[],
   { oneRepMax: current, heaviestSingleKg }: PrBaseline,
   equipment: Equipment,
+  bodyweightKg: number | null,
 ): PrOffer | null => {
   // A single gives a tested 1RM (the weight itself), 2 to 8 reps an Epley estimate,
   // more reps nothing.
-  const estimates = sets.map((set) => calculateOneRepMax(set.weightKg, set.reps, equipment));
+  const estimates = sets.map((set) =>
+    calculateOneRepMax(set.weightKg, set.reps, equipment, bodyweightKg),
+  );
   const candidates = estimates.filter((candidate) => candidate !== null);
 
   if (current === null) {

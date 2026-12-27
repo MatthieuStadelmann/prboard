@@ -17,10 +17,16 @@ export const findAmrapOffer = async (
   log: Pick<Log, 'id' | 'liftId'>,
   currentKg: number,
   equipment: Equipment,
+  bodyweightKg: number | null,
 ): Promise<AmrapOffer | null> => {
   const amrap = await getLatestAmrap(db, log.liftId);
   if (!amrap || amrap.logId !== log.id || amrap.amrapWarningDismissedAt !== null) return null;
-  return buildAmrapOffer({ weightKg: amrap.weightKg, reps: amrap.reps }, currentKg, equipment);
+  return buildAmrapOffer(
+    { weightKg: amrap.weightKg, reps: amrap.reps },
+    currentKg,
+    equipment,
+    bodyweightKg,
+  );
 };
 
 /**

@@ -57,6 +57,13 @@ const MIGRATIONS = [
   `ALTER TABLE sets ADD COLUMN isAmrap INTEGER NOT NULL DEFAULT 0 CHECK (isAmrap IN (0, 1));`,
   // 4: when the "1RM may be too low" warning for this log's AMRAP was dismissed (section 5).
   `ALTER TABLE logs ADD COLUMN amrapWarningDismissedAt TEXT;`,
+  // 5: the lifter's bodyweight, for pull-ups (requirements section 8). One row: `isOnlyRow`
+  // is always 1 and unique, so saving twice updates it.
+  `CREATE TABLE profile (
+    id TEXT PRIMARY KEY NOT NULL,
+    isOnlyRow INTEGER NOT NULL DEFAULT 1 UNIQUE CHECK (isOnlyRow = 1),
+    bodyweightKg REAL CHECK (bodyweightKg > 0),${SYNC_COLUMNS}
+  );`,
 ];
 
 /** The database version the app expects: one per migration. */

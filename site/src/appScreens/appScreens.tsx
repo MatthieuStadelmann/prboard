@@ -28,6 +28,7 @@ const squat: LiftDetails = {
   isHidden: false,
   chosenBarKg: null,
   isLastOnList: false,
+  bodyweightKg: null,
   currentOneRepMax: {
     id: 'one-rep-max',
     liftId: 'back-squat',
@@ -120,6 +121,7 @@ const screens = {
           changeText: noop,
           settle: () => true,
         }}
+        bodyweight={null}
         canSave
         onBack={noop}
         onPickDay={noop}
@@ -144,9 +146,9 @@ const screens = {
           equipment: 'barbell',
           draft: { weightText: '120', reps: 5, nudgeKg: 0 },
           error: null,
-          oneRepMax: calculateOneRepMax(120, 5, 'barbell'),
-          isBodyweightForReps: false,
+          oneRepMax: calculateOneRepMax(120, 5, 'barbell', null),
         }}
+        bodyweight={null}
         canSave
         onChangeText={noop}
         onSettleText={noop}

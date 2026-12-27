@@ -10,7 +10,7 @@ import type { AmrapOfferParams } from './types';
  * (section 5). Save sets the 1RM; closing it dismisses that AMRAP.
  */
 export const AmrapOfferScreen = ({ route }: StaticScreenProps<AmrapOfferParams>) => {
-  const { log, offer, liftKey, equipment } = route.params;
+  const { log, offer, liftKey } = route.params;
   const { kg, changeKg, floorKg } = useAmrapEstimate(offer);
   const { save, isSaving } = useAnswerAmrapOffer(log);
 
@@ -18,7 +18,6 @@ export const AmrapOfferScreen = ({ route }: StaticScreenProps<AmrapOfferParams>)
     <AmrapOfferView
       liftName={strings.lifts.names[liftKey]}
       offer={offer}
-      equipment={equipment}
       kg={kg}
       floorKg={floorKg}
       isSaving={isSaving}

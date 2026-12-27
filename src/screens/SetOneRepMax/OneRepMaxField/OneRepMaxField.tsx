@@ -1,12 +1,15 @@
-import { StyleSheet, Text, TextInput, View } from 'react-native';
+import { StyleSheet, Text, View } from 'react-native';
+import { BodyweightField } from '@/components/BodyweightField';
 import { Card } from '@/components/Card';
 import { Stepper } from '@/components/Stepper';
 import { TypedWeightErrorMessage } from '@/components/TypedWeightErrorMessage';
+import { WeightInput } from '@/components/WeightInput';
 import { EPLEY_MAX_REPS } from '@/domain/oneRepMax';
 import { lightestLoadKg, MAX_LOAD_KG } from '@/domain/plates';
 import { formatKg } from '@/format';
+import type { TypedBodyweightField } from '@/hooks/useTypedBodyweight';
 import { strings } from '@/strings';
-import { borderWidths, colors, field, space, textStyles } from '@/theme';
+import { space, textStyles } from '@/theme';
 import type { OneRepMaxDraftEntry } from './hooks/useOneRepMaxDrafts';
 
 const copy = strings.oneRepMaxField;
@@ -20,6 +23,7 @@ const NUDGE_STEP_KG = 0.5;
  */
 export const OneRepMaxField = ({
   row,
+  bodyweight,
   name,
   onChangeText,
   onSettleText,
@@ -27,32 +31,29 @@ export const OneRepMaxField = ({
   onNudgeEstimate,
 }: {
   row: OneRepMaxDraftEntry;
+  /** `null` on a barbell. */
+  bodyweight: TypedBodyweightField | null;
   name: string;
   onChangeText: (text: string) => void;
   onSettleText: () => void;
   onChangeReps: (reps: number) => void;
   onNudgeEstimate: (kg: number) => void;
 }) => {
-  const { draft, error, key, equipment, oneRepMax, isBodyweightForReps } = row;
+  const { draft, error, key, equipment, oneRepMax } = row;
   const isEstimate = !!oneRepMax && draft.reps > 1;
-  const isOnBelt = equipment === 'bodyweight';
   const resultKg = oneRepMax?.kg ?? 0;
 
   return (
     <View style={styles.field}>
       <View style={styles.group}>
         <View style={styles.setLine}>
-          <TextInput
-            value={draft.weightText}
-            onChangeText={onChangeText}
-            onBlur={onSettleText}
-            keyboardType="decimal-pad"
-            selectTextOnFocus
-            placeholder={copy.empty}
-            placeholderTextColor={colors.muted}
-            accessibilityLabel={copy.setWeight(name)}
+          <WeightInput
+            text={draft.weightText}
+            isRefused={error !== null}
+            label={copy.setWeight(name)}
             testID={`set-weight-${key}`}
-            style={[styles.setWeight, !!error && styles.invalid]}
+            onChangeText={onChangeText}
+            onSettle={onSettleText}
           />
           <Text style={textStyles.label}>{strings.common.kg}</Text>
           <Text style={styles.times}>{strings.common.times}</Text>
@@ -66,9 +67,9 @@ export const OneRepMaxField = ({
           />
           <Text style={textStyles.label}>{copy.setReps}</Text>
         </View>
-        {/* Pull-ups count only the belt (section 1). */}
-        {isOnBelt && <Text style={textStyles.footnote}>{copy.beltOnly}</Text>}
+        {bodyweight && <Text style={textStyles.footnote}>{copy.beltOnly}</Text>}
         {error && <TypedWeightErrorMessage error={error} testID={`one-rep-max-error-${key}`} />}
+        {bodyweight && <BodyweightField bodyweight={bodyweight} />}
       </View>
 
       <Card style={styles.result}>
@@ -79,7 +80,7 @@ export const OneRepMaxField = ({
           min={lightestLoadKg(equipment)}
           max={MAX_LOAD_KG}
           step={NUDGE_STEP_KG}
-          display={oneRepMax ? formatKg(resultKg) : copy.empty}
+          display={oneRepMax ? formatKg(resultKg) : strings.common.empty}
           unit={oneRepMax ? strings.common.kg : undefined}
           size="display"
           isFixed={!isEstimate}
@@ -87,13 +88,6 @@ export const OneRepMaxField = ({
           testID={isEstimate ? `estimate-${key}` : `one-rep-max-result-${key}`}
         />
       </Card>
-      {/* Pull-ups: the estimate guesses low, or 0 kg gives none; the room kept on every pull-up, so nothing jumps. */}
-      {isOnBelt && (
-        <Text style={[textStyles.footnote, styles.beltEstimate]}>
-          {isEstimate && copy.hint.estimatedOnBelt}
-          {isBodyweightForReps && copy.hint.bodyweightForReps}
-        </Text>
-      )}
     </View>
   );
 };
@@ -102,20 +96,6 @@ const styles = StyleSheet.create({
   field: { gap: space.m, paddingVertical: space.s },
   group: { gap: space.s },
   setLine: { flexDirection: 'row', alignItems: 'center', gap: space.s },
-  // Its unit sits after it, like "reps" after the stepper: "100 kg × 3 reps".
-  setWeight: {
-    minWidth: 84,
-    minHeight: 40,
-    paddingVertical: 0,
-    paddingHorizontal: space.s,
-    ...field,
-    textAlign: 'center',
-    ...textStyles.value,
-  },
   times: textStyles.body,
   result: { gap: space.xs, paddingVertical: space.m },
-  // Two lines, said or not, so a pull-up's sheet stays the same height.
-  beltEstimate: { minHeight: 2 * textStyles.footnote.lineHeight },
-  // The weight is the field the error is about.
-  invalid: { borderWidth: borderWidths.invalid, borderColor: colors.error },
 });

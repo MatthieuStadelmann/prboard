@@ -4,6 +4,7 @@ import type { Log, LoggedSet } from '@/domain/logs';
 import { saveTypedOneRepMax } from './liftService';
 import { dismissAmrapWarning, saveAmrapEstimate } from './amrapService';
 import { deleteLog, listLiftSessions, saveEditedLog, saveNewLog } from './logService';
+import { saveBodyweight } from './profileService';
 import { createLogServiceTestDatabase, sets } from './testing/createLogServiceTestDatabase';
 
 let db: Database;
@@ -162,7 +163,8 @@ describe('AMRAP and records (section 5)', () => {
     expect(prOffer).toEqual({ kind: 'newOneRepMax', oneRepMax: { kg: 145, source: 'tested' } });
   });
 
-  it('a lift with no 1RM: an AMRAP 120 × 8 offers a first estimated 1RM', async () => {
+  it('a lift with no 1RM: an AMRAP offers a first estimated 1RM', async () => {
+    await saveBodyweight(db, 80);
     const { prOffer } = await saveNewLog(db, {
       liftId: pullUpId,
       date: '2026-12-10',

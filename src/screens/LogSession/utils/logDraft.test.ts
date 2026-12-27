@@ -80,17 +80,17 @@ describe('changePercent', () => {
     ]);
   });
 
-  it('works on the belt for pull-ups: 2 × 3 @ 80 % of +20 → +16', () => {
+  it('counts bodyweight on pull-ups: 2 × 3 @ 90 % of +20 at 80 kg → +10', () => {
     let draft = createLogDraft({
       today: '2026-12-01',
-      percentBase: { oneRepMaxKg: 20, barKg: null },
+      percentBase: { oneRepMaxKg: 20, bodyweightKg: 80 },
       equipment: 'bodyweight',
       emptyBarKg: 20,
       startsWithAmrap: false,
     });
     draft = changeSetCount(draft, 2);
-    draft = changePercent(draft, 80, { oneRepMaxKg: 20, barKg: null });
-    expect(weights(draft)).toEqual([16, 16]);
+    draft = changePercent(draft, 90, { oneRepMaxKg: 20, bodyweightKg: 80 });
+    expect(weights(draft)).toEqual([10, 10]);
   });
 });
 

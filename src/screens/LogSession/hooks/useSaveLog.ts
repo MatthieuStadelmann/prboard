@@ -3,6 +3,7 @@ import { useState } from 'react';
 import type { Lift } from '@/db/liftsRepository';
 import { useDatabase } from '@/db/useDatabase';
 import { saveEditedLog, saveNewLog } from '@/services/logService';
+import { saveBodyweight } from '@/services/profileService';
 import type { Log } from '@/domain/logs';
 import { showWriteFailure } from '@/utils/showWriteFailure';
 import { buildSheetAfterSave } from '../utils/buildSheetAfterSave';
@@ -27,14 +28,14 @@ export const useSaveLog = ({
   const navigation = useNavigation();
   const [isSaving, setIsSaving] = useState(false);
 
-  const save = async ({
-    date,
-    note,
-    sets,
-    percent,
-  }: Pick<Log, 'date' | 'note' | 'sets' | 'percent'>) => {
+  const save = async (
+    { date, note, sets, percent }: Pick<Log, 'date' | 'note' | 'sets' | 'percent'>,
+    /** Typed with a first pull-up log: saved first, the PR check needs it. */
+    bodyweightKg: number | null,
+  ) => {
     setIsSaving(true);
     try {
+      if (bodyweightKg !== null) await saveBodyweight(db, bodyweightKg);
       const saved = logId
         ? await saveEditedLog(db, logId, { date, note, sets, percent })
         : await saveNewLog(db, { liftId: lift.id, date, note, sets, percent });

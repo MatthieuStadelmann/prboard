@@ -3,7 +3,6 @@ import { Card } from '@/components/Card';
 import { PrimaryButton } from '@/components/PrimaryButton';
 import { Stepper } from '@/components/Stepper';
 import { AMRAP_ESTIMATE_STEP_KG, type AmrapOffer } from '@/domain/amrap';
-import type { Equipment } from '@/domain/lifts';
 import { MAX_LOAD_KG } from '@/domain/plates';
 import { formatKg, formatLoadWithUnit, formatSet } from '@/format';
 import { strings } from '@/strings';
@@ -19,7 +18,6 @@ const copy = strings.amrapOffer;
 export const AmrapOfferView = ({
   liftName,
   offer,
-  equipment,
   kg,
   floorKg,
   isSaving,
@@ -28,7 +26,6 @@ export const AmrapOfferView = ({
 }: {
   liftName: string;
   offer: AmrapOffer;
-  equipment: Equipment;
   /** The stepper's value: the estimate, or what the user took it to. */
   kg: number;
   /** One step above the current 1RM. */
@@ -67,10 +64,6 @@ export const AmrapOfferView = ({
           {copy.was(formatLoadWithUnit(offer.currentKg), formatLoadWithUnit(kg - offer.currentKg))}
         </Text>
       </Card>
-
-      {equipment === 'bodyweight' && (
-        <Text style={textStyles.footnote}>{strings.oneRepMaxField.hint.estimatedOnBelt}</Text>
-      )}
 
       <PrimaryButton
         label={copy.cta(load)}

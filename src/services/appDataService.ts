@@ -4,6 +4,7 @@ import type { Database } from '@/db/database';
 import { deleteAllLifts } from '@/db/liftsRepository';
 import { deleteAllLogs } from '@/db/logsRepository';
 import { deleteAllOneRepMaxes } from '@/db/oneRepMaxesRepository';
+import { deleteProfile } from '@/db/profileRepository';
 import { deleteAllSets } from '@/db/setsRepository';
 
 /**
@@ -18,5 +19,6 @@ export const eraseAllData = async (db: Database): Promise<void> => {
     await deleteAllOneRepMaxes(db);
     await deleteAllLogs(db);
     await deleteAllLifts(db);
+    await deleteProfile(db);
   });
 };
