@@ -1,5 +1,5 @@
 import type { Equipment } from './lifts';
-import { readTypedWeight, TypedWeight } from './typedWeight';
+import { readTypedBodyweight, readTypedWeight, TypedWeight } from './typedWeight';
 
 describe('readTypedWeight', () => {
   // Requirements section 2, Cases ("typed …"), plus input edges.
@@ -22,5 +22,20 @@ describe('readTypedWeight', () => {
     ['-5', 'bodyweight', { kind: 'notANumber' }],
   ])('%p (%s) → %p', (text, equipment, expected) => {
     expect(readTypedWeight(text, equipment)).toEqual(expected);
+  });
+});
+
+describe('readTypedBodyweight', () => {
+  it.each([
+    ['80', { kind: 'weight', kg: 80 }],
+    ['80,3', { kind: 'weight', kg: 80.5 }],
+    ['30', { kind: 'weight', kg: 30 }],
+    ['250', { kind: 'weight', kg: 250 }],
+    ['8', { kind: 'bodyweightOutOfRange' }], // on the way to 80
+    ['251', { kind: 'bodyweightOutOfRange' }],
+    ['', { kind: 'empty' }],
+    ['-80', { kind: 'notANumber' }],
+  ])('%p → %p', (text, expected) => {
+    expect(readTypedBodyweight(text)).toEqual(expected);
   });
 });

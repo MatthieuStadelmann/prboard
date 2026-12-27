@@ -18,8 +18,8 @@ describe('buildTestSets', () => {
     expect(buildTestSets([{ percent: 85, reps: 3 }], 140, 'barbell')).toEqual([
       { weightKg: 120, reps: 3, isAmrap: false },
     ]);
-    expect(buildTestSets([{ percent: 85, reps: 3, isAmrap: true }], 13, 'bodyweight')).toEqual([
-      { weightKg: 11, reps: 3, isAmrap: true },
+    expect(buildTestSets([{ percent: 95, reps: 3, isAmrap: true }], 20, 'bodyweight')).toEqual([
+      { weightKg: 15, reps: 3, isAmrap: true },
     ]);
   });
 });

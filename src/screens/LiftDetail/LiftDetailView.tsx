@@ -3,9 +3,8 @@ import { BackButton } from '@/components/BackButton';
 import { MoreIcon } from '@/components/icons';
 import { PrimaryButton } from '@/components/PrimaryButton';
 import { RoundIconButton } from '@/components/RoundIconButton';
-import { isBodyweightOnly } from '@/domain/lifts';
-import { buildPercentTable, findTableBarKg } from '@/domain/percentTable';
-import { formatLoad, formatLoadUnit, formatLoadWithUnit, formatOneRepMaxSource } from '@/format';
+import { buildPercentTable, findPercentBase, findTableBarKg } from '@/domain/percentTable';
+import { formatKg, formatLoadWithUnit, formatOneRepMaxSource } from '@/format';
 import type { LiftDetails } from '@/services/liftService';
 import type { LogSummary } from '@/services/logService';
 import { strings } from '@/strings';
@@ -57,31 +56,15 @@ export const LiftDetailView = ({
 }) => {
   const { currentOneRepMax: oneRepMax, equipment, key } = lift;
   const barKg = findTableBarKg(oneRepMax?.kg ?? null, equipment, lift.chosenBarKg);
-  const percentRows = oneRepMax && buildPercentTable(oneRepMax.kg, barKg);
-  // A pull-up 1RM of +0: the word joins the source line instead of a big number (section 7).
-  const isBodyweightOneRepMax = !!oneRepMax && isBodyweightOnly(oneRepMax.kg, equipment);
+  const percentBase = findPercentBase({
+    oneRepMaxKg: oneRepMax?.kg ?? null,
+    equipment,
+    chosenBarKg: lift.chosenBarKg,
+    bodyweightKg: lift.bodyweightKg,
+  });
   // "Back Squat 140 kg" in the top bar once the title has scrolled away.
-  const compactLoad = oneRepMax && ` ${formatLoadWithUnit(oneRepMax.kg, equipment)}`;
+  const compactLoad = oneRepMax && ` ${formatLoadWithUnit(oneRepMax.kg)}`;
   const { scrollRef, onScroll, onTabsLayout, compactTitleOpacity, scrollToTop } = useCompactTitle();
-  const changeLink = (
-    <Pressable
-      accessibilityRole="button"
-      testID="change-one-rep-max"
-      hitSlop={layout.linkHitSlop}
-      onPress={onSetOneRepMax}
-    >
-      <Text style={styles.change}>{copy.changeOneRepMax}</Text>
-    </Pressable>
-  );
-  const sourceLine = oneRepMax && (
-    <View style={styles.sourceLine}>
-      <Text style={styles.source} testID="one-rep-max-source">
-        {formatOneRepMaxSource(oneRepMax)}
-        {isBodyweightOneRepMax && strings.common.separator + strings.common.bodyweight}
-      </Text>
-      {isBodyweightOneRepMax && changeLink}
-    </View>
-  );
 
   return (
     <View style={styles.screen}>
@@ -97,7 +80,7 @@ export const LiftDetailView = ({
           {strings.lifts.names[key]}
           {oneRepMax && <Text style={styles.compactLoad}>{compactLoad}</Text>}
         </Animated.Text>
-        {hasLiftSettings({ barKg, isLastOnList: lift.isLastOnList }) && (
+        {hasLiftSettings({ barKg, equipment, isLastOnList: lift.isLastOnList }) && (
           <RoundIconButton
             Icon={MoreIcon}
             label={copy.settings}
@@ -117,12 +100,16 @@ export const LiftDetailView = ({
       >
         <View style={styles.titleBlock}>
           <View style={styles.nameColumn}>
-            {sourceLine}
+            {oneRepMax && (
+              <Text style={styles.source} testID="one-rep-max-source">
+                {formatOneRepMaxSource(oneRepMax)}
+              </Text>
+            )}
             <Text style={textStyles.title} dynamicTypeRamp="largeTitle" accessibilityRole="header">
               {strings.lifts.names[key]}
             </Text>
           </View>
-          {oneRepMax && !isBodyweightOneRepMax && (
+          {oneRepMax && (
             <View style={styles.weightColumn}>
               <View style={styles.oneRepMax}>
                 <Text
@@ -130,16 +117,23 @@ export const LiftDetailView = ({
                   maxFontSizeMultiplier={MAX_DISPLAY_FONT_SCALE}
                   testID="one-rep-max-kg"
                 >
-                  {formatLoad(oneRepMax.kg, equipment)}
+                  {formatKg(oneRepMax.kg)}
                 </Text>
                 <Text
                   style={textStyles.bigNumberUnit}
                   maxFontSizeMultiplier={MAX_DISPLAY_FONT_SCALE}
                 >
-                  {formatLoadUnit(oneRepMax.kg, equipment)}
+                  {strings.common.kg}
                 </Text>
               </View>
-              {changeLink}
+              <Pressable
+                accessibilityRole="button"
+                testID="change-one-rep-max"
+                hitSlop={layout.linkHitSlop}
+                onPress={onSetOneRepMax}
+              >
+                <Text style={styles.change}>{copy.changeOneRepMax}</Text>
+              </Pressable>
             </View>
           )}
         </View>
@@ -159,15 +153,16 @@ export const LiftDetailView = ({
           <WeightsTab
             oneRepMaxKg={oneRepMax?.kg ?? null}
             barKg={barKg}
-            percentRows={percentRows}
+            percentRows={percentBase && buildPercentTable(percentBase)}
+            bodyweightKg={lift.bodyweightKg}
             equipment={equipment}
             onSetOneRepMax={onSetOneRepMax}
+            onAddBodyweight={onOpenSettings}
             onLogSession={onLogSession}
           />
         ) : (
           <SessionsTab
             months={months}
-            equipment={equipment}
             highlightedLogId={highlightedLogId}
             onOpenLog={onOpenLog}
             onDeleteLog={onDeleteLog}
@@ -206,8 +201,6 @@ const styles = StyleSheet.create({
     paddingTop: space.m,
   },
   nameColumn: { flexShrink: 1, gap: space.s },
-  // With large text, a pull-up's "Change 1RM" drops under the date instead of running off the screen.
-  sourceLine: { flexDirection: 'row', flexWrap: 'wrap', alignItems: 'center', gap: space.s },
   source: textStyles.label,
   change: textStyles.link,
   oneRepMax: { flexDirection: 'row', alignItems: 'baseline', gap: space.xs },

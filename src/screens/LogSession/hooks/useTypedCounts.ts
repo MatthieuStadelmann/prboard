@@ -1,6 +1,7 @@
 import { useState } from 'react';
+import type { PercentBase } from '@/domain/loads';
 import { strings } from '@/strings';
-import { type LogDraft, type PercentBase, SCHEME_LIMITS } from '../utils/logDraft';
+import { type LogDraft, SCHEME_LIMITS } from '../utils/logDraft';
 import { applyTypedCount, isTypedCountRefused, type TypedCountField } from '../utils/typedCount';
 
 const isSameField = (a: TypedCountField, b: TypedCountField): boolean =>
@@ -23,7 +24,7 @@ export const useTypedCounts = ({
   onChange,
 }: {
   draft: LogDraft;
-  percentBase: PercentBase;
+  percentBase: PercentBase | null;
   onChange: (draft: LogDraft) => void;
 }) => {
   const [typing, setTyping] = useState<{

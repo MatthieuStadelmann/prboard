@@ -6,6 +6,13 @@ appId: app.prboard
 - tapOn: { id: 'set-weight-${LIFT}' }
 - inputText: ${KG}
 - tapOn: { id: set-one-rep-max-title }
+# Pull-ups ask for the bodyweight too.
+- runFlow:
+    when: { visible: { id: bodyweight } }
+    commands:
+      - tapOn: { id: bodyweight }
+      - inputText: '80'
+      - tapOn: { id: set-one-rep-max-title }
 - tapOn: { id: save-one-rep-max }
 - tapOn: { id: back }
 - extendedWaitUntil:

@@ -3,7 +3,6 @@ import { StyleSheet, Text, View } from 'react-native';
 import Animated, { LayoutAnimationConfig } from 'react-native-reanimated';
 import { TrashIcon } from '@/components/icons';
 import { LongPressMenu } from '@/components/LongPressMenu';
-import type { Equipment } from '@/domain/lifts';
 import { formatDay, formatMonth } from '@/format';
 import type { RowFrame } from '@/hooks/useLongPressFrame';
 import type { LogSummary } from '@/services/logService';
@@ -22,13 +21,11 @@ import type { MonthOfLogs } from './utils/groupLogsByMonth';
  */
 export const SessionsTab = ({
   months,
-  equipment,
   highlightedLogId,
   onOpenLog,
   onDeleteLog,
 }: {
   months: MonthOfLogs<LogSummary>[];
-  equipment: Equipment;
   /** The log just saved, highlighted once. */
   highlightedLogId: string | null;
   onOpenLog: (logId: string) => void;
@@ -68,7 +65,7 @@ export const SessionsTab = ({
             </Text>
             <SessionSummaries
               logs={logs}
-              equipment={equipment}
+
               firstIndex={firstIndexes[index]}
               highlightedLogId={highlightedLogId}
               onOpenLog={onOpenLog}
@@ -96,7 +93,7 @@ export const SessionsTab = ({
           onClose={() => setMenu(null)}
           testID="session-menu"
         >
-          <SessionSummary log={menu.log} equipment={equipment} testID="session-menu-row" />
+          <SessionSummary log={menu.log} testID="session-menu-row" />
         </LongPressMenu>
       )}
     </LayoutAnimationConfig>

@@ -8,11 +8,10 @@ import { strings } from '@/strings';
  */
 export const summarizeHiddenLift = ({
   currentOneRepMax,
-  equipment,
   logCount,
-}: Pick<HiddenLift, 'currentOneRepMax' | 'equipment' | 'logCount'>): string | null => {
+}: Pick<HiddenLift, 'currentOneRepMax' | 'logCount'>): string | null => {
   const parts = [
-    currentOneRepMax && formatLoadWithUnit(currentOneRepMax.kg, equipment),
+    currentOneRepMax && formatLoadWithUnit(currentOneRepMax.kg),
     logCount > 0 && strings.lifts.add.sessions(logCount),
   ].filter((part): part is string => !!part);
   return parts.length > 0 ? parts.join(strings.common.separator) : null;

@@ -8,6 +8,7 @@ import {
   TextInput,
   View,
 } from 'react-native';
+import { BodyweightField } from '@/components/BodyweightField';
 import { Card } from '@/components/Card';
 import { PrimaryButton } from '@/components/PrimaryButton';
 import { ScreenHeader } from '@/components/ScreenHeader';
@@ -15,6 +16,7 @@ import { SegmentedToggle } from '@/components/SegmentedToggle';
 import { TypedValueErrorMessage } from '@/components/TypedValueErrorMessage';
 import type { Equipment } from '@/domain/lifts';
 import { endsOnAmrap, type LoggedSet, NOTE_MAX_LENGTH } from '@/domain/logs';
+import type { TypedBodyweightField } from '@/hooks/useTypedBodyweight';
 import { strings } from '@/strings';
 import { colors, field, fonts, layout, radius, space, textStyles } from '@/theme';
 import type { TypedWeightError } from '@/utils/typedWeightText';
@@ -50,6 +52,7 @@ export const LogSessionView = ({
   fillWeight,
   setWeights,
   typedCounts,
+  bodyweight,
   canSave,
   onBack,
   onPickDay,
@@ -78,6 +81,8 @@ export const LogSessionView = ({
     'textFor' | 'errorFor' | 'changeText' | 'settle'
   >;
   typedCounts: TypedCounts;
+  /** Asked with a pull-up log until it's known; `null` = known, or a barbell. */
+  bodyweight: TypedBodyweightField | null;
   canSave: boolean;
   onBack: () => void;
   onPickDay: () => void;
@@ -180,6 +185,12 @@ export const LogSessionView = ({
             testID="last-set-amrap"
           />
         </View>
+        {bodyweight && (
+          <View style={styles.bodyweight}>
+            <Text style={textStyles.label}>{strings.bodyweight.ask}</Text>
+            <BodyweightField bodyweight={bodyweight} />
+          </View>
+        )}
         <View style={styles.noteField}>
           <View style={styles.noteLabelLine}>
             <Text style={textStyles.label}>{copy.note}</Text>
@@ -239,6 +250,7 @@ const styles = StyleSheet.create({
     paddingHorizontal: space.xs,
   },
   amrapLabel: { ...textStyles.body, flex: 1, fontFamily: fonts.medium, color: colors.ink },
+  bodyweight: { gap: space.s, marginTop: space.m },
   noteField: { gap: space.s, marginTop: space.m },
   noteLabelLine: { flexDirection: 'row', justifyContent: 'space-between' },
   noteInput: {

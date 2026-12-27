@@ -28,6 +28,7 @@ const squat: LiftDetails = {
   isHidden: false,
   chosenBarKg: null,
   isLastOnList: false,
+  bodyweightKg: null,
   currentOneRepMax: {
     id: 'one-rep-max',
     liftId: 'back-squat',
@@ -88,9 +89,8 @@ const screens = {
       <PrOfferView
         kg={157.5}
         eyebrow={strings.prOffer.newOneRepMax.eyebrow}
-        body={strings.prOffer.newOneRepMax.body(formatLoadWithUnit(ONE_REP_MAX_KG, 'barbell'))}
+        body={strings.prOffer.newOneRepMax.body(formatLoadWithUnit(ONE_REP_MAX_KG))}
         cta={strings.prOffer.newOneRepMax.cta}
-        equipment="barbell"
         barKg={20}
         isSaving={false}
         onAccept={noop}
@@ -113,7 +113,7 @@ const screens = {
           fillKg: 112.5,
         }}
         today={TODAY}
-        currentOneRepMax={formatLoadWithUnit(ONE_REP_MAX_KG, 'barbell')}
+        currentOneRepMax={formatLoadWithUnit(ONE_REP_MAX_KG)}
         showsPercent
         fillWeight={{ text: '112.5', changeText: noop, settle: noop, error: null }}
         setWeights={{
@@ -122,6 +122,7 @@ const screens = {
           changeText: noop,
           settle: () => true,
         }}
+        bodyweight={null}
         typedCounts={{
           textFor: () => null,
           errorFor: () => null,
@@ -152,12 +153,12 @@ const screens = {
           equipment: 'barbell',
           draft: { weightText: '120', reps: 5, nudgeKg: 0 },
           error: null,
-          oneRepMax: calculateOneRepMax(120, 5, 'barbell'),
+          oneRepMax: calculateOneRepMax(120, 5, 'barbell', null),
         }}
+        bodyweight={null}
         canSave
         onChangeText={noop}
         onSettleText={noop}
-        onFillBodyweight={noop}
         onChangeReps={noop}
         onNudgeEstimate={noop}
         onSave={noop}

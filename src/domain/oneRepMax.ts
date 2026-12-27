@@ -1,5 +1,5 @@
 // Rules: docs/requirements.md, section 2.
-import { Equipment } from './lifts';
+import type { Equipment } from './lifts';
 import { roundDownToHalfKilo } from './numbers';
 import { lightestLoadKg, MAX_LOAD_KG } from './plates';
 
@@ -16,7 +16,11 @@ export const EPLEY_MAX_REPS = 8;
  * Turns a set into a 1RM. One rep is a **tested** 1RM: the weight itself. 2 to 8 reps
  * give an **estimated** 1RM with Epley (`weight × (1 + reps / 30)`), rounded **down**
  * to 0.5 kg so the guess never flatters. Above 8 reps there is **no estimate**
- * (`null`): formulas fall apart at high reps, Epley is trusted up to about 8. Both are capped at `MAX_LOAD_KG`.
+ * (`null`): formulas fall apart at high reps, Epley is trusted up to about 8. Both are
+ * capped at `MAX_LOAD_KG`.
+ *
+ * A pull-up lifts the lifter too, so Epley runs on bodyweight + belt and the bodyweight
+ * comes off again: the 1RM is always the weight on the belt.
  *
  * The steppers make bad input impossible, so anything else is a bug in our code and
  * throws.
@@ -25,39 +29,44 @@ export const EPLEY_MAX_REPS = 8;
  *   0 or more for a bodyweight lift (the weight added on the belt, `0` = bodyweight).
  * @param reps - A whole number, 1 or more.
  * @param equipment - `'barbell'` or `'bodyweight'` (strict pull-ups).
- * @returns The 1RM and whether it was tested or estimated, or `null` above 8 reps.
+ * @param bodyweightKg - What the lifter weighs, for `'bodyweight'` lifts; `null` = not
+ *   known (no estimate). A barbell lift ignores it.
+ * @returns The 1RM and whether it was tested or estimated, or `null` for no estimate.
  * @throws If `reps` is not a whole number of 1 or more, or `weightKg` is not a number,
  *   below the lightest bar (barbell) or below 0 (bodyweight), or above `MAX_LOAD_KG`.
  * @example
- * calculateOneRepMax(140, 1, 'barbell')  // { kg: 140, source: 'tested' }
- * calculateOneRepMax(101, 5, 'barbell')  // { kg: 117.5, source: 'estimated' } (117.83, down)
- * calculateOneRepMax(100, 15, 'barbell') // null (above 8 reps)
+ * calculateOneRepMax(140, 1, 'barbell', null)  // { kg: 140, source: 'tested' }
+ * calculateOneRepMax(101, 5, 'barbell', null)  // { kg: 117.5, source: 'estimated' } (117.83, down)
+ * calculateOneRepMax(100, 15, 'barbell', null) // null (above 8 reps)
+ * calculateOneRepMax(0, 5, 'bodyweight', 80)   // { kg: 13, source: 'estimated' } (93.33 − 80, down)
  */
 export const calculateOneRepMax = (
   weightKg: number,
   reps: number,
   equipment: Equipment,
+  bodyweightKg: number | null,
 ): OneRepMax | null => {
   assertCountableSet(weightKg, reps, equipment);
-  return reps > EPLEY_MAX_REPS ? null : readCountedSet(weightKg, reps);
+  return reps > EPLEY_MAX_REPS ? null : readCountedSet(weightKg, reps, equipment, bodyweightKg);
 };
 
 /**
- * `calculateOneRepMax` counting at most 8 reps, so it always answers: 120 × 10 reads as
- * 120 × 8 (you did 10, so you did 8). For an AMRAP, whose reps past 8 still say the
+ * `calculateOneRepMax` counting at most 8 reps: 120 × 10 reads as 120 × 8 (you did
+ * 10, so you did 8). For an AMRAP, whose reps past 8 still say the
  * weight moved well (section 5).
  *
  * @throws Like `calculateOneRepMax`.
  * @example
- * calculateOneRepMaxCappingReps(120, 10, 'barbell') // { kg: 152, source: 'estimated' }
+ * calculateOneRepMaxCappingReps(120, 10, 'barbell', null) // { kg: 152, source: 'estimated' }
  */
 export const calculateOneRepMaxCappingReps = (
   weightKg: number,
   reps: number,
   equipment: Equipment,
-): OneRepMax => {
+  bodyweightKg: number | null,
+): OneRepMax | null => {
   assertCountableSet(weightKg, reps, equipment);
-  return readCountedSet(weightKg, Math.min(reps, EPLEY_MAX_REPS));
+  return readCountedSet(weightKg, Math.min(reps, EPLEY_MAX_REPS), equipment, bodyweightKg);
 };
 
 const assertCountableSet = (weightKg: number, reps: number, equipment: Equipment) => {
@@ -80,10 +89,17 @@ const assertCountableSet = (weightKg: number, reps: number, equipment: Equipment
  * A set within `EPLEY_MAX_REPS`: one rep is the weight itself, more go through Epley,
  * rounded down to 0.5 kg.
  */
-const readCountedSet = (weightKg: number, reps: number): OneRepMax => {
+const readCountedSet = (
+  weightKg: number,
+  reps: number,
+  equipment: Equipment,
+  bodyweightKg: number | null,
+): OneRepMax | null => {
   if (reps === 1) return { kg: weightKg, source: 'tested' };
+  const bodyKg = equipment === 'barbell' ? 0 : bodyweightKg;
+  if (bodyKg === null) return null;
   // Epley rearranged: 1 + reps / 30 is (30 + reps) / 30. Multiplying first keeps the
   // maths exact (101 × 35 = 3535); only the last step divides.
-  const epleyKg = (weightKg * (30 + reps)) / 30;
+  const epleyKg = ((weightKg + bodyKg) * (30 + reps)) / 30 - bodyKg;
   return { kg: Math.min(roundDownToHalfKilo(epleyKg), MAX_LOAD_KG), source: 'estimated' };
 };

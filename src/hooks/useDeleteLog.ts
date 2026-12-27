@@ -1,5 +1,4 @@
 import { Alert } from 'react-native';
-import type { Equipment } from '@/domain/lifts';
 import { useDatabase } from '@/db/useDatabase';
 import { deleteLog, previewLogDeletion } from '@/services/logService';
 import { formatLoadWithUnit } from '@/format';
@@ -16,15 +15,15 @@ const copy = strings.logSession.deleteConfirm;
 export const useDeleteLog = ({ onDeleted }: { onDeleted: () => void }) => {
   const db = useDatabase();
 
-  const confirmDelete = async (logId: string, equipment: Equipment) => {
+  const confirmDelete = async (logId: string) => {
     const preview = await previewLogDeletion(db, logId);
     const message =
       preview &&
       (preview.restoredKg === null
-        ? copy.leavesNone(formatLoadWithUnit(preview.removedKg, equipment))
+        ? copy.leavesNone(formatLoadWithUnit(preview.removedKg))
         : copy.restores(
-            formatLoadWithUnit(preview.removedKg, equipment),
-            formatLoadWithUnit(preview.restoredKg, equipment),
+            formatLoadWithUnit(preview.removedKg),
+            formatLoadWithUnit(preview.restoredKg),
           ));
     Alert.alert(copy.title, message ?? undefined, [
       { text: copy.cancel, style: 'cancel' },

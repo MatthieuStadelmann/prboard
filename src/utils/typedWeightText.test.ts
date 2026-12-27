@@ -1,4 +1,4 @@
-import { settleTypedText } from './typedWeightText';
+import { settleTypedBodyweight, settleTypedText } from './typedWeightText';
 
 describe('settleTypedText', () => {
   it.each([
@@ -11,5 +11,15 @@ describe('settleTypedText', () => {
     ['abc', 'barbell', { text: '', error: 'notANumber' }],
   ] as const)('%p (%s) → %p', (text, equipment, expected) => {
     expect(settleTypedText(text, equipment)).toEqual(expected);
+  });
+});
+
+describe('settleTypedBodyweight', () => {
+  it.each([
+    ['80,3', { text: '80.5', error: null }],
+    ['', { text: '', error: null }],
+    ['8', { text: '', error: 'bodyweightOutOfRange' }],
+  ])('%p → %p', (text, expected) => {
+    expect(settleTypedBodyweight(text)).toEqual(expected);
   });
 });

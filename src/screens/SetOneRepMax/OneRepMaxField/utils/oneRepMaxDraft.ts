@@ -18,13 +18,17 @@ export const EMPTY_DRAFT: OneRepMaxDraft = { weightText: '', reps: 1, nudgeKg: 0
 
 /**
  * The 1RM from the set before any nudge (tested at 1 rep, estimated above), or `null`
- * while the weight is empty or refused. The reps stepper stays within 1–8, so Epley
- * always answers.
+ * while the weight is empty or refused, and for a pull-up set of 2 or more reps while the
+ * bodyweight isn't typed. The reps stepper stays within 1–8, so Epley answers for the rest.
  */
-export const readSetOneRepMax = (draft: OneRepMaxDraft, equipment: Equipment): OneRepMax | null => {
+export const readSetOneRepMax = (
+  draft: OneRepMaxDraft,
+  equipment: Equipment,
+  bodyweightKg: number | null,
+): OneRepMax | null => {
   const weight = readTypedWeight(draft.weightText, equipment);
   if (weight.kind !== 'weight') return null;
-  return calculateOneRepMax(weight.kg, draft.reps, equipment);
+  return calculateOneRepMax(weight.kg, draft.reps, equipment, bodyweightKg);
 };
 
 /**
@@ -35,8 +39,9 @@ export const readSetOneRepMax = (draft: OneRepMaxDraft, equipment: Equipment): O
 export const readDraftOneRepMax = (
   draft: OneRepMaxDraft,
   equipment: Equipment,
+  bodyweightKg: number | null,
 ): OneRepMax | null => {
-  const fromSet = readSetOneRepMax(draft, equipment);
+  const fromSet = readSetOneRepMax(draft, equipment, bodyweightKg);
   if (!fromSet) return null;
   const nudgedKg = fromSet.kg + draft.nudgeKg;
   const kg = Math.min(Math.max(nudgedKg, lightestLoadKg(equipment)), MAX_LOAD_KG);

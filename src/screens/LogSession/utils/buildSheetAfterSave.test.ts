@@ -51,7 +51,6 @@ describe('buildSheetAfterSave', () => {
         log: { id: 'log-1', liftId: 'squat', date: '2026-12-18' },
         offer: amrapOffer,
         liftKey: 'backSquat',
-        equipment: 'barbell',
       },
     });
   });

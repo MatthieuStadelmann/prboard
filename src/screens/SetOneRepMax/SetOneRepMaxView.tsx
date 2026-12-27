@@ -2,6 +2,7 @@ import { Keyboard, Pressable, StyleSheet, Text, View } from 'react-native';
 import { PrimaryButton } from '@/components/PrimaryButton';
 import { EPLEY_MAX_REPS } from '@/domain/oneRepMax';
 import { formatLoadWithUnit } from '@/format';
+import type { TypedBodyweightField } from '@/hooks/useTypedBodyweight';
 import { strings } from '@/strings';
 import { colors, layout, space, textStyles } from '@/theme';
 import { OneRepMaxField } from './OneRepMaxField';
@@ -17,20 +18,21 @@ const copy = strings.setOneRepMax;
 export const SetOneRepMaxView = ({
   liftName,
   row,
+  bodyweight,
   canSave,
   onChangeText,
   onSettleText,
-  onFillBodyweight,
   onChangeReps,
   onNudgeEstimate,
   onSave,
 }: {
   liftName: string;
   row: OneRepMaxDraftEntry;
+  /** `null` on a barbell. */
+  bodyweight: TypedBodyweightField | null;
   canSave: boolean;
   onChangeText: (text: string) => void;
   onSettleText: () => void;
-  onFillBodyweight: () => void;
   onChangeReps: (reps: number) => void;
   onNudgeEstimate: (kg: number) => void;
   onSave: () => void;
@@ -48,15 +50,15 @@ export const SetOneRepMaxView = ({
     </View>
     <OneRepMaxField
       row={row}
+      bodyweight={bodyweight}
       name={liftName}
       onChangeText={onChangeText}
       onSettleText={onSettleText}
-      onFillBodyweight={onFillBodyweight}
       onChangeReps={onChangeReps}
       onNudgeEstimate={onNudgeEstimate}
     />
     <PrimaryButton
-      label={copy.cta(row.oneRepMax && formatLoadWithUnit(row.oneRepMax.kg, row.equipment))}
+      label={copy.cta(row.oneRepMax && formatLoadWithUnit(row.oneRepMax.kg))}
       disabled={!canSave}
       testID="save-one-rep-max"
       onPress={onSave}

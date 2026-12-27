@@ -22,7 +22,6 @@ export const PrOfferScreen = ({ route }: StaticScreenProps<PrOfferParams>) => {
       eyebrow={eyebrow}
       body={body}
       cta={cta}
-      equipment={equipment}
       barKg={equipment === 'barbell' ? resolveBarKg(kg, chosenBarKg) : null}
       isSaving={isSaving}
       onAccept={accept}

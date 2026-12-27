@@ -1,5 +1,5 @@
 // Rules: docs/requirements.md, section 5 ("An AMRAP is a 1RM signal", "The warning is a sheet").
-import { isBodyweightOnly, type Equipment } from './lifts';
+import type { Equipment } from './lifts';
 import type { WeightAndReps } from './logs';
 import { calculateOneRepMaxCappingReps } from './oneRepMax';
 import { MAX_LOAD_KG } from './plates';
@@ -22,25 +22,33 @@ export type AmrapOffer = {
 
 /**
  * Whether an AMRAP says the 1RM may be too low: its estimate, counting at most 8 reps,
- * is at least 3 % above the 1RM. A pull-up AMRAP at +0 never warns: Epley on +0 is 0.
+ * is at least 3 % above the 1RM. On pull-ups the 3 % counts bodyweight + belt, as the
+ * estimate does; without a bodyweight there is no estimate and no warning.
  *
  * @example
- * warnsOneRepMaxTooLow({ weightKg: 120, reps: 7 }, 140, 'barbell') // true (148, +5.7 %)
- * warnsOneRepMaxTooLow({ weightKg: 120, reps: 6 }, 140, 'barbell') // false (144, +2.9 %)
+ * warnsOneRepMaxTooLow({ weightKg: 120, reps: 7 }, 140, 'barbell', null) // true (148, +5.7 %)
+ * warnsOneRepMaxTooLow({ weightKg: 120, reps: 6 }, 140, 'barbell', null) // false (144, +2.9 %)
  */
 export const warnsOneRepMaxTooLow = (
   amrap: WeightAndReps,
   oneRepMaxKg: number,
   equipment: Equipment,
+  bodyweightKg: number | null,
 ): boolean => {
-  if (isBodyweightOnly(amrap.weightKg, equipment)) return false;
+  const estimateKg = estimateFromAmrap(amrap, equipment, bodyweightKg);
+  if (estimateKg === null) return false;
+  const bodyKg = equipment === 'barbell' ? 0 : (bodyweightKg ?? 0);
   // In whole numbers: 144.2 isn't exact in floating point.
-  return estimateFromAmrap(amrap, equipment) * 100 >= oneRepMaxKg * (100 + WARNING_MARGIN_PERCENT);
+  return (estimateKg + bodyKg) * 100 >= (oneRepMaxKg + bodyKg) * (100 + WARNING_MARGIN_PERCENT);
 };
 
 /** Epley on an AMRAP, counting at most 8 reps: 120 × 10 → 152 (as 120 × 8). */
-const estimateFromAmrap = (amrap: WeightAndReps, equipment: Equipment): number =>
-  calculateOneRepMaxCappingReps(amrap.weightKg, amrap.reps, equipment).kg;
+const estimateFromAmrap = (
+  amrap: WeightAndReps,
+  equipment: Equipment,
+  bodyweightKg: number | null,
+): number | null =>
+  calculateOneRepMaxCappingReps(amrap.weightKg, amrap.reps, equipment, bodyweightKg)?.kg ?? null;
 
 /**
  * The lowest the AMRAP sheet's stepper goes: one step above the 1RM. Lower would say the
@@ -53,21 +61,22 @@ export const findAmrapEstimateFloorKg = (currentKg: number): number =>
  * The AMRAP sheet for an AMRAP checked against the 1RM, or `null` when it doesn't warn.
  *
  * @example
- * buildAmrapOffer({ weightKg: 120, reps: 10 }, 140, 'barbell')
+ * buildAmrapOffer({ weightKg: 120, reps: 10 }, 140, 'barbell', null)
  * // { set: { weightKg: 120, reps: 10 }, estimateKg: 152, currentKg: 140 }
  */
 export const buildAmrapOffer = (
   amrap: WeightAndReps,
   currentKg: number,
   equipment: Equipment,
-): AmrapOffer | null =>
-  warnsOneRepMaxTooLow(amrap, currentKg, equipment)
-    ? {
-        set: amrap,
-        estimateKg: Math.max(
-          estimateFromAmrap(amrap, equipment),
-          findAmrapEstimateFloorKg(currentKg),
-        ),
-        currentKg,
-      }
-    : null;
+  bodyweightKg: number | null,
+): AmrapOffer | null => {
+  const estimateKg = estimateFromAmrap(amrap, equipment, bodyweightKg);
+  if (estimateKg === null || !warnsOneRepMaxTooLow(amrap, currentKg, equipment, bodyweightKg)) {
+    return null;
+  }
+  return {
+    set: amrap,
+    estimateKg: Math.max(estimateKg, findAmrapEstimateFloorKg(currentKg)),
+    currentKg,
+  };
+};

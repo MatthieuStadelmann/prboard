@@ -32,7 +32,8 @@ export const strings = {
     back: 'Back',
     close: 'Close',
     kg: 'kg',
-    bodyweight: 'Bodyweight',
+    /** A weight with nothing typed. */
+    empty: '—',
     months: MONTHS,
     monthNames: MONTH_NAMES,
     tested: (day: string) => `Tested ${day}`,
@@ -114,18 +115,10 @@ export const strings = {
     setReps: 'reps',
     /** Pull-ups, under the set: the weight counts the belt only (section 1). */
     beltOnly: 'Weight on the belt only.',
-    /** Pull-ups, next to beltOnly: fills 0 in the weight. */
-    useBodyweight: 'use bodyweight',
     /** Over the big number the set gives (section 2). */
     result: '1RM',
     /** The estimate's stepper, for VoiceOver ("1RM" reads as "one R M"). */
     estimateLabel: 'Estimated one-rep max',
-    hint: {
-      /** Pull-ups: Epley on the belt alone runs low (section 2, P9). */
-      estimatedOnBelt:
-        "Your bodyweight isn't counted, so this guesses low. Use\u00a0−\u00a0and\u00a0+ if it feels off.",
-    },
-    empty: '—',
   },
   liftDetail: {
     /** The "…" in the top bar. */
@@ -146,7 +139,6 @@ export const strings = {
           `${range}, ${load}, ${plates} per side`,
         emptyBar: (range: string, load: string) => `${range}, ${load}, empty bar`,
         onBelt: (range: string, load: string) => `${range}, ${load} on the belt`,
-        bodyweight: (range: string) => `${range}, bodyweight`,
       },
     },
     emptyBar: 'Empty bar',
@@ -155,11 +147,20 @@ export const strings = {
       body: "Set one to see your percentages and plates. Don't know it? Log a session and PR Board offers one from your sets.",
       cta: 'Set 1RM',
     },
-    /** Replaces the % table when the pull-up 1RM is +0: every row would say Bodyweight. */
-    bodyweightOnly: {
-      title: 'Bodyweight at every percentage',
-      body: 'Add weight on the belt and log it to see your weights here.',
+    /** Replaces the % table on pull-ups while the bodyweight isn't known (section 3). */
+    needsBodyweight: {
+      title: 'Add your bodyweight',
+      body: 'Pull-up percentages count your bodyweight and the belt together.',
+      cta: 'Add bodyweight',
     },
+    /** Replaces the % table when bodyweight covers every row: they would all say 0. */
+    nothingOnBelt: {
+      title: '0 kg at every percentage',
+      body: 'Your bodyweight is enough up to 95% of your 1RM.',
+    },
+    /** Under the pull-ups' % table. */
+    countsBodyweight: (bodyweight: string) =>
+      `Percentages count your bodyweight (${bodyweight}) and the belt.`,
     logSession: 'Log session',
     /** Underline tabs under the 1RM (section 7). */
     tabs: {
@@ -288,14 +289,21 @@ export const strings = {
   },
   setOneRepMax: {
     /** Under the lift's name, the same in every state, so the sheet never jumps (section 2). */
-    lead: (maxReps: number) =>
-      `Type a single, or a set of up to ${maxReps} reps for an estimated 1RM.`,
+    lead: (maxReps: number) => `Type a single or a set of up to ${maxReps} reps.`,
     cta: (load: string | null) => (load ? `Save ${load}` : 'Save 1RM'),
   },
   typedWeight: {
     aboveMax: 'Max 400 kg',
     belowLightestBar: 'The lightest bar is 15 kg',
     notANumber: 'Type a number',
+    bodyweightOutOfRange: 'Type 30 to 250 kg',
+  },
+  /** The bodyweight field: Set 1RM, a first pull-up log, the lift settings. */
+  bodyweight: {
+    label: 'Your bodyweight in kg',
+    unit: 'kg bodyweight',
+    /** Over the field in Log session, the first time only. */
+    ask: 'Your 1RM and percentages need your bodyweight',
   },
   onboarding: {
     welcome: {

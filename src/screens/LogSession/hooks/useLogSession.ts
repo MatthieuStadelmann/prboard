@@ -3,15 +3,15 @@ import { useState } from 'react';
 import { Keyboard } from 'react-native';
 import { toCalendarDay } from '@/domain/dates';
 import type { Log, LoggedSet } from '@/domain/logs';
-import { resolveBarKg } from '@/domain/percentTable';
+import { findPercentBase } from '@/domain/percentTable';
 import { formatLoadWithUnit } from '@/format';
 import { useDeleteLog } from '@/hooks/useDeleteLog';
+import { useTypedBodyweight } from '@/hooks/useTypedBodyweight';
 import type { LiftDetails } from '@/services/liftService';
 import {
   canSaveDraft,
   createLogDraft,
   draftFromLog,
-  PercentBase,
   pickPercentToSave,
   WeightMode,
 } from '../utils/logDraft';
@@ -22,16 +22,6 @@ import { useLogDraft } from './useLogDraft';
 import { useSaveLog } from './useSaveLog';
 import { useSetWeights } from './useSetWeights';
 import { useTypedCounts } from './useTypedCounts';
-
-/** The 1RM and bar the % works from; pull-ups have no bar, a lift with no 1RM no %. */
-const findPercentBase = (lift: LiftDetails): PercentBase =>
-  lift.currentOneRepMax && {
-    oneRepMaxKg: lift.currentOneRepMax.kg,
-    barKg:
-      lift.equipment === 'barbell'
-        ? resolveBarKg(lift.currentOneRepMax.kg, lift.chosenBarKg)
-        : null,
-  };
 
 /**
  * Log session's controller: the draft (pre-filled from the scheme, or from the saved
@@ -46,7 +36,7 @@ export const useLogSession = (
   pickedDay: string | undefined,
 ) => {
   const [today] = useState(() => toCalendarDay(new Date()));
-  const percentBase = findPercentBase(lift);
+  const percentBase = findPercentBase({ ...lift, oneRepMaxKg: lift.currentOneRepMax?.kg ?? null });
   const { equipment } = lift;
   const editor = useLogDraft(
     log
@@ -84,6 +74,8 @@ export const useLogSession = (
     onChange: editor.applyTypedCounts,
   });
   const isKg = draft.mode === 'kg';
+  const typedBodyweight = useTypedBodyweight(null);
+  const asksBodyweight = equipment === 'bodyweight' && lift.bodyweightKg === null;
 
   const navigation = useNavigation();
   const { leave } = useDiscardGuard(editor.isChanged);
@@ -101,6 +93,8 @@ export const useLogSession = (
       },
     },
     setWeights,
+    /** Asked with a pull-up log until it's known (section 4); `null` = not asked. */
+    bodyweight: asksBodyweight ? typedBodyweight : null,
     typedCounts: {
       ...typedCounts,
       changeText: (field: TypedCountField, text: string) => {
@@ -109,7 +103,7 @@ export const useLogSession = (
       },
     },
     /** "140 kg"; `null` with no 1RM, so no % and no "% | kg" switch. */
-    currentOneRepMax: percentBase && formatLoadWithUnit(percentBase.oneRepMaxKg, equipment),
+    currentOneRepMax: percentBase && formatLoadWithUnit(percentBase.oneRepMaxKg),
     showsPercent: percentBase !== null && !isKg,
     switchMode: (mode: WeightMode) => {
       typedCounts.forgetTyping();
@@ -147,9 +141,13 @@ export const useLogSession = (
       Keyboard.dismiss();
       const isFillOk = isKg ? fillWeight.settle() : true;
       const areSetsOk = setWeights.settleAll();
+      const isBodyweightOk = asksBodyweight ? typedBodyweight.settle() : true;
       const isCountOk = typedCounts.settle();
-      if (isFillOk && areSetsOk && isCountOk) {
-        save({ ...draft, percent: pickPercentToSave(draft, percentBase, log?.percent ?? null) });
+      if (isFillOk && areSetsOk && isCountOk && isBodyweightOk) {
+        save(
+          { ...draft, percent: pickPercentToSave(draft, percentBase, log?.percent ?? null) },
+          asksBodyweight ? typedBodyweight.bodyweightKg : null,
+        );
       }
     },
     canSave:
@@ -159,7 +157,7 @@ export const useLogSession = (
       }) && !isSaving,
     /** Only a saved log has anything to delete. */
     confirmDelete: () => {
-      if (log) confirmDelete(log.id, equipment);
+      if (log) confirmDelete(log.id);
     },
   };
 };

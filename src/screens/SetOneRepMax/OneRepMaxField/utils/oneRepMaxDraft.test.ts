@@ -22,30 +22,35 @@ describe('readDraftOneRepMax', () => {
     ['100 × 5: 116.67 down', set('100', 5), 'barbell', { kg: 116.5, source: 'estimated' }],
     ['101 × 5: 117.83 down', set('101', 5), 'barbell', { kg: 117.5, source: 'estimated' }],
     ['a weight that would be refused', set('500', 1), 'barbell', null],
-    ['pull-up 0 × 1 (use bodyweight)', set('0', 1), 'bodyweight', { kg: 0, source: 'tested' }],
-    ['pull-up 0 × 3: estimates 0', set('0', 3), 'bodyweight', { kg: 0, source: 'estimated' }],
-    ['pull-up 5 × 3: belt only', set('5', 3), 'bodyweight', { kg: 5.5, source: 'estimated' }],
+    ['pull-up 0 × 1', set('0', 1), 'bodyweight', { kg: 0, source: 'tested' }],
+    ['pull-up 0 × 3 at 80 kg', set('0', 3), 'bodyweight', { kg: 8, source: 'estimated' }],
+    ['pull-up 5 × 3 at 80 kg', set('5', 3), 'bodyweight', { kg: 13.5, source: 'estimated' }],
   ])('%s', (_, draft, equipment, expected) => {
-    expect(readDraftOneRepMax(draft, equipment)).toEqual(expected);
+    expect(readDraftOneRepMax(draft, equipment, 80)).toEqual(expected);
+  });
+
+  it('has no pull-up estimate until the bodyweight is typed; a single needs none', () => {
+    expect(readDraftOneRepMax(set('0', 3), 'bodyweight', null)).toBeNull();
+    expect(readDraftOneRepMax(set('10', 1), 'bodyweight', null)?.kg).toBe(10);
   });
 
   it('adds the nudge to the estimate', () => {
-    expect(readDraftOneRepMax(set('100', 5, 0.5), 'barbell')).toEqual({
+    expect(readDraftOneRepMax(set('100', 5, 0.5), 'barbell', 80)).toEqual({
       kg: 117,
       source: 'estimated',
     });
   });
 
   it('makes a nudged single estimated: 100 × 1 nudged to 101 was never lifted', () => {
-    expect(readDraftOneRepMax(set('100', 1, 1), 'barbell')).toEqual({
+    expect(readDraftOneRepMax(set('100', 1, 1), 'barbell', 80)).toEqual({
       kg: 101,
       source: 'estimated',
     });
   });
 
   it('keeps a nudged 1RM between the lightest load and 400 kg', () => {
-    expect(readDraftOneRepMax(set('400', 8, 2.5), 'barbell')?.kg).toBe(400);
-    expect(readDraftOneRepMax(set('0', 8, -0.5), 'bodyweight')?.kg).toBe(0);
+    expect(readDraftOneRepMax(set('400', 8, 2.5), 'barbell', 80)?.kg).toBe(400);
+    expect(readDraftOneRepMax(set('5', 3, -20), 'bodyweight', 80)?.kg).toBe(0);
   });
 });
 

@@ -1,5 +1,4 @@
 // How numbers and dates are written on screen. Words come from strings.ts.
-import { isBodyweightOnly, type Equipment } from '@/domain/lifts';
 import type { WeightAndReps } from '@/domain/logs';
 import type { OneRepMax } from '@/domain/oneRepMax';
 import { strings } from '@/strings';
@@ -8,23 +7,13 @@ import { strings } from '@/strings';
 export const formatKg = (kg: number): string => String(kg);
 
 /**
- * A load as the lift counts it: the total on a barbell ('113.5'), the weight on the
- * belt for pull-ups ('16', no "+": section 1), 'Bodyweight' for 0.
+ * A load with its unit: '145 kg', the weight on the belt for pull-ups ('16 kg', '0 kg',
+ * no "+": section 1).
  */
-export const formatLoad = (kg: number, equipment: Equipment): string =>
-  isBodyweightOnly(kg, equipment) ? strings.common.bodyweight : formatKg(kg);
+export const formatLoadWithUnit = (kg: number): string => `${formatKg(kg)} ${strings.common.kg}`;
 
-/** The unit after a load: 'kg', or nothing after the word 'Bodyweight' (a pull-up's +0). */
-export const formatLoadUnit = (kg: number, equipment: Equipment): string =>
-  isBodyweightOnly(kg, equipment) ? '' : strings.common.kg;
-
-/** A load with its unit, for sentences: '145 kg', '16 kg', 'Bodyweight'. */
-export const formatLoadWithUnit = (kg: number, equipment: Equipment): string =>
-  [formatLoad(kg, equipment), formatLoadUnit(kg, equipment)].filter(Boolean).join(' ');
-
-/** '113.5 × 9', '16 × 3', 'Bodyweight × 12'. */
-export const formatSet = (set: WeightAndReps, equipment: Equipment): string =>
-  `${formatLoad(set.weightKg, equipment)} × ${set.reps}`;
+/** '113.5 × 9', '0 × 12' (a pull-up without a belt). */
+export const formatSet = (set: WeightAndReps): string => `${formatKg(set.weightKg)} × ${set.reps}`;
 
 /** '2026-11-29' → '29 Nov'. */
 /** '2026-11-27' → '27'. */

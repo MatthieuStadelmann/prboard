@@ -1,7 +1,6 @@
 import { StyleSheet, Text, View } from 'react-native';
 import { ChevronRightIcon } from '@/components/icons';
-import { isBodyweightOnly } from '@/domain/lifts';
-import { formatLoad, formatLoadUnit, formatPastDay } from '@/format';
+import { formatKg, formatPastDay } from '@/format';
 import { type RowFrame, useLongPressFrame } from '@/hooks/useLongPressFrame';
 import { useScaledIconSize } from '@/hooks/useScaledIconSize';
 import type { LiftOverview } from '@/services/liftService';
@@ -33,10 +32,9 @@ export const LiftSummary = ({
   /** VoiceOver's "Hide" action; left out on the last lift on the list. */
   onHide?: () => void;
 }) => {
-  const { currentOneRepMax: oneRepMax, equipment, key, lastLiftedOn } = lift;
+  const { currentOneRepMax: oneRepMax, key, lastLiftedOn } = lift;
   const { iconSize } = useScaledIconSize(18);
   const { rowRef, openMenu } = useLongPressFrame(onLongPress);
-  const load = oneRepMax && formatLoad(oneRepMax.kg, equipment);
   return (
     <LiftsListCard
       accessibilityRole="button"
@@ -61,17 +59,12 @@ export const LiftSummary = ({
       <View style={styles.row}>
         <Text style={styles.name}>{strings.lifts.names[key]}</Text>
         <View style={styles.trailing}>
-          {oneRepMax && isBodyweightOnly(oneRepMax.kg, equipment) ? (
-            // The word at the "Set 1RM" size, not the number's (section 7).
-            <Text style={styles.bodyweight} testID={`lift-row-${key}-kg`}>
-              {load}
-            </Text>
-          ) : load ? (
+          {oneRepMax ? (
             <View style={styles.oneRepMax}>
               <Text style={styles.kg} testID={`lift-row-${key}-kg`}>
-                {load}
+                {formatKg(oneRepMax.kg)}
               </Text>
-              <Text style={styles.unit}>{formatLoadUnit(oneRepMax.kg, equipment)}</Text>
+              <Text style={styles.unit}>{strings.common.kg}</Text>
             </View>
           ) : (
             <Text style={styles.prompt} testID={`lift-row-${key}-set-one-rep-max`}>
@@ -105,6 +98,5 @@ const styles = StyleSheet.create({
   oneRepMax: { flexDirection: 'row', alignItems: 'flex-start', gap: space.xxs },
   kg: textStyles.rowNumber,
   prompt: { ...textStyles.strongSmall, color: colors.muted },
-  bodyweight: textStyles.strongSmall,
   unit: { ...textStyles.label, color: colors.ink },
 });

@@ -45,10 +45,16 @@ export const LiftDetailScreen = ({
         onOpenSettings={() =>
           navigation.navigate('LiftSettings', { liftId, liftDetailKey: routeKey })
         }
-        onSetOneRepMax={() => navigation.navigate('SetOneRepMax', { liftId, liftKey })}
+        onSetOneRepMax={() =>
+          navigation.navigate('SetOneRepMax', {
+            liftId,
+            liftKey,
+            bodyweightKg: lift.bodyweightKg,
+          })
+        }
         onLogSession={() => navigation.navigate('LogSession', { liftId })}
         onOpenLog={(logId) => navigation.navigate('LogSession', { liftId, logId })}
-        onDeleteLog={(logId) => confirmDelete(logId, lift.equipment)}
+        onDeleteLog={confirmDelete}
       />
     </SafeAreaView>
   );

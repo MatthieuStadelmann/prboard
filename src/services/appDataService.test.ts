@@ -1,4 +1,5 @@
 import { hasSetUpLifts } from '@/services/liftService';
+import { saveBodyweight } from '@/services/profileService';
 import {
   createLogServiceTestDatabase,
   saveLogAndAcceptPr,
@@ -6,12 +7,12 @@ import {
 } from '@/services/testing/createLogServiceTestDatabase';
 import { eraseAllData } from './appDataService';
 
-const TABLES = ['lifts', 'logs', 'sets', 'oneRepMaxes'];
+const TABLES = ['lifts', 'logs', 'sets', 'oneRepMaxes', 'profile'];
 
 describe('eraseAllData', () => {
   it('empties every table, so the app starts over at onboarding', async () => {
     const { db, backSquatId } = await createLogServiceTestDatabase();
-    // A PR log fills all four tables, and its 1RM points at the log (the foreign key
+    // A PR log fills four tables, and its 1RM points at the log (the foreign key
     // that makes the delete order matter).
     await saveLogAndAcceptPr(db, {
       liftId: backSquatId,
@@ -20,6 +21,8 @@ describe('eraseAllData', () => {
       percent: null,
       sets: sets([145, 1]),
     });
+
+    await saveBodyweight(db, 80);
 
     await eraseAllData(db);
 

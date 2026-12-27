@@ -1,7 +1,6 @@
 import { useEffect, useState } from 'react';
 import { Animated, Pressable, StyleSheet, Text, View } from 'react-native';
 import { RecordBadge } from '@/components/RecordBadge';
-import type { Equipment } from '@/domain/lifts';
 import { formatDay, formatDayOfMonth, formatSet } from '@/format';
 import { type RowFrame, useLongPressFrame } from '@/hooks/useLongPressFrame';
 import type { LogSummary } from '@/services/logService';
@@ -40,7 +39,6 @@ const SavedHighlight = () => {
  */
 export const SessionSummary = ({
   log,
-  equipment,
   isHighlighted = false,
   hasDivider = false,
   onPress,
@@ -49,7 +47,6 @@ export const SessionSummary = ({
   testID,
 }: {
   log: LogSummary;
-  equipment: Equipment;
   /** The log just saved: highlighted, then fades. */
   isHighlighted?: boolean;
   hasDivider?: boolean;
@@ -84,7 +81,7 @@ export const SessionSummary = ({
         <View style={styles.body}>
           <View style={styles.setLine}>
             <Text style={textStyles.value} testID={`${testID}-set`}>
-              {formatSet(log.set, equipment)}
+              {formatSet(log.set)}
             </Text>
             {log.set.isAmrap && (
               <Text style={textStyles.labelSmall} testID={`${testID}-amrap`}>

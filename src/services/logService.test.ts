@@ -15,6 +15,7 @@ import {
   saveEditedLog,
   saveNewLog,
 } from './logService';
+import { saveBodyweight } from './profileService';
 import {
   createLogServiceTestDatabase,
   currentKg,
@@ -95,6 +96,7 @@ describe('saveNewLog', () => {
   });
 
   it('offers a first 1RM for a lift without one', async () => {
+    await saveBodyweight(db, 80);
     const { prOffer } = await saveNewLog(db, {
       liftId: pullUpId,
       date: '2026-11-29',
@@ -104,7 +106,7 @@ describe('saveNewLog', () => {
     });
     expect(prOffer).toEqual({
       kind: 'firstOneRepMax',
-      oneRepMax: { kg: 17.5, source: 'estimated' },
+      oneRepMax: { kg: 25.5, source: 'estimated' },
       fromSet: { weightKg: 16, reps: 3, isAmrap: false },
     });
   });
@@ -321,10 +323,11 @@ describe('saveEditedLog', () => {
     });
 
     it('a first 1RM: the switch changes nothing, a better set is offered', async () => {
-      const log = await logAndAccept(sets([16, 1], [16, 3]), pullUpId); // 17.5 estimated
+      await saveBodyweight(db, 80);
+      const log = await logAndAccept(sets([16, 1], [16, 3]), pullUpId); // 25.5 estimated
       const marked = withAmrap([16, 1], [16, 3]);
       expect(await saveEditedLog(db, log.id, { ...log, sets: marked })).toMatchObject(noSheet);
-      expect(await currentKg(db, pullUpId)).toBe(17.5);
+      expect(await currentKg(db, pullUpId)).toBe(25.5);
 
       const { prOffer } = await saveEditedLog(db, log.id, {
         ...log,
@@ -332,9 +335,25 @@ describe('saveEditedLog', () => {
       });
       expect(prOffer).toMatchObject({
         kind: 'firstOneRepMax',
-        oneRepMax: { kg: 22, source: 'estimated' },
+        oneRepMax: { kg: 30, source: 'estimated' },
       });
-      expect(await currentKg(db, pullUpId)).toBe(17.5);
+      expect(await currentKg(db, pullUpId)).toBe(25.5);
+    });
+
+    it.each([
+      ['changed', 90],
+      ['not known anymore', null],
+    ])('a pull-up 1RM stays with its set when the bodyweight is %s', async (_, bodyweightKg) => {
+      await saveBodyweight(db, 80);
+      const log = await logAndAccept(sets([0, 5], [10, 3]), pullUpId); // 19 estimated
+      await saveBodyweight(db, bodyweightKg);
+
+      const corrected = sets([0, 4], [10, 3]);
+      expect(await saveEditedLog(db, log.id, { ...log, sets: corrected })).toMatchObject(noSheet);
+      expect(await currentKg(db, pullUpId)).toBe(19);
+
+      await saveEditedLog(db, log.id, { ...log, sets: sets([0, 4], [5, 3]) });
+      expect(await getCurrentOneRepMax(db, pullUpId)).toBeNull();
     });
 
     it('the AMRAP the PR sheet silenced stays quiet; switched on now, it asks', async () => {
@@ -402,6 +421,7 @@ describe('deleting a log', () => {
   });
 
   it('deleting the log that set the only 1RM leaves the lift without one', async () => {
+    await saveBodyweight(db, 80);
     const log = await saveLogAndAcceptPr(db, {
       liftId: pullUpId,
       date: '2026-11-29',
@@ -409,7 +429,7 @@ describe('deleting a log', () => {
       percent: null,
       sets: sets([16, 3]),
     });
-    expect(await previewLogDeletion(db, log.id)).toEqual({ removedKg: 17.5, restoredKg: null });
+    expect(await previewLogDeletion(db, log.id)).toEqual({ removedKg: 25.5, restoredKg: null });
 
     await deleteLog(db, log.id);
     expect(await getCurrentOneRepMax(db, pullUpId)).toBeNull();

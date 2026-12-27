@@ -33,9 +33,8 @@ export const useShowAmrapSheet = (lifts: LiftOverview[]) => {
     const oneRepMaxKg = lift.currentOneRepMax.kg;
     try {
       const weightKg = calculatePercentLoad(
-        oneRepMaxKg,
+        { oneRepMaxKg, barKg: resolveBarKg(oneRepMaxKg, lift.chosenBarKg) },
         AMRAP_PERCENT,
-        resolveBarKg(oneRepMaxKg, lift.chosenBarKg),
       );
       const { log, amrapOffer } = await saveNewLog(db, {
         liftId: lift.id,

@@ -1,9 +1,9 @@
 import { StyleSheet, Text, useWindowDimensions, View } from 'react-native';
 import { LoadedBar } from '@/components/LoadedBar';
 import { PrimaryButton } from '@/components/PrimaryButton';
-import { isBodyweightOnly, type Equipment } from '@/domain/lifts';
 import type { BarKg } from '@/domain/plates';
-import { formatLoad, formatLoadUnit } from '@/format';
+import { formatKg } from '@/format';
+import { strings } from '@/strings';
 import { colors, layout, MAX_DISPLAY_FONT_SCALE, space, textStyles } from '@/theme';
 import { hasRoomForLoadedBar } from './utils/prSheetLayout';
 
@@ -17,7 +17,6 @@ export const PrOfferView = ({
   eyebrow,
   body,
   cta,
-  equipment,
   barKg,
   isSaving,
   onAccept,
@@ -29,7 +28,6 @@ export const PrOfferView = ({
   /** "Your 1RM was 140 kg.", or `''` for no sentence. */
   body: string;
   cta: string;
-  equipment: Equipment;
   /** The bar the new 1RM is drawn on; `null` for pull-ups. */
   barKg: BarKg | null;
   isSaving: boolean;
@@ -46,16 +44,16 @@ export const PrOfferView = ({
         </Text>
         <View style={styles.load}>
           <Text
-            style={[styles.kg, isBodyweightOnly(kg, equipment) && styles.bodyweight]}
+            style={styles.kg}
             maxFontSizeMultiplier={MAX_DISPLAY_FONT_SCALE}
             adjustsFontSizeToFit
             numberOfLines={1}
             testID="pr-offer-kg"
           >
-            {formatLoad(kg, equipment)}
+            {formatKg(kg)}
           </Text>
           <Text style={styles.unit} maxFontSizeMultiplier={MAX_DISPLAY_FONT_SCALE}>
-            {formatLoadUnit(kg, equipment)}
+            {strings.common.kg}
           </Text>
         </View>
         {body !== '' && <Text style={textStyles.body}>{body}</Text>}
@@ -88,11 +86,6 @@ const styles = StyleSheet.create({
   eyebrow: { color: colors.pr },
   load: { flexDirection: 'row', alignItems: 'baseline', gap: space.xs },
   kg: { ...textStyles.prNumber, flexShrink: 1 },
-  // The word "Bodyweight" (+0) at the lift detail's big-number size: at 88 it fills the sheet.
-  bodyweight: {
-    fontSize: textStyles.bigNumber.fontSize,
-    letterSpacing: textStyles.bigNumber.letterSpacing,
-  },
   unit: textStyles.prNumberUnit,
   loadedBar: { paddingTop: space.m },
   action: { paddingTop: space.l },

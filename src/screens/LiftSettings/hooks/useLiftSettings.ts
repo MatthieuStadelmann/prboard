@@ -6,6 +6,7 @@ import { findTableBarKg } from '@/domain/percentTable';
 import type { BarKg } from '@/domain/plates';
 import { useReadOnFocus } from '@/hooks/useReadOnFocus';
 import { chooseBar, getLiftDetails, hideLift, showLift } from '@/services/liftService';
+import { saveBodyweight } from '@/services/profileService';
 import { showWriteFailure } from '@/utils/showWriteFailure';
 
 /**
@@ -57,5 +58,13 @@ export const useLiftSettings = (liftId: string, liftDetailKey: string) => {
     }
   };
 
-  return { lift, barKg: barKg ?? null, pickBar, pickShown, hasFailed, retry };
+  const changeBodyweight = async (kg: number | null) => {
+    try {
+      await saveBodyweight(db, kg);
+    } catch {
+      showWriteFailure();
+    }
+  };
+
+  return { lift, barKg: barKg ?? null, pickBar, pickShown, changeBodyweight, hasFailed, retry };
 };

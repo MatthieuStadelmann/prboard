@@ -1,4 +1,4 @@
-import { Equipment, isBodyweightOnly, LiftKey, LIFTS, sortByName } from './lifts';
+import { LiftKey, LIFTS, sortByName } from './lifts';
 
 const ENGLISH_NAMES: Record<LiftKey, string> = {
   backSquat: 'Back Squat',
@@ -44,17 +44,5 @@ describe('sortByName', () => {
     const lifts = [{ key: 'strictPullUp' as const }, { key: 'backSquat' as const }];
     sortByName(lifts, (key) => ENGLISH_NAMES[key]);
     expect(lifts[0].key).toBe('strictPullUp');
-  });
-});
-
-describe('isBodyweightOnly', () => {
-  it.each<[number, Equipment, boolean]>([
-    [0, 'bodyweight', true],
-    [0.5, 'bodyweight', false],
-    [16, 'bodyweight', false],
-    [0, 'barbell', false],
-    [20, 'barbell', false],
-  ])('%p (%s) → %p', (kg, equipment, expected) => {
-    expect(isBodyweightOnly(kg, equipment)).toBe(expected);
   });
 });

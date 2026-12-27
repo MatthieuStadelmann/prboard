@@ -1,6 +1,6 @@
 // Rules: docs/requirements.md, section 4.
 import type { Equipment } from '@/domain/lifts';
-import { calculatePercentLoad } from '@/domain/loads';
+import { calculatePercentLoad, type PercentBase } from '@/domain/loads';
 import { endsOnAmrap, haveSameSets, type Log, type LoggedSet } from '@/domain/logs';
 import { lightestLoadKg, type BarKg } from '@/domain/plates';
 
@@ -32,9 +32,6 @@ export const SCHEME_LIMITS = {
 
 const DEFAULT_SCHEME = { setCount: 3, reps: 5, percent: 75 };
 
-/** What the % turns into: the lift's 1RM and bar, or `null` for a lift with no 1RM. */
-export type PercentBase = { oneRepMaxKg: number; barKg: BarKg | null } | null;
-
 const fillSets = (count: number, weightKg: number, reps: number): LoggedSet[] =>
   Array.from({ length: count }, () => ({ weightKg, reps, isAmrap: false }));
 
@@ -43,8 +40,8 @@ const withLastSetAmrap = (sets: LoggedSet[], isOn: boolean): LoggedSet[] =>
   sets.map((set, index) => ({ ...set, isAmrap: isOn && index === sets.length - 1 }));
 
 /**
- * A new log: 3 × 5 @ 75 %, dated today, always in "%" when the lift has a 1RM. With
- * no 1RM it's in kg: the sets start at the bar (0 for pull-ups).
+ * A new log: 3 × 5 @ 75 %, dated today, always in "%" when the lift has
+ * percentages. With none it's in kg: the sets start at the bar (0 for pull-ups).
  *
  * @param emptyBarKg - The bar a no-1RM lift starts at; ignored for pull-ups.
  * @param startsWithAmrap - The lift's latest log ended on an AMRAP: "Last set AMRAP"
@@ -58,14 +55,14 @@ export const createLogDraft = ({
   startsWithAmrap,
 }: {
   today: string;
-  percentBase: PercentBase;
+  percentBase: PercentBase | null;
   equipment: Equipment;
   emptyBarKg: BarKg;
   startsWithAmrap: boolean;
 }): LogDraft => {
   const { setCount, reps, percent } = DEFAULT_SCHEME;
   const fillKg = percentBase
-    ? calculatePercentLoad(percentBase.oneRepMaxKg, percent, percentBase.barKg)
+    ? calculatePercentLoad(percentBase, percent)
     : equipment === 'barbell'
       ? emptyBarKg
       : lightestLoadKg(equipment);
@@ -85,7 +82,7 @@ export const createLogDraft = ({
  * it's a kg log and reopens in kg, the box at the first set's weight. A log whose lift
  * has no 1RM any more has no % stepper: kg, whatever was saved.
  */
-export const draftFromLog = (log: Log, percentBase: PercentBase): LogDraft => {
+export const draftFromLog = (log: Log, percentBase: PercentBase | null): LogDraft => {
   const [first] = log.sets;
   return {
     date: log.date,
@@ -114,12 +111,9 @@ const refillWeights = (draft: LogDraft, fillKg: number): LogDraft => ({
 export const changePercent = (
   draft: LogDraft,
   percent: number,
-  percentBase: NonNullable<PercentBase>,
+  percentBase: PercentBase,
 ): LogDraft => ({
-  ...refillWeights(
-    draft,
-    calculatePercentLoad(percentBase.oneRepMaxKg, percent, percentBase.barKg),
-  ),
+  ...refillWeights(draft, calculatePercentLoad(percentBase, percent)),
   percent,
 });
 
@@ -172,7 +166,7 @@ export const changeSet = (
  */
 export const pickPercentToSave = (
   draft: LogDraft,
-  percentBase: PercentBase,
+  percentBase: PercentBase | null,
   savedPercent: number | null,
 ): number | null => {
   if (!percentBase) return savedPercent;

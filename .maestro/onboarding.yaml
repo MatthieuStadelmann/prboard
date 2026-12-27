@@ -54,12 +54,26 @@ name: Onboarding
 - assertVisible: { id: one-rep-max-source, text: 'Tested .*' }
 - tapOn: { id: back }
 
-# 0 is fine on pull-ups (bodyweight).
+# Pull-ups count the bodyweight: 0 kg × 5 at 80 kg → 13. A single at 0 kg stays 0.
 - tapOn: { id: lift-row-strictPullUp }
 - tapOn: { id: set-one-rep-max }
 - tapOn: { id: set-weight-strictPullUp }
 - inputText: '0'
 - tapOn: { id: set-one-rep-max-title }
+- assertVisible: { id: save-one-rep-max, enabled: false }
+- tapOn: { id: bodyweight }
+- inputText: '80'
+- tapOn: { id: set-one-rep-max-title }
+- repeat:
+    times: 4
+    commands:
+      - tapOn: { id: set-reps-strictPullUp-increase }
+- assertVisible: { id: estimate-strictPullUp-value, text: '13 kg' }
+- repeat:
+    times: 4
+    commands:
+      - tapOn: { id: set-reps-strictPullUp-decrease }
+- assertVisible: 'Save 0 kg'
 - tapOn: { id: save-one-rep-max }
 - tapOn: { id: back }
 
@@ -95,7 +109,7 @@ name: Onboarding
 # The Lifts list: the 1RMs set, the other lifts still without one.
 - assertVisible: { id: lift-row-backSquat-kg, text: '140' }
 - assertVisible: { id: lift-row-deadlift-kg, text: '118' }
-- assertVisible: { id: lift-row-strictPullUp-kg, text: 'Bodyweight' }
+- assertVisible: { id: lift-row-strictPullUp-kg, text: '0' }
 - assertVisible: { id: lift-row-frontSquat-set-one-rep-max }
 
 # Onboarding is shown once: a relaunch opens on the Lifts list.

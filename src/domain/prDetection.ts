@@ -46,11 +46,12 @@ export type PrBaseline = {
  * @param sets - The log's sets. Weights and reps come from steppers, so they are valid.
  * @param baseline - Today's 1RM and the heaviest single before this log.
  * @param equipment - `'barbell'` or `'bodyweight'` (strict pull-ups).
+ * @param bodyweightKg - For pull-up estimates; `null` = not known, so only a single counts.
  * @returns The offer, or `null` when nothing is offered.
  * @example
- * findPrOffer([{ weightKg: 142, reps: 1 }], { oneRepMax: { kg: 140, source: 'tested' }, heaviestSingleKg: 140 }, 'barbell')
+ * findPrOffer([{ weightKg: 142, reps: 1 }], { oneRepMax: { kg: 140, source: 'tested' }, heaviestSingleKg: 140 }, 'barbell', null)
  * // { kind: 'newOneRepMax', oneRepMax: { kg: 142, source: 'tested' } }
- * findPrOffer([{ weightKg: 140, reps: 1 }], { oneRepMax: { kg: 146.5, source: 'estimated' }, heaviestSingleKg: null }, 'barbell')
+ * findPrOffer([{ weightKg: 140, reps: 1 }], { oneRepMax: { kg: 146.5, source: 'estimated' }, heaviestSingleKg: null }, 'barbell', null)
  * // { kind: 'heaviestSingle', oneRepMax: { kg: 140, source: 'tested' },
  * //   previousSingleKg: null, estimatedKg: 146.5 }
  */
@@ -58,10 +59,13 @@ export const findPrOffer = (
   sets: LoggedSet[],
   { oneRepMax: current, heaviestSingleKg }: PrBaseline,
   equipment: Equipment,
+  bodyweightKg: number | null,
 ): PrOffer | null => {
   // A single gives a tested 1RM (the weight itself), 2 to 8 reps an Epley estimate,
   // more reps nothing.
-  const estimates = sets.map((set) => calculateOneRepMax(set.weightKg, set.reps, equipment));
+  const estimates = sets.map((set) =>
+    calculateOneRepMax(set.weightKg, set.reps, equipment, bodyweightKg),
+  );
   const candidates = estimates.filter((candidate) => candidate !== null);
 
   if (current === null) {
@@ -98,24 +102,47 @@ export const isSamePrOffer = (before: PrOffer | null, after: PrOffer | null): bo
 /**
  * Whether the set that earned a log's 1RM is still there after an edit, so the 1RM stays.
  * A tested one needs its single; one from the AMRAP sheet needs that AMRAP unchanged (its
- * kilos may come from the stepper); a first 1RM needs a set that gives the same estimate.
+ * kilos may come from the stepper); a first 1RM needs a set that gives the same estimate,
+ * or the strongest set as it was: a pull-up's kilos can't be worked out again once the
+ * bodyweight has changed.
  *
  * @param hadOneRepMaxBefore - Whether the lift had a 1RM when this one was saved: an
  *   estimate can then only come from the AMRAP sheet.
+ * @param bodyweightKg - Today's, for pull-ups; `null` = not known.
  */
 export const isOneRepMaxStillEarned = (
   earned: OneRepMax,
   { before, after }: { before: LoggedSet[]; after: LoggedSet[] },
   hadOneRepMaxBefore: boolean,
   equipment: Equipment,
+  bodyweightKg: number | null,
 ): boolean => {
   const givesIt = (set: LoggedSet) => {
-    const given = calculateOneRepMax(set.weightKg, set.reps, equipment);
+    const given = calculateOneRepMax(set.weightKg, set.reps, equipment, bodyweightKg);
     return given?.kg === earned.kg && given.source === earned.source;
   };
   if (earned.source === 'tested') return after.some(givesIt);
-  const isFromAmrapSheet = hadOneRepMaxBefore || !before.some(givesIt);
-  return isFromAmrapSheet ? haveSameAmrap(before, after) : after.some(givesIt);
+  const isFromAmrapSheet = hadOneRepMaxBefore || (equipment === 'barbell' && !before.some(givesIt));
+  if (isFromAmrapSheet) return haveSameAmrap(before, after);
+  const strongest = findStrongestSet(before, equipment, bodyweightKg);
+  return after.some(
+    (set) => givesIt(set) || (set.weightKg === strongest?.weightKg && set.reps === strongest.reps),
+  );
+};
+
+/** The set with the best Epley estimate. On pull-ups an unknown bodyweight counts as 0. */
+const findStrongestSet = (
+  sets: LoggedSet[],
+  equipment: Equipment,
+  bodyweightKg: number | null,
+): LoggedSet | null => {
+  const estimates = sets.map((set) =>
+    set.reps === 1
+      ? null
+      : calculateOneRepMax(set.weightKg, set.reps, equipment, bodyweightKg ?? 0),
+  );
+  const best = pickHighestOneRepMax(estimates.filter((estimate) => estimate !== null));
+  return best && sets[estimates.indexOf(best)];
 };
 
 /** A single that counts for the PR: a logged 1-rep set, or a typed tested 1RM. */

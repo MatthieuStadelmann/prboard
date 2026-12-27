@@ -12,6 +12,9 @@ export const TEST_START_ONE_REP_MAX_KG: Record<LiftKey, number> = {
   strictPullUp: 10,
 };
 
+/** The lifter of the test data, for the pull-ups. */
+export const TEST_BODYWEIGHT_KG = 80;
+
 export const TEST_WEEKS = 10;
 
 type PlannedSet = { percent: number; reps: number; isAmrap?: boolean };
@@ -51,14 +54,24 @@ export const planTestSessions = (liftIndex: number): (PlannedSession & { daysAgo
     daysAgo: (TEST_WEEKS - 1 - week) * 7 + (liftIndex % 6),
   }));
 
-/** A planned session's sets in kilos, from the 1RM it's lifted on: 2.5 kg steps, 0.5 on the belt. */
+/** A planned session's sets in kilos, from the 1RM it's lifted on: 2.5 kg steps; on
+ * the belt 0.5, from bodyweight + belt. */
 export const buildTestSets = (
   sets: PlannedSet[],
   oneRepMaxKg: number,
   equipment: Equipment,
 ): LoggedSet[] =>
   sets.map(({ percent, reps, isAmrap = false }) => ({
-    weightKg: roundToStep((oneRepMaxKg * percent) / 100, equipment === 'bodyweight' ? 0.5 : 2.5),
+    weightKg:
+      equipment === 'barbell'
+        ? roundToStep((oneRepMaxKg * percent) / 100, 2.5)
+        : Math.max(
+            roundToStep(
+              ((oneRepMaxKg + TEST_BODYWEIGHT_KG) * percent) / 100 - TEST_BODYWEIGHT_KG,
+              0.5,
+            ),
+            0,
+          ),
     reps,
     isAmrap,
   }));

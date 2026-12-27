@@ -2,7 +2,6 @@ import { StyleSheet } from 'react-native';
 import Animated from 'react-native-reanimated';
 import { Card } from '@/components/Card';
 import { SwipeAction } from '@/components/SwipeAction';
-import type { Equipment } from '@/domain/lifts';
 import type { RowFrame } from '@/hooks/useLongPressFrame';
 import type { LogSummary } from '@/services/logService';
 import { strings } from '@/strings';
@@ -20,7 +19,6 @@ import { SessionSummary } from './SessionSummary';
  */
 export const SessionSummaries = ({
   logs,
-  equipment,
   firstIndex,
   highlightedLogId,
   onOpenLog,
@@ -29,7 +27,6 @@ export const SessionSummaries = ({
   onDeleteLog,
 }: {
   logs: LogSummary[];
-  equipment: Equipment;
   firstIndex: number;
   highlightedLogId: string | null;
   onOpenLog: (logId: string) => void;
@@ -52,7 +49,7 @@ export const SessionSummaries = ({
           >
             <SessionSummary
               log={log}
-              equipment={equipment}
+
               isHighlighted={log.id === highlightedLogId}
               hasDivider={index < logs.length - 1}
               onPress={() => onOpenLog(log.id)}

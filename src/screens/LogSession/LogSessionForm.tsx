@@ -46,6 +46,7 @@ export const LogSessionForm = ({
         fillWeight={session.fillWeight}
         setWeights={session.setWeights}
         typedCounts={session.typedCounts}
+        bodyweight={session.bodyweight}
         canSave={session.canSave}
         onBack={() => navigation.goBack()}
         onPickDay={openDayPicker}

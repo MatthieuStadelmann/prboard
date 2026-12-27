@@ -39,7 +39,7 @@ describe('roundToHalfKilo', () => {
 });
 
 describe('calculatePercentLoad', () => {
-  it.each<[number, number, BarKg | null, number]>([
+  it.each<[number, number, BarKg, number]>([
     // Barbell: the nearest 2.5 kg (requirements section 1).
     [140, 81, 20, 112.5], // 113.4
     [140, 82, 20, 115], // 114.8
@@ -54,17 +54,25 @@ describe('calculatePercentLoad', () => {
     [116.5, 100, 20, 116.5],
     [21.5, 100, 20, 21], // 21.5 can't be loaded
     [18, 100, 20, 20], // the bar still wins
-    // Pull-ups keep 0.5 kg until they move to quarter kilos.
-    [20, 81, null, 16], // 81 % of +20 = +16.2
-    [0, 80, null, 0], // pull-up 1RM +0: bodyweight
-    [0.5, 60, null, 0.5], // 0.3 rounds up
-    [0.5, 100, null, 0.5],
   ])('%p kg × %p %% (bar %p) → %p', (oneRepMax, percent, bar, expected) => {
-    expect(calculatePercentLoad(oneRepMax, percent, bar)).toBe(expected);
+    expect(calculatePercentLoad({ oneRepMaxKg: oneRepMax, barKg: bar }, percent)).toBe(expected);
+  });
+
+  // Requirements section 3: the % counts bodyweight + belt.
+  it.each([
+    [20, 80, 80, 0], // 80 of 100 kg: bodyweight is enough
+    [20, 80, 81, 1],
+    [20, 80, 90, 10],
+    [20, 80, 100, 20],
+    [20, 80, 60, 0], // never below 0
+    [12, 97.5, 95, 6.5], // 104.025 − 97.5 = 6.525
+    [0, 80, 95, 0],
+  ])('pull-up +%p at %p kg × %p %% → %p', (oneRepMaxKg, bodyweightKg, percent, expected) => {
+    expect(calculatePercentLoad({ oneRepMaxKg, bodyweightKg }, percent)).toBe(expected);
   });
 
   it('400 kg × 95 % stays under the maximum', () => {
-    expect(calculatePercentLoad(400, 95, 20)).toBe(380);
+    expect(calculatePercentLoad({ oneRepMaxKg: 400, barKg: 20 }, 95)).toBe(380);
   });
 
   it.each<[number, number, RegExp]>([
@@ -75,6 +83,8 @@ describe('calculatePercentLoad', () => {
     [100, NaN, /Percent must be above 0, up to 100/],
     [140, 101, /Percent must be above 0, up to 100/],
   ])('%p kg × %p %% throws', (oneRepMax, percent, message) => {
-    expect(() => calculatePercentLoad(oneRepMax, percent, 20)).toThrow(message);
+    expect(() => calculatePercentLoad({ oneRepMaxKg: oneRepMax, barKg: 20 }, percent)).toThrow(
+      message,
+    );
   });
 });

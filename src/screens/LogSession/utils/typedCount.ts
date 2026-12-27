@@ -1,11 +1,11 @@
 // Rules: docs/requirements.md, section 4 (typed sets, reps and %).
+import type { PercentBase } from '@/domain/loads';
 import {
   changePercent,
   changeSchemeReps,
   changeSet,
   changeSetCount,
   type LogDraft,
-  type PercentBase,
   SCHEME_LIMITS,
 } from './logDraft';
 
@@ -32,7 +32,7 @@ const changeCount = (
   draft: LogDraft,
   field: TypedCountField,
   count: number,
-  percentBase: PercentBase,
+  percentBase: PercentBase | null,
 ): LogDraft => {
   if (typeof field !== 'string') return changeSet(draft, field.repsOfSet, { reps: count });
   if (field === 'sets') return changeSetCount(draft, count);
@@ -49,7 +49,7 @@ export const applyTypedCount = (
   start: LogDraft,
   field: TypedCountField,
   text: string,
-  percentBase: PercentBase,
+  percentBase: PercentBase | null,
 ): LogDraft => {
   const count = readTypedCount(text, field);
   return count === null || count === readCount(start, field)
