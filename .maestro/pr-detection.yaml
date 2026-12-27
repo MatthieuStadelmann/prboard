@@ -56,6 +56,15 @@ name: PR detection
 - assertVisible: { id: one-rep-max-kg, text: '145' }
 - assertVisible: { id: session-0-pr }
 
+# Switching its AMRAP on keeps the 145, without the PR sheet again.
+- tapOn: { id: session-0 }
+- scrollUntilVisible: { element: { id: last-set-amrap } }
+- tapOn: { id: last-set-amrap }
+- tapOn: { id: save-log }
+- assertVisible: { id: session-0-pr }
+- assertNotVisible: { id: pr-offer-accept }
+- assertVisible: { id: one-rep-max-kg, text: '145' }
+
 # Deleting the PR log brings back 140, and the confirmation says so.
 - tapOn: { id: session-0 }
 - tapOn: { id: delete-log }

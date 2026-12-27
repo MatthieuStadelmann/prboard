@@ -61,8 +61,19 @@ export const haveSameSets = (before: LoggedSet[], after: LoggedSet[]): boolean =
       set.isAmrap === after[index].isAmrap,
   );
 
-/** Whether a log's last set was the AMRAP: the next log of the lift starts with the switch on. */
+/** Whether both have the same AMRAP, weight and reps; `false` when either has none. */
+export const haveSameAmrap = (before: LoggedSet[], after: LoggedSet[]): boolean => {
+  const amrapBefore = before.find((set) => set.isAmrap);
+  const amrapAfter = after.find((set) => set.isAmrap);
+  return (
+    amrapBefore !== undefined &&
+    amrapBefore.weightKg === amrapAfter?.weightKg &&
+    amrapBefore.reps === amrapAfter.reps
+  );
+};
+
 /** A note fits on one Sessions row next to a record's pill (section 4). */
 export const NOTE_MAX_LENGTH = 30;
 
+/** Whether a log's last set was the AMRAP: the next log of the lift starts with the switch on. */
 export const endsOnAmrap = (sets: LoggedSet[]): boolean => sets.at(-1)?.isAmrap ?? false;

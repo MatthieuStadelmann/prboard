@@ -2,6 +2,8 @@ import type { Database } from '@/db/database';
 import { listLifts } from '@/db/liftsRepository';
 import { addOneRepMax, getCurrentOneRepMax } from '@/db/oneRepMaxesRepository';
 import { createTestDatabase } from '@/db/testing/createTestDatabase';
+import type { LoggedSet } from '@/domain/logs';
+import { saveAmrapEstimate } from './amrapService';
 import { saveTypedOneRepMax, setUpLifts } from './liftService';
 import {
   acceptPrOffer,
@@ -251,6 +253,127 @@ describe('saveEditedLog', () => {
     });
     const { prOffer } = await saveEditedLog(db, log.id, { ...log, sets: sets([142, 1]) });
     expect(prOffer).toEqual({ kind: 'newOneRepMax', oneRepMax: { kg: 142, source: 'tested' } });
+  });
+
+  describe('while the set that earned the 1RM is still there', () => {
+    const withAmrap = (...pairs: [number, number][]) =>
+      sets(...pairs).map((set, index) => ({ ...set, isAmrap: index === pairs.length - 1 }));
+
+    const logAndAccept = (logged: LoggedSet[], liftId = backSquatId) =>
+      saveLogAndAcceptPr(db, {
+        liftId,
+        date: '2026-11-29',
+        note: '',
+        percent: null,
+        sets: logged,
+      });
+
+    const noSheet = { prOffer: null, amrapOffer: null };
+
+    it('"Last set AMRAP" switched on, then off: the 145 stays, no sheet', async () => {
+      const log = await logPr145();
+      expect(await saveEditedLog(db, log.id, { ...log, sets: withAmrap([145, 1]) })).toMatchObject(
+        noSheet,
+      );
+      expect(await currentKg(db, backSquatId)).toBe(145);
+
+      expect(await saveEditedLog(db, log.id, log)).toMatchObject(noSheet);
+      expect(await currentKg(db, backSquatId)).toBe(145);
+    });
+
+    it('another set corrected, and the date: the 145 stays and moves to the new date', async () => {
+      const log = await logAndAccept(sets([100, 5], [145, 1]));
+      const saved = await saveEditedLog(db, log.id, {
+        ...log,
+        date: '2026-11-28',
+        sets: sets([100, 3], [145, 1]),
+      });
+      expect(saved).toMatchObject(noSheet);
+      expect(await getCurrentOneRepMax(db, backSquatId)).toMatchObject({
+        kg: 145,
+        date: '2026-11-28',
+      });
+    });
+
+    it('a 150 × 1 added: offered against 145, which stays until the yes', async () => {
+      const log = await logPr145();
+      const { prOffer, comparedOneRepMaxKg } = await saveEditedLog(db, log.id, {
+        ...log,
+        sets: sets([145, 1], [150, 1]),
+      });
+      expect(prOffer).toEqual({ kind: 'newOneRepMax', oneRepMax: { kg: 150, source: 'tested' } });
+      expect(comparedOneRepMaxKg).toBe(145);
+      expect(await currentKg(db, backSquatId)).toBe(145);
+
+      await acceptPrOffer(db, log, prOffer!);
+      expect(await currentKg(db, backSquatId)).toBe(150);
+      expect(await previewLogDeletion(db, log.id)).toEqual({ removedKg: 150, restoredKg: 140 });
+      await deleteLog(db, log.id);
+      expect(await currentKg(db, backSquatId)).toBe(140);
+    });
+
+    it('a later 1RM stays the current one', async () => {
+      const log = await logAndAccept(sets([100, 5], [145, 1]));
+      await logAndAccept(sets([150, 1]));
+      const saved = await saveEditedLog(db, log.id, { ...log, sets: sets([100, 3], [145, 1]) });
+      expect(saved).toMatchObject(noSheet);
+      expect(await currentKg(db, backSquatId)).toBe(150);
+    });
+
+    it('a first 1RM: the switch changes nothing, a better set is offered', async () => {
+      const log = await logAndAccept(sets([16, 1], [16, 3]), pullUpId); // 17.5 estimated
+      const marked = withAmrap([16, 1], [16, 3]);
+      expect(await saveEditedLog(db, log.id, { ...log, sets: marked })).toMatchObject(noSheet);
+      expect(await currentKg(db, pullUpId)).toBe(17.5);
+
+      const { prOffer } = await saveEditedLog(db, log.id, {
+        ...log,
+        sets: sets([16, 1], [16, 3], [20, 3]),
+      });
+      expect(prOffer).toMatchObject({
+        kind: 'firstOneRepMax',
+        oneRepMax: { kg: 22, source: 'estimated' },
+      });
+      expect(await currentKg(db, pullUpId)).toBe(17.5);
+    });
+
+    it('the AMRAP the PR sheet silenced stays quiet; switched on now, it asks', async () => {
+      const quiet = await logAndAccept(withAmrap([100, 5], [145, 1], [120, 8]));
+      expect(
+        await saveEditedLog(db, quiet.id, {
+          ...quiet,
+          sets: withAmrap([100, 3], [145, 1], [120, 8]),
+        }),
+      ).toMatchObject(noSheet);
+
+      const unmarked = await logAndAccept(sets([146, 1], [122.5, 8]));
+      const { prOffer, amrapOffer } = await saveEditedLog(db, unmarked.id, {
+        ...unmarked,
+        sets: withAmrap([146, 1], [122.5, 8]),
+      });
+      expect(prOffer).toBeNull();
+      expect(amrapOffer).toMatchObject({ currentKg: 146 });
+      expect(await currentKg(db, backSquatId)).toBe(146);
+    });
+
+    it('a 1RM from the AMRAP sheet stays until that AMRAP changes', async () => {
+      const logged = withAmrap([120, 5], [120, 8]);
+      const { log } = await saveNewLog(db, {
+        liftId: backSquatId,
+        date: '2026-11-29',
+        note: '',
+        percent: null,
+        sets: logged,
+      });
+      await saveAmrapEstimate(db, log, 145);
+
+      const corrected = withAmrap([120, 4], [120, 8]);
+      expect(await saveEditedLog(db, log.id, { ...log, sets: corrected })).toMatchObject(noSheet);
+      expect(await currentKg(db, backSquatId)).toBe(145);
+
+      await saveEditedLog(db, log.id, { ...log, sets: sets([120, 4], [120, 8]) });
+      expect(await currentKg(db, backSquatId)).toBe(140);
+    });
   });
 
   it('refuses an edit that removes every set, and changes nothing', async () => {
