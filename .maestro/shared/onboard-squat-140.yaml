@@ -11,6 +11,16 @@ appId: app.prboard
 - tapOn: { id: set-one-rep-max }
 - tapOn: { id: set-weight-backSquat }
 - inputText: '140'
+# On a busy machine the simulator drops the first key ("40"): type it again.
+- repeat:
+    times: 4
+    while:
+      notVisible: { id: set-weight-backSquat, text: '140' }
+    commands:
+      - tapOn: { id: set-one-rep-max-title }
+      - tapOn: { id: set-weight-backSquat }
+      - inputText: '140'
+- assertVisible: { id: set-weight-backSquat, text: '140' }
 - tapOn: { id: set-one-rep-max-title }
 - tapOn: { id: save-one-rep-max }
 - tapOn: { id: back }
