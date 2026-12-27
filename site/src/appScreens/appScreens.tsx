@@ -52,6 +52,7 @@ const liftDetail = (
     onSetOneRepMax={noop}
     onLogSession={noop}
     onOpenLog={noop}
+    onDeleteLog={noop}
   />
 );
 
@@ -122,6 +123,12 @@ const screens = {
           settle: () => true,
         }}
         bodyweight={null}
+        typedCounts={{
+          textFor: () => null,
+          errorFor: () => null,
+          changeText: noop,
+          settle: () => true,
+        }}
         canSave
         onBack={noop}
         onPickDay={noop}

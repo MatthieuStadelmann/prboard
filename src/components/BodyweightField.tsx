@@ -2,7 +2,7 @@ import { StyleSheet, Text, View } from 'react-native';
 import type { TypedBodyweightField } from '@/hooks/useTypedBodyweight';
 import { strings } from '@/strings';
 import { space, textStyles } from '@/theme';
-import { TypedWeightErrorMessage } from './TypedWeightErrorMessage';
+import { TypedValueErrorMessage } from './TypedValueErrorMessage';
 import { WeightInput } from './WeightInput';
 
 const copy = strings.bodyweight;
@@ -22,7 +22,10 @@ export const BodyweightField = ({ bodyweight }: { bodyweight: TypedBodyweightFie
       <Text style={textStyles.label}>{copy.unit}</Text>
     </View>
     {bodyweight.error && (
-      <TypedWeightErrorMessage error={bodyweight.error} testID="bodyweight-error" />
+      <TypedValueErrorMessage
+        message={strings.typedWeight[bodyweight.error]}
+        testID="bodyweight-error"
+      />
     )}
   </View>
 );

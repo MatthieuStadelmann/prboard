@@ -91,7 +91,7 @@ const AppWithFonts = ({ isBoldTextEnabled }: { isBoldTextEnabled: boolean }) => 
   if (!fontsLoaded && !fontError) return null;
 
   return (
-    // Gesture handler's root: the Lifts list's swipe to hide needs it above every screen.
+    // Gesture handler's root: swiping a row (hide a lift, delete a session) needs it above every screen.
     <GestureHandlerRootView style={styles.root}>
       <SafeAreaProvider>
         {/* Dark clock and icons: the app is light everywhere (white screens). */}

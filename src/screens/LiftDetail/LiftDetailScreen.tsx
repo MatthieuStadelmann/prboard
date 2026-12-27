@@ -3,6 +3,7 @@ import { StyleSheet } from 'react-native';
 import { SafeAreaView } from 'react-native-safe-area-context';
 import { ReadFailure } from '@/components/ReadFailure';
 import type { BarKg } from '@/domain/plates';
+import { useDeleteLog } from '@/hooks/useDeleteLog';
 import { colors } from '@/theme';
 import { useLiftDetailTab } from './hooks/useLiftDetailTab';
 import { useLiftDetailReads } from './hooks/useLiftDetailReads';
@@ -22,6 +23,8 @@ export const LiftDetailScreen = ({
   const navigation = useNavigation();
   const { key: routeKey } = useRoute();
   const { lift: readLift, months, logCount, hasFailed, retry } = useLiftDetailReads(liftId);
+  // The 1RM may go back with the log that set it, so the lift is read again too.
+  const { confirmDelete } = useDeleteLog({ onDeleted: retry });
   const { tab, pickTab, highlightedLogId } = useLiftDetailTab(savedLogId);
   const lift = readLift && chosenBarKg ? { ...readLift, chosenBarKg } : readLift;
 
@@ -51,6 +54,7 @@ export const LiftDetailScreen = ({
         }
         onLogSession={() => navigation.navigate('LogSession', { liftId })}
         onOpenLog={(logId) => navigation.navigate('LogSession', { liftId, logId })}
+        onDeleteLog={confirmDelete}
       />
     </SafeAreaView>
   );

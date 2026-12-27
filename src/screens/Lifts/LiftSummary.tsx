@@ -1,13 +1,12 @@
-import { useRef } from 'react';
-import { StyleSheet, Text, View, type PressableInstance } from 'react-native';
+import { StyleSheet, Text, View } from 'react-native';
 import { ChevronRightIcon } from '@/components/icons';
 import { formatKg, formatPastDay } from '@/format';
+import { type RowFrame, useLongPressFrame } from '@/hooks/useLongPressFrame';
 import { useScaledIconSize } from '@/hooks/useScaledIconSize';
 import type { LiftOverview } from '@/services/liftService';
 import { strings } from '@/strings';
 import { colors, space, textStyles } from '@/theme';
 import { LiftsListCard } from './LiftsListCard';
-import type { LiftCardFrame } from './types';
 
 /**
  * One lift, on its own grey card: when it was last lifted ("Last 17 Dec") above its name,
@@ -29,25 +28,19 @@ export const LiftSummary = ({
   today: string;
   onPress?: () => void;
   /** Gets where the card sits on screen, to lift it and open the menu under it. */
-  onLongPress?: (frame: LiftCardFrame) => void;
+  onLongPress?: (frame: RowFrame) => void;
   /** VoiceOver's "Hide" action; left out on the last lift on the list. */
   onHide?: () => void;
 }) => {
   const { currentOneRepMax: oneRepMax, key, lastLiftedOn } = lift;
   const { iconSize } = useScaledIconSize(18);
-  const cardRef = useRef<PressableInstance>(null);
-  const openMenu =
-    onLongPress &&
-    (() =>
-      cardRef.current?.measureInWindow((x, y, width, height) =>
-        onLongPress({ x, y, width, height }),
-      ));
+  const { rowRef, openMenu } = useLongPressFrame(onLongPress);
   return (
     <LiftsListCard
       accessibilityRole="button"
       accessibilityHint={strings.lifts.list.openHint}
       testID={`lift-row-${key}`}
-      ref={cardRef}
+      ref={rowRef}
       onPress={onPress}
       onLongPress={openMenu}
       accessibilityActions={onHide ? [{ name: 'hide', label: strings.lifts.list.hide }] : undefined}

@@ -1,19 +1,17 @@
+import type { ComponentType, ReactNode } from 'react';
 import { Modal, Pressable, StyleSheet, Text, useWindowDimensions, View } from 'react-native';
 import Animated, { cubicBezier, useReducedMotion } from 'react-native-reanimated';
-import { EyeOffIcon } from '@/components/icons';
+import type { RowFrame } from '@/hooks/useLongPressFrame';
 import { useScaledIconSize } from '@/hooks/useScaledIconSize';
-import type { LiftOverview } from '@/services/liftService';
 import { strings } from '@/strings';
 import { colors, floatingShadow, layout, motion, radius, space, textStyles } from '@/theme';
-import { LiftSummary } from './LiftSummary';
-import type { LiftCardFrame } from './types';
 
-/** The menu's width on the canvas; narrower cards (split screen) narrow it. */
+/** The menu's width on the canvas; narrower rows (split screen) narrow it. */
 const MENU_WIDTH = 250;
-/** Room the menu needs under the card; less than that and it opens above it. */
+/** Room the menu needs under the row; less than that and it opens above it. */
 const MENU_ROOM = 120;
 
-/** The menu grows out of the card, from the edge it hangs on, while the scrim fades in. */
+/** The menu grows out of the row, from the edge it hangs on, while the scrim fades in. */
 const menuEntrance = {
   animationName: {
     from: { opacity: 0, transform: [{ scale: motion.menuStartScale }] },
@@ -24,28 +22,40 @@ const menuEntrance = {
 } as const;
 
 /**
- * Canvas "PR Board — Edit lifts at scale", artboard H2: a long-pressed lift lifted above
- * a scrim, with "Hide from list" under it. On the last lift on the list the item is
- * dimmed: one lift stays (section 7). Tapping the scrim or Android's back closes it.
+ * Canvas "PR Board — Edit lifts at scale", artboard H2: a long-pressed row lifted above a
+ * scrim, with its one action under it, like an iOS context menu. Red when it deletes,
+ * dimmed when it's disabled. Tapping the scrim or Android's back closes it.
+ *
+ * @param children - A still copy of the row: what the menu is about.
+ * @param testID - The scrim gets `${testID}-scrim`.
  */
-export const LiftMenu = ({
-  lift,
-  today,
+export const LongPressMenu = ({
   frame,
-  canHide,
-  onHide,
+  label,
+  action,
   onClose,
+  testID,
+  children,
 }: {
-  lift: LiftOverview;
-  /** The day the list was read, for the card's "Last 17 Dec". */
-  today: string;
-  frame: LiftCardFrame;
-  canHide: boolean;
-  onHide: () => void;
+  frame: RowFrame;
+  /** What VoiceOver calls the menu: the row's name. */
+  label: string;
+  action: {
+    label: string;
+    Icon: ComponentType<{ size?: number; color?: string }>;
+    isDestructive?: boolean;
+    isDisabled?: boolean;
+    onPress: () => void;
+    testID: string;
+  };
   onClose: () => void;
+  testID: string;
+  children: ReactNode;
 }) => {
   const { height: windowHeight } = useWindowDimensions();
   const { iconSize } = useScaledIconSize(22);
+  const { Icon, isDestructive = false, isDisabled = false } = action;
+  const actionColor = isDisabled ? colors.inactive : isDestructive ? colors.error : colors.ink;
   const opensAbove = frame.y + frame.height + MENU_ROOM > windowHeight;
   const menuPosition = opensAbove
     ? { bottom: windowHeight - frame.y + space.s }
@@ -65,23 +75,23 @@ export const LiftMenu = ({
         style={styles.scrim}
         onPress={onClose}
         accessibilityLabel={strings.common.close}
-        testID="lift-menu-scrim"
+        testID={`${testID}-scrim`}
       />
-      {/* The card, still, where it was: what the menu is about. */}
+      {/* The row, still, where it was. */}
       <View
         pointerEvents="none"
         accessibilityElementsHidden
         importantForAccessibility="no-hide-descendants"
         style={[
-          styles.liftedCard,
+          styles.liftedRow,
           { top: frame.y, left: frame.x, width: frame.width, minHeight: frame.height },
         ]}
       >
-        <LiftSummary lift={lift} today={today} />
+        <View style={styles.rowShape}>{children}</View>
       </View>
       <Animated.View
         accessibilityRole="menu"
-        accessibilityLabel={strings.lifts.names[lift.key]}
+        accessibilityLabel={label}
         style={[
           styles.menu,
           menuPosition,
@@ -92,16 +102,14 @@ export const LiftMenu = ({
       >
         <Pressable
           accessibilityRole="menuitem"
-          accessibilityState={{ disabled: !canHide }}
-          disabled={!canHide}
-          testID="lift-menu-hide"
-          onPress={onHide}
+          accessibilityState={{ disabled: isDisabled }}
+          disabled={isDisabled}
+          testID={action.testID}
+          onPress={action.onPress}
           style={({ pressed }) => [styles.item, pressed && styles.pressed]}
         >
-          <Text style={[textStyles.strong, !canHide && styles.dimmed]}>
-            {strings.lifts.list.hideFromList}
-          </Text>
-          <EyeOffIcon size={iconSize} color={canHide ? colors.ink : colors.inactive} />
+          <Text style={[textStyles.strong, { color: actionColor }]}>{action.label}</Text>
+          <Icon size={iconSize} color={actionColor} />
         </Pressable>
       </Animated.View>
     </Modal>
@@ -110,7 +118,9 @@ export const LiftMenu = ({
 
 const styles = StyleSheet.create({
   scrim: { ...StyleSheet.absoluteFill, backgroundColor: colors.scrim },
-  liftedCard: { position: 'absolute', borderRadius: radius.card, ...floatingShadow },
+  liftedRow: { position: 'absolute', borderRadius: radius.card, ...floatingShadow },
+  // Inside the shadow, which clipping would cut off.
+  rowShape: { borderRadius: radius.card, overflow: 'hidden' },
   menu: {
     position: 'absolute',
     borderRadius: radius.field,
@@ -130,5 +140,4 @@ const styles = StyleSheet.create({
   growsDown: { transformOrigin: 'top left' },
   growsUp: { transformOrigin: 'bottom left' },
   pressed: { backgroundColor: colors.surface },
-  dimmed: { color: colors.inactive },
 });

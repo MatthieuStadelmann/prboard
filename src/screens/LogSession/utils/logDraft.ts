@@ -149,9 +149,13 @@ export const markLastSetAmrap = (draft: LogDraft, isOn: boolean): LogDraft => ({
 });
 
 /** One set's own weight or reps: only that set changes. */
-export const changeSet = (draft: LogDraft, index: number, set: LoggedSet): LogDraft => ({
+export const changeSet = (
+  draft: LogDraft,
+  index: number,
+  change: Partial<LoggedSet>,
+): LogDraft => ({
   ...draft,
-  sets: draft.sets.map((current, i) => (i === index ? set : current)),
+  sets: draft.sets.map((set, i) => (i === index ? { ...set, ...change } : set)),
 });
 
 /**

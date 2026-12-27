@@ -1,0 +1,73 @@
+# Requirements section 7 (Sessions): a log deleted from its row, by a left swipe or a
+# long-press, always after the question; Cancel keeps it; deleting the log that set the 1RM
+# says what comes back and the 1RM follows.
+appId: app.prboard
+name: Delete a session from its row
+---
+- runFlow: shared/onboard-squat-140.yaml
+- tapOn: { id: lift-row-backSquat }
+- repeat:
+    times: 3
+    commands:
+      - tapOn: { id: log-session }
+      - tapOn: { id: save-log }
+      - assertNotVisible: { id: pr-offer }
+- assertVisible: { id: session-2 }
+
+# Long-press: the menu, closed by the scrim, then Delete log, then Cancel.
+- longPressOn: { id: session-1 }
+- assertVisible: { id: session-menu-delete }
+- tapOn: { id: session-menu-scrim, point: '50%,95%' }
+- assertNotVisible: { id: session-menu-delete }
+- longPressOn: { id: session-1 }
+- tapOn: { id: session-menu-delete }
+- assertVisible: 'Delete this log?'
+- tapOn: 'Cancel'
+- assertVisible: { id: session-2 }
+
+# The same, confirmed: two left, still on Sessions.
+- longPressOn: { id: session-1 }
+- tapOn: { id: session-menu-delete }
+- assertVisible: 'Delete this log?'
+- tapOn: '(?i)^delete$'
+- assertNotVisible: { id: session-2 }
+- assertVisible: { id: session-1 }
+- assertVisible: { id: tab-sessions, selected: true }
+
+# Swipe left: Delete behind the row, then the question.
+- swipe: { from: { id: session-0 }, direction: LEFT }
+- tapOn: { id: session-0-swipe-delete }
+- assertVisible: 'Delete this log?'
+- tapOn: '(?i)^delete$'
+- assertNotVisible: { id: session-1 }
+- assertVisible: { id: session-0 }
+
+# The last one: the empty line.
+- swipe: { from: { id: session-0 }, direction: LEFT }
+- tapOn: { id: session-0-swipe-delete }
+- tapOn: '(?i)^delete$'
+- assertVisible: { id: sessions-empty }
+
+# The log that set the 1RM: the question says what comes back, and the 1RM follows.
+- tapOn: { id: log-session }
+- repeat:
+    times: 25
+    commands:
+      - tapOn: { id: scheme-percent-increase }
+- repeat:
+    times: 4
+    commands:
+      - tapOn: { id: scheme-reps-decrease }
+- repeat:
+    times: 4
+    commands:
+      - tapOn: { id: set-0-weight-increase }
+- tapOn: { id: save-log }
+- tapOn: { id: pr-offer-accept }
+- assertVisible: { id: one-rep-max-kg, text: '142' }
+- swipe: { from: { id: session-0 }, direction: LEFT }
+- tapOn: { id: session-0-swipe-delete }
+- assertVisible: 'This log set your 1RM \(142 kg\). Deleting it brings back 140 kg.'
+- tapOn: '(?i)^delete$'
+- assertVisible: { id: one-rep-max-kg, text: '140' }
+- assertVisible: { id: sessions-empty }

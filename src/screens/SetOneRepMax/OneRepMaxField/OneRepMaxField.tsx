@@ -2,7 +2,7 @@ import { StyleSheet, Text, View } from 'react-native';
 import { BodyweightField } from '@/components/BodyweightField';
 import { Card } from '@/components/Card';
 import { Stepper } from '@/components/Stepper';
-import { TypedWeightErrorMessage } from '@/components/TypedWeightErrorMessage';
+import { TypedValueErrorMessage } from '@/components/TypedValueErrorMessage';
 import { WeightInput } from '@/components/WeightInput';
 import { EPLEY_MAX_REPS } from '@/domain/oneRepMax';
 import { lightestLoadKg, MAX_LOAD_KG } from '@/domain/plates';
@@ -68,7 +68,12 @@ export const OneRepMaxField = ({
           <Text style={textStyles.label}>{copy.setReps}</Text>
         </View>
         {bodyweight && <Text style={textStyles.footnote}>{copy.beltOnly}</Text>}
-        {error && <TypedWeightErrorMessage error={error} testID={`one-rep-max-error-${key}`} />}
+        {error && (
+          <TypedValueErrorMessage
+            message={strings.typedWeight[error]}
+            testID={`one-rep-max-error-${key}`}
+          />
+        )}
         {bodyweight && <BodyweightField bodyweight={bodyweight} />}
       </View>
 

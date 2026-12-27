@@ -22,7 +22,8 @@ export const colors = {
   /**
    * Error red: error text, the edge of a refused field, and destructive actions ("Delete
    * log"). Never grey or ink (an error isn't secondary, nor ordinary text). Darker than
-   * the PR red, and keeps its own shape (text with an icon, never a filled badge). 6.6:1
+   * the PR red, and keeps its own shape (text with an icon, never a filled badge; the one
+   * fill is the "Delete" a session uncovers when swiped, as in iOS lists). 6.6:1
    * on paper, 5.7:1 on card.
    */
   error: '#B42318',
@@ -205,7 +206,7 @@ export const layout = {
   headerMinHeight: 68,
   /** A lift's card on the Lifts list, and the "+ Add lift" card under them. */
   liftCardMinHeight: 76,
-  /** The "Hide" a lift's card uncovers when swiped left (canvas B1). */
+  /** What a row uncovers when swiped left: a lift's "Hide" (canvas B1), a session's "Delete". */
   swipeActionWidth: 88,
   /**
    * Around a small text link ("Change", "Hide from list"): a 13 pt mono line is about 17 tall,

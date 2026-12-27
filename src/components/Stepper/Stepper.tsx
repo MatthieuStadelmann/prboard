@@ -16,12 +16,14 @@ import { useHoldToStep } from './hooks/useHoldToStep';
 // The buttons are 32 wide to keep three steppers on a row; the slop brings the
 // touch area to 44 × 52, over the 44 pt (iOS) and 48 dp (Android) minimums.
 const BUTTON_WIDTH = 32;
+const HIT_SLOP_VERTICAL = { top: space.xs, bottom: space.xs };
 // Sideways, up to a full tap target: the button is narrower than one.
-const HIT_SLOP = {
-  top: space.xs,
-  bottom: space.xs,
-  left: (layout.tapTarget - BUTTON_WIDTH) / 2,
-  right: (layout.tapTarget - BUTTON_WIDTH) / 2,
+const MISSING_WIDTH = layout.tapTarget - BUTTON_WIDTH;
+const HIT_SLOP = { ...HIT_SLOP_VERTICAL, left: MISSING_WIDTH / 2, right: MISSING_WIDTH / 2 };
+// Beside a typed value, only outwards: a tap on the number must open the number pad.
+const TYPED_HIT_SLOP = {
+  decrease: { ...HIT_SLOP_VERTICAL, left: MISSING_WIDTH },
+  increase: { ...HIT_SLOP_VERTICAL, right: MISSING_WIDTH },
 };
 
 /**
@@ -29,7 +31,7 @@ const HIT_SLOP = {
  * `min` / `max`. Holding a button keeps stepping (75 → 100 % without 25 taps).
  * `label` names the value for screen readers ("reps" → "Less reps"). With `typed`, the
  * value is a number-pad field too (a set's weight: 112.5 → 140 is one typing, not 55
- * taps); its text and checks belong to the caller. Without it, VoiceOver adjusts the
+ * taps), with a decimal key when `step` isn't whole; its text and checks belong to the caller. Without it, VoiceOver adjusts the
  * value with a swipe up or down. `size="display"` is the big-number version (the AMRAP
  * sheet's estimate): the value at the 1RM's size with its `unit`, outlined round buttons
  * at the row's ends. `isFixed` shows the value alone, the buttons' room kept, so the
@@ -75,7 +77,12 @@ export const Stepper = ({
 
   const canDecrease = value - step >= min;
   const canIncrease = value + step <= max;
-  const button = (delta: number, isEnabled: boolean, suffix: string, a11yLabel: string) =>
+  const button = (
+    delta: number,
+    isEnabled: boolean,
+    suffix: keyof typeof TYPED_HIT_SLOP,
+    a11yLabel: string,
+  ) =>
     isFixed ? (
       <View style={isDisplay ? styles.displayButtonRoom : styles.button} />
     ) : (
@@ -84,7 +91,7 @@ export const Stepper = ({
         accessibilityLabel={a11yLabel}
         testID={testID && `${testID}-${suffix}`}
         disabled={!isEnabled}
-        hitSlop={HIT_SLOP}
+        hitSlop={typed ? TYPED_HIT_SLOP[suffix] : HIT_SLOP}
         onPress={() => stepBy(delta)}
         onLongPress={() => startStepping(delta)}
         delayLongPress={350}
@@ -103,7 +110,7 @@ export const Stepper = ({
     );
 
   // Without typing, VoiceOver gets one adjustable element ("reps, 5"; swipe up or down)
-  // instead of three stops: −, a bare "5", +. A typed weight keeps its own field.
+  // instead of three stops: −, a bare "5", +. A typed value keeps its own field.
   const adjustable: ViewProps = typed
     ? {}
     : isFixed
@@ -127,11 +134,17 @@ export const Stepper = ({
             value={typed.text}
             onChangeText={typed.onChangeText}
             onBlur={typed.onBlur}
-            keyboardType="decimal-pad"
+            keyboardType={Number.isInteger(step) ? 'number-pad' : 'decimal-pad'}
             selectTextOnFocus
+            hitSlop={HIT_SLOP_VERTICAL}
             accessibilityLabel={label}
             testID={testID && `${testID}-value`}
-            style={[styles.value, styles.input, typed.isInvalid && styles.inputInvalid]}
+            style={[
+              styles.value,
+              styles.input,
+              !Number.isInteger(step) && styles.decimalInput,
+              typed.isInvalid && styles.inputInvalid,
+            ]}
           />
         </View>
       ) : isDisplay ? (
@@ -166,12 +179,13 @@ const styles = StyleSheet.create({
   typedValue: { flexDirection: 'row', alignItems: 'center' },
   // A line under it, so the number reads as something to tap and type.
   input: {
-    minWidth: 56,
     minHeight: 36,
     padding: 0,
     borderBottomWidth: borderWidths.outline,
     borderBottomColor: colors.inactive,
   },
+  // Room for "112.5".
+  decimalInput: { minWidth: 56 },
   inputInvalid: { borderBottomWidth: borderWidths.invalid, borderBottomColor: colors.error },
   value: {
     minWidth: 36,

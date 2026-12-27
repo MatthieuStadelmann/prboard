@@ -1,6 +1,6 @@
 import { StyleSheet, Text, useWindowDimensions, View } from 'react-native';
 import { Stepper } from '@/components/Stepper';
-import { TypedWeightErrorMessage } from '@/components/TypedWeightErrorMessage';
+import { TypedValueErrorMessage } from '@/components/TypedValueErrorMessage';
 import type { Equipment } from '@/domain/lifts';
 import type { LoggedSet } from '@/domain/logs';
 import { lightestLoadKg, MAX_LOAD_KG } from '@/domain/plates';
@@ -13,9 +13,9 @@ const copy = strings.logSession;
 const WEIGHT_STEP_KG = 0.5;
 
 /**
- * One set: weight × reps. The weight is typed on the number pad or nudged with − +;
- * reps have a stepper, so fixing the exception ("the last set was 9 reps") is a tap or
- * two. Pull-ups show the belt: "+16", "+0". A refused weight says why under the set.
+ * One set: weight × reps. Both are typed on the number pad or nudged with − +, so
+ * fixing the exception ("the last set was 9 reps") is a tap or two. Pull-ups show the
+ * belt: "+16", "+0". A refused number says why under the set.
  */
 export const SetEntry = ({
   index,
@@ -26,6 +26,10 @@ export const SetEntry = ({
   weightError,
   onChangeWeightText,
   onSettleWeight,
+  repsText,
+  repsError,
+  onChangeRepsText,
+  onSettleReps,
   onChange,
 }: {
   index: number;
@@ -36,7 +40,12 @@ export const SetEntry = ({
   weightError: TypedWeightError | null;
   onChangeWeightText: (text: string) => void;
   onSettleWeight: () => void;
-  onChange: (set: LoggedSet) => void;
+  /** `null` when the reps aren't being typed. */
+  repsText: string | null;
+  repsError: string | null;
+  onChangeRepsText: (text: string) => void;
+  onSettleReps: () => void;
+  onChange: (change: Partial<LoggedSet>) => void;
 }) => {
   // Label, two steppers and "×" don't fit one line from xxxLarge: the label goes above.
   const { fontScale } = useWindowDimensions();
@@ -57,7 +66,7 @@ export const SetEntry = ({
         </Text>
         <Stepper
           value={set.weightKg}
-          onChange={(weightKg) => onChange({ ...set, weightKg })}
+          onChange={(weightKg) => onChange({ weightKg })}
           min={lightestLoadKg(equipment)}
           max={MAX_LOAD_KG}
           step={WEIGHT_STEP_KG}
@@ -73,14 +82,26 @@ export const SetEntry = ({
         <Text style={styles.times}>{strings.common.times}</Text>
         <Stepper
           value={set.reps}
-          onChange={(reps) => onChange({ ...set, reps })}
+          onChange={(reps) => onChange({ reps })}
           {...SCHEME_LIMITS.reps}
+          typed={{
+            text: repsText ?? String(set.reps),
+            onChangeText: onChangeRepsText,
+            onBlur: onSettleReps,
+            isInvalid: repsError !== null,
+          }}
           label={copy.stepperLabels.setReps(index + 1)}
           testID={`set-${index}-reps`}
         />
       </View>
       {weightError && (
-        <TypedWeightErrorMessage error={weightError} testID={`set-${index}-weight-error`} />
+        <TypedValueErrorMessage
+          message={strings.typedWeight[weightError]}
+          testID={`set-${index}-weight-error`}
+        />
+      )}
+      {repsError && (
+        <TypedValueErrorMessage message={repsError} testID={`set-${index}-reps-error`} />
       )}
     </View>
   );

@@ -1,9 +1,11 @@
+import { useNavigation } from '@react-navigation/native';
 import { useState } from 'react';
 import { Keyboard } from 'react-native';
 import { toCalendarDay } from '@/domain/dates';
-import type { Log } from '@/domain/logs';
+import type { Log, LoggedSet } from '@/domain/logs';
 import { findPercentBase } from '@/domain/percentTable';
 import { formatLoadWithUnit } from '@/format';
+import { useDeleteLog } from '@/hooks/useDeleteLog';
 import { useTypedBodyweight } from '@/hooks/useTypedBodyweight';
 import type { LiftDetails } from '@/services/liftService';
 import {
@@ -13,17 +15,18 @@ import {
   pickPercentToSave,
   WeightMode,
 } from '../utils/logDraft';
-import { useDeleteLog } from './useDeleteLog';
+import type { TypedCountField } from '../utils/typedCount';
 import { useDiscardGuard } from './useDiscardGuard';
 import { useFillWeight } from './useFillWeight';
 import { useLogDraft } from './useLogDraft';
 import { useSaveLog } from './useSaveLog';
 import { useSetWeights } from './useSetWeights';
+import { useTypedCounts } from './useTypedCounts';
 
 /**
  * Log session's controller: the draft (pre-filled from the scheme, or from the saved
- * log when editing), "%" or kg, the typed kg box and set weights, and
- * Save / Delete behind the "Discard this log?" guard.
+ * log when editing), "%" or kg, the typed kg box, set weights and counts, and Save /
+ * Delete behind the "Discard this log?" guard.
  */
 export const useLogSession = (
   lift: LiftDetails,
@@ -65,34 +68,72 @@ export const useLogSession = (
       editor.changeFillKg(kg);
     },
   });
+  const typedCounts = useTypedCounts({
+    draft,
+    percentBase,
+    onChange: editor.applyTypedCounts,
+  });
   const isKg = draft.mode === 'kg';
   const typedBodyweight = useTypedBodyweight(null);
   const asksBodyweight = equipment === 'bodyweight' && lift.bodyweightKg === null;
 
+  const navigation = useNavigation();
   const { leave } = useDiscardGuard(editor.isChanged);
   const { save, isSaving } = useSaveLog({ lift, logId: log?.id, leave });
-  const { confirmDelete } = useDeleteLog({ logId: log?.id, leave });
+  const { confirmDelete } = useDeleteLog({ onDeleted: () => leave(() => navigation.goBack()) });
 
   return {
     today,
     editor,
-    fillWeight,
+    fillWeight: {
+      ...fillWeight,
+      changeText: (text: string) => {
+        typedCounts.forgetTyping();
+        fillWeight.changeText(text);
+      },
+    },
     setWeights,
     /** Asked with a pull-up log until it's known (section 4); `null` = not asked. */
     bodyweight: asksBodyweight ? typedBodyweight : null,
+    typedCounts: {
+      ...typedCounts,
+      changeText: (field: TypedCountField, text: string) => {
+        if (field === 'percent') setWeights.forgetTyping();
+        typedCounts.changeText(field, text);
+      },
+    },
     /** "140 kg"; `null` with no 1RM, so no % and no "% | kg" switch. */
     currentOneRepMax: percentBase && formatLoadWithUnit(percentBase.oneRepMaxKg),
     showsPercent: percentBase !== null && !isKg,
     switchMode: (mode: WeightMode) => {
+      typedCounts.forgetTyping();
       if (mode === 'kg') fillWeight.show(draft.fillKg);
       editor.switchMode(mode);
     },
     changePercent: (percent: number) => {
+      typedCounts.forgetTyping();
       setWeights.forgetTyping();
       editor.changePercent(percent);
     },
+    changeSetCount: (count: number) => {
+      typedCounts.forgetTyping();
+      editor.changeSetCount(count);
+    },
+    changeSchemeReps: (reps: number) => {
+      typedCounts.forgetTyping();
+      editor.changeSchemeReps(reps);
+    },
+    changeSet: (index: number, change: Partial<LoggedSet>) => {
+      typedCounts.forgetTyping();
+      setWeights.forgetTypingAt(index);
+      editor.changeSet(index, change);
+    },
+    markLastSetAmrap: (isOn: boolean) => {
+      typedCounts.forgetTyping();
+      editor.markLastSetAmrap(isOn);
+    },
     /**
-     * Save straight from a number pad: a refused weight stops it (each is checked). The
+     * Save straight from a number pad: a refused number stops it (all are checked). The
      * pad closes either way, so the next digit typed doesn't land after the 90 a refused
      * 500 went back to.
      */
@@ -101,7 +142,8 @@ export const useLogSession = (
       const isFillOk = isKg ? fillWeight.settle() : true;
       const areSetsOk = setWeights.settleAll();
       const isBodyweightOk = asksBodyweight ? typedBodyweight.settle() : true;
-      if (isFillOk && areSetsOk && isBodyweightOk) {
+      const isCountOk = typedCounts.settle();
+      if (isFillOk && areSetsOk && isCountOk && isBodyweightOk) {
         save(
           { ...draft, percent: pickPercentToSave(draft, percentBase, log?.percent ?? null) },
           asksBodyweight ? typedBodyweight.bodyweightKg : null,
@@ -109,7 +151,13 @@ export const useLogSession = (
       }
     },
     canSave:
-      canSaveDraft(draft, { isNewLog: log === null, isChanged: editor.isChanged }) && !isSaving,
-    confirmDelete,
+      canSaveDraft(draft, {
+        isNewLog: log === null,
+        isChanged: editor.isChanged || typedCounts.isTypingRefused,
+      }) && !isSaving,
+    /** Only a saved log has anything to delete. */
+    confirmDelete: () => {
+      if (log) confirmDelete(log.id);
+    },
   };
 };
