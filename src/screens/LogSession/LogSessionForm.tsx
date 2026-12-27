@@ -26,7 +26,7 @@ export const LogSessionForm = ({
 }) => {
   const navigation = useNavigation();
   const session = useLogSession(lift, log, startsWithAmrap, pickedDay);
-  const { editor, setWeights, today } = session;
+  const { editor, today } = session;
   const { openDayPicker } = useOpenDayPicker({
     day: editor.draft.date,
     today,
@@ -44,19 +44,17 @@ export const LogSessionForm = ({
         currentOneRepMax={session.currentOneRepMax}
         showsPercent={session.showsPercent}
         fillWeight={session.fillWeight}
-        setWeights={setWeights}
+        setWeights={session.setWeights}
+        typedCounts={session.typedCounts}
         canSave={session.canSave}
         onBack={() => navigation.goBack()}
         onPickDay={openDayPicker}
         onSwitchMode={session.switchMode}
-        onChangeSetCount={editor.changeSetCount}
-        onChangeSchemeReps={editor.changeSchemeReps}
+        onChangeSetCount={session.changeSetCount}
+        onChangeSchemeReps={session.changeSchemeReps}
         onChangePercent={session.changePercent}
-        onChangeSet={(index, set) => {
-          setWeights.forgetTypingAt(index);
-          editor.changeSet(index, set);
-        }}
-        onMarkLastSetAmrap={editor.markLastSetAmrap}
+        onChangeSet={session.changeSet}
+        onMarkLastSetAmrap={session.markLastSetAmrap}
         onChangeNote={editor.changeNote}
         onSave={session.save}
         onDelete={session.confirmDelete}

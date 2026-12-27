@@ -387,7 +387,8 @@ body.landing {
 
 /* A React Native TextInput is as wide as its text (from its minWidth up); an HTML input is
    about 20 characters wide. The number fields take their minWidth, as in the app. */
-.app-phone input[inputmode='decimal'] {
+.app-phone input[inputmode='decimal'],
+.app-phone input[inputmode='numeric'] {
   width: 0;
 }
 

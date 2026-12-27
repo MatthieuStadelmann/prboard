@@ -205,6 +205,12 @@ export const strings = {
       setWeight: (n: number) => `weight, set ${n}`,
       setReps: (n: number) => `reps, set ${n}`,
     },
+    /** Under a typed number that was refused. */
+    countRange: {
+      sets: (min: number, max: number) => `${min} to ${max} sets`,
+      reps: (min: number, max: number) => `${min} to ${max} reps`,
+      percent: (min: number, max: number) => `${min} to ${max}%`,
+    },
     /** Beside the "% | kg" switch, in both modes: which 1RM the % is of (section 4). */
     currentOneRepMax: (load: string) => `1RM ${load}`,
     weightMode: { label: 'How the weight is set', percent: '%', kg: 'kg' },
