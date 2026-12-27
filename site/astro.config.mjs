@@ -17,6 +17,10 @@ export default defineConfig({
         { find: /^react-native-svg$/, replacement: shim('reactNativeSvg.tsx') },
         { find: /^expo-haptics$/, replacement: shim('expoHaptics.ts') },
         { find: /^react-native-reanimated$/, replacement: shim('reactNativeReanimated.ts') },
+        {
+          find: /^react-native-gesture-handler\/ReanimatedSwipeable$/,
+          replacement: shim('reanimatedSwipeable.tsx'),
+        },
       ],
       extensions: ['.web.tsx', '.web.ts', '.web.js', '.tsx', '.ts', '.jsx', '.js', '.json'],
     },

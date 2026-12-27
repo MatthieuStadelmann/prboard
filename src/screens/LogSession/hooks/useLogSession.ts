@@ -1,9 +1,11 @@
+import { useNavigation } from '@react-navigation/native';
 import { useState } from 'react';
 import { Keyboard } from 'react-native';
 import { toCalendarDay } from '@/domain/dates';
 import type { Log, LoggedSet } from '@/domain/logs';
 import { resolveBarKg } from '@/domain/percentTable';
 import { formatLoadWithUnit } from '@/format';
+import { useDeleteLog } from '@/hooks/useDeleteLog';
 import type { LiftDetails } from '@/services/liftService';
 import {
   canSaveDraft,
@@ -14,7 +16,6 @@ import {
   WeightMode,
 } from '../utils/logDraft';
 import type { TypedCountField } from '../utils/typedCount';
-import { useDeleteLog } from './useDeleteLog';
 import { useDiscardGuard } from './useDiscardGuard';
 import { useFillWeight } from './useFillWeight';
 import { useLogDraft } from './useLogDraft';
@@ -84,9 +85,10 @@ export const useLogSession = (
   });
   const isKg = draft.mode === 'kg';
 
+  const navigation = useNavigation();
   const { leave } = useDiscardGuard(editor.isChanged);
   const { save, isSaving } = useSaveLog({ lift, logId: log?.id, leave });
-  const { confirmDelete } = useDeleteLog({ logId: log?.id, equipment, leave });
+  const { confirmDelete } = useDeleteLog({ onDeleted: () => leave(() => navigation.goBack()) });
 
   return {
     today,
@@ -155,6 +157,9 @@ export const useLogSession = (
         isNewLog: log === null,
         isChanged: editor.isChanged || typedCounts.isTypingRefused,
       }) && !isSaving,
-    confirmDelete,
+    /** Only a saved log has anything to delete. */
+    confirmDelete: () => {
+      if (log) confirmDelete(log.id, equipment);
+    },
   };
 };

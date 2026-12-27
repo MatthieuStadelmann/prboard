@@ -38,6 +38,7 @@ export const LiftDetailView = ({
   onSetOneRepMax,
   onLogSession,
   onOpenLog,
+  onDeleteLog,
 }: {
   lift: LiftDetails;
   months: MonthOfLogs<LogSummary>[];
@@ -51,6 +52,8 @@ export const LiftDetailView = ({
   onSetOneRepMax: () => void;
   onLogSession: () => void;
   onOpenLog: (logId: string) => void;
+  /** Asks before deleting. */
+  onDeleteLog: (logId: string) => void;
 }) => {
   const { currentOneRepMax: oneRepMax, equipment, key } = lift;
   const barKg = findTableBarKg(oneRepMax?.kg ?? null, equipment, lift.chosenBarKg);
@@ -167,6 +170,7 @@ export const LiftDetailView = ({
             equipment={equipment}
             highlightedLogId={highlightedLogId}
             onOpenLog={onOpenLog}
+            onDeleteLog={onDeleteLog}
           />
         )}
       </Animated.ScrollView>

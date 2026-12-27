@@ -10,20 +10,20 @@ import { motion } from '@/theme';
 
 const easeOut = Easing.bezier(...motion.easeOut);
 
-/** The cards under a hidden or returning lift closing or opening the gap. */
-export const liftsMove = LinearTransition.duration(motion.moveMs).easing(
+/** The rows under one that leaves or comes back, closing or opening the gap. */
+export const rowsMove = LinearTransition.duration(motion.moveMs).easing(
   Easing.bezier(...motion.easeInOut),
 );
 
 /**
- * A lift back on the list (Undo), "+ Add lift" showing up, the Undo bar with Reduce
- * Motion. A fade explains the change, so it stays with Reduce Motion.
+ * A lift back on the list (Undo), "+ Add lift" showing up, a new session, the Undo bar with
+ * Reduce Motion. A fade explains the change, so it stays with Reduce Motion.
  */
 export const fadeIn = FadeIn.duration(motion.enterMs)
   .easing(easeOut)
   .reduceMotion(ReduceMotion.Never);
 
-/** A hidden lift leaving the list (under the cards moving up), the Undo bar going. */
+/** A hidden lift or deleted session leaving (under the rows moving up), the Undo bar going. */
 export const fadeOut = FadeOut.duration(motion.exitMs)
   .easing(easeOut)
   .reduceMotion(ReduceMotion.Never);

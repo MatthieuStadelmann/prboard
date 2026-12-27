@@ -51,6 +51,7 @@ const liftDetail = (
     onSetOneRepMax={noop}
     onLogSession={noop}
     onOpenLog={noop}
+    onDeleteLog={noop}
   />
 );
 

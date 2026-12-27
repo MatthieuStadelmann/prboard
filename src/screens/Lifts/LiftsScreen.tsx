@@ -3,12 +3,16 @@ import { useState } from 'react';
 import { ScrollView, StyleSheet, Text, View } from 'react-native';
 import Animated, { LayoutAnimationConfig } from 'react-native-reanimated';
 import { SafeAreaView } from 'react-native-safe-area-context';
+import { EyeOffIcon } from '@/components/icons';
+import { LongPressMenu } from '@/components/LongPressMenu';
 import { ReadFailure } from '@/components/ReadFailure';
+import { SwipeAction } from '@/components/SwipeAction';
 import { useHideLift } from '@/hooks/useHideLift';
+import type { RowFrame } from '@/hooks/useLongPressFrame';
 import type { LiftOverview } from '@/services/liftService';
 import { strings } from '@/strings';
-import { borderWidths, colors, fonts, layout, space, textStyles } from '@/theme';
-import { playLongPressHaptic } from '@/utils/haptics';
+import { borderWidths, colors, fonts, layout, radius, space, textStyles } from '@/theme';
+import { fadeIn, fadeOut, rowsMove } from '@/utils/listMotion';
 import { AddLiftButton } from './AddLiftButton';
 import { DevLink } from './DevLink';
 import { HiddenLiftBar } from './HiddenLiftBar';
@@ -17,12 +21,9 @@ import { useHiddenLiftNotice } from './hooks/useHiddenLiftNotice';
 import { useRestartOnboarding } from './hooks/useRestartOnboarding';
 import { useShowAmrapSheet } from './hooks/useShowAmrapSheet';
 import { useLiftOverviews } from './hooks/useLiftOverviews';
-import { LiftMenu } from './LiftMenu';
 import { LiftSummary } from './LiftSummary';
 import { PrivacyFooter } from './PrivacyFooter';
-import { SwipeToHide } from './SwipeToHide';
-import type { HiddenLiftNotice, LiftCardFrame } from './types';
-import { fadeIn, fadeOut, liftsMove } from './utils/listMotion';
+import type { HiddenLiftNotice } from './types';
 
 const copy = strings.lifts.list;
 
@@ -39,7 +40,7 @@ export const LiftsScreen = ({
   const { hide } = useHideLift();
   const notice = route.params?.hiddenLift;
   const { dismiss, undo } = useHiddenLiftNotice(notice, retry);
-  const [menu, setMenu] = useState<{ lift: LiftOverview; frame: LiftCardFrame } | null>(null);
+  const [menu, setMenu] = useState<{ lift: LiftOverview; frame: RowFrame } | null>(null);
   const { showAmrapSheet } = useShowAmrapSheet(lifts?.overviews ?? []);
   const { confirmRestart } = useRestartOnboarding();
   const { confirmFill } = useFillTestData(lifts?.overviews ?? [], retry);
@@ -83,33 +84,34 @@ export const LiftsScreen = ({
           <LayoutAnimationConfig skipEntering>
             <View style={styles.lifts}>
               {overviews.map((lift) => (
-                <Animated.View key={lift.id} layout={liftsMove} entering={fadeIn} exiting={fadeOut}>
-                  <SwipeToHide
+                <Animated.View key={lift.id} layout={rowsMove} entering={fadeIn} exiting={fadeOut}>
+                  {/* Ink, not red: nothing is deleted (section 7). */}
+                  <SwipeAction
+                    label={copy.hide}
+                    color={colors.ink}
                     isEnabled={canHide}
-                    onHide={() => hideLift(lift)}
+                    onPress={() => hideLift(lift)}
+                    style={styles.liftShape}
                     testID={`lift-row-${lift.key}-swipe-hide`}
                   >
                     <LiftSummary
                       lift={lift}
                       today={today}
                       onPress={() => navigation.navigate('LiftDetail', { liftId: lift.id })}
-                      onLongPress={(frame) => {
-                        playLongPressHaptic();
-                        setMenu({ lift, frame });
-                      }}
+                      onLongPress={(frame) => setMenu({ lift, frame })}
                       onHide={canHide ? () => hideLift(lift) : undefined}
                     />
-                  </SwipeToHide>
+                  </SwipeAction>
                 </Animated.View>
               ))}
               {lifts.hasHiddenLifts && (
-                <Animated.View layout={liftsMove} entering={fadeIn} exiting={fadeOut}>
+                <Animated.View layout={rowsMove} entering={fadeIn} exiting={fadeOut}>
                   <AddLiftButton onPress={() => navigation.navigate('AddLift')} />
                 </Animated.View>
               )}
             </View>
           </LayoutAnimationConfig>
-          <Animated.View layout={liftsMove}>
+          <Animated.View layout={rowsMove}>
             <PrivacyFooter />
           </Animated.View>
           {__DEV__ && (
@@ -135,14 +137,21 @@ export const LiftsScreen = ({
       </View>
       {notice && <HiddenLiftBar liftName={strings.lifts.names[notice.key]} onUndo={undo} />}
       {menu && (
-        <LiftMenu
-          lift={menu.lift}
-          today={today}
+        <LongPressMenu
           frame={menu.frame}
-          canHide={canHide}
-          onHide={() => hideLift(menu.lift)}
+          label={strings.lifts.names[menu.lift.key]}
+          action={{
+            label: copy.hideFromList,
+            Icon: EyeOffIcon,
+            isDisabled: !canHide,
+            onPress: () => hideLift(menu.lift),
+            testID: 'lift-menu-hide',
+          }}
           onClose={() => setMenu(null)}
-        />
+          testID="lift-menu"
+        >
+          <LiftSummary lift={menu.lift} today={today} />
+        </LongPressMenu>
       )}
     </SafeAreaView>
   );
@@ -169,4 +178,5 @@ const styles = StyleSheet.create({
     paddingBottom: space.xl,
   },
   lifts: { gap: space.s },
+  liftShape: { borderRadius: radius.card, overflow: 'hidden' },
 });
