@@ -4,7 +4,7 @@
 // transactions. Screens reach the logs through here, never through the repositories.
 import { randomUUID } from 'expo-crypto';
 import type { Database } from '@/db/database';
-import { getLift } from '@/db/liftsRepository';
+import { getLift, type Lift } from '@/db/liftsRepository';
 import {
   getLogDetails,
   insertLog,
@@ -13,12 +13,11 @@ import {
   updateLogDetails,
 } from '@/db/logsRepository';
 import {
-  addOneRepMax,
   findOneRepMaxSetByLog,
   getCurrentOneRepMax,
   getCurrentOneRepMaxWithout,
   getLatestTypedOneRepMax,
-  OneRepMaxEntry,
+  getOneRepMaxBefore,
   softDeleteOneRepMaxSetByLog,
   updateOneRepMaxDateForLog,
 } from '@/db/oneRepMaxesRepository';
@@ -31,11 +30,21 @@ import {
   softDeleteSets,
 } from '@/db/setsRepository';
 import type { AmrapOffer } from '@/domain/amrap';
-import { endsOnAmrap, findHeaviestSet, haveSameSets, Log, LoggedSet } from '@/domain/logs';
+import {
+  endsOnAmrap,
+  findHeaviestSet,
+  haveSameAmrap,
+  haveSameSets,
+  Log,
+  LoggedSet,
+} from '@/domain/logs';
+import type { OneRepMax } from '@/domain/oneRepMax';
 import {
   findPrHolder,
   findPrOffer,
   findRepRecordHolders,
+  isOneRepMaxStillEarned,
+  isSamePrOffer,
   PrOffer,
   RealSingle,
   REP_RECORD_COUNTS,
@@ -43,6 +52,7 @@ import {
   RepRecordSet,
 } from '@/domain/prDetection';
 import { findAmrapOffer } from './amrapService';
+import { saveOneRepMaxFromLog } from './oneRepMaxService';
 
 // ── Read ──
 
@@ -151,7 +161,8 @@ export type SavedLog = {
   amrapOffer: AmrapOffer | null;
   /**
    * The 1RM the log was checked against, for "Your 1RM was 140 kg." Not the 1RM from
-   * before the save: editing a PR log first removes the 1RM it set. `null` = none.
+   * before the save: an edit that drops the set behind the log's 1RM removes it first.
+   * `null` = none.
    */
   comparedOneRepMaxKg: number | null;
 };
@@ -160,6 +171,16 @@ const assertHasSets = (sets: LoggedSet[]) => {
   if (sets.length === 0) throw new Error('A log has at least one set');
 };
 
+const getLogLift = async (db: Database, log: Log): Promise<Lift> => {
+  const lift = await getLift(db, log.liftId);
+  if (!lift) throw new Error(`Unknown lift: ${log.liftId}`);
+  return lift;
+};
+
+/** The heaviest single without the log's own. */
+const getHeaviestOtherSingleKg = async (db: Database, log: Log): Promise<number | null> =>
+  findPrHolder(await listRealSingles(db, log.liftId, log.id))?.kg ?? null;
+
 /**
  * Runs PR detection for a saved log against the lift's current 1RM and the heaviest
  * single before it (the log's own singles left out), then, without a PR offer, the
@@ -167,15 +188,14 @@ const assertHasSets = (sets: LoggedSet[]) => {
  * no AMRAP check: its first 1RM comes from the PR sheet.
  */
 const detectOffers = async (db: Database, log: Log): Promise<Omit<SavedLog, 'log'>> => {
-  const lift = await getLift(db, log.liftId);
-  if (!lift) throw new Error(`Unknown lift: ${log.liftId}`);
-  const current = await getCurrentOneRepMax(db, log.liftId);
+  const { equipment } = await getLogLift(db, log);
   const bodyweightKg = await getBodyweightKg(db);
-  const heaviestSingle = findPrHolder(await listRealSingles(db, log.liftId, log.id));
+  const current = await getCurrentOneRepMax(db, log.liftId);
+  const heaviestSingleKg = await getHeaviestOtherSingleKg(db, log);
   const prOffer = findPrOffer(
     log.sets,
-    { oneRepMax: current, heaviestSingleKg: heaviestSingle?.kg ?? null },
-    lift.equipment,
+    { oneRepMax: current, heaviestSingleKg },
+    equipment,
     bodyweightKg,
   );
   return {
@@ -183,8 +203,44 @@ const detectOffers = async (db: Database, log: Log): Promise<Omit<SavedLog, 'log
     amrapOffer:
       prOffer || !current
         ? null
-        : await findAmrapOffer(db, log, current.kg, lift.equipment, bodyweightKg),
+        : await findAmrapOffer(db, log, current.kg, equipment, bodyweightKg),
     comparedOneRepMaxKg: current?.kg ?? null,
+  };
+};
+
+/**
+ * The same for an edit that keeps the log's 1RM: only what the edit brought is offered,
+ * so a sheet already answered doesn't come back. While the log holds the lift's only
+ * 1RM, its sets are still compared as a first 1RM (90 × 5, then 100 × 5 added → 116).
+ */
+const detectOffersFromEdit = async (
+  db: Database,
+  log: Log,
+  setsBefore: LoggedSet[],
+  keptOneRepMaxId: string,
+): Promise<Omit<SavedLog, 'log'>> => {
+  const { equipment } = await getLogLift(db, log);
+  const bodyweightKg = await getBodyweightKg(db);
+  const current = await getCurrentOneRepMax(db, log.liftId);
+  if (!current) throw new Error(`No 1RM kept for log: ${log.id}`);
+  const isOnlyOneRepMax =
+    current.id === keptOneRepMaxId && (await getOneRepMaxBefore(db, current)) === null;
+  const baselineOneRepMax: OneRepMax | null = isOnlyOneRepMax ? null : current;
+  const baseline = {
+    oneRepMax: baselineOneRepMax,
+    heaviestSingleKg: await getHeaviestOtherSingleKg(db, log),
+  };
+  const offer = findPrOffer(log.sets, baseline, equipment, bodyweightKg);
+  const prOffer = isSamePrOffer(findPrOffer(setsBefore, baseline, equipment, bodyweightKg), offer)
+    ? null
+    : offer;
+  return {
+    prOffer,
+    amrapOffer:
+      prOffer || haveSameAmrap(setsBefore, log.sets)
+        ? null
+        : await findAmrapOffer(db, log, current.kg, equipment, bodyweightKg),
+    comparedOneRepMaxKg: baselineOneRepMax?.kg ?? null,
   };
 };
 
@@ -207,10 +263,10 @@ export const saveNewLog = async (db: Database, input: Omit<Log, 'id'>): Promise<
 };
 
 /**
- * Saves an edited log. When the **sets** change, the 1RM the log set is removed and
- * PR detection runs again (145 → 142 offers 142; → 138 brings back 140). When only the
- * note, date or % change, the 1RM stays (its date follows the log) and there is no sheet
- * (neither PR nor AMRAP): fixing a typo never loses a PR.
+ * Saves an edited log. The 1RM it set stays while the set that earned it does, its date
+ * following the log's, and only a sheet the edit brings comes up. When that set goes, so
+ * does the 1RM, and PR detection runs again (145 → 142 offers 142; → 138 brings back
+ * 140). When only the note, date or % change, there is no sheet.
  *
  * @throws If `sets` is empty, or the log doesn't exist.
  */
@@ -224,6 +280,18 @@ export const saveEditedLog = async (
   if (!before) throw new Error(`Unknown log: ${logId}`);
   const log: Log = { ...before, ...changes };
   const setsChanged = !haveSameSets(before.sets, log.sets);
+  const setByLog = await findOneRepMaxSetByLog(db, logId);
+  const keptOneRepMax =
+    setByLog &&
+    isOneRepMaxStillEarned(
+      setByLog,
+      { before: before.sets, after: log.sets },
+      (await getOneRepMaxBefore(db, setByLog)) !== null,
+      (await getLogLift(db, log)).equipment,
+      await getBodyweightKg(db),
+    )
+      ? setByLog
+      : null;
   const now = new Date().toISOString();
 
   await db.withTransactionAsync(async () => {
@@ -231,6 +299,8 @@ export const saveEditedLog = async (
     if (setsChanged) {
       await softDeleteSets(db, logId, now);
       await insertSets(db, logId, log.sets, now);
+    }
+    if (setsChanged && !keptOneRepMax) {
       await softDeleteOneRepMaxSetByLog(db, logId, now);
     } else {
       await updateOneRepMaxDateForLog(db, logId, log.date, now);
@@ -241,24 +311,23 @@ export const saveEditedLog = async (
     const current = await getCurrentOneRepMax(db, log.liftId);
     return { log, prOffer: null, amrapOffer: null, comparedOneRepMaxKg: current?.kg ?? null };
   }
-  return { log, ...(await detectOffers(db, log)) };
+  return {
+    log,
+    ...(keptOneRepMax
+      ? await detectOffersFromEdit(db, log, before.sets, keptOneRepMax.id)
+      : await detectOffers(db, log)),
+  };
 };
 
 /**
- * The PR sheet's "yes": adds the offered 1RM to the history, dated and linked to the
- * log, so deleting the log brings the previous 1RM back. A heaviest single that hits
+ * The PR sheet's "yes": adds the offered 1RM to the history. A heaviest single that hits
  * the estimate adds a new tested row with the same kilos, undone the same way.
  */
 export const acceptPrOffer = (
   db: Database,
   log: Pick<Log, 'id' | 'liftId' | 'date'>,
   offer: PrOffer,
-): Promise<OneRepMaxEntry> =>
-  addOneRepMax(
-    db,
-    { ...offer.oneRepMax, liftId: log.liftId, date: log.date, logId: log.id },
-    new Date().toISOString(),
-  );
+): Promise<void> => saveOneRepMaxFromLog(db, log, offer.oneRepMax);
 
 // ── Delete ──
 

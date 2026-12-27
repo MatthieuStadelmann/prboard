@@ -47,7 +47,10 @@ export const useFillTestData = (lifts: LiftOverview[], reload: () => void) => {
             percent: session.percent,
             sets: buildTestSets(session.sets, oneRepMaxKg, lift.equipment),
           });
-          if (prOffer) oneRepMaxKg = (await acceptPrOffer(db, log, prOffer)).kg;
+          if (prOffer) {
+            await acceptPrOffer(db, log, prOffer);
+            oneRepMaxKg = prOffer.oneRepMax.kg;
+          }
         }
       }
       reload();

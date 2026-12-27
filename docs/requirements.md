@@ -272,7 +272,12 @@ Run every feature through these before calling it specified:
 - **Equal is not a PR** (140 × 1 vs a tested 140: nothing). Except when the current 1RM is **estimated** and 140 × 1 is a new heaviest single: that's the heaviest-single sheet ("New PR", 140 kg, "You hit your estimate."), same kilos, the table doesn't move, the label goes from Estimated to Tested. No separate "Mark as tested" sheet (P18, decided 2026-12-05).
 - **Several singles beat it: offer only the heaviest** (142 then 145 → "New 1RM: 145"). The lighter ones stay in the log as normal sets and don't enter the 1RM history. The same weight twice is one offer.
 - **Deleting a log that set a 1RM deletes that 1RM entry too**: the 1RM goes back to the previous entry (145 deleted → 140 again), and the % table follows. If it was the only entry, the lift goes back to having no 1RM. The delete confirmation says so: "This log set your 1RM (145). Deleting it brings back 140."
-- **Saving a new log runs PR detection; so does an edit that changes the sets.** Editing a PR log's sets removes the entry it set, then checks again: 145 edited to 142 → offers "New 1RM: 142" (still beats 140); edited to 138 → no sheet, 1RM back to 140. Editing an old 138 × 1 up to 142 × 1 offers the PR. An edit of the **note or date alone** keeps the 1RM the log set (its date follows the log's) and shows no sheet, so fixing a typo can't lose a PR.
+- **Saving a new log runs PR detection; so does an edit that changes the sets.** Editing an old 138 × 1 up to 142 × 1 offers the PR.
+- **An edit keeps the 1RM the log set as long as the set that earned it is still there** (decided 2026-12-27, replaces "any change to the sets removes it"). Why: switching "Last set AMRAP" on a PR log, or correcting a warm-up, brought the PR sheet back, and closing it lost the 1RM. The 1RM's date follows the log's.
+  - **Only what the edit brings is offered.** 145 × 1 kept and 150 × 1 added → offers 150 against 145; closing the sheet keeps 145, saving replaces it (a log sets one 1RM, so deleting the log goes back to 140). The AMRAP sheet comes only when the edit changed the AMRAP or switched it on.
+  - **When that set goes, so does the 1RM**, and the log is checked again: 145 edited to 142 → offers "New 1RM: 142" (still beats 140); edited to 138 → no sheet, 1RM back to 140.
+  - A 1RM saved from the **AMRAP sheet** stays as long as that AMRAP does: another weight or reps, or the switch turned off, removes it.
+  - An estimated **pull-up** 1RM stays as long as the log's strongest set does, whatever the bodyweight is today: its kilos can't be worked out again once that has changed.
 - **A backdated log is compared with today's 1RM**, not the one on its date. Current 145 (29 Nov), log dated 15 Nov with 143 × 1 → not a PR. With 148 × 1 → PR: it becomes current, dated 15 Nov. No PRs are slotted into the past.
 - **Declining the offer is not remembered.** The 1RM stays as it was, and any later save with a single above it offers again (including editing that same log).
 - **A lift with no 1RM is the one exception to singles only**: there's nothing to beat, so the first log offers a first 1RM. It offers the **higher** of the heaviest single (tested) and the best Epley estimate (estimated): 90 × 1 and 90 × 5 → 105 estimated. On a tie, tested wins (99 × 1 and 90 × 3 → 99 tested). Sets above 8 reps, and pull-ups for reps while the bodyweight isn't known, give no estimate (section 2): a first log of only 100 × 15 offers nothing. Same as "estimate from a set" on the Set 1RM sheet.
@@ -304,6 +309,9 @@ Run every feature through these before calling it specified:
 | 140, then 145 by log  | that log edited to 142 | entry removed, offers New 1RM: 142         |
 | 140, then 145 by log  | that log edited to 138 | entry removed, 1RM back to 140, nothing    |
 | 140, then 145 by log  | only its note edited   | 145 stays, no sheet                        |
+| 140, then 145 by log  | its AMRAP switched     | 145 stays, no PR sheet                     |
+| 140, then 145 by log  | its warm-up edited     | 145 stays, no sheet                        |
+| 140, then 145 by log  | 150 × 1 added to it    | 145 stays, offers New 1RM: 150             |
 
 **Cases** (AMRAP warning; the weight is the % pre-fill on a 20 kg bar)
 
@@ -331,6 +339,7 @@ Run every feature through these before calling it specified:
 | editing a log whose sheet was closed                               | no (stays dismissed)                    |
 | an old notebook session, dated before the latest AMRAP, that warns | no (not the latest AMRAP)               |
 | editing an older AMRAP, not the latest                             | no                                      |
+| editing another set of a log that set the 1RM, its AMRAP unchanged | no                                      |
 | sheet at 152, stepper taken down to 145, Save                      | 1RM 145, estimated, dated the log's day |
 | stepper at 140.5, −                                                | stays 140.5 (floor)                     |
 

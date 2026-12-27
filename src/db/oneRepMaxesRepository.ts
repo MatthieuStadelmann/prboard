@@ -69,6 +69,18 @@ export const getCurrentOneRepMaxWithout = (
     [entry.liftId, entry.id],
   );
 
+/** The 1RM the lift had when `entry` was saved. `null` = none, or all deleted since. */
+export const getOneRepMaxBefore = (
+  db: Database,
+  entry: OneRepMaxEntry,
+): Promise<OneRepMaxEntry | null> =>
+  db.getFirstAsync<OneRepMaxEntry>(
+    `${SELECT_ONE_REP_MAXES} WHERE liftId = ? AND deletedAt IS NULL
+     AND rowid < (SELECT rowid FROM oneRepMaxes WHERE id = ?)
+     ORDER BY createdAt DESC, rowid DESC LIMIT 1`,
+    [entry.liftId, entry.id],
+  );
+
 /** Removes the 1RM a log set (soft delete): the previous row becomes current again. */
 export const softDeleteOneRepMaxSetByLog = async (
   db: Database,
@@ -81,7 +93,7 @@ export const softDeleteOneRepMaxSetByLog = async (
   );
 };
 
-/** Moves the 1RM a log set to the log's new date, after an edit of the date alone. */
+/** Moves the 1RM a log set to the log's new date, after an edit that keeps it. */
 export const updateOneRepMaxDateForLog = async (
   db: Database,
   logId: string,

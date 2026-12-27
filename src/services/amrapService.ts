@@ -1,11 +1,11 @@
 // Rules: docs/requirements.md, section 5 (the AMRAP sheet).
 import type { Database } from '@/db/database';
 import { dismissAmrapWarningOnLog } from '@/db/logsRepository';
-import { addOneRepMax, OneRepMaxEntry } from '@/db/oneRepMaxesRepository';
 import { getLatestAmrap } from '@/db/setsRepository';
 import { AmrapOffer, buildAmrapOffer } from '@/domain/amrap';
 import type { Equipment } from '@/domain/lifts';
 import type { Log } from '@/domain/logs';
+import { saveOneRepMaxFromLog } from './oneRepMaxService';
 
 /**
  * The AMRAP sheet for a log just saved, checked against the lift's current 1RM: when
@@ -37,12 +37,7 @@ export const saveAmrapEstimate = (
   db: Database,
   log: Pick<Log, 'id' | 'liftId' | 'date'>,
   kg: number,
-): Promise<OneRepMaxEntry> =>
-  addOneRepMax(
-    db,
-    { kg, source: 'estimated', liftId: log.liftId, date: log.date, logId: log.id },
-    new Date().toISOString(),
-  );
+): Promise<void> => saveOneRepMaxFromLog(db, log, { kg, source: 'estimated' });
 
 /**
  * Closing the AMRAP sheet without saving: stored on the AMRAP's log, so the sheet comes

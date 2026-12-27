@@ -1,6 +1,6 @@
 // Rules: docs/requirements.md, section 5.
 import { Equipment } from './lifts';
-import { LoggedSet } from './logs';
+import { haveSameAmrap, LoggedSet } from './logs';
 import { calculateOneRepMax, OneRepMax } from './oneRepMax';
 
 /** What the PR sheet offers after a log is saved. */
@@ -40,9 +40,8 @@ export type PrBaseline = {
  *   Epley estimate (estimated); on a tie, tested wins. Sets above 8 reps give no
  *   estimate, so they never count.
  *
- * Editing, deleting and backdating are the caller's job: remove the log's own 1RM
- * entry first, then pass the 1RM that is current today and the heaviest single
- * without this log's.
+ * Editing, deleting and backdating are the caller's job: pass the 1RM that is current
+ * today and the heaviest single without this log's.
  *
  * @param sets - The log's sets. Weights and reps come from steppers, so they are valid.
  * @param baseline - Today's 1RM and the heaviest single before this log.
@@ -92,6 +91,58 @@ export const findPrOffer = (
     };
   }
   return null;
+};
+
+/** Whether two sheets would offer the same 1RM: an edit that changes nothing about it. */
+export const isSamePrOffer = (before: PrOffer | null, after: PrOffer | null): boolean =>
+  before?.kind === after?.kind &&
+  before?.oneRepMax.kg === after?.oneRepMax.kg &&
+  before?.oneRepMax.source === after?.oneRepMax.source;
+
+/**
+ * Whether the set that earned a log's 1RM is still there after an edit, so the 1RM stays.
+ * A tested one needs its single; one from the AMRAP sheet needs that AMRAP unchanged (its
+ * kilos may come from the stepper); a first 1RM needs a set that gives the same estimate,
+ * or the strongest set as it was: a pull-up's kilos can't be worked out again once the
+ * bodyweight has changed.
+ *
+ * @param hadOneRepMaxBefore - Whether the lift had a 1RM when this one was saved: an
+ *   estimate can then only come from the AMRAP sheet.
+ * @param bodyweightKg - Today's, for pull-ups; `null` = not known.
+ */
+export const isOneRepMaxStillEarned = (
+  earned: OneRepMax,
+  { before, after }: { before: LoggedSet[]; after: LoggedSet[] },
+  hadOneRepMaxBefore: boolean,
+  equipment: Equipment,
+  bodyweightKg: number | null,
+): boolean => {
+  const givesIt = (set: LoggedSet) => {
+    const given = calculateOneRepMax(set.weightKg, set.reps, equipment, bodyweightKg);
+    return given?.kg === earned.kg && given.source === earned.source;
+  };
+  if (earned.source === 'tested') return after.some(givesIt);
+  const isFromAmrapSheet = hadOneRepMaxBefore || (equipment === 'barbell' && !before.some(givesIt));
+  if (isFromAmrapSheet) return haveSameAmrap(before, after);
+  const strongest = findStrongestSet(before, equipment, bodyweightKg);
+  return after.some(
+    (set) => givesIt(set) || (set.weightKg === strongest?.weightKg && set.reps === strongest.reps),
+  );
+};
+
+/** The set with the best Epley estimate. On pull-ups an unknown bodyweight counts as 0. */
+const findStrongestSet = (
+  sets: LoggedSet[],
+  equipment: Equipment,
+  bodyweightKg: number | null,
+): LoggedSet | null => {
+  const estimates = sets.map((set) =>
+    set.reps === 1
+      ? null
+      : calculateOneRepMax(set.weightKg, set.reps, equipment, bodyweightKg ?? 0),
+  );
+  const best = pickHighestOneRepMax(estimates.filter((estimate) => estimate !== null));
+  return best && sets[estimates.indexOf(best)];
 };
 
 /** A single that counts for the PR: a logged 1-rep set, or a typed tested 1RM. */
