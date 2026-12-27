@@ -124,6 +124,8 @@ export const strings = {
       /** Pull-ups: Epley on the belt alone runs low (section 2, P9). */
       estimatedOnBelt:
         "Your bodyweight isn't counted, so this guesses low. Use\u00a0−\u00a0and\u00a0+ if it feels off.",
+      /** Pull-ups: 2 or more reps at bodyweight give no 1RM (section 2). */
+      bodyweightForReps: "Bodyweight sets don't give a 1RM. Add weight or do a single.",
     },
     empty: '—',
   },

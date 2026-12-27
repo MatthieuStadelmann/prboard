@@ -35,7 +35,7 @@ export const OneRepMaxField = ({
   onChangeReps: (reps: number) => void;
   onNudgeEstimate: (kg: number) => void;
 }) => {
-  const { draft, error, key, equipment, oneRepMax } = row;
+  const { draft, error, key, equipment, oneRepMax, isBodyweightForReps } = row;
   const isEstimate = !!oneRepMax && draft.reps > 1;
   const isOnBelt = equipment === 'bodyweight';
   const resultKg = oneRepMax?.kg ?? 0;
@@ -101,10 +101,11 @@ export const OneRepMaxField = ({
           testID={isEstimate ? `estimate-${key}` : `one-rep-max-result-${key}`}
         />
       </Card>
-      {/* Pull-ups: the estimate guesses low; its room kept on every pull-up, so nothing jumps. */}
+      {/* Pull-ups: the estimate guesses low, or bodyweight gives none; the room kept on every pull-up, so nothing jumps. */}
       {isOnBelt && (
         <Text style={[textStyles.footnote, styles.beltEstimate]}>
-          {isEstimate ? copy.hint.estimatedOnBelt : ''}
+          {isEstimate && copy.hint.estimatedOnBelt}
+          {isBodyweightForReps && copy.hint.bodyweightForReps}
         </Text>
       )}
     </View>

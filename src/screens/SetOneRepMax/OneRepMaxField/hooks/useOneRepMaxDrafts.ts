@@ -3,6 +3,7 @@ import { Equipment, LiftKey, LIFTS } from '@/domain/lifts';
 import { OneRepMax } from '@/domain/oneRepMax';
 import {
   EMPTY_DRAFT,
+  isBodyweightForRepsDraft,
   OneRepMaxDraft,
   readDraftOneRepMax,
   readSetOneRepMax,
@@ -18,6 +19,8 @@ export type OneRepMaxDraftEntry = LiftDraft & {
   equipment: Equipment;
   /** What "Save 1RM" saves for this lift; `null` = nothing usable typed yet. */
   oneRepMax: OneRepMax | null;
+  /** A pull-up at bodyweight for 2 or more reps: no 1RM, whatever the reps. */
+  isBodyweightForReps: boolean;
 };
 
 const EMPTY_LIFT_DRAFT: LiftDraft = { draft: EMPTY_DRAFT, error: null };
@@ -61,7 +64,13 @@ export const useOneRepMaxDrafts = (visibleKeys: LiftKey[]) => {
   const rows: OneRepMaxDraftEntry[] = visibleKeys.map((key) => {
     const equipment = findEquipment(key);
     const current = drafts[key] ?? EMPTY_LIFT_DRAFT;
-    return { key, equipment, ...current, oneRepMax: readDraftOneRepMax(current.draft, equipment) };
+    return {
+      key,
+      equipment,
+      ...current,
+      oneRepMax: readDraftOneRepMax(current.draft, equipment),
+      isBodyweightForReps: isBodyweightForRepsDraft(current.draft, equipment),
+    };
   });
 
   return { rows, changeText, settleText, fillBodyweight, changeReps, nudgeEstimate };

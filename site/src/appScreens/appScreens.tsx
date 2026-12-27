@@ -146,6 +146,7 @@ const screens = {
           draft: { weightText: '120', reps: 5, nudgeKg: 0 },
           error: null,
           oneRepMax: calculateOneRepMax(120, 5, 'barbell'),
+          isBodyweightForReps: false,
         }}
         canSave
         onChangeText={noop}

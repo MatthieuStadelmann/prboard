@@ -14,7 +14,8 @@ describe('calculateOneRepMax', () => {
     [0, 14, 'bodyweight', null], // pull-up AMRAP
     [400, 8, 'barbell', { kg: 400, source: 'estimated' }], // 506, capped at 400 (O6)
     [15, 1, 'barbell', { kg: 15, source: 'tested' }], // the lightest bar
-    [0, 8, 'bodyweight', { kg: 0, source: 'estimated' }], // pull-up, bodyweight only
+    [0, 8, 'bodyweight', null], // bodyweight for reps: no estimate
+    [0, 2, 'bodyweight', null],
     [0, 1, 'bodyweight', { kg: 0, source: 'tested' }],
     [20, 3, 'bodyweight', { kg: 22, source: 'estimated' }], // +20 on the belt × 3
   ])('%p kg × %p (%s) → %p', (weight, reps, equipment, expected) => {

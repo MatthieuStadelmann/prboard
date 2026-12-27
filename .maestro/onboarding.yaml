@@ -54,12 +54,16 @@ name: Onboarding
 - assertVisible: { id: one-rep-max-source, text: 'Tested .*' }
 - tapOn: { id: back }
 
-# 0 is fine on pull-ups (bodyweight).
+# 0 is fine on pull-ups (bodyweight), as a single: more reps give no 1RM.
 - tapOn: { id: lift-row-strictPullUp }
 - tapOn: { id: set-one-rep-max }
 - tapOn: { id: set-weight-strictPullUp }
 - inputText: '0'
 - tapOn: { id: set-one-rep-max-title }
+- tapOn: { id: set-reps-strictPullUp-increase }
+- assertVisible: "Bodyweight sets don't give a 1RM. Add weight or do a single."
+- assertVisible: { id: save-one-rep-max, enabled: false }
+- tapOn: { id: set-reps-strictPullUp-decrease }
 - tapOn: { id: save-one-rep-max }
 - tapOn: { id: back }
 

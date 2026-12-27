@@ -80,6 +80,8 @@ describe('findPrOffer', () => {
     [tested(0), 0, '5 × 1', newPr(5)],
     [null, null, '16 × 3, 16 × 3, 0 × 9', first(estimated(17.5), '16 × 3')], // 17.6, down
     [null, null, '0 × 14', null], // bodyweight AMRAP: no estimate
+    [null, null, '0 × 5, 0 × 5', null], // bodyweight for reps: no estimate
+    [null, null, '0 × 1, 0 × 5', first(tested(0), '0 × 1')],
   ])(
     'pull-ups: current %p, heaviest single %p, log %p → %p',
     (oneRepMax, heaviestSingleKg, sets, expected) => {
