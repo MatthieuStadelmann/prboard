@@ -45,9 +45,8 @@ export const LogSessionView = ({
   isEditing,
   draft,
   today,
-  canSwitchMode,
+  currentOneRepMax,
   showsPercent,
-  summary,
   fillWeight,
   setWeights,
   typedCounts,
@@ -70,11 +69,9 @@ export const LogSessionView = ({
   isEditing: boolean;
   draft: LogDraft;
   today: string;
-  /** The "% | kg" switch: only a lift with a 1RM has a %. */
-  canSwitchMode: boolean;
+  /** "140 kg", beside the "% | kg" switch; `null` with no 1RM: no %, so no switch. */
+  currentOneRepMax: string | null;
   showsPercent: boolean;
-  /** "77% of 140 kg" under the scheme; `null` in kg. */
-  summary: string | null;
   fillWeight: FillWeightBox & { error: TypedWeightError | null };
   setWeights: Pick<
     ReturnType<typeof useSetWeights>,
@@ -115,7 +112,7 @@ export const LogSessionView = ({
         keyboardDismissMode="on-drag"
       >
         {/* A lift with no 1RM has no %: always kg, no switch. */}
-        {canSwitchMode && (
+        {currentOneRepMax !== null && (
           <View style={styles.modeRow}>
             <SegmentedToggle
               options={WEIGHT_MODES}
@@ -123,6 +120,9 @@ export const LogSessionView = ({
               onPick={onSwitchMode}
               accessibilityLabel={copy.weightMode.label}
             />
+            <Text style={styles.currentOneRepMax} testID="log-one-rep-max">
+              {copy.currentOneRepMax(currentOneRepMax)}
+            </Text>
           </View>
         )}
         <SchemeParams
@@ -135,20 +135,15 @@ export const LogSessionView = ({
           fillWeight={fillWeight}
           typedCounts={typedCounts}
         />
-        {/* Why a typed number was refused, if one was; else "77% of 140 kg" in %. */}
-        <View style={styles.schemeNote}>
+        <View style={styles.schemeError}>
           {schemeCountError ? (
             <TypedValueErrorMessage message={schemeCountError} testID="scheme-count-error" />
-          ) : fillWeight.error ? (
-            <TypedValueErrorMessage
-              message={strings.typedWeight[fillWeight.error]}
-              testID="scheme-kg-error"
-            />
           ) : (
-            summary && (
-              <Text style={textStyles.footnote} testID="log-summary">
-                {summary}
-              </Text>
+            fillWeight.error && (
+              <TypedValueErrorMessage
+                message={strings.typedWeight[fillWeight.error]}
+                testID="scheme-kg-error"
+              />
             )
           )}
         </View>
@@ -226,8 +221,15 @@ export const LogSessionView = ({
 const styles = StyleSheet.create({
   screen: { flex: 1, backgroundColor: colors.paper },
   content: { paddingTop: space.l, paddingHorizontal: layout.screenPadding, paddingBottom: space.m },
-  modeRow: { alignItems: 'flex-start', marginBottom: space.m },
-  schemeNote: { marginTop: space.m, marginBottom: space.s },
+  modeRow: {
+    flexDirection: 'row',
+    alignItems: 'center',
+    justifyContent: 'space-between',
+    gap: space.m,
+    marginBottom: space.m,
+  },
+  currentOneRepMax: { ...textStyles.label, flexShrink: 1 },
+  schemeError: { marginTop: space.m, marginBottom: space.s },
   amrapRow: {
     flexDirection: 'row',
     alignItems: 'center',

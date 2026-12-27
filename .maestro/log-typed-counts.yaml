@@ -9,7 +9,7 @@ name: Log session, typed sets, reps and %
 # The % refills every set as it's typed: 81 % of 140 → 112.5.
 - tapOn: { id: scheme-percent-value }
 - inputText: '81'
-- assertVisible: { id: log-summary, text: '81% of 140 kg' }
+- assertVisible: { id: scheme-percent-value, text: '81' }
 - assertVisible: { id: set-0-weight-value, text: '112.5' }
 
 # The scheme's reps go to every set; one set's reps only to that set.

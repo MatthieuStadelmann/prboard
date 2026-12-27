@@ -211,8 +211,8 @@ export const strings = {
       reps: (min: number, max: number) => `${min} to ${max} reps`,
       percent: (min: number, max: number) => `${min} to ${max}%`,
     },
-    /** Under the scheme in "%": which 1RM the % is of (section 4). No line in kg. */
-    summary: (percent: number, oneRepMax: string) => `${percent}% of ${oneRepMax}`,
+    /** Beside the "% | kg" switch, in both modes: which 1RM the % is of (section 4). */
+    currentOneRepMax: (load: string) => `1RM ${load}`,
     weightMode: { label: 'How the weight is set', percent: '%', kg: 'kg' },
     setLabel: (n: number) => `Set ${n}`,
     /** The last set's name when it's the AMRAP, instead of "Set 3". */

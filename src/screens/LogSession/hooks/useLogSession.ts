@@ -5,7 +5,6 @@ import type { Log, LoggedSet } from '@/domain/logs';
 import { resolveBarKg } from '@/domain/percentTable';
 import { formatLoadWithUnit } from '@/format';
 import type { LiftDetails } from '@/services/liftService';
-import { strings } from '@/strings';
 import {
   canSaveDraft,
   createLogDraft,
@@ -23,8 +22,6 @@ import { useSaveLog } from './useSaveLog';
 import { useSetWeights } from './useSetWeights';
 import { useTypedCounts } from './useTypedCounts';
 
-const copy = strings.logSession;
-
 /** The 1RM and bar the % works from; pull-ups have no bar, a lift with no 1RM no %. */
 const findPercentBase = (lift: LiftDetails): PercentBase =>
   lift.currentOneRepMax && {
@@ -37,8 +34,8 @@ const findPercentBase = (lift: LiftDetails): PercentBase =>
 
 /**
  * Log session's controller: the draft (pre-filled from the scheme, or from the saved
- * log when editing), "%" or kg, the typed kg box, set weights and counts, the line under
- * the scheme, and Save / Delete behind the "Discard this log?" guard.
+ * log when editing), "%" or kg, the typed kg box, set weights and counts, and Save /
+ * Delete behind the "Discard this log?" guard.
  */
 export const useLogSession = (
   lift: LiftDetails,
@@ -91,12 +88,6 @@ export const useLogSession = (
   const { save, isSaving } = useSaveLog({ lift, logId: log?.id, leave });
   const { confirmDelete } = useDeleteLog({ logId: log?.id, equipment, leave });
 
-  // "77% of 140 kg": the sets already show the weight; in kg there's nothing to add.
-  const summary =
-    percentBase && !isKg
-      ? copy.summary(draft.percent, formatLoadWithUnit(percentBase.oneRepMaxKg, equipment))
-      : null;
-
   return {
     today,
     editor,
@@ -115,8 +106,8 @@ export const useLogSession = (
         typedCounts.changeText(field, text);
       },
     },
-    /** The "% | kg" switch: only a lift with a 1RM has a %. */
-    canSwitchMode: percentBase !== null,
+    /** "140 kg"; `null` with no 1RM, so no % and no "% | kg" switch. */
+    currentOneRepMax: percentBase && formatLoadWithUnit(percentBase.oneRepMaxKg, equipment),
     showsPercent: percentBase !== null && !isKg,
     switchMode: (mode: WeightMode) => {
       typedCounts.forgetTyping();
@@ -145,7 +136,6 @@ export const useLogSession = (
       typedCounts.forgetTyping();
       editor.markLastSetAmrap(isOn);
     },
-    summary,
     /**
      * Save straight from a number pad: a refused number stops it (all are checked). The
      * pad closes either way, so the next digit typed doesn't land after the 90 a refused

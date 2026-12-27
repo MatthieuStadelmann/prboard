@@ -41,9 +41,8 @@ export const LogSessionForm = ({
         isEditing={log !== null}
         draft={editor.draft}
         today={today}
-        canSwitchMode={session.canSwitchMode}
+        currentOneRepMax={session.currentOneRepMax}
         showsPercent={session.showsPercent}
-        summary={session.summary}
         fillWeight={session.fillWeight}
         setWeights={session.setWeights}
         typedCounts={session.typedCounts}
