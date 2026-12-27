@@ -67,9 +67,9 @@ name: PR detection
 - tapOn: { id: back }
 - tapOn: { id: lift-row-frontSquat }
 - tapOn: { id: log-session }
-# No 1RM: no "%" switch, and no line under the scheme.
+# No 1RM: no "%" switch, and no 1RM beside it.
 - assertNotVisible: { id: weight-mode-percent }
-- assertNotVisible: { id: log-summary }
+- assertNotVisible: { id: log-one-rep-max }
 - tapOn: { id: scheme-kg }
 - inputText: '80'
 # Leaving the field applies the weight to every set.
