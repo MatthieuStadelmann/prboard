@@ -1,7 +1,7 @@
 import { Linking, Pressable, StyleSheet, Text } from 'react-native';
 import { colors, layout, space, textStyles } from '@/theme';
 
-export const AboutLink = ({
+export const AppSettingsLink = ({
   label,
   destination,
   url,

@@ -171,8 +171,9 @@ export const strings = {
     noSessions: 'No sessions yet',
   },
   /** The sheet behind Lift detail's "…" (section 7). */
-  about: {
-    title: 'About',
+  appSettings: {
+    title: 'PR Board',
+    openLabel: 'App settings',
     sendFeedback: 'Send feedback',
     feedbackEmail: 'hello@prboard.app',
     privacyPolicy: 'Privacy policy',

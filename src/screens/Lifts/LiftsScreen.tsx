@@ -79,9 +79,9 @@ export const LiftsScreen = ({
           </Text>
           <RoundIconButton
             Icon={MoreIcon}
-            label={strings.about.title}
-            testID="about"
-            onPress={() => navigation.navigate('About')}
+            label={strings.appSettings.openLabel}
+            testID="app-settings"
+            onPress={() => navigation.navigate('AppSettings')}
           />
         </View>
         {/* Six lifts fit most phones, but not a small one with a large text size. */}

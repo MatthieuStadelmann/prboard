@@ -1,23 +1,23 @@
 import { StyleSheet, Text, View } from 'react-native';
 import { strings } from '@/strings';
 import { colors, layout, space, textStyles } from '@/theme';
-import { AboutLink } from './AboutLink';
+import { AppSettingsLink } from './AppSettingsLink';
 
-const copy = strings.about;
+const copy = strings.appSettings;
 
-export const AboutScreen = () => (
+export const AppSettingsScreen = () => (
   <View style={styles.sheet}>
     <Text style={styles.title} accessibilityRole="header">
       {copy.title}
     </Text>
     <View>
-      <AboutLink
+      <AppSettingsLink
         label={copy.sendFeedback}
         destination={copy.feedbackEmail}
         url={`mailto:${copy.feedbackEmail}`}
         testID="send-feedback"
       />
-      <AboutLink
+      <AppSettingsLink
         label={copy.privacyPolicy}
         destination={copy.privacyPolicyPage}
         url={`https://${copy.privacyPolicyPage}`}
