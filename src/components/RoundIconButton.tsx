@@ -3,7 +3,7 @@ import { Pressable, StyleSheet } from 'react-native';
 import { useScaledIconSize } from '@/hooks/useScaledIconSize';
 import { borderWidths, colors, layout, radius } from '@/theme';
 
-/** A round outlined button in a screen's top bar: back, the lift settings. */
+/** A round outlined button in a screen's top bar: back, the lift settings, About. */
 export const RoundIconButton = ({
   Icon,
   label,

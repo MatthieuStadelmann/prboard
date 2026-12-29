@@ -3,9 +3,10 @@ import { useState } from 'react';
 import { ScrollView, StyleSheet, Text, View } from 'react-native';
 import Animated, { LayoutAnimationConfig } from 'react-native-reanimated';
 import { SafeAreaView } from 'react-native-safe-area-context';
-import { EyeOffIcon } from '@/components/icons';
+import { EyeOffIcon, MoreIcon } from '@/components/icons';
 import { LongPressMenu } from '@/components/LongPressMenu';
 import { ReadFailure } from '@/components/ReadFailure';
+import { RoundIconButton } from '@/components/RoundIconButton';
 import { SwipeAction } from '@/components/SwipeAction';
 import { useHideLift } from '@/hooks/useHideLift';
 import type { RowFrame } from '@/hooks/useLongPressFrame';
@@ -22,7 +23,6 @@ import { useRestartOnboarding } from './hooks/useRestartOnboarding';
 import { useShowAmrapSheet } from './hooks/useShowAmrapSheet';
 import { useLiftOverviews } from './hooks/useLiftOverviews';
 import { LiftSummary } from './LiftSummary';
-import { PrivacyFooter } from './PrivacyFooter';
 import type { HiddenLiftNotice } from './types';
 
 const copy = strings.lifts.list;
@@ -77,6 +77,12 @@ export const LiftsScreen = ({
               {overviews.length}
             </Text>
           </Text>
+          <RoundIconButton
+            Icon={MoreIcon}
+            label={strings.about.title}
+            testID="about"
+            onPress={() => navigation.navigate('About')}
+          />
         </View>
         {/* Six lifts fit most phones, but not a small one with a large text size. */}
         <ScrollView contentContainerStyle={styles.content}>
@@ -111,9 +117,6 @@ export const LiftsScreen = ({
               )}
             </View>
           </LayoutAnimationConfig>
-          <Animated.View layout={rowsMove}>
-            <PrivacyFooter />
-          </Animated.View>
           {__DEV__ && (
             <>
               <DevLink
@@ -160,14 +163,14 @@ export const LiftsScreen = ({
 const styles = StyleSheet.create({
   screen: { flex: 1, backgroundColor: colors.paper },
   // The app's name heads the home screen: bold, closer to the wordmark's weight.
-  title: { ...textStyles.headerTitle, fontFamily: fonts.bold },
+  title: { ...textStyles.headerTitle, fontFamily: fonts.bold, flexShrink: 1 },
   count: { ...textStyles.label, color: colors.ink },
   header: {
     flexDirection: 'row',
     alignItems: 'center',
-    minHeight: layout.tapTarget,
-    paddingTop: space.l,
-    paddingBottom: space.l,
+    justifyContent: 'space-between',
+    gap: space.m,
+    paddingVertical: space.s,
     marginHorizontal: layout.screenPadding,
     borderBottomWidth: borderWidths.hairline,
     borderBottomColor: colors.card,
