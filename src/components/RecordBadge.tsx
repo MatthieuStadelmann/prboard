@@ -1,5 +1,6 @@
 import { StyleSheet, Text } from 'react-native';
 import type { RepRecordCount } from '@/domain/prDetection';
+import { useBorderColors } from '@/hooks/useBorderColors';
 import { borderWidths, colors, radius, space, textStyles } from '@/theme';
 
 /**
@@ -17,15 +18,22 @@ export const RecordBadge = ({
   /** Spelled out for VoiceOver: "3-rep record", not "three R M". */
   accessibilityLabel: string;
   testID?: string;
-}) => (
-  <Text
-    style={[styles.badge, reps === 1 ? styles.pr : styles.repRecord]}
-    accessibilityLabel={accessibilityLabel}
-    testID={testID}
-  >
-    {label}
-  </Text>
-);
+}) => {
+  const { toBorderColor } = useBorderColors();
+  return (
+    <Text
+      style={[
+        styles.badge,
+        reps === 1 ? styles.pr : styles.repRecord,
+        { borderColor: toBorderColor(reps === 1 ? colors.prBadge : colors.ink) },
+      ]}
+      accessibilityLabel={accessibilityLabel}
+      testID={testID}
+    >
+      {label}
+    </Text>
+  );
+};
 
 const styles = StyleSheet.create({
   badge: {
@@ -40,8 +48,7 @@ const styles = StyleSheet.create({
   pr: {
     color: colors.onPrBadge,
     backgroundColor: colors.prBadge,
-    borderColor: colors.prBadge,
   },
   // White, so it stands out on the grey card (decided 2026-12-18).
-  repRecord: { color: colors.ink, backgroundColor: colors.paper, borderColor: colors.ink },
+  repRecord: { color: colors.ink, backgroundColor: colors.paper },
 });

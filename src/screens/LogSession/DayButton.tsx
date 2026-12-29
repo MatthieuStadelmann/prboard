@@ -1,6 +1,7 @@
 import { Pressable, StyleSheet, Text } from 'react-native';
 import { ChevronDownIcon } from '@/components/icons';
 import { formatDay } from '@/format';
+import { useBorderColors } from '@/hooks/useBorderColors';
 import { useScaledIconSize } from '@/hooks/useScaledIconSize';
 import { strings } from '@/strings';
 import { borderWidths, colors, layout, radius, space, textStyles } from '@/theme';
@@ -18,6 +19,7 @@ export const DayButton = ({
   onPress: () => void;
 }) => {
   const { iconSize } = useScaledIconSize(16);
+  const { toBorderColor } = useBorderColors();
   const dayText = day === today ? copy.today : formatDay(day);
 
   return (
@@ -28,7 +30,11 @@ export const DayButton = ({
       accessibilityValue={{ text: dayText }}
       testID="log-day"
       onPress={onPress}
-      style={({ pressed }) => [styles.button, pressed && styles.pressed]}
+      style={({ pressed }) => [
+        styles.button,
+        { borderColor: toBorderColor(colors.ink) },
+        pressed && styles.pressed,
+      ]}
     >
       <Text style={styles.label}>{dayText}</Text>
       <ChevronDownIcon size={iconSize} />
@@ -46,7 +52,6 @@ const styles = StyleSheet.create({
     paddingHorizontal: space.l,
     borderRadius: radius.pill,
     borderWidth: borderWidths.outline,
-    borderColor: colors.ink,
     backgroundColor: colors.paper,
   },
   pressed: { backgroundColor: colors.surface },

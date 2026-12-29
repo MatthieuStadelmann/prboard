@@ -5,8 +5,9 @@ import { BELT_STEP_KG, snapToBeltStep } from '@/domain/beltTable';
 import type { Equipment } from '@/domain/lifts';
 import type { LoggedSet } from '@/domain/logs';
 import { lightestLoadKg, MAX_LOAD_KG } from '@/domain/plates';
+import { useDivider } from '@/hooks/useDivider';
 import { strings } from '@/strings';
-import { colors, divider, space, STACKED_LAYOUT_FONT_SCALE, textStyles } from '@/theme';
+import { colors, space, STACKED_LAYOUT_FONT_SCALE, textStyles } from '@/theme';
 import type { TypedWeightError } from '@/utils/typedWeightText';
 import { SCHEME_LIMITS } from './utils/logDraft';
 
@@ -50,9 +51,10 @@ export const SetEntry = ({
 }) => {
   // Label, two steppers and "×" don't fit one line from xxxLarge: the label goes above.
   const { fontScale } = useWindowDimensions();
+  const { divider } = useDivider();
   const isStacked = fontScale > STACKED_LAYOUT_FONT_SCALE;
   return (
-    <View style={!isLast && styles.divider} testID={`set-${index}`}>
+    <View style={!isLast && divider} testID={`set-${index}`}>
       <View style={[styles.row, isStacked && styles.rowStacked]}>
         <Text
           style={[
@@ -115,7 +117,6 @@ export const SetEntry = ({
 
 const styles = StyleSheet.create({
   row: { flexDirection: 'row', alignItems: 'center', minHeight: 52, gap: space.xxs },
-  divider,
   rowStacked: { flexWrap: 'wrap', paddingVertical: space.s },
   setLabel: { flex: 1 },
   setLabelStacked: { flexBasis: '100%' },

@@ -120,15 +120,9 @@ export const borderWidths = {
  */
 export const field = {
   borderWidth: borderWidths.outline,
-  borderColor: colors.control,
+  borderColor: 'transparent',
   backgroundColor: colors.control,
   borderRadius: radius.field,
-} as const;
-
-/** The line between two rows of a card. */
-export const divider = {
-  borderBottomWidth: borderWidths.hairline,
-  borderBottomColor: colors.cardRule,
 } as const;
 
 /**

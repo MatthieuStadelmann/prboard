@@ -1,4 +1,5 @@
 import { Pressable, StyleSheet, Text, View } from 'react-native';
+import { useBorderColors } from '@/hooks/useBorderColors';
 import { strings } from '@/strings';
 import { borderWidths, colors, layout, space, textStyles } from '@/theme';
 import type { LiftDetailTab } from './types';
@@ -21,19 +22,25 @@ const TabButton = ({
   isSelected: boolean;
   onPress: () => void;
   testID: string;
-}) => (
-  <Pressable
-    accessibilityRole="tab"
-    accessibilityState={{ selected: isSelected }}
-    accessibilityLabel={accessibilityLabel}
-    testID={testID}
-    onPress={onPress}
-    style={[styles.tab, isSelected && styles.tabSelected]}
-  >
-    <Text style={[styles.label, isSelected && styles.labelSelected]}>{label}</Text>
-    {count !== undefined && <Text style={styles.count}>{count}</Text>}
-  </Pressable>
-);
+}) => {
+  const { toBorderColor } = useBorderColors();
+  return (
+    <Pressable
+      accessibilityRole="tab"
+      accessibilityState={{ selected: isSelected }}
+      accessibilityLabel={accessibilityLabel}
+      testID={testID}
+      onPress={onPress}
+      style={[
+        styles.tab,
+        isSelected && [styles.tabSelected, { borderBottomColor: toBorderColor(colors.ink) }],
+      ]}
+    >
+      <Text style={[styles.label, isSelected && styles.labelSelected]}>{label}</Text>
+      {count !== undefined && <Text style={styles.count}>{count}</Text>}
+    </Pressable>
+  );
+};
 
 /**
  * Weights | Sessions as underline tabs (section 7): words, not the pill toggle, which
@@ -47,31 +54,37 @@ export const LiftDetailTabs = ({
   tab: LiftDetailTab;
   logCount: number;
   onPick: (tab: LiftDetailTab) => void;
-}) => (
-  <View style={styles.tabs} accessibilityRole="tablist" accessibilityLabel={copy.label}>
-    <TabButton
-      label={copy.weights}
-      isSelected={tab === 'weights'}
-      onPress={() => onPick('weights')}
-      testID="tab-weights"
-    />
-    <TabButton
-      label={copy.sessions}
-      count={logCount}
-      accessibilityLabel={copy.sessionsLabel(logCount)}
-      isSelected={tab === 'sessions'}
-      onPress={() => onPick('sessions')}
-      testID="tab-sessions"
-    />
-  </View>
-);
+}) => {
+  const { toBorderColor } = useBorderColors();
+  return (
+    <View
+      style={[styles.tabs, { borderBottomColor: toBorderColor(colors.rule) }]}
+      accessibilityRole="tablist"
+      accessibilityLabel={copy.label}
+    >
+      <TabButton
+        label={copy.weights}
+        isSelected={tab === 'weights'}
+        onPress={() => onPick('weights')}
+        testID="tab-weights"
+      />
+      <TabButton
+        label={copy.sessions}
+        count={logCount}
+        accessibilityLabel={copy.sessionsLabel(logCount)}
+        isSelected={tab === 'sessions'}
+        onPress={() => onPick('sessions')}
+        testID="tab-sessions"
+      />
+    </View>
+  );
+};
 
 const styles = StyleSheet.create({
   tabs: {
     flexDirection: 'row',
     gap: space.xxl,
     borderBottomWidth: borderWidths.hairline,
-    borderBottomColor: colors.rule,
     backgroundColor: colors.paper,
   },
   tab: {
@@ -87,7 +100,6 @@ const styles = StyleSheet.create({
   tabSelected: {
     paddingBottom: 0,
     borderBottomWidth: borderWidths.selectedTab,
-    borderBottomColor: colors.ink,
   },
   label: { ...textStyles.strong, color: colors.muted },
   labelSelected: { color: colors.ink },

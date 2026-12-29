@@ -1,9 +1,10 @@
 import { Pressable, StyleSheet, Text, View } from 'react-native';
 import { PlusCircleIcon } from '@/components/icons';
+import { useDivider } from '@/hooks/useDivider';
 import { useScaledIconSize } from '@/hooks/useScaledIconSize';
 import type { HiddenLift } from '@/services/liftService';
 import { strings } from '@/strings';
-import { colors, divider, layout, space, textStyles } from '@/theme';
+import { colors, layout, space, textStyles } from '@/theme';
 import { summarizeHiddenLift } from './utils/summarizeHiddenLift';
 
 /**
@@ -21,6 +22,7 @@ export const HiddenLiftChoice = ({
   onAdd: () => void;
 }) => {
   const { iconSize } = useScaledIconSize(24);
+  const { divider } = useDivider();
   const name = strings.lifts.names[lift.key];
   const summary = summarizeHiddenLift(lift);
   return (

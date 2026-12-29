@@ -1,7 +1,7 @@
-import { createStaticNavigation } from '@react-navigation/native';
+import { createStaticNavigation, DefaultTheme } from '@react-navigation/native';
 import { createNativeStackNavigator } from '@react-navigation/native-stack';
 import { useFonts } from 'expo-font';
-import { StyleSheet } from 'react-native';
+import { StyleSheet, useColorScheme } from 'react-native';
 import { GestureHandlerRootView } from 'react-native-gesture-handler';
 import { SQLiteProvider } from 'expo-sqlite';
 import { StatusBar } from 'expo-status-bar';
@@ -23,7 +23,7 @@ import { WelcomeScreen } from '@/screens/Onboarding/Welcome/WelcomeScreen';
 import { getTheme } from '@/services/themeService';
 import { buildFontFiles } from '@/fontFiles';
 import { colors } from '@/theme';
-import { applyTheme } from '@/utils/applyTheme';
+import { applyTheme, HAS_DARK_THEME } from '@/utils/applyTheme';
 
 // Two groups, one shown at a time: onboarding until "Get started", then the
 // app. When the status flips, React Navigation drops the onboarding screens, so the
@@ -41,10 +41,12 @@ const BOTTOM_SHEET = {
 } as const;
 
 const RootStack = createNativeStackNavigator({
-  screenOptions: {
+  screenOptions: ({ theme }) => ({
     headerShown: false,
     contentStyle: { backgroundColor: colors.paper },
-  },
+    // react-native-screens 4 takes the phone's theme for the clock, not the one picked in Settings.
+    statusBarStyle: theme.dark ? 'light' : 'dark',
+  }),
   groups: {
     Onboarding: {
       if: useIsNotOnboarded,
@@ -78,6 +80,12 @@ declare module '@react-navigation/core' {
 
 const Navigation = createStaticNavigation(RootStack);
 
+const NAVIGATION_THEME = {
+  ...DefaultTheme,
+  // React Navigation 7 types it as a string, but only passes it to a view's style.
+  colors: { ...DefaultTheme.colors, background: colors.paper as string },
+};
+
 const openDatabase = async (db: Database) => {
   await prepareDatabase(db);
   applyTheme(await getTheme(db));
@@ -97,6 +105,7 @@ export const App = () => {
 // useFonts loads its files once, on mount, so it waits for the Bold Text answer.
 const AppWithFonts = ({ isBoldTextEnabled }: { isBoldTextEnabled: boolean }) => {
   const [fontsLoaded, fontError] = useFonts(buildFontFiles(isBoldTextEnabled));
+  const isDark = useColorScheme() === 'dark' && HAS_DARK_THEME;
   if (!fontsLoaded && !fontError) return null;
 
   return (
@@ -106,7 +115,7 @@ const AppWithFonts = ({ isBoldTextEnabled }: { isBoldTextEnabled: boolean }) => 
         <StatusBar style="auto" />
         <SQLiteProvider databaseName={DATABASE_FILE} onInit={openDatabase}>
           <OnboardingStatusProvider>
-            <Navigation />
+            <Navigation theme={{ ...NAVIGATION_THEME, dark: isDark }} />
           </OnboardingStatusProvider>
         </SQLiteProvider>
       </SafeAreaProvider>

@@ -8,6 +8,7 @@ import { LongPressMenu } from '@/components/LongPressMenu';
 import { ReadFailure } from '@/components/ReadFailure';
 import { RoundIconButton } from '@/components/RoundIconButton';
 import { SwipeAction } from '@/components/SwipeAction';
+import { useBorderColors } from '@/hooks/useBorderColors';
 import { useHideLift } from '@/hooks/useHideLift';
 import type { RowFrame } from '@/hooks/useLongPressFrame';
 import type { LiftOverview } from '@/services/liftService';
@@ -36,6 +37,7 @@ export const LiftsScreen = ({
   route,
 }: StaticScreenProps<{ hiddenLift?: HiddenLiftNotice } | undefined>) => {
   const navigation = useNavigation();
+  const { toBorderColor } = useBorderColors();
   const { lifts, hasFailed, retry } = useLiftOverviews();
   const { hide } = useHideLift();
   const notice = route.params?.hiddenLift;
@@ -68,7 +70,7 @@ export const LiftsScreen = ({
           return false;
         }}
       >
-        <View style={styles.header}>
+        <View style={[styles.header, { borderBottomColor: toBorderColor(colors.rule) }]}>
           <Text style={styles.title} accessibilityRole="header" testID="lifts-title">
             {copy.title}
             {/* How many lifts are on the board; VoiceOver reads the rows instead. */}
@@ -173,7 +175,6 @@ const styles = StyleSheet.create({
     paddingVertical: space.s,
     marginHorizontal: layout.screenPadding,
     borderBottomWidth: borderWidths.hairline,
-    borderBottomColor: colors.rule,
   },
   content: {
     paddingHorizontal: layout.screenPadding,

@@ -33,11 +33,14 @@ const findPlateLook = (plate: number): PlateLook =>
 export const isBumper = (plate: number) => plate in BUMPER_LOOKS;
 
 /** A plate's fill, and its edge when it's a light one. */
-export const buildPlateStyle = (plate: number): ViewStyle => {
+export const buildPlateStyle = (
+  plate: number,
+  toBorderColor: (color: ColorValue) => ColorValue,
+): ViewStyle => {
   const { fill, edge } = findPlateLook(plate);
   return {
     backgroundColor: fill,
-    ...(edge && { borderWidth: borderWidths.hairline, borderColor: edge }),
+    ...(edge && { borderWidth: borderWidths.hairline, borderColor: toBorderColor(edge) }),
   };
 };
 
