@@ -15,6 +15,9 @@ export type PercentTableRow = {
 
 const SMALL_ONE_REP_MAX_KG = 20;
 
+/** The % a pull-up 1RM must put weight on the belt at, to have a % table (section 3). */
+const PULL_UP_TABLE_FROM_PERCENT = 80;
+
 /**
  * The bar a lift's % table uses. The user's choice for that lift wins; a lift never
  * toggled gets the 15 kg bar when its 1RM is below 20 (else every row would be an
@@ -48,12 +51,14 @@ export const findTableBarKg = (
   oneRepMaxKg !== null && equipment === 'barbell' ? resolveBarKg(oneRepMaxKg, chosenBarKg) : null;
 
 /**
- * What a lift's percentages are taken from, or `null` when there are none: no 1RM yet, or
- * a pull-up without a bodyweight (its % counts bodyweight + belt, section 3).
+ * What a lift's percentages are taken from, or `null` when there are none: no 1RM yet, a
+ * pull-up without a bodyweight, or a pull-up 1RM so small that 80 % is still 0 kg on the
+ * belt. That one gets `buildBeltTable` instead of a table of zeros (section 3).
  *
  * @example
  * findPercentBase({ oneRepMaxKg: 140, equipment: 'barbell', chosenBarKg: null, bodyweightKg: null })
  * // { oneRepMaxKg: 140, barKg: 20 }
+ * // Pull-ups at 80 kg: +20 → null (80 of 100 kg), +50 → { oneRepMaxKg: 50, bodyweightKg: 80 }
  */
 export const findPercentBase = ({
   oneRepMaxKg,
@@ -70,7 +75,9 @@ export const findPercentBase = ({
   if (equipment === 'barbell') {
     return { oneRepMaxKg, barKg: resolveBarKg(oneRepMaxKg, chosenBarKg) };
   }
-  return bodyweightKg === null ? null : { oneRepMaxKg, bodyweightKg };
+  if (bodyweightKg === null) return null;
+  const base = { oneRepMaxKg, bodyweightKg };
+  return calculatePercentLoad(base, PULL_UP_TABLE_FROM_PERCENT) > 0 ? base : null;
 };
 
 /**
@@ -95,20 +102,6 @@ export const buildPercentTable = (base: PercentBase): PercentTableRow[] =>
       platesPerSide: 'barKg' in base ? buildPlateBreakdown(kg, base.barKg) : null,
     };
   });
-
-/**
- * Whether every row is bodyweight (a pull-up 1RM of a few kilos on the belt): the table then has nothing to
- * tell, and Lift detail shows one card instead of eight "0" rows. A table where
- * only some rows round to 0 is still shown.
- *
- * @param rows - From `buildPercentTable`.
- * @returns `true` if every row's load is 0.
- * @example
- * isEveryRowBodyweight(buildPercentTable({ oneRepMaxKg: 3, bodyweightKg: 80 }))  // true
- * isEveryRowBodyweight(buildPercentTable({ oneRepMaxKg: 20, bodyweightKg: 80 })) // false
- */
-export const isEveryRowBodyweight = (rows: PercentTableRow[]): boolean =>
-  rows.every((row) => row.kg === 0);
 
 /** Rows of the % table that land on the same weight, shown as one: "60–85%  20". */
 export type PercentRange = Omit<PercentTableRow, 'percent'> & {

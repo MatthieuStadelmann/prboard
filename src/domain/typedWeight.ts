@@ -1,6 +1,7 @@
 // Rules: docs/requirements.md, section 2 ("Typing a weight").
+import { BELT_STEP_KG } from './beltTable';
 import type { Equipment } from './lifts';
-import { roundToHalfKilo } from './loads';
+import { roundToHalfKilo, roundToStep } from './loads';
 import { LIGHTEST_BAR_KG, MAX_LOAD_KG } from './plates';
 
 /** What a weight typed on the number pad turns into when the field is left. */
@@ -9,6 +10,7 @@ export type TypedWeight =
   | { kind: 'weight'; kg: number }
   | { kind: 'aboveMax' }
   | { kind: 'belowLightestBar' }
+  | { kind: 'noPlateMakesIt' }
   | { kind: 'notANumber' };
 
 /** What a typed bodyweight turns into. */
@@ -22,6 +24,12 @@ export type TypedBodyweight =
 export const MIN_BODYWEIGHT_KG = 30;
 export const MAX_BODYWEIGHT_KG = 250;
 
+/** Pull-ups hang single plates on the belt, so a 1.25 gives quarter kilos (section 1). */
+const TYPED_BELT_STEP_KG = 0.25;
+
+/** 0.25 and 0.75: quarter kilos start with a 1.25 plate. */
+const isBelowQuarterPlate = (kg: number): boolean => kg < BELT_STEP_KG && !Number.isInteger(kg * 2);
+
 /** A comma counts as the decimal point (German keyboards). `null` = not a weight. */
 const parseKg = (text: string): number | null => {
   const typed = Number(text.trim().replace(',', '.'));
@@ -30,22 +38,26 @@ const parseKg = (text: string): number | null => {
 
 /**
  * Reads a weight typed on the number pad: rounded to 0.5 like a load (132.7 → 132.5,
- * an exact half-step goes down), then checked against 400 kg and, on a barbell, the
- * 15 kg bar. A comma counts as the decimal point (German keyboards). Empty = no value.
+ * an exact half-step goes down; on the belt to 0.25), then checked against 400 kg and,
+ * on a barbell, the 15 kg bar. A comma counts as the decimal point (German keyboards). Empty = no value.
  *
  * @example
  * readTypedWeight('132,7', 'barbell')  // { kind: 'weight', kg: 132.5 }
  * readTypedWeight('500', 'barbell')    // { kind: 'aboveMax' }
  * readTypedWeight('0', 'bodyweight')   // { kind: 'weight', kg: 0 }
+ * readTypedWeight('3.75', 'bodyweight') // { kind: 'weight', kg: 3.75 }
+ * readTypedWeight('0.75', 'bodyweight') // { kind: 'noPlateMakesIt' }
  */
 export const readTypedWeight = (text: string, equipment: Equipment): TypedWeight => {
   if (text.trim() === '') return { kind: 'empty' };
   const typed = parseKg(text);
   if (typed === null) return { kind: 'notANumber' };
 
-  const kg = roundToHalfKilo(typed);
+  const kg =
+    equipment === 'bodyweight' ? roundToStep(typed, TYPED_BELT_STEP_KG) : roundToHalfKilo(typed);
   if (kg > MAX_LOAD_KG) return { kind: 'aboveMax' };
   if (equipment === 'barbell' && kg < LIGHTEST_BAR_KG) return { kind: 'belowLightestBar' };
+  if (equipment === 'bodyweight' && isBelowQuarterPlate(kg)) return { kind: 'noPlateMakesIt' };
   return { kind: 'weight', kg };
 };
 

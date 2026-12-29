@@ -2,24 +2,27 @@ import { StyleSheet, Text, View } from 'react-native';
 import { Card } from '@/components/Card';
 import { LoadedBar } from '@/components/LoadedBar';
 import { OutlineButton } from '@/components/OutlineButton';
+import type { BeltTableRow } from '@/domain/beltTable';
 import type { Equipment } from '@/domain/lifts';
-import { isEveryRowBodyweight, type PercentTableRow } from '@/domain/percentTable';
+import type { PercentTableRow } from '@/domain/percentTable';
 import type { BarKg } from '@/domain/plates';
 import { formatLoadWithUnit } from '@/format';
 import { strings } from '@/strings';
 import { space, textStyles } from '@/theme';
+import { BeltTable } from './BeltTable';
 import { PercentTable } from './PercentTable';
 
 const copy = strings.liftDetail;
 
 /**
  * What you load from at the box (sections 3, 7): the 1RM on the bar, the % table with
- * plates, or the card that says why there's no table.
+ * plates (for a small pull-up 1RM the weights for the belt), or the card that says why there's no table.
  */
 export const WeightsTab = ({
   oneRepMaxKg,
   barKg,
   percentRows,
+  beltRows,
   bodyweightKg,
   equipment,
   onSetOneRepMax,
@@ -30,8 +33,10 @@ export const WeightsTab = ({
   oneRepMaxKg: number | null;
   /** `null` for pull-ups, which have no bar. */
   barKg: BarKg | null;
-  /** `null` without a 1RM, and on pull-ups without a bodyweight. */
+  /** `null` when there are no percentages: see `findPercentBase`. */
   percentRows: PercentTableRow[] | null;
+  /** A small pull-up 1RM only, instead of `percentRows`. */
+  beltRows: BeltTableRow[] | null;
   /** What the pull-ups' percentages count; `null` = not known. */
   bodyweightKg: number | null;
   equipment: Equipment;
@@ -43,15 +48,10 @@ export const WeightsTab = ({
   <View style={styles.tab}>
     {oneRepMaxKg !== null && barKg !== null && <LoadedBar totalKg={oneRepMaxKg} barKg={barKg} />}
 
-    {percentRows && isEveryRowBodyweight(percentRows) ? (
-      // Bodyweight covers it all: one card instead of eight "0" rows (section 3).
-      <Card style={styles.emptyCard} testID="bodyweight-only">
-        <Text style={textStyles.strong}>{copy.nothingOnBelt.title}</Text>
-        <Text style={textStyles.body}>{copy.nothingOnBelt.body}</Text>
-      </Card>
-    ) : percentRows ? (
+    {percentRows || beltRows ? (
       <View style={styles.table}>
-        <PercentTable rows={percentRows} equipment={equipment} />
+        {percentRows && <PercentTable rows={percentRows} equipment={equipment} />}
+        {beltRows && <BeltTable rows={beltRows} />}
         {equipment === 'bodyweight' && bodyweightKg !== null && (
           <Text style={textStyles.footnote} testID="counts-bodyweight">
             {copy.countsBodyweight(formatLoadWithUnit(bodyweightKg))}

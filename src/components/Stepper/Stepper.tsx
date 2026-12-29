@@ -75,8 +75,8 @@ export const Stepper = ({
   const isDisplay = size === 'display';
   const { iconSize } = useScaledIconSize(isDisplay ? 20 : 18);
 
-  const canDecrease = value - step >= min;
-  const canIncrease = value + step <= max;
+  const canDecrease = value > min;
+  const canIncrease = value < max;
   const button = (
     delta: number,
     isEnabled: boolean,

@@ -66,7 +66,7 @@ name: Lift detail
 - assertVisible: { id: one-rep-max-kg, text: '21.5' }
 - assertVisible: { id: loaded-bar, text: '20 kg bar' }
 
-# Pull-ups: no bar toggle, and the % counts bodyweight + belt: +20 at 80 kg is 100.
+# Pull-ups: no bar toggle, and a table of belt weights: +20 at 80 kg steps by 2.5.
 - tapOn: { id: back }
 - tapOn: { id: lift-row-strictPullUp }
 - tapOn: { id: set-one-rep-max }
@@ -78,24 +78,45 @@ name: Lift detail
 - tapOn: { id: set-one-rep-max-title }
 - tapOn: { id: save-one-rep-max }
 - assertNotVisible: { id: loaded-bar }
-- assertVisible: { id: percent-row-60-kg, text: '0' }
-- assertVisible: { id: percent-row-90-kg, text: '10' }
+- assertVisible: { id: belt-row-0-percent, text: '80%' }
+- assertVisible: { id: belt-row-4-kg, text: '10' }
+- assertVisible: { id: belt-row-4-percent, text: '90%' }
 - assertVisible: { id: counts-bodyweight }
 
-# The "…" changes the bodyweight: +20 at 100 kg is 120, 90 % is 108.
+# The "…" changes the bodyweight: +10 at 100 kg is 110 of 120.
 - tapOn: { id: lift-settings }
 - tapOn: { id: bodyweight }
 - eraseText: 5
 - inputText: '100'
 - tapOn: 'Strict Pull-Up'
 - swipe: { start: '50%,60%', end: '50%,98%' }
-- assertVisible: { id: percent-row-90-kg, text: '8' }
+- assertVisible: { id: belt-row-4-percent, text: '92%' }
 
-# A pull-up 1RM of 0: one card instead of eight "0" rows.
+# A pull-up 1RM of a few kilos: every 1.25 plate.
 - tapOn: { id: change-one-rep-max }
 - tapOn: { id: set-weight-strictPullUp }
-- inputText: '0'
+- inputText: '5'
 - tapOn: { id: set-one-rep-max-title }
 - tapOn: { id: save-one-rep-max }
-- assertVisible: { id: bodyweight-only }
-- assertNotVisible: { id: percent-row-60-kg }
+- assertVisible: { id: belt-row-1-kg, text: '1.25' }
+- assertVisible: { id: belt-row-3-kg, text: '3.75' }
+
+# Pull-ups are logged in kg, with quarter kilos.
+- tapOn: { id: log-session }
+- assertNotVisible: { id: weight-mode-percent }
+- tapOn: { id: scheme-kg }
+- inputText: '3.75'
+- tapOn: { id: save-log }
+- tapOn: { id: tab-sessions }
+- assertVisible: { id: session-0-set, text: '3.75 × 5' }
+
+# A big pull-up 1RM has the % table and the % in Log session: 80 % of 150 kg is 120.
+- tapOn: { id: change-one-rep-max }
+- tapOn: { id: set-weight-strictPullUp }
+- inputText: '50'
+- tapOn: { id: set-one-rep-max-title }
+- tapOn: { id: save-one-rep-max }
+- tapOn: { id: tab-weights }
+- assertVisible: { id: percent-row-80-kg, text: '20' }
+- tapOn: { id: log-session }
+- assertVisible: { id: weight-mode-percent }

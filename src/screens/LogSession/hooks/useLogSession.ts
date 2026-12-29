@@ -145,7 +145,7 @@ export const useLogSession = (
       const isCountOk = typedCounts.settle();
       if (isFillOk && areSetsOk && isCountOk && isBodyweightOk) {
         save(
-          { ...draft, percent: pickPercentToSave(draft, percentBase, log?.percent ?? null) },
+          { ...draft, percent: pickPercentToSave(draft, percentBase, log) },
           asksBodyweight ? typedBodyweight.bodyweightKg : null,
         );
       }

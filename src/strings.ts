@@ -23,6 +23,7 @@ export const strings = {
     loadedBar: {
       /** Names the bar: it's picked in the lift settings sheet, off this screen. */
       perSide: (barKg: number) => `Per side · ${barKg} kg bar`,
+      onBelt: 'kg on belt',
       /** When the plates can't make the load: the bar is still named. */
       barOnly: (barKg: number) => `${barKg} kg bar`,
       label: (load: string, barKg: number, plates: string) =>
@@ -126,7 +127,7 @@ export const strings = {
       percent: '%',
       kg: 'kg',
       perSide: 'per side',
-      onBelt: 'on the belt',
+      onBelt: 'kg on belt',
       /** One VoiceOver stop per row: "80%, 112.5 kg, 20, 20, 5, 1.25 per side". */
       /** Rows on the same weight are one: "60–85%" (section 3). */
       range: (from: number, to: number) => (from === to ? `${from}%` : `${from}–${to}%`),
@@ -145,18 +146,19 @@ export const strings = {
       body: "Set one to see your percentages and plates. Don't know it? Log a session and PR Board offers one from your sets.",
       cta: 'Set 1RM',
     },
-    /** Replaces the % table on pull-ups while the bodyweight isn't known (section 3). */
+    /** Replaces the pull-ups' table while the bodyweight isn't known (section 3). */
     needsBodyweight: {
       title: 'Add your bodyweight',
       body: 'Pull-up percentages count your bodyweight and the belt together.',
       cta: 'Add bodyweight',
     },
-    /** Replaces the % table when bodyweight covers every row: they would all say 0. */
-    nothingOnBelt: {
-      title: '0 kg at every percentage',
-      body: 'Your bodyweight is enough up to 95% of your 1RM.',
+    /** Pull-ups with a small 1RM: weights on the belt and how heavy each is (section 3). */
+    beltTable: {
+      onBelt: 'kg on belt',
+      percent: '% 1RM',
+      rowLabel: (load: string, percent: number) => `${load} on the belt, ${percent}% of your 1RM`,
     },
-    /** Under the pull-ups' % table. */
+    /** Under either pull-up table. */
     countsBodyweight: (bodyweight: string) =>
       `Percentages count your bodyweight (${bodyweight}) and the belt.`,
     logSession: 'Log session',
@@ -301,6 +303,7 @@ export const strings = {
     aboveMax: 'Max 400 kg',
     belowLightestBar: 'The lightest bar is 15 kg',
     notANumber: 'Type a number',
+    noPlateMakesIt: 'No plate makes that weight',
     bodyweightOutOfRange: 'Type 30 to 250 kg',
   },
   /** The bodyweight field: Set 1RM, a first pull-up log, the lift settings. */

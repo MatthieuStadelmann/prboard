@@ -41,7 +41,8 @@ const withLastSetAmrap = (sets: LoggedSet[], isOn: boolean): LoggedSet[] =>
 
 /**
  * A new log: 3 × 5 @ 75 %, dated today, always in "%" when the lift has
- * percentages. With none it's in kg: the sets start at the bar (0 for pull-ups).
+ * percentages. With none (no 1RM, or a small one on pull-ups) it's in kg: the sets start
+ * at the bar (0 for pull-ups).
  *
  * @param emptyBarKg - The bar a no-1RM lift starts at; ignored for pull-ups.
  * @param startsWithAmrap - The lift's latest log ended on an AMRAP: "Last set AMRAP"
@@ -159,18 +160,20 @@ export const changeSet = (
 });
 
 /**
- * The % a log is saved with: the stepper's in "%", none in kg. With no 1RM there is
- * no stepper: a new log saves none, an edited one keeps what it had.
+ * The % a log is saved with: the stepper's in "%", none in kg. When the lift has no
+ * percentages there is no stepper: a new log saves none, an edited one keeps what it had
+ * until the kg box gives its sets another weight.
  *
- * @param savedPercent - The edited log's saved %; `null` for a new log.
+ * @param editedLog - As it was saved; `null` for a new log.
  */
 export const pickPercentToSave = (
   draft: LogDraft,
   percentBase: PercentBase | null,
-  savedPercent: number | null,
+  editedLog: Pick<Log, 'percent' | 'sets'> | null,
 ): number | null => {
-  if (!percentBase) return savedPercent;
-  return draft.mode === 'percent' ? draft.percent : null;
+  if (percentBase) return draft.mode === 'percent' ? draft.percent : null;
+  const isFillUnchanged = editedLog?.sets[0].weightKg === draft.fillKg;
+  return editedLog && isFillUnchanged ? editedLog.percent : null;
 };
 
 /** Whether leaving should ask "Discard this log?", and an edited log has something to save. */
