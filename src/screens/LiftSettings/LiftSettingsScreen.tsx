@@ -1,14 +1,13 @@
 import type { StaticScreenProps } from '@react-navigation/native';
 import { Keyboard, Pressable, StyleSheet, Text, View } from 'react-native';
 import { ReadFailure } from '@/components/ReadFailure';
+import { SettingRow } from '@/components/SettingRow';
+import { YesNoSetting } from '@/components/YesNoSetting';
 import { strings } from '@/strings';
-import { InfoCircleIcon } from '@/components/icons';
-import { useScaledIconSize } from '@/hooks/useScaledIconSize';
-import { borderWidths, colors, layout, radius, space, textStyles } from '@/theme';
+import { borderWidths, colors, layout, space, textStyles } from '@/theme';
 import { BarToggle } from './BarToggle';
 import { BodyweightSetting } from './BodyweightSetting';
 import { useLiftSettings } from './hooks/useLiftSettings';
-import { ShowLiftToggle } from './ShowLiftToggle';
 
 const copy = strings.liftSettings;
 
@@ -31,10 +30,9 @@ export const LiftSettingsScreen = ({
     liftId,
     liftDetailKey,
   );
-  const { iconSize } = useScaledIconSize(18);
   if (hasFailed) return <ReadFailure onRetry={retry} />;
   if (!lift) return null;
-  const canHide = !lift.isLastOnList;
+  const canHide = !lift.isLastInGroup;
   const isPullUp = lift.equipment === 'bodyweight';
 
   return (
@@ -49,10 +47,9 @@ export const LiftSettingsScreen = ({
       </Text>
 
       {barKg !== null && (
-        <View style={styles.row}>
-          <Text style={styles.rowLabel}>{copy.barWeight}</Text>
+        <SettingRow label={copy.barWeight}>
           <BarToggle barKg={barKg} onPick={pickBar} />
-        </View>
+        </SettingRow>
       )}
 
       {isPullUp && <BodyweightSetting savedKg={lift.bodyweightKg} onSave={changeBodyweight} />}
@@ -60,20 +57,13 @@ export const LiftSettingsScreen = ({
       {(barKg !== null || isPullUp) && canHide && <View style={styles.rule} />}
 
       {canHide && (
-        <View style={styles.showLift}>
-          <View style={styles.row}>
-            <Text style={styles.rowLabel}>{copy.showLift}</Text>
-            <ShowLiftToggle isShown={!lift.isHidden} onPick={pickShown} />
-          </View>
-          {lift.isHidden && (
-            <View style={styles.hiddenNote}>
-              <InfoCircleIcon size={iconSize} color={colors.muted} />
-              <Text style={styles.hiddenNoteText} testID="hidden-note">
-                {copy.hiddenNote}
-              </Text>
-            </View>
-          )}
-        </View>
+        <YesNoSetting
+          label={copy.showLift}
+          isOn={!lift.isHidden}
+          onPick={pickShown}
+          noteWhenOff={copy.hiddenNote}
+          testID="show-lift"
+        />
       )}
     </Pressable>
   );
@@ -87,23 +77,5 @@ const styles = StyleSheet.create({
     paddingHorizontal: layout.screenPadding,
     backgroundColor: colors.paper,
   },
-  row: {
-    flexDirection: 'row',
-    flexWrap: 'wrap',
-    alignItems: 'center',
-    justifyContent: 'space-between',
-    gap: space.m,
-  },
-  rowLabel: { ...textStyles.strong, flexShrink: 1 },
   rule: { height: borderWidths.hairline, backgroundColor: colors.card },
-  showLift: { gap: space.m },
-  hiddenNote: {
-    flexDirection: 'row',
-    alignItems: 'center',
-    gap: space.s,
-    padding: space.m,
-    borderRadius: radius.field,
-    backgroundColor: colors.card,
-  },
-  hiddenNoteText: { ...textStyles.footnote, flexShrink: 1 },
 });

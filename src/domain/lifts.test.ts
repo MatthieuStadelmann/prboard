@@ -1,25 +1,32 @@
-import { LiftKey, LIFTS, sortByName } from './lifts';
+import { strings } from '@/strings';
+import { LiftGroup, LiftKey, LIFTS, sortByName } from './lifts';
 
-const ENGLISH_NAMES: Record<LiftKey, string> = {
-  backSquat: 'Back Squat',
-  frontSquat: 'Front Squat',
-  strictPress: 'Strict Press',
-  benchPress: 'Bench Press',
-  deadlift: 'Deadlift',
-  strictPullUp: 'Strict Pull-Up',
-};
+const ENGLISH_NAMES = strings.lifts.names;
 
 describe('sortByName', () => {
   // Requirements section 7: alphabetical by the name shown, for now.
-  it('puts the six lifts A to Z', () => {
-    expect(sortByName(LIFTS, (key) => ENGLISH_NAMES[key]).map((lift) => lift.key)).toEqual([
-      'backSquat',
-      'benchPress',
-      'deadlift',
-      'frontSquat',
-      'strictPress',
-      'strictPullUp',
-    ]);
+  it.each<[LiftGroup, string[]]>([
+    [
+      'strength',
+      [
+        'Back Squat',
+        'Bench Press',
+        'Deadlift',
+        'Front Squat',
+        'Overhead Squat',
+        'Push Press',
+        'Strict Press',
+        'Strict Pull-Up',
+        'Thruster',
+      ],
+    ],
+    ['olympic', ['Clean', 'Clean & Jerk', 'Jerk', 'Power Clean', 'Power Snatch', 'Snatch']],
+  ])('puts the %s lifts A to Z', (group, expected) => {
+    const lifts = sortByName(
+      LIFTS.filter((lift) => lift.group === group),
+      (key) => ENGLISH_NAMES[key],
+    );
+    expect(lifts.map((lift) => ENGLISH_NAMES[lift.key])).toEqual(expected);
   });
 
   it('sorts by the names it is given, so a translated list follows its own names', () => {

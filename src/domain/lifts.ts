@@ -6,22 +6,34 @@
  */
 export type Equipment = 'barbell' | 'bodyweight';
 
-export type LiftGroup = 'strength' | 'olympic';
+export type LiftGroup = (typeof LIFT_GROUPS)[number];
 
 export type LiftKind = { equipment: Equipment; group: LiftGroup };
 
+/** The Lifts list's tabs, in the order they show. */
+export const LIFT_GROUPS = ['strength', 'olympic'] as const;
+
 /**
- * The six lifts of v0 (the box's CYML list), in a fixed order (the database's). The
- * names live in strings, not here, so they can be translated.
+ * Every lift, in a fixed order (the database's). The names live in strings, not here, so
+ * they can be translated. `startsHidden`: waits in Add lift until the user adds it.
  */
 export const LIFTS = [
-  { key: 'backSquat', equipment: 'barbell', group: 'strength' },
-  { key: 'frontSquat', equipment: 'barbell', group: 'strength' },
-  { key: 'strictPress', equipment: 'barbell', group: 'strength' },
-  { key: 'benchPress', equipment: 'barbell', group: 'strength' },
-  { key: 'deadlift', equipment: 'barbell', group: 'strength' },
-  { key: 'strictPullUp', equipment: 'bodyweight', group: 'strength' },
-] as const satisfies readonly ({ key: string } & LiftKind)[];
+  { key: 'backSquat', equipment: 'barbell', group: 'strength', startsHidden: false },
+  { key: 'frontSquat', equipment: 'barbell', group: 'strength', startsHidden: false },
+  { key: 'strictPress', equipment: 'barbell', group: 'strength', startsHidden: false },
+  { key: 'benchPress', equipment: 'barbell', group: 'strength', startsHidden: false },
+  { key: 'deadlift', equipment: 'barbell', group: 'strength', startsHidden: false },
+  { key: 'strictPullUp', equipment: 'bodyweight', group: 'strength', startsHidden: false },
+  { key: 'pushPress', equipment: 'barbell', group: 'strength', startsHidden: true },
+  { key: 'thruster', equipment: 'barbell', group: 'strength', startsHidden: true },
+  { key: 'overheadSquat', equipment: 'barbell', group: 'strength', startsHidden: true },
+  { key: 'snatch', equipment: 'barbell', group: 'olympic', startsHidden: false },
+  { key: 'powerSnatch', equipment: 'barbell', group: 'olympic', startsHidden: false },
+  { key: 'clean', equipment: 'barbell', group: 'olympic', startsHidden: false },
+  { key: 'powerClean', equipment: 'barbell', group: 'olympic', startsHidden: false },
+  { key: 'cleanAndJerk', equipment: 'barbell', group: 'olympic', startsHidden: false },
+  { key: 'jerk', equipment: 'barbell', group: 'olympic', startsHidden: false },
+] as const satisfies readonly ({ key: string; startsHidden: boolean } & LiftKind)[];
 
 export type LiftKey = (typeof LIFTS)[number]['key'];
 

@@ -3,7 +3,7 @@ import { Card } from '@/components/Card';
 import { LoadedBar } from '@/components/LoadedBar';
 import { OutlineButton } from '@/components/OutlineButton';
 import type { BeltTableRow } from '@/domain/beltTable';
-import type { Equipment } from '@/domain/lifts';
+import type { LiftKind } from '@/domain/lifts';
 import type { PercentTableRow } from '@/domain/percentTable';
 import type { BarKg } from '@/domain/plates';
 import { formatLoadWithUnit } from '@/format';
@@ -24,7 +24,7 @@ export const WeightsTab = ({
   percentRows,
   beltRows,
   bodyweightKg,
-  equipment,
+  lift,
   onSetOneRepMax,
   onAddBodyweight,
   onLogSession,
@@ -39,7 +39,7 @@ export const WeightsTab = ({
   beltRows: BeltTableRow[] | null;
   /** What the pull-ups' percentages count; `null` = not known. */
   bodyweightKg: number | null;
-  equipment: Equipment;
+  lift: LiftKind;
   onSetOneRepMax: () => void;
   /** Opens the lift settings, where the bodyweight is typed. */
   onAddBodyweight: () => void;
@@ -50,9 +50,9 @@ export const WeightsTab = ({
 
     {percentRows || beltRows ? (
       <View style={styles.table}>
-        {percentRows && <PercentTable rows={percentRows} equipment={equipment} />}
+        {percentRows && <PercentTable rows={percentRows} equipment={lift.equipment} />}
         {beltRows && <BeltTable rows={beltRows} />}
-        {equipment === 'bodyweight' && bodyweightKg !== null && (
+        {lift.equipment === 'bodyweight' && bodyweightKg !== null && (
           <Text style={textStyles.footnote} testID="counts-bodyweight">
             {copy.countsBodyweight(formatLoadWithUnit(bodyweightKg))}
           </Text>
@@ -73,7 +73,9 @@ export const WeightsTab = ({
     ) : (
       <Card style={styles.emptyCard} testID="no-one-rep-max">
         <Text style={textStyles.strong}>{copy.noOneRepMax.title}</Text>
-        <Text style={textStyles.body}>{copy.noOneRepMax.body}</Text>
+        <Text style={textStyles.body}>
+          {lift.group === 'olympic' ? copy.noOneRepMax.bodyOlympic : copy.noOneRepMax.body}
+        </Text>
         {/* Both ways to a 1RM, under the sentence that names them (section 6). */}
         <View style={styles.emptyActions}>
           <OutlineButton

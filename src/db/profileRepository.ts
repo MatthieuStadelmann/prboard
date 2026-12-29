@@ -26,6 +26,29 @@ export const upsertBodyweightKg = async (
   );
 };
 
+/** Whether the Olympic lifts show, or `null` if nothing was saved yet. */
+export const getShowsOlympicLifts = async (db: Database): Promise<boolean | null> => {
+  const row = await db.getFirstAsync<{ showsOlympicLifts: number }>(
+    'SELECT showsOlympicLifts FROM profile WHERE deletedAt IS NULL',
+    [],
+  );
+  return row && row.showsOlympicLifts === 1;
+};
+
+export const upsertShowsOlympicLifts = async (
+  db: Database,
+  isShown: boolean,
+  now: string,
+): Promise<void> => {
+  await db.runAsync(
+    `INSERT INTO profile (id, showsOlympicLifts, createdAt, updatedAt) VALUES (?, ?, ?, ?)
+     ON CONFLICT (isOnlyRow) DO UPDATE
+     SET showsOlympicLifts = excluded.showsOlympicLifts, updatedAt = excluded.updatedAt
+     WHERE showsOlympicLifts IS NOT excluded.showsOlympicLifts`,
+    [randomUUID(), isShown ? 1 : 0, now, now],
+  );
+};
+
 /** Hard-deletes the row, for the dev reset only (see `eraseAllData`). */
 export const deleteProfile = async (db: Database): Promise<void> => {
   await db.runAsync('DELETE FROM profile', []);

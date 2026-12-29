@@ -10,6 +10,15 @@ export const TEST_START_ONE_REP_MAX_KG: Record<LiftKey, number> = {
   benchPress: 80,
   deadlift: 150,
   strictPullUp: 10,
+  pushPress: 70,
+  thruster: 70,
+  overheadSquat: 65,
+  snatch: 60,
+  powerSnatch: 55,
+  clean: 85,
+  powerClean: 80,
+  cleanAndJerk: 80,
+  jerk: 85,
 };
 
 /** The lifter of the test data, for the pull-ups. */

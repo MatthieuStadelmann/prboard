@@ -792,3 +792,29 @@ describe('AMRAP', () => {
     expect(await didLatestLogEndOnAmrap(db, backSquatId)).toBe(false);
   });
 });
+
+// Requirements sections 2 and 5: only a single gives an Olympic lift its 1RM.
+describe('a snatch', () => {
+  const setUpSnatch = async () => {
+    const { db } = await createLogServiceTestDatabase();
+    const snatchId = (await listLifts(db)).find((lift) => lift.key === 'snatch')!.id;
+    const log = (...logged: [number, number][]) =>
+      saveNewLog(db, {
+        liftId: snatchId,
+        date: '2026-12-29',
+        note: '',
+        sets: sets(...logged),
+        percent: null,
+      });
+    return { log };
+  };
+
+  it('offers no first 1RM from a triple, and the single once there is one', async () => {
+    const { log } = await setUpSnatch();
+    expect((await log([70, 3])).prOffer).toBeNull();
+    expect((await log([70, 3], [75, 1])).prOffer).toMatchObject({
+      kind: 'firstOneRepMax',
+      oneRepMax: { kg: 75, source: 'tested' },
+    });
+  });
+});

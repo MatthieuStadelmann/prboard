@@ -9,7 +9,7 @@ describe('hasLiftSettings', () => {
     ['no 1RM, not the last lift: Hide alone', null, 'barbell', false, true],
     ['no 1RM on the last lift: nothing, no "…"', null, 'barbell', true, false],
     ['pull-ups on the last lift: the bodyweight', null, 'bodyweight', true, true],
-  ])('%s', (_, barKg, equipment, isLastOnList, expected) => {
-    expect(hasLiftSettings({ barKg, equipment, isLastOnList })).toBe(expected);
+  ])('%s', (_, barKg, equipment, isLastInGroup, expected) => {
+    expect(hasLiftSettings({ barKg, equipment, isLastInGroup })).toBe(expected);
   });
 });

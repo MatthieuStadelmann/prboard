@@ -64,6 +64,9 @@ const MIGRATIONS = [
     isOnlyRow INTEGER NOT NULL DEFAULT 1 UNIQUE CHECK (isOnlyRow = 1),
     bodyweightKg REAL CHECK (bodyweightKg > 0),${SYNC_COLUMNS}
   );`,
+  // 6: "Olympic lifts: Yes | No" in the app settings (requirements section 7). Yes for all.
+  `ALTER TABLE profile ADD COLUMN showsOlympicLifts INTEGER NOT NULL DEFAULT 1
+    CHECK (showsOlympicLifts IN (0, 1));`,
 ];
 
 /** The database version the app expects: one per migration. */

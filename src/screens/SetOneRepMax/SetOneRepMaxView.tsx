@@ -46,7 +46,9 @@ export const SetOneRepMaxView = ({
       >
         {liftName}
       </Text>
-      <Text style={textStyles.bodySmall}>{copy.lead(EPLEY_MAX_REPS)}</Text>
+      <Text style={textStyles.bodySmall}>
+        {row.group === 'olympic' ? copy.leadOlympic : copy.lead(EPLEY_MAX_REPS)}
+      </Text>
     </View>
     <OneRepMaxField
       row={row}

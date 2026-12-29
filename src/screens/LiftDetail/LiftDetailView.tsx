@@ -86,7 +86,7 @@ export const LiftDetailView = ({
           {strings.lifts.names[key]}
           {oneRepMax && <Text style={styles.compactLoad}>{compactLoad}</Text>}
         </Animated.Text>
-        {hasLiftSettings({ barKg, equipment, isLastOnList: lift.isLastOnList }) && (
+        {hasLiftSettings({ barKg, equipment, isLastInGroup: lift.isLastInGroup }) && (
           <RoundIconButton
             Icon={MoreIcon}
             label={copy.settings}
@@ -162,7 +162,7 @@ export const LiftDetailView = ({
             percentRows={percentBase && buildPercentTable(percentBase)}
             beltRows={beltRows}
             bodyweightKg={lift.bodyweightKg}
-            equipment={equipment}
+            lift={lift}
             onSetOneRepMax={onSetOneRepMax}
             onAddBodyweight={onOpenSettings}
             onLogSession={onLogSession}
