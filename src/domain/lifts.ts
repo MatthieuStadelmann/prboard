@@ -26,13 +26,13 @@ export const LIFTS = [
   { key: 'strictPullUp', equipment: 'bodyweight', group: 'strength', startsHidden: false },
   { key: 'pushPress', equipment: 'barbell', group: 'strength', startsHidden: true },
   { key: 'thruster', equipment: 'barbell', group: 'strength', startsHidden: true },
-  { key: 'overheadSquat', equipment: 'barbell', group: 'strength', startsHidden: true },
   { key: 'snatch', equipment: 'barbell', group: 'olympic', startsHidden: false },
   { key: 'powerSnatch', equipment: 'barbell', group: 'olympic', startsHidden: false },
   { key: 'clean', equipment: 'barbell', group: 'olympic', startsHidden: false },
   { key: 'powerClean', equipment: 'barbell', group: 'olympic', startsHidden: false },
   { key: 'cleanAndJerk', equipment: 'barbell', group: 'olympic', startsHidden: false },
   { key: 'jerk', equipment: 'barbell', group: 'olympic', startsHidden: false },
+  { key: 'overheadSquat', equipment: 'barbell', group: 'olympic', startsHidden: false },
 ] as const satisfies readonly ({ key: string; startsHidden: boolean } & LiftKind)[];
 
 export type LiftKey = (typeof LIFTS)[number]['key'];

@@ -18,7 +18,7 @@ name: Lifts list, Hide from list and Add lift
 - tapOn: { point: '50%,10%' } # the scrim closes the sheet
 - assertNotVisible: { id: privacy-policy }
 
-# Strength ends on "+ Add lift" from day one: three of its lifts start hidden.
+# Strength ends on "+ Add lift" from day one: two of its lifts start hidden.
 - assertVisible: { id: add-lift }
 - assertNotVisible: { id: lift-row-thruster }
 
@@ -131,7 +131,6 @@ name: Lifts list, Hide from list and Add lift
 # Adding the last hidden lift closes the sheet, and "+ Add lift" goes with it.
 - scrollUntilVisible: { element: { id: add-lift } }
 - tapOn: { id: add-lift }
-- tapOn: { id: add-lift-overheadSquat }
 - tapOn: { id: add-lift-pushPress }
 - tapOn: { id: add-lift-thruster }
 - assertNotVisible: { id: add-lift-thruster }

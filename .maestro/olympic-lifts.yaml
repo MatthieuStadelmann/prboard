@@ -6,11 +6,12 @@ name: Olympic lifts
 - runFlow: shared/onboard-squat-140.yaml
 - assertNotVisible: { id: lift-row-snatch }
 
-# All six show in their tab, so it has no "+ Add lift".
+# All seven show in their tab, so it has no "+ Add lift".
 - tapOn: { id: lifts-tab-olympic }
 - assertVisible: { id: lift-row-clean-set-one-rep-max }
 - assertVisible: { id: lift-row-cleanAndJerk-set-one-rep-max }
 - assertVisible: { id: lift-row-jerk-set-one-rep-max }
+- assertVisible: { id: lift-row-overheadSquat-set-one-rep-max }
 - assertVisible: { id: lift-row-powerClean-set-one-rep-max }
 - assertVisible: { id: lift-row-powerSnatch-set-one-rep-max }
 - assertVisible: { id: lift-row-snatch-set-one-rep-max }

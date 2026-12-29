@@ -13,14 +13,16 @@ describe('sortByName', () => {
         'Bench Press',
         'Deadlift',
         'Front Squat',
-        'Overhead Squat',
         'Push Press',
         'Strict Press',
         'Strict Pull-Up',
         'Thruster',
       ],
     ],
-    ['olympic', ['Clean', 'Clean & Jerk', 'Jerk', 'Power Clean', 'Power Snatch', 'Snatch']],
+    [
+      'olympic',
+      ['Clean', 'Clean & Jerk', 'Jerk', 'Overhead Squat', 'Power Clean', 'Power Snatch', 'Snatch'],
+    ],
   ])('puts the %s lifts A to Z', (group, expected) => {
     const lifts = sortByName(
       LIFTS.filter((lift) => lift.group === group),
