@@ -70,8 +70,6 @@ export const strings = {
       openHint: 'Opens the percentages and sessions',
       /** Above the name: the day of the lift's last log (section 7). */
       lastLifted: (day: string) => `Last ${day}`,
-      /** Under the list: App Review wants the privacy policy reachable in the app. */
-      privacyPolicy: 'Privacy policy',
       /** The list's last row, shown only while a lift is hidden (section 7). */
       addLift: 'Add lift',
       addLiftHint: 'Shows the lifts you hid',
@@ -173,6 +171,13 @@ export const strings = {
     noSessions: 'No sessions yet',
   },
   /** The sheet behind Lift detail's "…" (section 7). */
+  about: {
+    title: 'About',
+    sendFeedback: 'Send feedback',
+    feedbackEmail: 'hello@prboard.app',
+    privacyPolicy: 'Privacy policy',
+    privacyPolicyPage: 'prboard.app/privacy',
+  },
   liftSettings: {
     barWeight: 'Bar weight',
     bar20: '20 kg',

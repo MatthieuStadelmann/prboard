@@ -9,6 +9,7 @@ import { SafeAreaProvider } from 'react-native-safe-area-context';
 import { useBoldTextSetting } from '@/boldText';
 import { DATABASE_FILE, prepareDatabase } from '@/db/database';
 import { OnboardingStatusProvider, useIsNotOnboarded, useIsOnboarded } from '@/onboardingStatus';
+import { AboutScreen } from '@/screens/About/AboutScreen';
 import { AddLiftScreen } from '@/screens/AddLift/AddLiftScreen';
 import { AmrapOfferScreen } from '@/screens/AmrapOffer/AmrapOfferScreen';
 import { DayPickerScreen } from '@/screens/DayPicker/DayPickerScreen';
@@ -60,6 +61,7 @@ const RootStack = createNativeStackNavigator({
         AmrapOffer: { screen: AmrapOfferScreen, options: BOTTOM_SHEET },
         DayPicker: { screen: DayPickerScreen, options: BOTTOM_SHEET },
         AddLift: { screen: AddLiftScreen, options: BOTTOM_SHEET },
+        About: { screen: AboutScreen, options: BOTTOM_SHEET },
         LiftSettings: { screen: LiftSettingsScreen, options: BOTTOM_SHEET },
       },
     },

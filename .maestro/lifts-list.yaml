@@ -6,8 +6,12 @@ name: Lifts list, Hide from list and Add lift
 - assertVisible: { id: lift-row-backSquat-kg, text: '140' }
 - assertNotVisible: { text: 'No 1RM yet' }
 - assertVisible: { id: lift-row-frontSquat-set-one-rep-max, text: 'Set 1RM' }
-# App Review (5.1.1): the privacy policy is reachable in the app, under the list.
-- assertVisible: { id: privacy-policy, text: 'Privacy policy' }
+# App Review (5.1.1): the privacy policy is reachable in the app, from the "…" at the top.
+- tapOn: { id: about }
+- assertVisible: { id: send-feedback }
+- assertVisible: { id: privacy-policy }
+- tapOn: { point: '50%,10%' } # the scrim closes the sheet
+- assertNotVisible: { id: privacy-policy }
 
 # All six on the list: nothing to add, so no "+ Add lift" row.
 - assertNotVisible: { id: add-lift }
