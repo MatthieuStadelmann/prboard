@@ -85,7 +85,7 @@ const styles = StyleSheet.create({
     paddingTop: space.xxl,
     paddingBottom: space.xxxl,
     paddingHorizontal: layout.screenPadding,
-    backgroundColor: colors.paper,
+    backgroundColor: colors.sheet,
   },
   row: {
     flexDirection: 'row',
@@ -95,7 +95,7 @@ const styles = StyleSheet.create({
     gap: space.m,
   },
   rowLabel: { ...textStyles.strong, flexShrink: 1 },
-  rule: { height: borderWidths.hairline, backgroundColor: colors.card },
+  rule: { height: borderWidths.hairline, backgroundColor: colors.rule },
   showLift: { gap: space.m },
   hiddenNote: {
     flexDirection: 'row',
@@ -103,7 +103,7 @@ const styles = StyleSheet.create({
     gap: space.s,
     padding: space.m,
     borderRadius: radius.field,
-    backgroundColor: colors.card,
+    backgroundColor: colors.control,
   },
   hiddenNoteText: { ...textStyles.footnote, flexShrink: 1 },
 });

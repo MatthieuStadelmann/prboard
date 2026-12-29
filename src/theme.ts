@@ -1,34 +1,49 @@
+import { lightDarkColor } from './lightDarkColor';
+
 /**
  * White pages and grey cards (brand.md, from 2026-12-15): the plates bring the colour,
- * one red marks the PR.
+ * one red marks the PR. The dark theme takes Hybrid Heroes' greys (canvas "PR Board —
+ * Dark theme"): each colour is its light value, then its dark one.
  */
 export const colors = {
-  ink: '#1A1915',
-  /** Screens, sheets, outlined controls, text on ink, the white 5 kg plate. */
-  paper: '#FFFFFF',
-  /** Cards and fields: Hybrid Heroes' light grey. Muted text on it: 5.7:1. */
-  card: '#EDEEEF',
-  /** Secondary text and labels: 4.5:1 or more on paper and on card. */
-  muted: '#5E5D57',
+  ink: lightDarkColor('#1A1915', '#EDEEEF'),
+  /** Screens, outlined controls, text on ink. */
+  paper: lightDarkColor('#FFFFFF', '#111212'),
+  /** Bottom sheets and menus: in the dark a step lighter than the screen under them. */
+  sheet: lightDarkColor('#FFFFFF', '#171819'),
+  /** Cards on a screen: Hybrid Heroes' light grey. Muted text on it: 5.7:1, 5.3:1 in the dark. */
+  card: lightDarkColor('#EDEEEF', '#1D1F20'),
+  /** Fields, toggles and a sheet's cards: a card's grey, a step lighter in the dark. */
+  control: lightDarkColor('#EDEEEF', '#242628'),
+  /** Secondary text and labels: 4.5:1 or more on all of them. Hybrid Heroes' is `#868C90`, 4.46:1 on a dark field. */
+  muted: lightDarkColor('#5E5D57', '#8C9296'),
   /** Disabled icons, a switch's off track, a typed value's underline, the bar. */
-  inactive: '#B5B4AD',
-  /** Pressed states, the disabled button, the locked chip: a step darker than card. */
-  surface: '#E2E4E5',
+  inactive: lightDarkColor('#B5B4AD', '#5A5F62'),
+  /** Pressed states, the disabled button, the locked chip: a step from card. */
+  surface: lightDarkColor('#E2E4E5', '#242628'),
+  /** Lines on a screen or a sheet. */
+  rule: lightDarkColor('#EDEEEF', '#35383A'),
+  /** Lines between a card's rows. */
+  cardRule: lightDarkColor('#FFFFFF', '#35383A'),
   /**
    * Marker red. One job: marking PRs (and the logo; in the brand story it's the 25 kg
    * plate, which the app never suggests). Never on buttons; errors have their own red.
+   * Brighter as text in the dark; the badge keeps its red, with white on it.
    */
-  pr: '#C8261B',
+  pr: lightDarkColor('#C8261B', '#E55644'),
+  prBadge: '#C8261B',
+  onPrBadge: '#FFFFFF',
   /**
    * Error red: error text, the edge of a refused field, and destructive actions ("Delete
-   * log"). Never grey or ink (an error isn't secondary, nor ordinary text). Darker than
+   * log"). Never grey or ink (an error isn't secondary, nor ordinary text). Apart from
    * the PR red, and keeps its own shape (text with an icon, never a filled badge; the one
    * fill is the "Delete" a session uncovers when swiped, as in iOS lists). 6.6:1
    * on paper, 5.7:1 on card.
    */
-  error: '#B42318',
-  /** Behind the long-press menu: ink at a quarter, the list still readable under it. */
-  scrim: 'rgba(26, 25, 21, 0.25)',
+  error: lightDarkColor('#B42318', '#FFBEB3'),
+  /** Behind the long-press menu: the list still readable under it. */
+  scrim: lightDarkColor('rgba(26, 25, 21, 0.25)', 'rgba(0, 0, 0, 0.5)'),
+  shadow: '#1A1915',
 } as const;
 
 /**
@@ -105,15 +120,15 @@ export const borderWidths = {
  */
 export const field = {
   borderWidth: borderWidths.outline,
-  borderColor: colors.card,
-  backgroundColor: colors.card,
+  borderColor: colors.control,
+  backgroundColor: colors.control,
   borderRadius: radius.field,
 } as const;
 
-/** The line between two rows of a card: white on the grey. */
+/** The line between two rows of a card. */
 export const divider = {
   borderBottomWidth: borderWidths.hairline,
-  borderBottomColor: colors.paper,
+  borderBottomColor: colors.cardRule,
 } as const;
 
 /**
@@ -191,7 +206,7 @@ export const textStyles = {
 
 /** Something floating over the screen: the Undo bar, the long-press menu. */
 export const floatingShadow = {
-  shadowColor: colors.ink,
+  shadowColor: colors.shadow,
   shadowOpacity: 0.18,
   shadowRadius: 12,
   shadowOffset: { width: 0, height: 8 },

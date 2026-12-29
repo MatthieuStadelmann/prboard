@@ -37,7 +37,11 @@ const styles = StyleSheet.create({
     paddingVertical: space.xxs,
     overflow: 'hidden',
   },
-  pr: { color: colors.paper, backgroundColor: colors.pr, borderColor: colors.pr },
+  pr: {
+    color: colors.onPrBadge,
+    backgroundColor: colors.prBadge,
+    borderColor: colors.prBadge,
+  },
   // White, so it stands out on the grey card (decided 2026-12-18).
   repRecord: { color: colors.ink, backgroundColor: colors.paper, borderColor: colors.ink },
 });

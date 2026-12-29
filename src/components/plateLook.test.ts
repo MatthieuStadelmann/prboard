@@ -21,12 +21,12 @@ describe('buildPlateStyle', () => {
 
 describe('plateTextColor', () => {
   it.each([
-    [20, colors.paper],
-    [15, colors.ink],
-    [10, colors.ink],
-    [5, colors.ink],
-    [2.5, colors.paper],
-    [1.25, colors.ink],
+    [20, '#FFFFFF'],
+    [15, '#1A1915'],
+    [10, '#1A1915'],
+    [5, '#1A1915'],
+    [2.5, '#FFFFFF'],
+    [1.25, '#1A1915'],
   ])('writes the %s in a colour that reads on it', (plate, color) => {
     expect(plateTextColor(plate)).toBe(color);
   });

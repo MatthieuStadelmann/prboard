@@ -71,7 +71,7 @@ const styles = StyleSheet.create({
     flexDirection: 'row',
     gap: space.xxl,
     borderBottomWidth: borderWidths.hairline,
-    borderBottomColor: colors.card,
+    borderBottomColor: colors.rule,
     backgroundColor: colors.paper,
   },
   tab: {

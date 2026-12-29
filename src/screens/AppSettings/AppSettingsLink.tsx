@@ -35,6 +35,6 @@ const styles = StyleSheet.create({
     paddingVertical: space.s,
     paddingHorizontal: layout.screenPadding,
   },
-  pressed: { backgroundColor: colors.card },
+  pressed: { backgroundColor: colors.control },
   label: { ...textStyles.strong, flexShrink: 1 },
 });

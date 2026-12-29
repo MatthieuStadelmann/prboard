@@ -9,6 +9,11 @@ name: Lifts list, Hide from list and Add lift
 # App Review (5.1.1): the privacy policy is reachable in the app, from the "…" at the top.
 - tapOn: { id: app-settings }
 - assertVisible: { id: send-feedback }
+# The theme: a pick keeps the sheet open (section 7).
+- tapOn: { id: theme-dark }
+- assertVisible: { id: theme-dark, selected: true }
+- tapOn: { id: theme-auto }
+- assertVisible: { id: theme-auto, selected: true }
 - assertVisible: { id: privacy-policy }
 - tapOn: { point: '50%,10%' } # the scrim closes the sheet
 - assertNotVisible: { id: privacy-policy }

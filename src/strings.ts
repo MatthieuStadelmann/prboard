@@ -175,6 +175,8 @@ export const strings = {
   /** The sheet behind Lift detail's "…" (section 7). */
   appSettings: {
     title: 'Settings',
+    theme: 'Theme',
+    themes: { auto: 'Auto', light: 'Light', dark: 'Dark' },
     sendFeedback: 'Send feedback',
     feedbackEmail: 'hello@prboard.app',
     privacyPolicy: 'Privacy policy',

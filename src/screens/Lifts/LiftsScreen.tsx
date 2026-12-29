@@ -173,7 +173,7 @@ const styles = StyleSheet.create({
     paddingVertical: space.s,
     marginHorizontal: layout.screenPadding,
     borderBottomWidth: borderWidths.hairline,
-    borderBottomColor: colors.card,
+    borderBottomColor: colors.rule,
   },
   content: {
     paddingHorizontal: layout.screenPadding,

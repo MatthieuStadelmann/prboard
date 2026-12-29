@@ -20,8 +20,8 @@ export const DayPickerScreen = ({ route }: StaticScreenProps<{ day: string; toda
         mode="date"
         display="inline"
         maximumDate={fromCalendarDay(today)}
-        accentColor={colors.ink}
-        themeVariant="light"
+        // datetimepicker 9.2.1 types it as a string, but takes any ColorValue.
+        accentColor={colors.ink as string}
         onValueChange={(_event, picked) =>
           navigation.dispatch(
             StackActions.popTo('LogSession', { pickedDay: toCalendarDay(picked) }, { merge: true }),
@@ -37,6 +37,6 @@ const styles = StyleSheet.create({
     paddingTop: space.xxl,
     paddingBottom: space.xxxl,
     paddingHorizontal: space.m,
-    backgroundColor: colors.paper,
+    backgroundColor: colors.sheet,
   },
 });

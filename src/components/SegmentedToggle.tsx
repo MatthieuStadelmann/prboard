@@ -4,7 +4,7 @@ import { playSelectionHaptic } from '@/utils/haptics';
 
 /**
  * Two or three options in a pill, one picked: "20 kg | 15 kg" and "Yes | No" in the lift
- * settings sheet, "% | kg" on Log session.
+ * settings sheet, "% | kg" on Log session, the theme in Settings.
  */
 export const SegmentedToggle = <T extends string | number | boolean>({
   options,
@@ -44,7 +44,7 @@ const styles = StyleSheet.create({
     flexDirection: 'row',
     gap: space.xs,
     padding: space.xs,
-    backgroundColor: colors.card,
+    backgroundColor: colors.control,
     borderRadius: radius.pill,
   },
   option: {

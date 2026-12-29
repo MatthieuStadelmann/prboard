@@ -7,7 +7,7 @@ import { SQLiteProvider } from 'expo-sqlite';
 import { StatusBar } from 'expo-status-bar';
 import { SafeAreaProvider } from 'react-native-safe-area-context';
 import { useBoldTextSetting } from '@/boldText';
-import { DATABASE_FILE, prepareDatabase } from '@/db/database';
+import { type Database, DATABASE_FILE, prepareDatabase } from '@/db/database';
 import { OnboardingStatusProvider, useIsNotOnboarded, useIsOnboarded } from '@/onboardingStatus';
 import { AddLiftScreen } from '@/screens/AddLift/AddLiftScreen';
 import { AmrapOfferScreen } from '@/screens/AmrapOffer/AmrapOfferScreen';
@@ -20,8 +20,10 @@ import { LiftsScreen } from '@/screens/Lifts/LiftsScreen';
 import { PrOfferScreen } from '@/screens/PrOffer/PrOfferScreen';
 import { SetOneRepMaxScreen } from '@/screens/SetOneRepMax/SetOneRepMaxScreen';
 import { WelcomeScreen } from '@/screens/Onboarding/Welcome/WelcomeScreen';
+import { getTheme } from '@/services/themeService';
 import { buildFontFiles } from '@/fontFiles';
 import { colors } from '@/theme';
+import { applyTheme } from '@/utils/applyTheme';
 
 // Two groups, one shown at a time: onboarding until "Get started", then the
 // app. When the status flips, React Navigation drops the onboarding screens, so the
@@ -33,9 +35,9 @@ const BOTTOM_SHEET = {
   sheetAllowedDetents: 'fitToContents',
   sheetGrabberVisible: true,
   sheetCornerRadius: 24,
-  // Paper down to the bottom edge, so no other colour shows as a band under the content,
+  // The sheet's colour down to the bottom edge, so no other colour shows as a band under the content,
   // by the home indicator.
-  contentStyle: { backgroundColor: colors.paper },
+  contentStyle: { backgroundColor: colors.sheet },
 } as const;
 
 const RootStack = createNativeStackNavigator({
@@ -76,11 +78,16 @@ declare module '@react-navigation/core' {
 
 const Navigation = createStaticNavigation(RootStack);
 
+const openDatabase = async (db: Database) => {
+  await prepareDatabase(db);
+  applyTheme(await getTheme(db));
+};
+
 // Bold Text is read first, because it decides which font files load (theme.ts). The
 // fonts load from the app's own files (a few milliseconds) before anything is drawn, so
 // text never flashes in the system font first. If they fail, the app still opens with
-// the system font. Then the database opens and migrates, and the onboarding status is
-// read, before the first screen renders.
+// the system font. Then the database opens and migrates, the theme
+// is applied, and the onboarding status is read, before the first screen renders.
 export const App = () => {
   const { isBoldTextEnabled } = useBoldTextSetting();
   if (isBoldTextEnabled === null) return null;
@@ -96,9 +103,8 @@ const AppWithFonts = ({ isBoldTextEnabled }: { isBoldTextEnabled: boolean }) => 
     // Gesture handler's root: swiping a row (hide a lift, delete a session) needs it above every screen.
     <GestureHandlerRootView style={styles.root}>
       <SafeAreaProvider>
-        {/* Dark clock and icons: the app is light everywhere (white screens). */}
-        <StatusBar style="dark" />
-        <SQLiteProvider databaseName={DATABASE_FILE} onInit={prepareDatabase}>
+        <StatusBar style="auto" />
+        <SQLiteProvider databaseName={DATABASE_FILE} onInit={openDatabase}>
           <OnboardingStatusProvider>
             <Navigation />
           </OnboardingStatusProvider>

@@ -31,7 +31,7 @@ export const AddLiftScreen = () => {
       <Text style={textStyles.headerTitle} accessibilityRole="header">
         {strings.lifts.add.title}
       </Text>
-      <Card>
+      <Card style={styles.lifts}>
         {hiddenLifts.map((lift, index) => (
           <HiddenLiftChoice
             key={lift.id}
@@ -51,6 +51,7 @@ const styles = StyleSheet.create({
     paddingTop: space.xxl,
     paddingBottom: space.xxxl,
     paddingHorizontal: layout.screenPadding,
-    backgroundColor: colors.paper,
+    backgroundColor: colors.sheet,
   },
+  lifts: { backgroundColor: colors.control },
 });

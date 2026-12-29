@@ -64,6 +64,9 @@ const MIGRATIONS = [
     isOnlyRow INTEGER NOT NULL DEFAULT 1 UNIQUE CHECK (isOnlyRow = 1),
     bodyweightKg REAL CHECK (bodyweightKg > 0),${SYNC_COLUMNS}
   );`,
+  // 6: the theme picked in Settings (requirements section 7). Until then, the phone's.
+  `ALTER TABLE profile ADD COLUMN theme TEXT NOT NULL DEFAULT 'auto'
+    CHECK (theme IN ('auto', 'light', 'dark'));`,
 ];
 
 /** The database version the app expects: one per migration. */

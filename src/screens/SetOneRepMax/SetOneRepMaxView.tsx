@@ -72,7 +72,7 @@ const styles = StyleSheet.create({
     paddingTop: space.xxl,
     paddingBottom: space.xxxl,
     paddingHorizontal: layout.screenPadding,
-    backgroundColor: colors.paper,
+    backgroundColor: colors.sheet,
   },
   heading: { gap: space.s },
 });

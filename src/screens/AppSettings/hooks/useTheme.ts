@@ -1,0 +1,30 @@
+import { useDatabase } from '@/db/useDatabase';
+import type { Theme } from '@/domain/theme';
+import { useReadOnFocus } from '@/hooks/useReadOnFocus';
+import { getTheme, saveTheme } from '@/services/themeService';
+import { applyTheme } from '@/utils/applyTheme';
+import { showWriteFailure } from '@/utils/showWriteFailure';
+
+/** The theme picked in Settings. A pick shows at once; a failed save takes it back. */
+export const useTheme = () => {
+  const db = useDatabase();
+  const { value: theme, setValue: setTheme, hasFailed, retry } = useReadOnFocus(getTheme);
+
+  const showTheme = (shown: Theme) => {
+    setTheme(shown);
+    applyTheme(shown);
+  };
+
+  const pickTheme = async (picked: Theme) => {
+    if (!theme || picked === theme) return;
+    showTheme(picked);
+    try {
+      await saveTheme(db, picked);
+    } catch {
+      showTheme(theme);
+      showWriteFailure();
+    }
+  };
+
+  return { theme, pickTheme, hasFailed, retry };
+};
