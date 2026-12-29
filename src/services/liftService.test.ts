@@ -113,7 +113,7 @@ describe('addMissingLifts', () => {
   const listKeys = async (isHidden: boolean) =>
     (await listLifts(db)).filter((lift) => lift.isHidden === isHidden).map((lift) => lift.key);
 
-  it('shows the six Olympic lifts, hides the three Strength ones, and leaves the rest', async () => {
+  it('shows the Olympic lifts, hides the two Strength ones, and leaves the rest', async () => {
     await setUpV0Phone();
     const squatId = await liftId('backSquat');
     await saveTypedOneRepMax(db, squatId, { kg: 140, source: 'tested' }, '2026-12-01');
@@ -121,7 +121,7 @@ describe('addMissingLifts', () => {
 
     await addMissingLifts(db);
 
-    expect(await listKeys(true)).toEqual(['benchPress', 'pushPress', 'thruster', 'overheadSquat']);
+    expect(await listKeys(true)).toEqual(['benchPress', 'pushPress', 'thruster']);
     expect(await listKeys(false)).toEqual([
       'backSquat',
       'frontSquat',
@@ -134,6 +134,7 @@ describe('addMissingLifts', () => {
       'powerClean',
       'cleanAndJerk',
       'jerk',
+      'overheadSquat',
     ]);
     expect((await listLifts(db)).slice(0, V0_KEYS.length)).toEqual(before);
     expect(await getCurrentOneRepMax(db, squatId)).toMatchObject({ kg: 140 });
