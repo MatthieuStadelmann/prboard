@@ -7,7 +7,7 @@ import { LiftsListCard } from './LiftsListCard';
 
 /**
  * Canvas "PR Board — Edit lifts at scale", artboard B1: "+ Add lift" after the lifts, a
- * card like theirs. Shown only while a lift is hidden (section 7).
+ * card like theirs. Shown only while a lift of the tab is hidden (section 7).
  */
 export const AddLiftButton = ({ onPress }: { onPress: () => void }) => {
   const { iconSize } = useScaledIconSize(24);

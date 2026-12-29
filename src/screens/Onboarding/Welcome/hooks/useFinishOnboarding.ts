@@ -7,7 +7,7 @@ import { setUpLifts } from '@/services/liftService';
 import { showWriteFailure } from '@/utils/showWriteFailure';
 
 /**
- * "Get started": saves all six lifts, without 1RMs, then the app switches to the Lifts
+ * "Get started": saves the lifts, without 1RMs, then the app switches to the Lifts
  * list for good (onboarding is shown once). 1RMs are set from Lift detail; hiding a
  * lift is the Lifts list's job: Hide from list (section 6).
  */
@@ -20,7 +20,7 @@ export const useFinishOnboarding = () => {
     setIsSaving(true);
     try {
       await setUpLifts(db, {
-        visibleKeys: LIFTS.map((lift) => lift.key),
+        visibleKeys: LIFTS.filter((lift) => !lift.startsHidden).map((lift) => lift.key),
         oneRepMaxes: [],
         today: toCalendarDay(new Date()),
       });

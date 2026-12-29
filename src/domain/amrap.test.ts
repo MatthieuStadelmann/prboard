@@ -1,4 +1,5 @@
 import { buildAmrapOffer, findAmrapEstimateFloorKg, warnsOneRepMaxTooLow } from './amrap';
+import { barbell, olympic, pullUp } from './testing/liftKinds';
 
 describe('warnsOneRepMaxTooLow', () => {
   // Requirements section 5, AMRAP warning cases.
@@ -14,7 +15,7 @@ describe('warnsOneRepMaxTooLow', () => {
     [118, 100, 6, false], // 120, +1.7 %
     [118, 100, 7, true], // 123, +4.2 %
   ])('1RM %p, AMRAP %p × %p → %p', (oneRepMaxKg, weightKg, reps, expected) => {
-    expect(warnsOneRepMaxTooLow({ weightKg, reps }, oneRepMaxKg, 'barbell', null)).toBe(expected);
+    expect(warnsOneRepMaxTooLow({ weightKg, reps }, oneRepMaxKg, barbell, null)).toBe(expected);
   });
 
   it.each([
@@ -25,7 +26,7 @@ describe('warnsOneRepMaxTooLow', () => {
   ])(
     'pull-ups: 1RM +%p, AMRAP +%p × %p at %p kg → %p',
     (kg, weightKg, reps, bodyweight, expected) => {
-      expect(warnsOneRepMaxTooLow({ weightKg, reps }, kg, 'bodyweight', bodyweight)).toBe(expected);
+      expect(warnsOneRepMaxTooLow({ weightKg, reps }, kg, pullUp, bodyweight)).toBe(expected);
     },
   );
 });
@@ -37,7 +38,7 @@ describe('buildAmrapOffer', () => {
     [120, 10, { estimateKg: 152 }],
     [120, 7, { estimateKg: 148 }],
   ])('AMRAP %p × %p on 140 → %p', (weightKg, reps, expected) => {
-    expect(buildAmrapOffer({ weightKg, reps }, 140, 'barbell', null)).toEqual({
+    expect(buildAmrapOffer({ weightKg, reps }, 140, barbell, null)).toEqual({
       set: { weightKg, reps },
       currentKg: 140,
       ...expected,
@@ -45,16 +46,25 @@ describe('buildAmrapOffer', () => {
   });
 
   it('an AMRAP that fits the 1RM (120 × 6 → 144, +2.9 %) offers nothing', () => {
-    expect(buildAmrapOffer({ weightKg: 120, reps: 6 }, 140, 'barbell', null)).toBeNull();
+    expect(buildAmrapOffer({ weightKg: 120, reps: 6 }, 140, barbell, null)).toBeNull();
   });
 
   it('pull-ups estimate on bodyweight + belt: +0 × 12 (as 8) on +10 at 80 kg → 21', () => {
-    expect(buildAmrapOffer({ weightKg: 0, reps: 12 }, 10, 'bodyweight', 80)).toEqual({
+    expect(buildAmrapOffer({ weightKg: 0, reps: 12 }, 10, pullUp, 80)).toEqual({
       set: { weightKg: 0, reps: 12 },
       estimateKg: 21,
       currentKg: 10,
     });
-    expect(buildAmrapOffer({ weightKg: 0, reps: 12 }, 10, 'bodyweight', null)).toBeNull();
+    expect(buildAmrapOffer({ weightKg: 0, reps: 12 }, 10, pullUp, null)).toBeNull();
+  });
+});
+
+describe('an AMRAP on an Olympic lift', () => {
+  it('never warns: 80 × 8 on 90 would be 101 on a squat', () => {
+    const amrap = { weightKg: 80, reps: 8 };
+    expect(buildAmrapOffer(amrap, 90, barbell, null)?.estimateKg).toBe(101);
+    expect(warnsOneRepMaxTooLow(amrap, 90, olympic, null)).toBe(false);
+    expect(buildAmrapOffer(amrap, 90, olympic, null)).toBeNull();
   });
 });
 

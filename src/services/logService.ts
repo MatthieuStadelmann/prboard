@@ -188,22 +188,20 @@ const getHeaviestOtherSingleKg = async (db: Database, log: Log): Promise<number 
  * no AMRAP check: its first 1RM comes from the PR sheet.
  */
 const detectOffers = async (db: Database, log: Log): Promise<Omit<SavedLog, 'log'>> => {
-  const { equipment } = await getLogLift(db, log);
+  const lift = await getLogLift(db, log);
   const bodyweightKg = await getBodyweightKg(db);
   const current = await getCurrentOneRepMax(db, log.liftId);
   const heaviestSingleKg = await getHeaviestOtherSingleKg(db, log);
   const prOffer = findPrOffer(
     log.sets,
     { oneRepMax: current, heaviestSingleKg },
-    equipment,
+    lift,
     bodyweightKg,
   );
   return {
     prOffer,
     amrapOffer:
-      prOffer || !current
-        ? null
-        : await findAmrapOffer(db, log, current.kg, equipment, bodyweightKg),
+      prOffer || !current ? null : await findAmrapOffer(db, log, current.kg, lift, bodyweightKg),
     comparedOneRepMaxKg: current?.kg ?? null,
   };
 };
@@ -219,7 +217,7 @@ const detectOffersFromEdit = async (
   setsBefore: LoggedSet[],
   keptOneRepMaxId: string,
 ): Promise<Omit<SavedLog, 'log'>> => {
-  const { equipment } = await getLogLift(db, log);
+  const lift = await getLogLift(db, log);
   const bodyweightKg = await getBodyweightKg(db);
   const current = await getCurrentOneRepMax(db, log.liftId);
   if (!current) throw new Error(`No 1RM kept for log: ${log.id}`);
@@ -230,8 +228,8 @@ const detectOffersFromEdit = async (
     oneRepMax: baselineOneRepMax,
     heaviestSingleKg: await getHeaviestOtherSingleKg(db, log),
   };
-  const offer = findPrOffer(log.sets, baseline, equipment, bodyweightKg);
-  const prOffer = isSamePrOffer(findPrOffer(setsBefore, baseline, equipment, bodyweightKg), offer)
+  const offer = findPrOffer(log.sets, baseline, lift, bodyweightKg);
+  const prOffer = isSamePrOffer(findPrOffer(setsBefore, baseline, lift, bodyweightKg), offer)
     ? null
     : offer;
   return {
@@ -239,7 +237,7 @@ const detectOffersFromEdit = async (
     amrapOffer:
       prOffer || haveSameAmrap(setsBefore, log.sets)
         ? null
-        : await findAmrapOffer(db, log, current.kg, equipment, bodyweightKg),
+        : await findAmrapOffer(db, log, current.kg, lift, bodyweightKg),
     comparedOneRepMaxKg: baselineOneRepMax?.kg ?? null,
   };
 };
@@ -287,7 +285,7 @@ export const saveEditedLog = async (
       setByLog,
       { before: before.sets, after: log.sets },
       (await getOneRepMaxBefore(db, setByLog)) !== null,
-      (await getLogLift(db, log)).equipment,
+      await getLogLift(db, log),
       await getBodyweightKg(db),
     )
       ? setByLog

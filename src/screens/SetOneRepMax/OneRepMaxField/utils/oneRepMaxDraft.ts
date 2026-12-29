@@ -1,5 +1,5 @@
 // Rules: docs/requirements.md, section 2 ("one form: your best set", "Typing a weight").
-import type { Equipment } from '@/domain/lifts';
+import type { Equipment, LiftKind } from '@/domain/lifts';
 import { calculateOneRepMax, OneRepMax } from '@/domain/oneRepMax';
 import { lightestLoadKg, MAX_LOAD_KG } from '@/domain/plates';
 import { readTypedWeight } from '@/domain/typedWeight';
@@ -23,12 +23,12 @@ export const EMPTY_DRAFT: OneRepMaxDraft = { weightText: '', reps: 1, nudgeKg: 0
  */
 export const readSetOneRepMax = (
   draft: OneRepMaxDraft,
-  equipment: Equipment,
+  lift: LiftKind,
   bodyweightKg: number | null,
 ): OneRepMax | null => {
-  const weight = readTypedWeight(draft.weightText, equipment);
+  const weight = readTypedWeight(draft.weightText, lift.equipment);
   if (weight.kind !== 'weight') return null;
-  return calculateOneRepMax(weight.kg, draft.reps, equipment, bodyweightKg);
+  return calculateOneRepMax(weight.kg, draft.reps, lift, bodyweightKg);
 };
 
 /**
@@ -38,13 +38,13 @@ export const readSetOneRepMax = (
  */
 export const readDraftOneRepMax = (
   draft: OneRepMaxDraft,
-  equipment: Equipment,
+  lift: LiftKind,
   bodyweightKg: number | null,
 ): OneRepMax | null => {
-  const fromSet = readSetOneRepMax(draft, equipment, bodyweightKg);
+  const fromSet = readSetOneRepMax(draft, lift, bodyweightKg);
   if (!fromSet) return null;
   const nudgedKg = fromSet.kg + draft.nudgeKg;
-  const kg = Math.min(Math.max(nudgedKg, lightestLoadKg(equipment)), MAX_LOAD_KG);
+  const kg = Math.min(Math.max(nudgedKg, lightestLoadKg(lift.equipment)), MAX_LOAD_KG);
   return { kg, source: kg === fromSet.kg ? fromSet.source : 'estimated' };
 };
 

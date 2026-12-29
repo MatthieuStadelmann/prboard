@@ -6,7 +6,7 @@ name: Onboarding
 - assertVisible: 'Your strength log, built for the box.'
 - assertVisible: 'Free. No account, no ads, no tracking.'
 
-# "Get started" goes straight to the Lifts list: all six lifts, none with a 1RM.
+# "Get started" goes straight to the Lifts list: six Strength lifts, none with a 1RM.
 - tapOn: { id: welcome-start }
 - extendedWaitUntil:
     visible: { id: lifts-title }

@@ -18,8 +18,9 @@ name: Lifts list, Hide from list and Add lift
 - tapOn: { point: '50%,10%' } # the scrim closes the sheet
 - assertNotVisible: { id: privacy-policy }
 
-# All six on the list: nothing to add, so no "+ Add lift" row.
-- assertNotVisible: { id: add-lift }
+# Strength ends on "+ Add lift" from day one: three of its lifts start hidden.
+- assertVisible: { id: add-lift }
+- assertNotVisible: { id: lift-row-thruster }
 
 # Hide from Lift detail's settings sheet: "Show on home screen" No keeps the sheet open and says
 # where the lift waits. Yes takes it back.
@@ -27,9 +28,9 @@ name: Lifts list, Hide from list and Add lift
 - tapOn: { id: lift-settings }
 - tapOn: { id: show-lift-no }
 - assertVisible:
-    { id: hidden-note, text: 'Nothing is deleted. You can bring it back anytime from Add lift.' }
+    { id: show-lift-note, text: 'Nothing is deleted. You can bring it back anytime from Add lift.' }
 - tapOn: { id: show-lift-yes }
-- assertNotVisible: { id: hidden-note }
+- assertNotVisible: { id: show-lift-note }
 - tapOn: { id: show-lift-no }
 - tapOn: { point: '50%,10%' } # the scrim closes the sheet
 - tapOn: { id: back }
@@ -39,19 +40,21 @@ name: Lifts list, Hide from list and Add lift
 # Add lift brings it back with its 1RM.
 - tapOn: { id: add-lift }
 - tapOn: { id: add-lift-backSquat }
+- assertNotVisible: { id: add-lift-backSquat }
+- tapOn: { point: '50%,10%' } # the scrim closes the sheet
 - assertVisible: { id: lift-row-backSquat-kg, text: '140' }
 
-# Long-press a row: its menu hides it, and "+ Add lift" appears.
+# Long-press a row: its menu hides it.
 - longPressOn: { id: lift-row-backSquat }
 - tapOn: { id: lift-menu-hide }
 - assertNotVisible: { id: lift-row-backSquat }
-# Add lift says what the hidden lift brings back, and adding the last one closes it.
+# Add lift says what the hidden lift brings back, and stays open while others wait.
 - tapOn: { id: add-lift }
 - assertVisible: { id: add-lift-backSquat, text: '.*140 kg.*' }
 - tapOn: { id: add-lift-backSquat }
-- assertNotVisible: { id: add-lift-sheet }
+- assertVisible: { id: add-lift-thruster }
+- tapOn: { point: '50%,10%' } # the scrim closes the sheet
 - assertVisible: { id: lift-row-backSquat-kg, text: '140' }
-- assertNotVisible: { id: add-lift }
 
 # Swipe a card left: the ink Hide behind it hides the lift.
 - swipe: { from: { id: lift-row-benchPress }, direction: LEFT }
@@ -66,7 +69,7 @@ name: Lifts list, Hide from list and Add lift
 - tapOn: { id: lift-row-benchPress-swipe-hide }
 - assertNotVisible: { id: lift-row-benchPress }
 
-# One lift stays: hide five, and the last one has no Hide from list.
+# One lift stays in each tab: hide five, and the last one has no Hide from list.
 - longPressOn: { id: lift-row-deadlift }
 - tapOn: { id: lift-menu-hide }
 - longPressOn: { id: lift-row-frontSquat }
@@ -90,14 +93,15 @@ name: Lifts list, Hide from list and Add lift
 - assertNotVisible: { id: show-lift-no }
 - tapOn: { point: '50%,10%' } # the scrim closes the sheet
 - tapOn: { id: back }
-# Bring them all back from Add lift, one tap each, the sheet staying open.
+# Bring the five back from Add lift, one tap each, the sheet staying open.
 - tapOn: { id: add-lift }
 - tapOn: { id: add-lift-benchPress }
 - tapOn: { id: add-lift-deadlift }
 - tapOn: { id: add-lift-frontSquat }
 - tapOn: { id: add-lift-strictPress }
 - tapOn: { id: add-lift-strictPullUp }
-- assertNotVisible: { id: add-lift-sheet }
+- assertNotVisible: { id: add-lift-strictPullUp }
+- tapOn: { point: '50%,10%' } # the scrim closes the sheet
 
 # Alphabetical, for now: Back Squat, Bench Press, Deadlift, Front Squat, Strict Press,
 # Strict Pull-Up.
@@ -123,3 +127,13 @@ name: Lifts list, Hide from list and Add lift
 - assertVisible:
     id: lift-row-deadlift
     above: { id: lift-row-frontSquat }
+
+# Adding the last hidden lift closes the sheet, and "+ Add lift" goes with it.
+- scrollUntilVisible: { element: { id: add-lift } }
+- tapOn: { id: add-lift }
+- tapOn: { id: add-lift-overheadSquat }
+- tapOn: { id: add-lift-pushPress }
+- tapOn: { id: add-lift-thruster }
+- assertNotVisible: { id: add-lift-thruster }
+- scrollUntilVisible: { element: { id: lift-row-thruster } }
+- assertNotVisible: { id: add-lift }

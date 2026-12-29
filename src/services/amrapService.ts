@@ -3,7 +3,7 @@ import type { Database } from '@/db/database';
 import { dismissAmrapWarningOnLog } from '@/db/logsRepository';
 import { getLatestAmrap } from '@/db/setsRepository';
 import { AmrapOffer, buildAmrapOffer } from '@/domain/amrap';
-import type { Equipment } from '@/domain/lifts';
+import type { LiftKind } from '@/domain/lifts';
 import type { Log } from '@/domain/logs';
 import { saveOneRepMaxFromLog } from './oneRepMaxService';
 
@@ -16,7 +16,7 @@ export const findAmrapOffer = async (
   db: Database,
   log: Pick<Log, 'id' | 'liftId'>,
   currentKg: number,
-  equipment: Equipment,
+  lift: LiftKind,
   bodyweightKg: number | null,
 ): Promise<AmrapOffer | null> => {
   const amrap = await getLatestAmrap(db, log.liftId);
@@ -24,7 +24,7 @@ export const findAmrapOffer = async (
   return buildAmrapOffer(
     { weightKg: amrap.weightKg, reps: amrap.reps },
     currentKg,
-    equipment,
+    lift,
     bodyweightKg,
   );
 };

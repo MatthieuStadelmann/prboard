@@ -64,7 +64,10 @@ const MIGRATIONS = [
     isOnlyRow INTEGER NOT NULL DEFAULT 1 UNIQUE CHECK (isOnlyRow = 1),
     bodyweightKg REAL CHECK (bodyweightKg > 0),${SYNC_COLUMNS}
   );`,
-  // 6: the theme picked in Settings (requirements section 7). Until then, the phone's.
+  // 6: "Olympic lifts: Yes | No" in the app settings (requirements section 7). Yes for all.
+  `ALTER TABLE profile ADD COLUMN showsOlympicLifts INTEGER NOT NULL DEFAULT 1
+    CHECK (showsOlympicLifts IN (0, 1));`,
+  // 7: the theme picked in Settings (requirements section 7). Until then, the phone's.
   `ALTER TABLE profile ADD COLUMN theme TEXT NOT NULL DEFAULT 'auto'
     CHECK (theme IN ('auto', 'light', 'dark'));`,
 ];

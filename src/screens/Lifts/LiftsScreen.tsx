@@ -20,9 +20,11 @@ import { DevLink } from './DevLink';
 import { HiddenLiftBar } from './HiddenLiftBar';
 import { useFillTestData } from './hooks/useFillTestData';
 import { useHiddenLiftNotice } from './hooks/useHiddenLiftNotice';
+import { useLiftGroupTab } from './hooks/useLiftGroupTab';
 import { useRestartOnboarding } from './hooks/useRestartOnboarding';
 import { useShowAmrapSheet } from './hooks/useShowAmrapSheet';
 import { useLiftOverviews } from './hooks/useLiftOverviews';
+import { LiftGroupTabs } from './LiftGroupTabs';
 import { LiftSummary } from './LiftSummary';
 import type { HiddenLiftNotice } from './types';
 
@@ -31,7 +33,8 @@ const copy = strings.lifts.list;
 // Canvas "PR Board — A little more nerdy", artboard "Lifts · each 1RM as its plates":
 // one grey card per lift, the count after the name. Not its plate strip; the date line
 // is now the last-lifted day (canvas "PR Board — Lifts row with a new record", P1;
-// requirements section 7). Canvas "PR Board — Edit lifts at scale": the
+// requirements section 7). Canvas "PR Board — Olympic lifts on the Lifts list", B: the
+// Strength and Olympic tabs. Canvas "PR Board — Edit lifts at scale": the
 // "+ Add lift" card and swipe to hide (B1), the long-press menu (H2) and the Undo bar (H3).
 export const LiftsScreen = ({
   route,
@@ -39,6 +42,7 @@ export const LiftsScreen = ({
   const navigation = useNavigation();
   const { toBorderColor } = useBorderColors();
   const { lifts, hasFailed, retry } = useLiftOverviews();
+  const { group, pickGroup, hasTabs, liftsInTab } = useLiftGroupTab(lifts?.overviews ?? []);
   const { hide } = useHideLift();
   const notice = route.params?.hiddenLift;
   const { dismiss, undo } = useHiddenLiftNotice(notice, retry);
@@ -50,8 +54,8 @@ export const LiftsScreen = ({
   if (!lifts) return <SafeAreaView style={styles.screen} />;
 
   const { overviews, today } = lifts;
-  // One lift stays on the list: the last one has no Hide (section 7).
-  const canHide = overviews.length > 1;
+  // One lift stays in each tab: the last one has no Hide (section 7).
+  const canHide = liftsInTab.length > 1;
   const hideLift = async (lift: LiftOverview) => {
     setMenu(null);
     if (!(await hide(lift.id))) return;
@@ -70,7 +74,12 @@ export const LiftsScreen = ({
           return false;
         }}
       >
-        <View style={[styles.header, { borderBottomColor: toBorderColor(colors.rule) }]}>
+        <View
+          style={[
+            styles.header,
+            !hasTabs && [styles.headerRule, { borderBottomColor: toBorderColor(colors.rule) }],
+          ]}
+        >
           <Text style={styles.title} accessibilityRole="header" testID="lifts-title">
             {copy.title}
             {/* How many lifts are on the board; VoiceOver reads the rows instead. */}
@@ -86,12 +95,14 @@ export const LiftsScreen = ({
             onPress={() => navigation.navigate('AppSettings')}
           />
         </View>
-        {/* Six lifts fit most phones, but not a small one with a large text size. */}
-        <ScrollView contentContainerStyle={styles.content}>
-          {/* Hiding a lift closes its gap, Undo opens it again; the first draw doesn't animate. */}
-          <LayoutAnimationConfig skipEntering>
+        {hasTabs && <LiftGroupTabs group={group} onPick={pickGroup} />}
+        {/* A key per tab: each one opens at its top. */}
+        <ScrollView key={group} contentContainerStyle={styles.content}>
+          {/* Hiding a lift closes its gap, Undo opens it again; the first draw
+              and switching tabs don't animate. */}
+          <LayoutAnimationConfig skipEntering skipExiting>
             <View style={styles.lifts}>
-              {overviews.map((lift) => (
+              {liftsInTab.map((lift) => (
                 <Animated.View key={lift.id} layout={rowsMove} entering={fadeIn} exiting={fadeOut}>
                   {/* Ink, not red: nothing is deleted (section 7). */}
                   <SwipeAction
@@ -112,7 +123,7 @@ export const LiftsScreen = ({
                   </SwipeAction>
                 </Animated.View>
               ))}
-              {lifts.hasHiddenLifts && (
+              {lifts.groupsWithHiddenLifts.includes(group) && (
                 <Animated.View layout={rowsMove} entering={fadeIn} exiting={fadeOut}>
                   <AddLiftButton onPress={() => navigation.navigate('AddLift')} />
                 </Animated.View>
@@ -174,8 +185,9 @@ const styles = StyleSheet.create({
     gap: space.m,
     paddingVertical: space.s,
     marginHorizontal: layout.screenPadding,
-    borderBottomWidth: borderWidths.hairline,
   },
+  /** Without tabs, which bring their own line. */
+  headerRule: { borderBottomWidth: borderWidths.hairline },
   content: {
     paddingHorizontal: layout.screenPadding,
     paddingTop: space.l,

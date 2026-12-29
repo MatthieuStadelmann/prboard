@@ -3,8 +3,8 @@ import { colors, radius, space, textStyles } from '@/theme';
 import { playSelectionHaptic } from '@/utils/haptics';
 
 /**
- * Two or three options in a pill, one picked: "20 kg | 15 kg" and "Yes | No" in the lift
- * settings sheet, "% | kg" on Log session, the theme in Settings.
+ * Two or three options in a pill, one picked: "20 kg | 15 kg" and "Yes | No" in the
+ * settings sheets, "% | kg" on Log session, the theme in Settings.
  */
 export const SegmentedToggle = <T extends string | number | boolean>({
   options,

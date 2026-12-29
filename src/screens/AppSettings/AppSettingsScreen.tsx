@@ -1,32 +1,50 @@
 import { StyleSheet, Text, View } from 'react-native';
 import { ReadFailure } from '@/components/ReadFailure';
+import { SettingRow } from '@/components/SettingRow';
+import { YesNoSetting } from '@/components/YesNoSetting';
 import { strings } from '@/strings';
 import { borderWidths, colors, layout, space, textStyles } from '@/theme';
 import { HAS_DARK_THEME } from '@/utils/applyTheme';
 import { AppSettingsLink } from './AppSettingsLink';
+import { useOlympicLiftsSetting } from './hooks/useOlympicLiftsSetting';
 import { useTheme } from './hooks/useTheme';
 import { ThemeToggle } from './ThemeToggle';
 
 const copy = strings.appSettings;
 
 export const AppSettingsScreen = () => {
-  const { theme, pickTheme, hasFailed, retry } = useTheme();
-  if (hasFailed) return <ReadFailure onRetry={retry} />;
-  if (!theme) return null;
+  const { theme, pickTheme, hasFailed: hasThemeFailed, retry: retryTheme } = useTheme();
+  const {
+    showsOlympicLifts,
+    pickShowsOlympicLifts,
+    hasFailed: hasOlympicLiftsFailed,
+    retry: retryOlympicLifts,
+  } = useOlympicLiftsSetting();
+  if (hasThemeFailed) return <ReadFailure onRetry={retryTheme} />;
+  if (hasOlympicLiftsFailed) return <ReadFailure onRetry={retryOlympicLifts} />;
+  if (!theme || showsOlympicLifts === null) return null;
   return (
     <View style={styles.sheet}>
       <Text style={styles.title} accessibilityRole="header">
         {copy.title}
       </Text>
       {HAS_DARK_THEME && (
-        <>
-          <View style={styles.theme}>
-            <Text style={styles.themeLabel}>{copy.theme}</Text>
+        <View style={styles.setting}>
+          <SettingRow label={copy.theme}>
             <ThemeToggle theme={theme} onPick={pickTheme} />
-          </View>
-          <View style={styles.rule} />
-        </>
+          </SettingRow>
+        </View>
       )}
+      <View style={styles.setting}>
+        <YesNoSetting
+          label={copy.olympicLifts}
+          isOn={showsOlympicLifts}
+          onPick={pickShowsOlympicLifts}
+          noteWhenOff={copy.olympicLiftsHiddenNote}
+          testID="olympic-lifts"
+        />
+      </View>
+      <View style={styles.rule} />
       <View>
         <AppSettingsLink
           label={copy.sendFeedback}
@@ -52,16 +70,8 @@ const styles = StyleSheet.create({
     paddingBottom: space.xxxl,
     backgroundColor: colors.sheet,
   },
+  setting: { paddingHorizontal: layout.screenPadding },
   title: { ...textStyles.headerTitle, paddingHorizontal: layout.screenPadding },
-  theme: {
-    flexDirection: 'row',
-    flexWrap: 'wrap',
-    alignItems: 'center',
-    justifyContent: 'space-between',
-    gap: space.m,
-    paddingHorizontal: layout.screenPadding,
-  },
-  themeLabel: { ...textStyles.strong, flexShrink: 1 },
   rule: {
     height: borderWidths.hairline,
     marginHorizontal: layout.screenPadding,

@@ -1,0 +1,53 @@
+# Requirements sections 2 and 7: the Olympic tab, a 1RM from a single only, and the
+# "Olympic lifts" setting.
+appId: app.prboard
+name: Olympic lifts
+---
+- runFlow: shared/onboard-squat-140.yaml
+- assertNotVisible: { id: lift-row-snatch }
+
+# All six show in their tab, so it has no "+ Add lift".
+- tapOn: { id: lifts-tab-olympic }
+- assertVisible: { id: lift-row-clean-set-one-rep-max }
+- assertVisible: { id: lift-row-cleanAndJerk-set-one-rep-max }
+- assertVisible: { id: lift-row-jerk-set-one-rep-max }
+- assertVisible: { id: lift-row-powerClean-set-one-rep-max }
+- assertVisible: { id: lift-row-powerSnatch-set-one-rep-max }
+- assertVisible: { id: lift-row-snatch-set-one-rep-max }
+- assertNotVisible: { id: lift-row-backSquat }
+- assertNotVisible: { id: add-lift }
+
+# Set 1RM takes a weight only.
+- tapOn: { id: lift-row-snatch }
+- assertVisible: 'Set one to see your percentages and plates. Or log a single and PR Board offers it as your 1RM.'
+- tapOn: { id: set-one-rep-max }
+- assertVisible: "Type your heaviest single. Longer sets don't predict an Olympic lift's 1RM well."
+- assertNotVisible: { id: set-reps-snatch-increase }
+- tapOn: { id: set-weight-snatch }
+- inputText: '60'
+- tapOn: { id: set-one-rep-max-title }
+- assertVisible: 'Save 60 kg'
+- tapOn: { id: save-one-rep-max }
+- assertVisible: { id: one-rep-max-source, text: 'Tested .*' }
+
+# Back from a lift, the list keeps its tab.
+- tapOn: { id: back }
+- assertVisible: { id: lift-row-snatch-kg, text: '60' }
+
+# "Olympic lifts: No" takes the tabs away, and Yes brings the same lifts back.
+- tapOn: { id: app-settings }
+- tapOn: { id: olympic-lifts-no }
+- assertVisible:
+    {
+      id: olympic-lifts-note,
+      text: 'Nothing is deleted. Your 1RMs and sessions come back with Yes.',
+    }
+- tapOn: { point: '50%,10%' } # the scrim closes the sheet
+- assertVisible: { id: lift-row-backSquat-kg, text: '140' }
+- assertNotVisible: { id: lifts-tab-olympic }
+- tapOn: { id: app-settings }
+- tapOn: { id: olympic-lifts-yes }
+- assertNotVisible: { id: olympic-lifts-note }
+- tapOn: { point: '50%,10%' } # the scrim closes the sheet
+- tapOn: { id: lifts-tab-olympic }
+- assertVisible: { id: lift-row-snatch-kg, text: '60' }

@@ -3,7 +3,7 @@ import type { Database } from '@/db/database';
 import { toCalendarDay } from '@/domain/dates';
 import { sortByName } from '@/domain/lifts';
 import { useReadOnFocus } from '@/hooks/useReadOnFocus';
-import { hasHiddenLifts, listLiftOverviews } from '@/services/liftService';
+import { listGroupsWithHiddenLifts, listLiftOverviews } from '@/services/liftService';
 import { strings } from '@/strings';
 
 /**
@@ -12,18 +12,21 @@ import { strings } from '@/strings';
  * the names shown (section 7).
  *
  * @returns `lifts`: `null` while the first read runs. `overviews` the rows,
- *   `hasHiddenLifts` whether the "+ Add lift" row shows, `today` the day it was read on
- *   (a last-lifted day from another year shows its year). `retry` also re-reads after a
+ *   `groupsWithHiddenLifts` the tabs that end on "+ Add lift", `today` the day it was read
+ *   on (a last-lifted day from another year shows its year). `retry` also re-reads after a
  *   hide on this screen.
  */
 export const useLiftOverviews = () => {
   // Today is read on each focus, so a date from last year gets its year on 1 January even
   // if the app stayed open overnight.
   const readLifts = useCallback(async (db: Database) => {
-    const [overviews, hasHidden] = await Promise.all([listLiftOverviews(db), hasHiddenLifts(db)]);
+    const [overviews, groupsWithHiddenLifts] = await Promise.all([
+      listLiftOverviews(db),
+      listGroupsWithHiddenLifts(db),
+    ]);
     return {
       overviews: sortByName(overviews, (key) => strings.lifts.names[key]),
-      hasHiddenLifts: hasHidden,
+      groupsWithHiddenLifts,
       today: toCalendarDay(new Date()),
     };
   }, []);
