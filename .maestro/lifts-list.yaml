@@ -7,7 +7,7 @@ name: Lifts list, Hide from list and Add lift
 - assertNotVisible: { text: 'No 1RM yet' }
 - assertVisible: { id: lift-row-frontSquat-set-one-rep-max, text: 'Set 1RM' }
 # App Review (5.1.1): the privacy policy is reachable in the app, from the "…" at the top.
-- tapOn: { id: about }
+- tapOn: { id: app-settings }
 - assertVisible: { id: send-feedback }
 - assertVisible: { id: privacy-policy }
 - tapOn: { point: '50%,10%' } # the scrim closes the sheet
