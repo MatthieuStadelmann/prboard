@@ -31,6 +31,8 @@ export const strings = {
       emptyBarLabel: (barKg: number) => `The empty ${barKg} kg bar`,
     },
     back: 'Back',
+    yes: 'Yes',
+    no: 'No',
     close: 'Close',
     kg: 'kg',
     /** A weight with nothing typed. */
@@ -191,6 +193,9 @@ export const strings = {
   /** The sheet behind Lift detail's "…" (section 7). */
   appSettings: {
     title: 'Settings',
+    olympicLifts: 'Olympic lifts',
+    /** Under "Olympic lifts" while No is picked. */
+    olympicLiftsHiddenNote: 'Nothing is deleted. Your 1RMs and sessions come back with Yes.',
     sendFeedback: 'Send feedback',
     feedbackEmail: 'hello@prboard.app',
     privacyPolicy: 'Privacy policy',
@@ -202,8 +207,6 @@ export const strings = {
     bar15: '15 kg',
     /** Not on the last lift on the list. */
     showLift: 'Show on home screen',
-    yes: 'Yes',
-    no: 'No',
     /** Under "Show on home screen" while No is picked. */
     hiddenNote: 'Nothing is deleted. You can bring it back anytime from Add lift.',
   },

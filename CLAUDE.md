@@ -19,8 +19,8 @@ These apply to every task. Feature rules (units, plates, rounding, 1RM, schemes,
 
 ## v0 scope
 
-1. Onboarding: welcome → the Lifts list with the six lifts; 1RMs are set from Lift detail (a single, or estimated from a set of up to 8 reps).
-2. Lifts: list with 1RM, tested/estimated, alphabetical for now.
+1. Onboarding: welcome → the Lifts list; 1RMs are set from Lift detail (a single, or estimated from a set of up to 8 reps).
+2. Lifts: list with 1RM, tested/estimated, alphabetical for now, in two tabs, Strength and Olympic (15 lifts, `docs/requirements.md` section 7).
 3. Lift detail: % table 60–95% with plates per side, bar 20/15 toggle; Weights and Sessions tabs (`docs/requirements.md` section 7).
 4. Log session: scheme, sets, note, date (default today), PR sheet.
 5. Progress: rep PRs (2, 3, 5 reps) on the PR sheet, and a progress chart per lift (1RM step line, one point per log). Rules: `docs/requirements.md` sections 5 and 9.

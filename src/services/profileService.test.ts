@@ -1,7 +1,15 @@
 import { getBodyweightKg } from '@/db/profileRepository';
-import { getLiftDetails } from './liftService';
+import {
+  getLiftDetails,
+  hideLift,
+  listGroupsWithHiddenLifts,
+  listHiddenLifts,
+  listLiftOverviews,
+  saveTypedOneRepMax,
+  showLift,
+} from './liftService';
 import { saveNewLog } from './logService';
-import { saveBodyweight } from './profileService';
+import { readShowsOlympicLifts, saveBodyweight, saveShowsOlympicLifts } from './profileService';
 import { createLogServiceTestDatabase, sets } from './testing/createLogServiceTestDatabase';
 
 describe('saveBodyweight', () => {
@@ -35,6 +43,57 @@ describe('saveBodyweight', () => {
     await saveBodyweight(db, 80);
     expect((await saveNewLog(db, { ...log, sets: sets([0, 5]) })).prOffer).toMatchObject({
       oneRepMax: { kg: 13, source: 'estimated' },
+    });
+  });
+});
+
+// Requirements section 7: "Olympic lifts: Yes | No" in the app settings.
+describe('saveShowsOlympicLifts', () => {
+  /** Back Squat, Strict Pull-Up, Snatch (60 kg) and Clean on the list. */
+  const setUpOlympicLifts = async () => {
+    const { db } = await createLogServiceTestDatabase();
+    const idOf = async (key: string) =>
+      (await listHiddenLifts(db)).find((lift) => lift.key === key)!.id;
+    const snatchId = await idOf('snatch');
+    await showLift(db, snatchId);
+    await showLift(db, await idOf('clean'));
+    await saveTypedOneRepMax(db, snatchId, { kg: 60, source: 'tested' }, '2026-12-29');
+    return { db, snatchId };
+  };
+
+  it('is Yes from the start, also once only a bodyweight was saved', async () => {
+    const { db } = await setUpOlympicLifts();
+    expect(await readShowsOlympicLifts(db)).toBe(true);
+    await saveBodyweight(db, 80);
+    expect(await readShowsOlympicLifts(db)).toBe(true);
+  });
+
+  it('No takes them off the list and out of Add lift, and keeps the bodyweight', async () => {
+    const { db } = await setUpOlympicLifts();
+    await saveBodyweight(db, 80);
+    await saveShowsOlympicLifts(db, false);
+
+    expect((await listLiftOverviews(db)).map((lift) => lift.key)).toEqual([
+      'backSquat',
+      'strictPullUp',
+    ]);
+    expect((await listHiddenLifts(db)).every((lift) => lift.group === 'strength')).toBe(true);
+    expect(await listGroupsWithHiddenLifts(db)).toEqual(['strength']);
+    expect(await getBodyweightKg(db)).toBe(80);
+  });
+
+  it('Yes brings back the same lifts and 1RMs, the hidden ones still hidden', async () => {
+    const { db, snatchId } = await setUpOlympicLifts();
+    const before = await listLiftOverviews(db);
+    await saveShowsOlympicLifts(db, false);
+    await saveShowsOlympicLifts(db, true);
+    expect(await listLiftOverviews(db)).toEqual(before);
+
+    await hideLift(db, snatchId);
+    await saveShowsOlympicLifts(db, false);
+    await saveShowsOlympicLifts(db, true);
+    expect((await listHiddenLifts(db)).find((lift) => lift.id === snatchId)).toMatchObject({
+      currentOneRepMax: { kg: 60 },
     });
   });
 });

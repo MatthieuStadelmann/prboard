@@ -17,6 +17,7 @@ import { getBodyweightKg } from '@/db/profileRepository';
 import { LiftGroup, LiftKey, LIFT_GROUPS, LIFTS } from '@/domain/lifts';
 import { OneRepMax } from '@/domain/oneRepMax';
 import { BarKg } from '@/domain/plates';
+import { readShowsOlympicLifts } from './profileService';
 
 /** A row of the Lifts list. */
 export type LiftOverview = Lift & {
@@ -127,9 +128,15 @@ export const hideLift = async (db: Database, liftId: string): Promise<void> => {
 export const showLift = (db: Database, liftId: string): Promise<void> =>
   updateLiftHidden(db, liftId, false, new Date().toISOString());
 
+/** Every lift, hidden ones included, without the Olympic ones if the settings say No. */
+const listOfferedLifts = async (db: Database): Promise<Lift[]> => {
+  const showsOlympicLifts = await readShowsOlympicLifts(db);
+  return (await listLifts(db)).filter((lift) => showsOlympicLifts || lift.group !== 'olympic');
+};
+
 /** The tabs with a lift waiting in Add lift: only those end on "+ Add lift". */
 export const listGroupsWithHiddenLifts = async (db: Database): Promise<LiftGroup[]> => {
-  const hidden = (await listLifts(db)).filter((lift) => lift.isHidden);
+  const hidden = (await listOfferedLifts(db)).filter((lift) => lift.isHidden);
   return LIFT_GROUPS.filter((group) => hidden.some((lift) => lift.group === group));
 };
 
@@ -144,7 +151,7 @@ export type HiddenLift = Lift & {
 /** The Add lift sheet: the hidden lifts. Unsorted: the sheet sorts by the names it shows. */
 export const listHiddenLifts = async (db: Database): Promise<HiddenLift[]> => {
   const hidden: HiddenLift[] = [];
-  for (const lift of await listLifts(db)) {
+  for (const lift of await listOfferedLifts(db)) {
     if (!lift.isHidden) continue;
     hidden.push({
       ...lift,
@@ -162,7 +169,7 @@ export const listHiddenLifts = async (db: Database): Promise<HiddenLift[]> => {
  */
 export const listLiftOverviews = async (db: Database): Promise<LiftOverview[]> => {
   const overviews: LiftOverview[] = [];
-  for (const lift of await listLifts(db)) {
+  for (const lift of await listOfferedLifts(db)) {
     if (lift.isHidden) continue;
     overviews.push({
       ...lift,
