@@ -1,13 +1,15 @@
 import type { Database } from '@/db/database';
-import { listLifts } from '@/db/liftsRepository';
+import { insertLift, listLifts } from '@/db/liftsRepository';
+import { LiftKey, LIFTS } from '@/domain/lifts';
 import { getCurrentOneRepMax } from '@/db/oneRepMaxesRepository';
 import { createTestDatabase } from '@/db/testing/createTestDatabase';
 import {
+  addMissingLifts,
   chooseBar,
   getLiftDetails,
-  hasHiddenLifts,
   hasSetUpLifts,
   hideLift,
+  listGroupsWithHiddenLifts,
   listHiddenLifts,
   listLiftOverviews,
   saveTypedOneRepMax,
@@ -37,7 +39,7 @@ describe('hasSetUpLifts', () => {
 });
 
 describe('setUpLifts', () => {
-  it('saves all six, the unticked ones hidden, with the 1RMs that were filled', async () => {
+  it('saves every lift, the unticked ones hidden, with the 1RMs that were filled', async () => {
     await setUpLifts(db, {
       visibleKeys: ['backSquat', 'frontSquat', 'deadlift', 'strictPullUp'],
       oneRepMaxes: [
@@ -47,13 +49,13 @@ describe('setUpLifts', () => {
       today: '2026-10-12',
     });
 
-    expect((await listLifts(db)).map((lift) => [lift.key, lift.isHidden])).toEqual([
-      ['backSquat', false],
-      ['frontSquat', false],
-      ['strictPress', true],
-      ['benchPress', true],
-      ['deadlift', false],
-      ['strictPullUp', false],
+    const lifts = await listLifts(db);
+    expect(lifts).toHaveLength(LIFTS.length);
+    expect(lifts.filter((lift) => !lift.isHidden).map((lift) => lift.key)).toEqual([
+      'backSquat',
+      'frontSquat',
+      'deadlift',
+      'strictPullUp',
     ]);
     expect(await getCurrentOneRepMax(db, await liftId('backSquat'))).toMatchObject({
       kg: 140,
@@ -93,6 +95,65 @@ describe('setUpLifts', () => {
   });
 });
 
+describe('addMissingLifts', () => {
+  const V0_KEYS: LiftKey[] = [
+    'backSquat',
+    'frontSquat',
+    'strictPress',
+    'benchPress',
+    'deadlift',
+    'strictPullUp',
+  ];
+  /** A phone from before the Olympic lifts: six rows, Bench Press hidden. */
+  const setUpV0Phone = async () => {
+    for (const key of V0_KEYS) {
+      await insertLift(db, { key, isHidden: key === 'benchPress' }, '2026-12-01T10:00:00.000Z');
+    }
+  };
+  const listKeys = async (isHidden: boolean) =>
+    (await listLifts(db)).filter((lift) => lift.isHidden === isHidden).map((lift) => lift.key);
+
+  it('shows the six Olympic lifts, hides the three Strength ones, and leaves the rest', async () => {
+    await setUpV0Phone();
+    const squatId = await liftId('backSquat');
+    await saveTypedOneRepMax(db, squatId, { kg: 140, source: 'tested' }, '2026-12-01');
+    const before = await listLifts(db);
+
+    await addMissingLifts(db);
+
+    expect(await listKeys(true)).toEqual(['benchPress', 'pushPress', 'thruster', 'overheadSquat']);
+    expect(await listKeys(false)).toEqual([
+      'backSquat',
+      'frontSquat',
+      'strictPress',
+      'deadlift',
+      'strictPullUp',
+      'snatch',
+      'powerSnatch',
+      'clean',
+      'powerClean',
+      'cleanAndJerk',
+      'jerk',
+    ]);
+    expect((await listLifts(db)).slice(0, V0_KEYS.length)).toEqual(before);
+    expect(await getCurrentOneRepMax(db, squatId)).toMatchObject({ kg: 140 });
+  });
+
+  it('adds nothing the second time, not even a lift hidden since', async () => {
+    await setUpV0Phone();
+    await addMissingLifts(db);
+    await hideLift(db, await liftId('snatch'));
+    const before = await listLifts(db);
+    await addMissingLifts(db);
+    expect(await listLifts(db)).toEqual(before);
+  });
+
+  it('waits for onboarding on a fresh install', async () => {
+    await addMissingLifts(db);
+    expect(await hasSetUpLifts(db)).toBe(false);
+  });
+});
+
 describe('hiding and adding a lift', () => {
   beforeEach(async () => {
     await setUpLifts(db, {
@@ -117,17 +178,19 @@ describe('hiding and adding a lift', () => {
 
     await hideLift(db, deadliftId);
     expect(await visibleKeys()).toEqual(['backSquat']);
-    expect(await hasHiddenLifts(db)).toBe(true);
+    expect(await listGroupsWithHiddenLifts(db)).toContain('strength');
 
     await showLift(db, deadliftId);
     expect(await visibleKeys()).toEqual(['backSquat', 'deadlift']);
     expect((await getLiftDetails(db, deadliftId)).currentOneRepMax).toMatchObject({ kg: 180 });
   });
 
-  it('refuses to hide the last lift on the list', async () => {
+  it('refuses to hide the last lift in a tab, whatever the other tab holds', async () => {
+    await showLift(db, await liftId('snatch'));
     await hideLift(db, await liftId('deadlift'));
+    await expect(hideLift(db, await liftId('snatch'))).rejects.toThrow('At least one lift');
     await expect(hideLift(db, await liftId('backSquat'))).rejects.toThrow('At least one lift');
-    expect(await visibleKeys()).toEqual(['backSquat']);
+    expect(await visibleKeys()).toEqual(['backSquat', 'snatch']);
   });
 
   it('hiding a lift that is already hidden changes nothing', async () => {
@@ -135,9 +198,12 @@ describe('hiding and adding a lift', () => {
     expect(await visibleKeys()).toEqual(['backSquat', 'deadlift']);
   });
 
-  it('has no hidden lift once all six are on the list', async () => {
+  it('says which tabs still have a lift to add', async () => {
+    expect(await listGroupsWithHiddenLifts(db)).toEqual(['strength', 'olympic']);
     for (const lift of await listLifts(db)) await showLift(db, lift.id);
-    expect(await hasHiddenLifts(db)).toBe(false);
+    expect(await listGroupsWithHiddenLifts(db)).toEqual([]);
+    await hideLift(db, await liftId('snatch'));
+    expect(await listGroupsWithHiddenLifts(db)).toEqual(['olympic']);
   });
 });
 
@@ -167,7 +233,8 @@ describe('listHiddenLifts', () => {
     });
     await deleteLog(db, log.id); // a deleted log isn't a session
 
-    expect(await listHiddenLifts(db)).toEqual([
+    const strengthLifts = (await listHiddenLifts(db)).filter((lift) => lift.group === 'strength');
+    expect(strengthLifts.slice(0, 2)).toEqual([
       expect.objectContaining({
         key: 'frontSquat',
         currentOneRepMax: expect.objectContaining({ kg: 110 }),
@@ -269,12 +336,16 @@ describe('getLiftDetails', () => {
     expect((await getLiftDetails(db, await liftId('deadlift'))).currentOneRepMax).toBeNull();
   });
 
-  it('says when the lift is the only one on the list: it has no Hide from list', async () => {
-    await setUpLifts(db, { visibleKeys: ['backSquat', 'deadlift'], oneRepMaxes: [], today: TODAY });
-    expect((await getLiftDetails(db, await liftId('backSquat'))).isLastOnList).toBe(false);
+  it('says when the lift is the only one in its tab: it has no Hide from list', async () => {
+    await setUpLifts(db, {
+      visibleKeys: ['backSquat', 'deadlift', 'snatch', 'clean'],
+      oneRepMaxes: [],
+      today: TODAY,
+    });
+    expect((await getLiftDetails(db, await liftId('backSquat'))).isLastInGroup).toBe(false);
     await hideLift(db, await liftId('deadlift'));
-    expect((await getLiftDetails(db, await liftId('backSquat'))).isLastOnList).toBe(true);
-    expect((await getLiftDetails(db, await liftId('deadlift'))).isLastOnList).toBe(false);
+    expect((await getLiftDetails(db, await liftId('backSquat'))).isLastInGroup).toBe(true);
+    expect((await getLiftDetails(db, await liftId('deadlift'))).isLastInGroup).toBe(false);
   });
 
   it('throws for a lift that does not exist', async () => {

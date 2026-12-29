@@ -34,7 +34,7 @@ export const LiftSettingsScreen = ({
   const { iconSize } = useScaledIconSize(18);
   if (hasFailed) return <ReadFailure onRetry={retry} />;
   if (!lift) return null;
-  const canHide = !lift.isLastOnList;
+  const canHide = !lift.isLastInGroup;
   const isPullUp = lift.equipment === 'bodyweight';
 
   return (

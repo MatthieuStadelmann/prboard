@@ -14,7 +14,7 @@ import {
 import { countLogs, listLogDetails } from '@/db/logsRepository';
 import { addOneRepMax, getCurrentOneRepMax, OneRepMaxEntry } from '@/db/oneRepMaxesRepository';
 import { getBodyweightKg } from '@/db/profileRepository';
-import { LiftKey, LIFTS } from '@/domain/lifts';
+import { LiftGroup, LiftKey, LIFT_GROUPS, LIFTS } from '@/domain/lifts';
 import { OneRepMax } from '@/domain/oneRepMax';
 import { BarKg } from '@/domain/plates';
 
@@ -31,18 +31,18 @@ const assertAtLeastOneVisible = (visibleKeys: LiftKey[]) => {
 };
 
 /**
- * Whether onboarding ran: it saves all six lifts at once (hidden or not), so any lift
+ * Whether onboarding ran: it saves every lift at once (hidden or not), so any lift
  * at all means it did. Onboarding is shown once (requirements section 6).
  */
 export const hasSetUpLifts = async (db: Database): Promise<boolean> =>
   (await listLifts(db)).length > 0;
 
 /**
- * Onboarding's "Get started": saves all six lifts (any not in `visibleKeys` hidden, so
+ * Onboarding's "Get started": saves every lift (any not in `visibleKeys` hidden, so
  * hiding and adding only flip them), with any 1RMs given (none from onboarding; tests seed
  * some). One transaction: nothing is saved if anything fails.
  *
- * @param visibleKeys - The lifts to show, at least one (onboarding shows all six).
+ * @param visibleKeys - The lifts to show, at least one.
  * @param oneRepMaxes - The lifts that start with a 1RM; the others have none.
  * @param today - The phone's local date, '2026-11-29'.
  * @throws If `visibleKeys` is empty, or onboarding already ran (the lifts exist).
@@ -77,19 +77,46 @@ export const setUpLifts = async (
 };
 
 /**
+ * At app start: saves the lifts an app update brought, so a phone that already ran
+ * onboarding gets them too. Its other lifts, 1RMs and logs don't change. Does nothing
+ * before onboarding, which saves every lift itself.
+ */
+export const addMissingLifts = async (db: Database): Promise<void> => {
+  const savedKeys = (await listLifts(db)).map((lift) => lift.key);
+  if (savedKeys.length === 0) return;
+  const missing = LIFTS.filter((lift) => !savedKeys.includes(lift.key));
+  if (missing.length === 0) return;
+  const now = new Date().toISOString();
+  await db.withTransactionAsync(async () => {
+    for (const lift of missing) {
+      await insertLift(db, { key: lift.key, isHidden: lift.startsHidden }, now);
+    }
+  });
+};
+
+const getKnownLift = async (db: Database, liftId: string): Promise<Lift> => {
+  const lift = await getLift(db, liftId);
+  if (!lift) throw new Error(`No lift ${liftId}`);
+  return lift;
+};
+
+const isOnlyVisible = async (db: Database, liftId: string, group: LiftGroup): Promise<boolean> => {
+  const visible = (await listLifts(db)).filter((lift) => !lift.isHidden && lift.group === group);
+  return visible.length === 1 && visible[0].id === liftId;
+};
+
+/**
  * "Hide from list" (Lift detail, a row's long-press menu or its VoiceOver action): the
  * lift leaves the Lifts list and waits in Add lift. Nothing is deleted: its 1RMs and
  * logs come back with it (section 7).
  *
- * @throws If it's the last lift on the list: one lift always stays.
+ * @throws If it's the last lift in its tab: one lift always stays.
  */
 export const hideLift = async (db: Database, liftId: string): Promise<void> => {
   const now = new Date().toISOString();
   await db.withTransactionAsync(async () => {
-    const visibleIds = (await listLifts(db))
-      .filter((lift) => !lift.isHidden)
-      .map((lift) => lift.id);
-    if (visibleIds.length === 1 && visibleIds[0] === liftId) {
+    const { group } = await getKnownLift(db, liftId);
+    if (await isOnlyVisible(db, liftId, group)) {
       throw new Error('At least one lift must stay visible');
     }
     await updateLiftHidden(db, liftId, true, now);
@@ -100,9 +127,11 @@ export const hideLift = async (db: Database, liftId: string): Promise<void> => {
 export const showLift = (db: Database, liftId: string): Promise<void> =>
   updateLiftHidden(db, liftId, false, new Date().toISOString());
 
-/** Whether any lift waits in Add lift: the list's "+ Add lift" row shows only then. */
-export const hasHiddenLifts = async (db: Database): Promise<boolean> =>
-  (await listLifts(db)).some((lift) => lift.isHidden);
+/** The tabs with a lift waiting in Add lift: only those end on "+ Add lift". */
+export const listGroupsWithHiddenLifts = async (db: Database): Promise<LiftGroup[]> => {
+  const hidden = (await listLifts(db)).filter((lift) => lift.isHidden);
+  return LIFT_GROUPS.filter((group) => hidden.some((lift) => lift.group === group));
+};
 
 /** A row of the Add lift sheet: a hidden lift, with what it brings back. */
 export type HiddenLift = Lift & {
@@ -148,8 +177,8 @@ export const listLiftOverviews = async (db: Database): Promise<LiftOverview[]> =
 export type LiftDetails = Lift & {
   /** `null` = no 1RM yet: the detail shows the empty state instead of the % table. */
   currentOneRepMax: OneRepMaxEntry | null;
-  /** The only lift on the Lifts list: no "Hide from list", one lift stays (section 7). */
-  isLastOnList: boolean;
+  /** The only lift in its tab of the Lifts list: no "Hide from list", one stays (section 7). */
+  isLastInGroup: boolean;
   /** What the lifter weighs, for pull-up estimates and percentages; `null` = not known. */
   bodyweightKg: number | null;
 };
@@ -159,13 +188,11 @@ export type LiftDetails = Lift & {
  * lift doesn't exist: the screen then shows "Couldn't read your data".
  */
 export const getLiftDetails = async (db: Database, liftId: string): Promise<LiftDetails> => {
-  const lift = await getLift(db, liftId);
-  if (!lift) throw new Error(`No lift ${liftId}`);
-  const visible = (await listLifts(db)).filter((candidate) => !candidate.isHidden);
+  const lift = await getKnownLift(db, liftId);
   return {
     ...lift,
     currentOneRepMax: await getCurrentOneRepMax(db, liftId),
-    isLastOnList: visible.length === 1 && visible[0].id === liftId,
+    isLastInGroup: await isOnlyVisible(db, liftId, lift.group),
     bodyweightKg: await getBodyweightKg(db),
   };
 };

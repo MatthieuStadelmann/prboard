@@ -28,7 +28,7 @@ const squat: LiftDetails = {
   group: 'strength',
   isHidden: false,
   chosenBarKg: null,
-  isLastOnList: false,
+  isLastInGroup: false,
   bodyweightKg: null,
   currentOneRepMax: {
     id: 'one-rep-max',

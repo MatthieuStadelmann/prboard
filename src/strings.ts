@@ -1,5 +1,5 @@
 // Every text the user sees. One file for now; real i18n (German) comes later.
-import type { LiftKey } from '@/domain/lifts';
+import type { LiftGroup, LiftKey } from '@/domain/lifts';
 
 const MONTHS = ['Jan', 'Feb', 'Mar', 'Apr', 'May', 'Jun', 'Jul', 'Aug', 'Sep', 'Oct', 'Nov', 'Dec'];
 const MONTH_NAMES = [
@@ -64,16 +64,29 @@ export const strings = {
       benchPress: 'Bench Press',
       deadlift: 'Deadlift',
       strictPullUp: 'Strict Pull-Up',
+      pushPress: 'Push Press',
+      thruster: 'Thruster',
+      overheadSquat: 'Overhead Squat',
+      snatch: 'Snatch',
+      powerSnatch: 'Power Snatch',
+      clean: 'Clean',
+      powerClean: 'Power Clean',
+      cleanAndJerk: 'Clean & Jerk',
+      jerk: 'Jerk',
     } satisfies Record<LiftKey, string>,
+    /** The Lifts list's tabs, and the headings in Add lift. */
+    groups: { strength: 'Strength', olympic: 'Olympic' } satisfies Record<LiftGroup, string>,
     list: {
       title: 'PR Board',
       setOneRepMax: 'Set 1RM',
       openHint: 'Opens the percentages and sessions',
       /** Above the name: the day of the lift's last log (section 7). */
       lastLifted: (day: string) => `Last ${day}`,
-      /** The list's last row, shown only while a lift is hidden (section 7). */
+      /** VoiceOver's name for the two tabs. */
+      tabs: 'Lift groups',
+      /** A tab's last row, shown only while one of its lifts is hidden (section 7). */
       addLift: 'Add lift',
-      addLiftHint: 'Shows the lifts you hid',
+      addLiftHint: 'Shows the lifts not on your list',
       /** A row's long-press menu; "Hide" is its VoiceOver action. */
       hideFromList: 'Hide from list',
       hide: 'Hide',
@@ -144,6 +157,9 @@ export const strings = {
     noOneRepMax: {
       title: 'No 1RM yet',
       body: "Set one to see your percentages and plates. Don't know it? Log a session and PR Board offers one from your sets.",
+      /** Olympic lifts: only a single gives a 1RM (section 2). */
+      bodyOlympic:
+        'Set one to see your percentages and plates. Or log a single and PR Board offers it as your 1RM.',
       cta: 'Set 1RM',
     },
     /** Replaces the pull-ups' table while the bodyweight isn't known (section 3). */
@@ -297,6 +313,8 @@ export const strings = {
   setOneRepMax: {
     /** Under the lift's name, the same in every state, so the sheet never jumps (section 2). */
     lead: (maxReps: number) => `Type a single or a set of up to ${maxReps} reps.`,
+    /** Says why there are no reps to pick (section 2). */
+    leadOlympic: "Type your heaviest single. Longer sets don't predict an Olympic lift's 1RM well.",
     cta: (load: string | null) => (load ? `Save ${load}` : 'Save 1RM'),
   },
   typedWeight: {

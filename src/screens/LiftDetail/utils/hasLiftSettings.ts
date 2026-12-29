@@ -9,9 +9,9 @@ import type { BarKg } from '@/domain/plates';
 export const hasLiftSettings = ({
   barKg,
   equipment,
-  isLastOnList,
+  isLastInGroup,
 }: {
   barKg: BarKg | null;
   equipment: Equipment;
-  isLastOnList: boolean;
-}): boolean => barKg !== null || equipment === 'bodyweight' || !isLastOnList;
+  isLastInGroup: boolean;
+}): boolean => barKg !== null || equipment === 'bodyweight' || !isLastInGroup;

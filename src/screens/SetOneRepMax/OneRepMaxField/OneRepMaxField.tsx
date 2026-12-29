@@ -19,7 +19,7 @@ const NUDGE_STEP_KG = 0.5;
  * One lift's 1RM on the Set 1RM sheet (section 2): the set, the weight on the number pad ×
  * a reps stepper, then the 1RM it gives, big. A single is the 1RM itself; 2 to 8 reps
  * estimate it, and − and + appear to nudge the estimate. Their room is always kept, so
- * nothing moves when the reps change.
+ * nothing moves when the reps change. An Olympic lift has no reps: a single only.
  */
 export const OneRepMaxField = ({
   row,
@@ -39,7 +39,7 @@ export const OneRepMaxField = ({
   onChangeReps: (reps: number) => void;
   onNudgeEstimate: (kg: number) => void;
 }) => {
-  const { draft, error, key, equipment, oneRepMax } = row;
+  const { draft, error, key, equipment, group, oneRepMax } = row;
   const isEstimate = !!oneRepMax && draft.reps > 1;
   const resultKg = oneRepMax?.kg ?? 0;
 
@@ -56,16 +56,20 @@ export const OneRepMaxField = ({
             onSettle={onSettleText}
           />
           <Text style={textStyles.label}>{strings.common.kg}</Text>
-          <Text style={styles.times}>{strings.common.times}</Text>
-          <Stepper
-            value={draft.reps}
-            onChange={onChangeReps}
-            min={1}
-            max={EPLEY_MAX_REPS}
-            label={copy.setReps}
-            testID={`set-reps-${key}`}
-          />
-          <Text style={textStyles.label}>{copy.setReps}</Text>
+          {group !== 'olympic' && (
+            <>
+              <Text style={styles.times}>{strings.common.times}</Text>
+              <Stepper
+                value={draft.reps}
+                onChange={onChangeReps}
+                min={1}
+                max={EPLEY_MAX_REPS}
+                label={copy.setReps}
+                testID={`set-reps-${key}`}
+              />
+              <Text style={textStyles.label}>{copy.setReps}</Text>
+            </>
+          )}
         </View>
         {bodyweight && <Text style={textStyles.footnote}>{copy.beltOnly}</Text>}
         {error && (

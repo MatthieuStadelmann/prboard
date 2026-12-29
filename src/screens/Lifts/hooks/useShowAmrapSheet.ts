@@ -17,7 +17,7 @@ const AMRAP_PERCENT = 90;
 const AMRAP_REPS = 8;
 
 /**
- * Local dev only: saves a real AMRAP log today on the first barbell lift with a 1RM
+ * Local dev only: saves a real AMRAP log today on the first Strength barbell lift with a 1RM
  * (2 × 5, then 90 % × 8 AMRAP), then opens the AMRAP sheet for it, as Log session does.
  * Save and closing work for real; the log stays in Sessions.
  */
@@ -27,7 +27,10 @@ export const useShowAmrapSheet = (lifts: LiftOverview[]) => {
 
   const showAmrapSheet = async () => {
     const lift = lifts.find(
-      (candidate) => candidate.equipment === 'barbell' && candidate.currentOneRepMax,
+      (candidate) =>
+        candidate.equipment === 'barbell' &&
+        candidate.group !== 'olympic' &&
+        candidate.currentOneRepMax,
     );
     if (!lift?.currentOneRepMax) return Alert.alert(copy.noOneRepMax);
     const oneRepMaxKg = lift.currentOneRepMax.kg;
