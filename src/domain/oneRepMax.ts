@@ -1,5 +1,5 @@
 // Rules: docs/requirements.md, section 2.
-import type { Equipment } from './lifts';
+import type { Equipment, LiftKind } from './lifts';
 import { roundDownToHalfKilo } from './numbers';
 import { lightestLoadKg, MAX_LOAD_KG } from './plates';
 
@@ -22,32 +22,35 @@ export const EPLEY_MAX_REPS = 8;
  * A pull-up lifts the lifter too, so Epley runs on bodyweight + belt and the bodyweight
  * comes off again: the 1RM is always the weight on the belt.
  *
+ * An Olympic lift gets no estimate: only a single gives a 1RM.
+ *
  * The steppers make bad input impossible, so anything else is a bug in our code and
  * throws.
  *
  * @param weightKg - The weight lifted: 15 kg or more on a barbell (the lightest bar),
  *   0 or more for a bodyweight lift (the weight added on the belt, `0` = bodyweight).
  * @param reps - A whole number, 1 or more.
- * @param equipment - `'barbell'` or `'bodyweight'` (strict pull-ups).
+ * @param lift - Its equipment (`'bodyweight'` = strict pull-ups) and its group.
  * @param bodyweightKg - What the lifter weighs, for `'bodyweight'` lifts; `null` = not
  *   known (no estimate). A barbell lift ignores it.
  * @returns The 1RM and whether it was tested or estimated, or `null` for no estimate.
  * @throws If `reps` is not a whole number of 1 or more, or `weightKg` is not a number,
  *   below the lightest bar (barbell) or below 0 (bodyweight), or above `MAX_LOAD_KG`.
  * @example
- * calculateOneRepMax(140, 1, 'barbell', null)  // { kg: 140, source: 'tested' }
- * calculateOneRepMax(101, 5, 'barbell', null)  // { kg: 117.5, source: 'estimated' } (117.83, down)
- * calculateOneRepMax(100, 15, 'barbell', null) // null (above 8 reps)
- * calculateOneRepMax(0, 5, 'bodyweight', 80)   // { kg: 13, source: 'estimated' } (93.33 − 80, down)
+ * calculateOneRepMax(140, 1, backSquat, null)  // { kg: 140, source: 'tested' }
+ * calculateOneRepMax(101, 5, backSquat, null)  // { kg: 117.5, source: 'estimated' } (117.83, down)
+ * calculateOneRepMax(100, 15, backSquat, null) // null (above 8 reps)
+ * calculateOneRepMax(70, 3, snatch, null)      // null (Olympic: singles only)
+ * calculateOneRepMax(0, 5, strictPullUp, 80)   // { kg: 13, source: 'estimated' } (93.33 − 80, down)
  */
 export const calculateOneRepMax = (
   weightKg: number,
   reps: number,
-  equipment: Equipment,
+  lift: LiftKind,
   bodyweightKg: number | null,
 ): OneRepMax | null => {
-  assertCountableSet(weightKg, reps, equipment);
-  return reps > EPLEY_MAX_REPS ? null : readCountedSet(weightKg, reps, equipment, bodyweightKg);
+  assertCountableSet(weightKg, reps, lift.equipment);
+  return reps > EPLEY_MAX_REPS ? null : readCountedSet(weightKg, reps, lift, bodyweightKg);
 };
 
 /**
@@ -57,16 +60,16 @@ export const calculateOneRepMax = (
  *
  * @throws Like `calculateOneRepMax`.
  * @example
- * calculateOneRepMaxCappingReps(120, 10, 'barbell', null) // { kg: 152, source: 'estimated' }
+ * calculateOneRepMaxCappingReps(120, 10, backSquat, null) // { kg: 152, source: 'estimated' }
  */
 export const calculateOneRepMaxCappingReps = (
   weightKg: number,
   reps: number,
-  equipment: Equipment,
+  lift: LiftKind,
   bodyweightKg: number | null,
 ): OneRepMax | null => {
-  assertCountableSet(weightKg, reps, equipment);
-  return readCountedSet(weightKg, Math.min(reps, EPLEY_MAX_REPS), equipment, bodyweightKg);
+  assertCountableSet(weightKg, reps, lift.equipment);
+  return readCountedSet(weightKg, Math.min(reps, EPLEY_MAX_REPS), lift, bodyweightKg);
 };
 
 const assertCountableSet = (weightKg: number, reps: number, equipment: Equipment) => {
@@ -92,10 +95,11 @@ const assertCountableSet = (weightKg: number, reps: number, equipment: Equipment
 const readCountedSet = (
   weightKg: number,
   reps: number,
-  equipment: Equipment,
+  { equipment, group }: LiftKind,
   bodyweightKg: number | null,
 ): OneRepMax | null => {
   if (reps === 1) return { kg: weightKg, source: 'tested' };
+  if (group === 'olympic') return null;
   const bodyKg = equipment === 'barbell' ? 0 : bodyweightKg;
   if (bodyKg === null) return null;
   // Epley rearranged: 1 + reps / 30 is (30 + reps) / 30. Multiplying first keeps the

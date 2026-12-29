@@ -1,5 +1,6 @@
-import { Equipment } from './lifts';
+import type { Equipment } from './lifts';
 import { calculateOneRepMax, calculateOneRepMaxCappingReps, OneRepMax } from './oneRepMax';
+import { barbell, olympic, pullUp } from './testing/liftKinds';
 
 describe('calculateOneRepMax', () => {
   it.each<[number, number, Equipment, OneRepMax | null]>([
@@ -16,7 +17,9 @@ describe('calculateOneRepMax', () => {
     [15, 1, 'barbell', { kg: 15, source: 'tested' }], // the lightest bar
     [0, 1, 'bodyweight', { kg: 0, source: 'tested' }],
   ])('%p kg × %p (%s) → %p', (weight, reps, equipment, expected) => {
-    expect(calculateOneRepMax(weight, reps, equipment, null)).toEqual(expected);
+    expect(calculateOneRepMax(weight, reps, { equipment, group: 'strength' }, null)).toEqual(
+      expected,
+    );
   });
 
   it.each<[number, number, Equipment, RegExp]>([
@@ -28,7 +31,9 @@ describe('calculateOneRepMax', () => {
     [-2.5, 5, 'bodyweight', /below 0/],
     [400.5, 1, 'barbell', /above 400/],
   ])('%p kg × %p (%s) throws', (weight, reps, equipment, message) => {
-    expect(() => calculateOneRepMax(weight, reps, equipment, null)).toThrow(message);
+    expect(() => calculateOneRepMax(weight, reps, { equipment, group: 'strength' }, null)).toThrow(
+      message,
+    );
   });
 });
 
@@ -44,27 +49,48 @@ describe('calculateOneRepMax, pull-ups', () => {
     [10, 1, null, { kg: 10, source: 'tested' }], // no bodyweight needed for a single
     [10, 5, null, null], // bodyweight not known: no estimate
   ])('+%p × %p at %p kg → %p', (weight, reps, bodyweight, expected) => {
-    expect(calculateOneRepMax(weight, reps, 'bodyweight', bodyweight)).toEqual(expected);
+    expect(calculateOneRepMax(weight, reps, pullUp, bodyweight)).toEqual(expected);
+  });
+});
+
+// Requirements section 2: a single only, a longer set never estimates.
+describe('calculateOneRepMax, Olympic lifts', () => {
+  it.each<[number, number, OneRepMax | null]>([
+    [80, 1, { kg: 80, source: 'tested' }],
+    [75, 2, null],
+    [70, 3, null],
+    [60, 8, null],
+    [60, 9, null],
+  ])('%p kg × %p → %p', (weight, reps, expected) => {
+    expect(calculateOneRepMax(weight, reps, olympic, null)).toEqual(expected);
+  });
+
+  it('still refuses a set that cannot exist', () => {
+    expect(() => calculateOneRepMax(12, 3, olympic, null)).toThrow('lightest bar');
   });
 });
 
 describe('calculateOneRepMaxCappingReps', () => {
   it('counts 9 reps or more as 8, and leaves fewer alone', () => {
-    expect(calculateOneRepMaxCappingReps(120, 10, 'barbell', null)).toEqual({
+    expect(calculateOneRepMaxCappingReps(120, 10, barbell, null)).toEqual({
       kg: 152,
       source: 'estimated',
     });
-    expect(calculateOneRepMaxCappingReps(120, 8, 'barbell', null)).toEqual({
+    expect(calculateOneRepMaxCappingReps(120, 8, barbell, null)).toEqual({
       kg: 152,
       source: 'estimated',
     });
-    expect(calculateOneRepMaxCappingReps(120, 6, 'barbell', null)).toEqual({
+    expect(calculateOneRepMaxCappingReps(120, 6, barbell, null)).toEqual({
       kg: 144,
       source: 'estimated',
     });
   });
 
+  it('estimates nothing on an Olympic lift', () => {
+    expect(calculateOneRepMaxCappingReps(80, 10, olympic, null)).toBeNull();
+  });
+
   it('refuses what calculateOneRepMax refuses', () => {
-    expect(() => calculateOneRepMaxCappingReps(10, 10, 'barbell', null)).toThrow('lightest bar');
+    expect(() => calculateOneRepMaxCappingReps(10, 10, barbell, null)).toThrow('lightest bar');
   });
 });

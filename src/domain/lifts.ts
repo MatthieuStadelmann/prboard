@@ -1,4 +1,4 @@
-// Rules: docs/requirements.md, sections 6 and 7.
+// Rules: docs/requirements.md, sections 2, 6 and 7.
 
 /**
  * How a lift's weight is counted. `barbell`: the total on the bar (bar + plates).
@@ -6,18 +6,22 @@
  */
 export type Equipment = 'barbell' | 'bodyweight';
 
+export type LiftGroup = 'strength' | 'olympic';
+
+export type LiftKind = { equipment: Equipment; group: LiftGroup };
+
 /**
  * The six lifts of v0 (the box's CYML list), in a fixed order (the database's). The
  * names live in strings, not here, so they can be translated.
  */
 export const LIFTS = [
-  { key: 'backSquat', equipment: 'barbell' },
-  { key: 'frontSquat', equipment: 'barbell' },
-  { key: 'strictPress', equipment: 'barbell' },
-  { key: 'benchPress', equipment: 'barbell' },
-  { key: 'deadlift', equipment: 'barbell' },
-  { key: 'strictPullUp', equipment: 'bodyweight' },
-] as const satisfies readonly { key: string; equipment: Equipment }[];
+  { key: 'backSquat', equipment: 'barbell', group: 'strength' },
+  { key: 'frontSquat', equipment: 'barbell', group: 'strength' },
+  { key: 'strictPress', equipment: 'barbell', group: 'strength' },
+  { key: 'benchPress', equipment: 'barbell', group: 'strength' },
+  { key: 'deadlift', equipment: 'barbell', group: 'strength' },
+  { key: 'strictPullUp', equipment: 'bodyweight', group: 'strength' },
+] as const satisfies readonly ({ key: string } & LiftKind)[];
 
 export type LiftKey = (typeof LIFTS)[number]['key'];
 
