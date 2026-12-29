@@ -34,7 +34,9 @@ export const AddLiftScreen = () => {
   })).filter(({ lifts }) => lifts.length > 0);
 
   return (
-    <View style={styles.sheet} testID="add-lift-sheet">
+    // react-native-screens 4.31 stretches a ScrollView it finds directly in a form sheet over
+    // the whole sheet. Fabric flattens this view unless it's kept with `collapsable`.
+    <View style={styles.sheet} collapsable={false} testID="add-lift-sheet">
       <Text style={textStyles.headerTitle} accessibilityRole="header">
         {strings.lifts.add.title}
       </Text>
