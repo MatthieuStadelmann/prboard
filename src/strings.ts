@@ -172,8 +172,7 @@ export const strings = {
   },
   /** The sheet behind Lift detail's "…" (section 7). */
   appSettings: {
-    title: 'PR Board',
-    openLabel: 'App settings',
+    title: 'Settings',
     sendFeedback: 'Send feedback',
     feedbackEmail: 'hello@prboard.app',
     privacyPolicy: 'Privacy policy',

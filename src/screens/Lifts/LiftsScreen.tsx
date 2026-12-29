@@ -79,7 +79,7 @@ export const LiftsScreen = ({
           </Text>
           <RoundIconButton
             Icon={MoreIcon}
-            label={strings.appSettings.openLabel}
+            label={strings.appSettings.title}
             testID="app-settings"
             onPress={() => navigation.navigate('AppSettings')}
           />
