@@ -1,5 +1,6 @@
 import type { ComponentType } from 'react';
 import { Pressable, StyleSheet } from 'react-native';
+import { useBorderColors } from '@/hooks/useBorderColors';
 import { useScaledIconSize } from '@/hooks/useScaledIconSize';
 import { borderWidths, colors, layout, radius } from '@/theme';
 
@@ -16,13 +17,18 @@ export const RoundIconButton = ({
   onPress: () => void;
 }) => {
   const { iconSize } = useScaledIconSize(20);
+  const { toBorderColor } = useBorderColors();
   return (
     <Pressable
       accessibilityRole="button"
       accessibilityLabel={label}
       testID={testID}
       onPress={onPress}
-      style={({ pressed }) => [styles.button, pressed && styles.pressed]}
+      style={({ pressed }) => [
+        styles.button,
+        { borderColor: toBorderColor(colors.ink) },
+        pressed && styles.pressed,
+      ]}
     >
       <Icon size={iconSize} />
     </Pressable>
@@ -35,7 +41,6 @@ const styles = StyleSheet.create({
     height: layout.tapTarget,
     borderRadius: radius.pill,
     borderWidth: borderWidths.outline,
-    borderColor: colors.ink,
     backgroundColor: colors.paper,
     alignItems: 'center',
     justifyContent: 'center',

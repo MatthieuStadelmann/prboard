@@ -1,4 +1,5 @@
 import { Pressable, StyleSheet, Text, View } from 'react-native';
+import { useBorderColors } from '@/hooks/useBorderColors';
 import { borderWidths, colors, layout, space, textStyles } from '@/theme';
 
 /**
@@ -22,34 +23,43 @@ export const UnderlineTabs = <T extends string>({
   value: T;
   onPick: (value: T) => void;
   accessibilityLabel: string;
-}) => (
-  <View style={styles.tabs} accessibilityRole="tablist" accessibilityLabel={accessibilityLabel}>
-    {options.map((option) => {
-      const isSelected = option.value === value;
-      return (
-        <Pressable
-          key={option.value}
-          accessibilityRole="tab"
-          accessibilityState={{ selected: isSelected }}
-          accessibilityLabel={option.accessibilityLabel}
-          testID={option.testID}
-          onPress={() => onPick(option.value)}
-          style={[styles.tab, isSelected && styles.tabSelected]}
-        >
-          <Text style={[styles.label, isSelected && styles.labelSelected]}>{option.label}</Text>
-          {option.count !== undefined && <Text style={styles.count}>{option.count}</Text>}
-        </Pressable>
-      );
-    })}
-  </View>
-);
+}) => {
+  const { toBorderColor } = useBorderColors();
+  return (
+    <View
+      style={[styles.tabs, { borderBottomColor: toBorderColor(colors.rule) }]}
+      accessibilityRole="tablist"
+      accessibilityLabel={accessibilityLabel}
+    >
+      {options.map((option) => {
+        const isSelected = option.value === value;
+        return (
+          <Pressable
+            key={option.value}
+            accessibilityRole="tab"
+            accessibilityState={{ selected: isSelected }}
+            accessibilityLabel={option.accessibilityLabel}
+            testID={option.testID}
+            onPress={() => onPick(option.value)}
+            style={[
+              styles.tab,
+              isSelected && [styles.tabSelected, { borderBottomColor: toBorderColor(colors.ink) }],
+            ]}
+          >
+            <Text style={[styles.label, isSelected && styles.labelSelected]}>{option.label}</Text>
+            {option.count !== undefined && <Text style={styles.count}>{option.count}</Text>}
+          </Pressable>
+        );
+      })}
+    </View>
+  );
+};
 
 const styles = StyleSheet.create({
   tabs: {
     flexDirection: 'row',
     gap: space.xxl,
     borderBottomWidth: borderWidths.hairline,
-    borderBottomColor: colors.card,
     backgroundColor: colors.paper,
   },
   tab: {
@@ -65,7 +75,6 @@ const styles = StyleSheet.create({
   tabSelected: {
     paddingBottom: 0,
     borderBottomWidth: borderWidths.selectedTab,
-    borderBottomColor: colors.ink,
   },
   label: { ...textStyles.strong, color: colors.muted },
   labelSelected: { color: colors.ink },

@@ -1,5 +1,6 @@
 import { Pressable, StyleSheet, Text, TextInput, View, type ViewProps } from 'react-native';
 import { MinusIcon, PlusIcon } from '@/components/icons';
+import { useBorderColors } from '@/hooks/useBorderColors';
 import { useScaledIconSize } from '@/hooks/useScaledIconSize';
 import { strings } from '@/strings';
 import {
@@ -73,6 +74,7 @@ export const Stepper = ({
 }) => {
   const { stepBy, startStepping, stopStepping } = useHoldToStep({ value, onChange, min, max });
   const isDisplay = size === 'display';
+  const { toBorderColor } = useBorderColors();
   const { iconSize } = useScaledIconSize(isDisplay ? 20 : 18);
 
   const canDecrease = value > min;
@@ -97,7 +99,9 @@ export const Stepper = ({
         delayLongPress={350}
         onPressOut={stopStepping}
         style={({ pressed }) => [
-          isDisplay ? styles.displayButton : styles.button,
+          isDisplay
+            ? [styles.displayButton, { borderColor: toBorderColor(colors.ink) }]
+            : styles.button,
           pressed && styles.pressed,
         ]}
       >
@@ -142,6 +146,9 @@ export const Stepper = ({
             style={[
               styles.value,
               styles.input,
+              {
+                borderBottomColor: toBorderColor(typed.isInvalid ? colors.error : colors.inactive),
+              },
               !Number.isInteger(step) && styles.decimalInput,
               typed.isInvalid && styles.inputInvalid,
             ]}
@@ -182,11 +189,10 @@ const styles = StyleSheet.create({
     minHeight: 36,
     padding: 0,
     borderBottomWidth: borderWidths.outline,
-    borderBottomColor: colors.inactive,
   },
   // Room for "112.5".
   decimalInput: { minWidth: 56 },
-  inputInvalid: { borderBottomWidth: borderWidths.invalid, borderBottomColor: colors.error },
+  inputInvalid: { borderBottomWidth: borderWidths.invalid },
   value: {
     minWidth: 36,
     textAlign: 'center',
@@ -198,7 +204,6 @@ const styles = StyleSheet.create({
     height: layout.tapTarget,
     borderRadius: radius.pill,
     borderWidth: borderWidths.outline,
-    borderColor: colors.ink,
     alignItems: 'center',
     justifyContent: 'center',
   },

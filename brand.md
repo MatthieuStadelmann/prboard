@@ -20,6 +20,22 @@ White pages and light grey cards (Hybrid Heroes' grey since 2026-12-19), ink for
 | pr       | `#C8261B` | marker red: PR badge, PR sheet label (and the 25 kg plate). Nothing else.    |
 | error    | `#B42318` | error red: error text, the edge of a refused field, "Delete".                |
 
+**Dark theme** (iPhone, from 2026-12-29; canvas "PR Board — Dark theme", https://claude.ai/artifact/ENyNbwk6y5QzSf5tp72q1s): Hybrid Heroes' dark greys. The app icon, the site and the store stay light.
+
+| Token    | Dark      | Use                                                                            |
+| -------- | --------- | ------------------------------------------------------------------------------ |
+| ink      | `#EDEEEF` | as in light                                                                    |
+| paper    | `#111212` | screens, text on ink                                                           |
+| sheet    | `#171819` | bottom sheets and menus (light: paper)                                         |
+| card     | `#1D1F20` | cards on a screen                                                              |
+| control  | `#242628` | fields, toggles, a sheet's cards (light: card)                                 |
+| muted    | `#8C9296` | secondary text, labels (4.8:1 or more; theirs, `#868C90`, was 4.46 on control) |
+| surface  | `#242628` | pressed states, disabled button                                                |
+| inactive | `#5A5F62` | as in light, and the iron plates                                               |
+| rule     | `#35383A` | lines on a screen and between a card's rows (light: card, and white on it)     |
+| pr       | `#E55644` | "New PR" on the PR sheet; the filled badge keeps `#C8261B` with white on it    |
+| error    | `#FFBEB3` | as in light                                                                    |
+
 Plate colours in the plate breakdown follow the bumpers on the box floor (IWF): 20 blue `#0052FF`, 15 yellow `#FFE500`, 10 green `#00B140`, 5 white; yellow and white get an ink edge. Change plates are black iron (ink), except the 1.25 in lilac `#D497FE` (from abcdinamo.com's palette, as the 20's blue is), so it reads apart from both the 2.5 and the white 5 (steel grey, hollow and white were tried and didn't fit; options on the canvas "PR Board — 1.25 kg plate colour", https://claude.ai/artifact/83zhwrPsTb19ymm7gwqF2p); never red, which is the PR. The app suggests no 25s (docs/requirements.md), but when the brand shows one it's the PR red. They're data, not brand colours, and live in `src/components/plateLook.ts`. On Lift detail they're numbered chips in the % table, all one height, and the 1RM is drawn loaded on the bar under the big number; the PR sheet draws the new 1RM the same way.
 
 ## Website buttons (from 2026-12-17)

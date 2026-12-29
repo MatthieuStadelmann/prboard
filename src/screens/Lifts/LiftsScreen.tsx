@@ -8,6 +8,7 @@ import { LongPressMenu } from '@/components/LongPressMenu';
 import { ReadFailure } from '@/components/ReadFailure';
 import { RoundIconButton } from '@/components/RoundIconButton';
 import { SwipeAction } from '@/components/SwipeAction';
+import { useBorderColors } from '@/hooks/useBorderColors';
 import { useHideLift } from '@/hooks/useHideLift';
 import type { RowFrame } from '@/hooks/useLongPressFrame';
 import type { LiftOverview } from '@/services/liftService';
@@ -39,6 +40,7 @@ export const LiftsScreen = ({
   route,
 }: StaticScreenProps<{ hiddenLift?: HiddenLiftNotice } | undefined>) => {
   const navigation = useNavigation();
+  const { toBorderColor } = useBorderColors();
   const { lifts, hasFailed, retry } = useLiftOverviews();
   const { group, pickGroup, hasTabs, liftsInTab } = useLiftGroupTab(lifts?.overviews ?? []);
   const { hide } = useHideLift();
@@ -72,7 +74,12 @@ export const LiftsScreen = ({
           return false;
         }}
       >
-        <View style={[styles.header, !hasTabs && styles.headerRule]}>
+        <View
+          style={[
+            styles.header,
+            !hasTabs && [styles.headerRule, { borderBottomColor: toBorderColor(colors.rule) }],
+          ]}
+        >
           <Text style={styles.title} accessibilityRole="header" testID="lifts-title">
             {copy.title}
             {/* How many lifts are on the board; VoiceOver reads the rows instead. */}
@@ -180,7 +187,7 @@ const styles = StyleSheet.create({
     marginHorizontal: layout.screenPadding,
   },
   /** Without tabs, which bring their own line. */
-  headerRule: { borderBottomWidth: borderWidths.hairline, borderBottomColor: colors.card },
+  headerRule: { borderBottomWidth: borderWidths.hairline },
   content: {
     paddingHorizontal: layout.screenPadding,
     paddingTop: space.l,

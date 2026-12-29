@@ -8,7 +8,7 @@ import { colors, radius, space } from '@/theme';
  * Sessions tab's months, the % table, Log session's sets, Lift detail's empty states, the AMRAP sheet's estimate.
  *
  * @param style - Only for padding and gap (the % table and the empty states have more room),
- *   and clipping rows that slide.
+ *   clipping rows that slide, and a sheet's lighter grey (`colors.control`).
  * @param layout - How the card follows a row that leaves or joins it.
  */
 export const Card = ({

@@ -2,10 +2,11 @@ import { useEffect, useState } from 'react';
 import { Animated, Pressable, StyleSheet, Text, View } from 'react-native';
 import { RecordBadge } from '@/components/RecordBadge';
 import { formatDay, formatDayOfMonth, formatSet } from '@/format';
+import { useDivider } from '@/hooks/useDivider';
 import { type RowFrame, useLongPressFrame } from '@/hooks/useLongPressFrame';
 import type { LogSummary } from '@/services/logService';
 import { strings } from '@/strings';
-import { colors, divider, layout, radius, space, textStyles } from '@/theme';
+import { colors, layout, radius, space, textStyles } from '@/theme';
 
 const copy = strings.sessionSummaries;
 
@@ -57,6 +58,7 @@ export const SessionSummary = ({
   onDelete?: () => void;
   testID: string;
 }) => {
+  const { divider } = useDivider();
   const { rowRef, openMenu } = useLongPressFrame(onLongPress);
   return (
     <Pressable
@@ -73,7 +75,7 @@ export const SessionSummary = ({
       onLongPress={openMenu}
       style={({ pressed }) => [styles.row, pressed && styles.pressed]}
     >
-      <View style={[styles.content, hasDivider && styles.divider]}>
+      <View style={[styles.content, hasDivider && divider]}>
         {isHighlighted && <SavedHighlight />}
         <Text style={[textStyles.dayOfMonth, styles.date]} accessibilityLabel={formatDay(log.date)}>
           {formatDayOfMonth(log.date)}
@@ -119,7 +121,6 @@ const styles = StyleSheet.create({
   row: { paddingHorizontal: space.l, backgroundColor: colors.card },
   pressed: { backgroundColor: colors.surface },
   content: { flexDirection: 'row', alignItems: 'center', gap: space.m, paddingVertical: space.m },
-  divider,
   // A little past the row's edges, so the words don't touch the highlight's.
   highlight: {
     ...StyleSheet.absoluteFill,

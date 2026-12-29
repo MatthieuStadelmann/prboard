@@ -1,4 +1,5 @@
 import { StyleSheet, TextInput } from 'react-native';
+import { useBorderColors } from '@/hooks/useBorderColors';
 import { strings } from '@/strings';
 import { borderWidths, colors, field, space, textStyles } from '@/theme';
 
@@ -18,20 +19,26 @@ export const WeightInput = ({
   testID: string;
   onChangeText: (text: string) => void;
   onSettle: () => void;
-}) => (
-  <TextInput
-    value={text}
-    onChangeText={onChangeText}
-    onBlur={onSettle}
-    keyboardType="decimal-pad"
-    selectTextOnFocus
-    placeholder={strings.common.empty}
-    placeholderTextColor={colors.muted}
-    accessibilityLabel={label}
-    testID={testID}
-    style={[styles.input, isRefused && styles.refused]}
-  />
-);
+}) => {
+  const { toBorderColor } = useBorderColors();
+  return (
+    <TextInput
+      value={text}
+      onChangeText={onChangeText}
+      onBlur={onSettle}
+      keyboardType="decimal-pad"
+      selectTextOnFocus
+      placeholder={strings.common.empty}
+      placeholderTextColor={colors.muted}
+      accessibilityLabel={label}
+      testID={testID}
+      style={[
+        styles.input,
+        isRefused && [styles.refused, { borderColor: toBorderColor(colors.error) }],
+      ]}
+    />
+  );
+};
 
 const styles = StyleSheet.create({
   input: {
@@ -43,5 +50,5 @@ const styles = StyleSheet.create({
     textAlign: 'center',
     ...textStyles.value,
   },
-  refused: { borderWidth: borderWidths.invalid, borderColor: colors.error },
+  refused: { borderWidth: borderWidths.invalid },
 });

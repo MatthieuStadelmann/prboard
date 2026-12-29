@@ -76,7 +76,7 @@ export const PrOfferView = ({
 };
 
 const styles = StyleSheet.create({
-  sheet: { paddingTop: space.xxl, backgroundColor: colors.paper },
+  sheet: { paddingTop: space.xxl, backgroundColor: colors.sheet },
   content: {
     gap: space.s,
     paddingTop: space.s,

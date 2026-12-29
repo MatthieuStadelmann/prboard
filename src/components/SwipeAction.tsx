@@ -1,5 +1,12 @@
 import { type ReactNode, useRef, useState } from 'react';
-import { Pressable, type StyleProp, StyleSheet, Text, type ViewStyle } from 'react-native';
+import {
+  type ColorValue,
+  Pressable,
+  type StyleProp,
+  StyleSheet,
+  Text,
+  type ViewStyle,
+} from 'react-native';
 import ReanimatedSwipeable, {
   type SwipeableMethods,
 } from 'react-native-gesture-handler/ReanimatedSwipeable';
@@ -27,7 +34,7 @@ export const SwipeAction = ({
   children,
 }: {
   label: string;
-  color: string;
+  color: ColorValue;
   isEnabled?: boolean;
   onPress: () => void;
   onWillOpen?: (close: () => void) => void;

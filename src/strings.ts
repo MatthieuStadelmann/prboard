@@ -193,6 +193,8 @@ export const strings = {
   /** The sheet behind Lift detail's "…" (section 7). */
   appSettings: {
     title: 'Settings',
+    theme: 'Theme',
+    themes: { auto: 'Auto', light: 'Light', dark: 'Dark' },
     olympicLifts: 'Olympic lifts',
     /** Under "Olympic lifts" while No is picked. */
     olympicLiftsHiddenNote: 'Nothing is deleted. Your 1RMs and sessions come back with Yes.',

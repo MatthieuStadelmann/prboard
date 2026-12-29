@@ -1,5 +1,13 @@
 import type { ComponentType, ReactNode } from 'react';
-import { Modal, Pressable, StyleSheet, Text, useWindowDimensions, View } from 'react-native';
+import {
+  type ColorValue,
+  Modal,
+  Pressable,
+  StyleSheet,
+  Text,
+  useWindowDimensions,
+  View,
+} from 'react-native';
 import Animated, { cubicBezier, useReducedMotion } from 'react-native-reanimated';
 import type { RowFrame } from '@/hooks/useLongPressFrame';
 import { useScaledIconSize } from '@/hooks/useScaledIconSize';
@@ -42,7 +50,7 @@ export const LongPressMenu = ({
   label: string;
   action: {
     label: string;
-    Icon: ComponentType<{ size?: number; color?: string }>;
+    Icon: ComponentType<{ size?: number; color?: ColorValue }>;
     isDestructive?: boolean;
     isDisabled?: boolean;
     onPress: () => void;
@@ -124,7 +132,7 @@ const styles = StyleSheet.create({
   menu: {
     position: 'absolute',
     borderRadius: radius.field,
-    backgroundColor: colors.paper,
+    backgroundColor: colors.sheet,
     overflow: 'hidden',
     ...floatingShadow,
   },

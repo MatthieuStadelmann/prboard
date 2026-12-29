@@ -58,7 +58,7 @@ const styles = StyleSheet.create({
     gap: space.s,
     padding: space.m,
     borderRadius: radius.field,
-    backgroundColor: colors.card,
+    backgroundColor: colors.control,
   },
   noteText: { ...textStyles.footnote, flexShrink: 1 },
 });

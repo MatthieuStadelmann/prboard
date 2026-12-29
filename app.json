@@ -8,6 +8,7 @@
     "userInterfaceStyle": "light",
     "ios": {
       "supportsTablet": false,
+      "userInterfaceStyle": "automatic",
       "bundleIdentifier": "app.prboard",
       "config": {
         "usesNonExemptEncryption": false

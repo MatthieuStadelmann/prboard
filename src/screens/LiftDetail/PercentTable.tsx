@@ -14,8 +14,10 @@ import {
 } from '@/domain/percentTable';
 import type { Equipment } from '@/domain/lifts';
 import { formatKg, formatLoadWithUnit } from '@/format';
+import { useBorderColors } from '@/hooks/useBorderColors';
+import { useDivider } from '@/hooks/useDivider';
 import { strings } from '@/strings';
-import { colors, divider, radius, space, STACKED_LAYOUT_FONT_SCALE, textStyles } from '@/theme';
+import { colors, radius, space, STACKED_LAYOUT_FONT_SCALE, textStyles } from '@/theme';
 import { buildPlateStyle, plateTextColor } from '@/components/plateLook';
 
 const copy = strings.liftDetail;
@@ -30,21 +32,24 @@ const PlateBreakdown = ({
 }: {
   platesPerSide: number[];
   style?: StyleProp<ViewStyle>;
-}) => (
-  <View style={[styles.plates, style]}>
-    {platesPerSide.length > 0 ? (
-      platesPerSide.map((plate, index) => (
-        <View key={index} style={[styles.chip, buildPlateStyle(plate)]}>
-          <Text style={[styles.chipNumber, { color: plateTextColor(plate) }]}>
-            {formatKg(plate)}
-          </Text>
-        </View>
-      ))
-    ) : (
-      <Text style={styles.emptyBar}>{copy.emptyBar}</Text>
-    )}
-  </View>
-);
+}) => {
+  const { toBorderColor } = useBorderColors();
+  return (
+    <View style={[styles.plates, style]}>
+      {platesPerSide.length > 0 ? (
+        platesPerSide.map((plate, index) => (
+          <View key={index} style={[styles.chip, buildPlateStyle(plate, toBorderColor)]}>
+            <Text style={[styles.chipNumber, { color: plateTextColor(plate) }]}>
+              {formatKg(plate)}
+            </Text>
+          </View>
+        ))
+      ) : (
+        <Text style={styles.emptyBar}>{copy.emptyBar}</Text>
+      )}
+    </View>
+  );
+};
 
 /** What VoiceOver reads for a row, as one stop instead of three. */
 const describeRow = ({ fromPercent, toPercent, kg, platesPerSide }: PercentRange) => {
@@ -69,6 +74,7 @@ export const PercentTable = ({
   rows: PercentTableRow[];
   equipment: Equipment;
 }) => {
+  const { divider } = useDivider();
   // The columns grow with the text size, so "142.5" never breaks mid-number; from
   // xxxLarge the plates move under the kg instead of squeezing beside it.
   const { fontScale } = useWindowDimensions();
@@ -82,7 +88,7 @@ export const PercentTable = ({
     <Card style={styles.card} testID="percent-table">
       {/* Each row says its own columns to VoiceOver, so the header would only repeat them. */}
       <View
-        style={[isStacked ? styles.rowStacked : styles.row, styles.headerRow, styles.divider]}
+        style={[isStacked ? styles.rowStacked : styles.row, styles.headerRow, divider]}
         accessibilityElementsHidden
         importantForAccessibility="no-hide-descendants"
       >
@@ -103,10 +109,7 @@ export const PercentTable = ({
       {ranges.map((row, index) => (
         <View
           key={row.fromPercent}
-          style={[
-            isStacked ? styles.rowStacked : styles.row,
-            index < ranges.length - 1 && styles.divider,
-          ]}
+          style={[isStacked ? styles.rowStacked : styles.row, index < ranges.length - 1 && divider]}
           testID={`percent-row-${row.fromPercent}`}
           accessible
           accessibilityLabel={describeRow(row)}
@@ -143,7 +146,6 @@ const styles = StyleSheet.create({
   rowStacked: { gap: space.xs, paddingVertical: space.s },
   loadLine: { flexDirection: 'row', alignItems: 'center' },
   headerRow: { minHeight: 32 },
-  divider,
   headerCell: textStyles.labelSmall,
   percent: textStyles.labelLarge,
   kg: textStyles.value,

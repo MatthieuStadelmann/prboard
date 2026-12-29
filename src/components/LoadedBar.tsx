@@ -1,6 +1,7 @@
 import { StyleSheet, Text, View } from 'react-native';
 import { type BarKg, findPlateBreakdown } from '@/domain/plates';
 import { formatKg, formatLoadWithUnit } from '@/format';
+import { useBorderColors } from '@/hooks/useBorderColors';
 import { strings } from '@/strings';
 import { colors, radius, space, textStyles } from '@/theme';
 import { buildPlateStyle, isBumper } from './plateLook';
@@ -13,21 +14,24 @@ const CHANGE_PLATE_HEIGHTS: Record<number, number> = { 2.5: 28, 1.25: 22, 1: 18,
 const BUMPER_HEIGHT = 56;
 
 /** One side's plates, heaviest by the collar. `side` mirrors the order for the left. */
-const Plates = ({ platesPerSide, side }: { platesPerSide: number[]; side: 'left' | 'right' }) => (
-  <View style={[styles.plates, side === 'left' && styles.platesLeft]}>
-    {platesPerSide.map((plate, index) => (
-      <View
-        key={index}
-        style={[
-          isBumper(plate)
-            ? styles.bumper
-            : [styles.changePlate, { height: CHANGE_PLATE_HEIGHTS[plate] }],
-          buildPlateStyle(plate),
-        ]}
-      />
-    ))}
-  </View>
-);
+const Plates = ({ platesPerSide, side }: { platesPerSide: number[]; side: 'left' | 'right' }) => {
+  const { toBorderColor } = useBorderColors();
+  return (
+    <View style={[styles.plates, side === 'left' && styles.platesLeft]}>
+      {platesPerSide.map((plate, index) => (
+        <View
+          key={index}
+          style={[
+            isBumper(plate)
+              ? styles.bumper
+              : [styles.changePlate, { height: CHANGE_PLATE_HEIGHTS[plate] }],
+            buildPlateStyle(plate, toBorderColor),
+          ]}
+        />
+      ))}
+    </View>
+  );
+};
 
 /**
  * A load drawn on the bar, then its plates written out: Lift detail's 1RM, the PR sheet's

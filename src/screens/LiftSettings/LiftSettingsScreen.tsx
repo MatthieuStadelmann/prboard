@@ -75,7 +75,7 @@ const styles = StyleSheet.create({
     paddingTop: space.xxl,
     paddingBottom: space.xxxl,
     paddingHorizontal: layout.screenPadding,
-    backgroundColor: colors.paper,
+    backgroundColor: colors.sheet,
   },
-  rule: { height: borderWidths.hairline, backgroundColor: colors.card },
+  rule: { height: borderWidths.hairline, backgroundColor: colors.rule },
 });
