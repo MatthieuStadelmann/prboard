@@ -1,5 +1,5 @@
 // Rules: docs/requirements.md, section 5.
-import { Equipment } from './lifts';
+import type { LiftKind } from './lifts';
 import { haveSameAmrap, LoggedSet } from './logs';
 import { calculateOneRepMax, OneRepMax } from './oneRepMax';
 
@@ -45,26 +45,26 @@ export type PrBaseline = {
  *
  * @param sets - The log's sets. Weights and reps come from steppers, so they are valid.
  * @param baseline - Today's 1RM and the heaviest single before this log.
- * @param equipment - `'barbell'` or `'bodyweight'` (strict pull-ups).
+ * @param lift - Its equipment and group: an Olympic lift only counts singles.
  * @param bodyweightKg - For pull-up estimates; `null` = not known, so only a single counts.
  * @returns The offer, or `null` when nothing is offered.
  * @example
- * findPrOffer([{ weightKg: 142, reps: 1 }], { oneRepMax: { kg: 140, source: 'tested' }, heaviestSingleKg: 140 }, 'barbell', null)
+ * findPrOffer([{ weightKg: 142, reps: 1 }], { oneRepMax: { kg: 140, source: 'tested' }, heaviestSingleKg: 140 }, backSquat, null)
  * // { kind: 'newOneRepMax', oneRepMax: { kg: 142, source: 'tested' } }
- * findPrOffer([{ weightKg: 140, reps: 1 }], { oneRepMax: { kg: 146.5, source: 'estimated' }, heaviestSingleKg: null }, 'barbell', null)
+ * findPrOffer([{ weightKg: 140, reps: 1 }], { oneRepMax: { kg: 146.5, source: 'estimated' }, heaviestSingleKg: null }, backSquat, null)
  * // { kind: 'heaviestSingle', oneRepMax: { kg: 140, source: 'tested' },
  * //   previousSingleKg: null, estimatedKg: 146.5 }
  */
 export const findPrOffer = (
   sets: LoggedSet[],
   { oneRepMax: current, heaviestSingleKg }: PrBaseline,
-  equipment: Equipment,
+  lift: LiftKind,
   bodyweightKg: number | null,
 ): PrOffer | null => {
   // A single gives a tested 1RM (the weight itself), 2 to 8 reps an Epley estimate,
   // more reps nothing.
   const estimates = sets.map((set) =>
-    calculateOneRepMax(set.weightKg, set.reps, equipment, bodyweightKg),
+    calculateOneRepMax(set.weightKg, set.reps, lift, bodyweightKg),
   );
   const candidates = estimates.filter((candidate) => candidate !== null);
 
@@ -114,17 +114,18 @@ export const isOneRepMaxStillEarned = (
   earned: OneRepMax,
   { before, after }: { before: LoggedSet[]; after: LoggedSet[] },
   hadOneRepMaxBefore: boolean,
-  equipment: Equipment,
+  lift: LiftKind,
   bodyweightKg: number | null,
 ): boolean => {
   const givesIt = (set: LoggedSet) => {
-    const given = calculateOneRepMax(set.weightKg, set.reps, equipment, bodyweightKg);
+    const given = calculateOneRepMax(set.weightKg, set.reps, lift, bodyweightKg);
     return given?.kg === earned.kg && given.source === earned.source;
   };
   if (earned.source === 'tested') return after.some(givesIt);
-  const isFromAmrapSheet = hadOneRepMaxBefore || (equipment === 'barbell' && !before.some(givesIt));
+  const isFromAmrapSheet =
+    hadOneRepMaxBefore || (lift.equipment === 'barbell' && !before.some(givesIt));
   if (isFromAmrapSheet) return haveSameAmrap(before, after);
-  const strongest = findStrongestSet(before, equipment, bodyweightKg);
+  const strongest = findStrongestSet(before, lift, bodyweightKg);
   return after.some(
     (set) => givesIt(set) || (set.weightKg === strongest?.weightKg && set.reps === strongest.reps),
   );
@@ -133,13 +134,11 @@ export const isOneRepMaxStillEarned = (
 /** The set with the best Epley estimate. On pull-ups an unknown bodyweight counts as 0. */
 const findStrongestSet = (
   sets: LoggedSet[],
-  equipment: Equipment,
+  lift: LiftKind,
   bodyweightKg: number | null,
 ): LoggedSet | null => {
   const estimates = sets.map((set) =>
-    set.reps === 1
-      ? null
-      : calculateOneRepMax(set.weightKg, set.reps, equipment, bodyweightKg ?? 0),
+    set.reps === 1 ? null : calculateOneRepMax(set.weightKg, set.reps, lift, bodyweightKg ?? 0),
   );
   const best = pickHighestOneRepMax(estimates.filter((estimate) => estimate !== null));
   return best && sets[estimates.indexOf(best)];

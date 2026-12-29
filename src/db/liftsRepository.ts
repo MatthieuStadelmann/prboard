@@ -1,13 +1,12 @@
 // The lifts table: SQL only. The rules that use it live in src/services.
 import { randomUUID } from 'expo-crypto';
-import { Equipment, LiftKey, LIFTS } from '@/domain/lifts';
+import { LiftKey, LiftKind, LIFTS } from '@/domain/lifts';
 import { BarKg } from '@/domain/plates';
 import type { Database } from './database';
 
-export type Lift = {
+export type Lift = LiftKind & {
   id: string;
   key: LiftKey;
-  equipment: Equipment;
   /** Off the Lifts list, waiting in Add lift. Its logs and 1RMs stay. */
   isHidden: boolean;
   /** The bar the user picked on the lift detail; `null` = never toggled (the default applies). */
@@ -23,11 +22,12 @@ type LiftRow = {
 
 const SELECT_LIFTS = 'SELECT id, key, isHidden, chosenBarKg FROM lifts';
 
-/** A row as SQLite returns it → a `Lift`: `isHidden` 0 / 1 → boolean, equipment from `LIFTS`. */
+/** A row as SQLite returns it → a `Lift`: `isHidden` 0 / 1 → boolean, the rest from `LIFTS`. */
 const toLift = (row: LiftRow): Lift => {
   const lift = LIFTS.find((candidate) => candidate.key === row.key);
   if (!lift) throw new Error(`Unknown lift key: ${row.key}`);
-  return { ...row, equipment: lift.equipment, isHidden: row.isHidden === 1 };
+  const { equipment, group } = lift;
+  return { ...row, equipment, group, isHidden: row.isHidden === 1 };
 };
 
 /** Saves one lift row. Which lifts and which are hidden is the lift service's call. */

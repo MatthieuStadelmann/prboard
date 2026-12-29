@@ -22,7 +22,7 @@ export const useSetOneRepMax = (
   const typedBodyweight = useTypedBodyweight(savedBodyweightKg);
   const { bodyweightKg } = typedBodyweight;
   const drafts = useOneRepMaxDrafts([liftKey], bodyweightKg);
-  const [{ draft, equipment }] = drafts.rows;
+  const [{ draft, equipment, group }] = drafts.rows;
   const { save, isSaving } = useSaveOneRepMax(liftId);
   const bodyweight =
     equipment === 'barbell'
@@ -40,7 +40,7 @@ export const useSetOneRepMax = (
     const settled = settleDraftText(draft, equipment);
     const oneRepMax = settled.error
       ? null
-      : readDraftOneRepMax(settled.draft, equipment, bodyweightKg);
+      : readDraftOneRepMax(settled.draft, { equipment, group }, bodyweightKg);
     if (settled.error) drafts.settleText(liftKey);
     if (oneRepMax && isBodyweightOk) save(oneRepMax, bodyweight && bodyweightKg);
   };

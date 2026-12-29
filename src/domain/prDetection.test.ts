@@ -8,6 +8,7 @@ import {
   RealSingle,
   RepRecordSet,
 } from './prDetection';
+import { barbell, olympic, pullUp } from './testing/liftKinds';
 
 /** `'142 × 1, 145 × 1'` → sets, so the tables read like the requirements. `''` = no sets. */
 const toSets = (text: string): LoggedSet[] =>
@@ -69,7 +70,7 @@ describe('findPrOffer', () => {
   ])(
     'current %p, heaviest single %p, log %p → %p',
     (oneRepMax, heaviestSingleKg, sets, expected) => {
-      expect(findPrOffer(toSets(sets), { oneRepMax, heaviestSingleKg }, 'barbell', null)).toEqual(
+      expect(findPrOffer(toSets(sets), { oneRepMax, heaviestSingleKg }, barbell, null)).toEqual(
         expected,
       );
     },
@@ -84,7 +85,24 @@ describe('findPrOffer', () => {
   ])(
     'pull-ups: current %p, heaviest single %p, log %p → %p',
     (oneRepMax, heaviestSingleKg, sets, expected) => {
-      expect(findPrOffer(toSets(sets), { oneRepMax, heaviestSingleKg }, 'bodyweight', 80)).toEqual(
+      expect(findPrOffer(toSets(sets), { oneRepMax, heaviestSingleKg }, pullUp, 80)).toEqual(
+        expected,
+      );
+    },
+  );
+});
+
+// Requirements section 5, the snatch cases: only a single gives a 1RM.
+describe('findPrOffer, an Olympic lift', () => {
+  it.each<[OneRepMax | null, number | null, string, PrOffer | null]>([
+    [null, null, '70 × 3', null],
+    [null, null, '70 × 3, 75 × 1', first(tested(75), '75 × 1')], // 70 × 3 would be 77 on a squat
+    [tested(80), 80, '82.5 × 1', newPr(82.5)],
+    [tested(80), 80, '82.5 × 2', null],
+  ])(
+    'current %p, heaviest single %p, log %p → %p',
+    (oneRepMax, heaviestSingleKg, sets, expected) => {
+      expect(findPrOffer(toSets(sets), { oneRepMax, heaviestSingleKg }, olympic, null)).toEqual(
         expected,
       );
     },
@@ -95,10 +113,10 @@ describe('findPrOffer, a pull-up with no bodyweight known', () => {
   const nothingYet = { oneRepMax: null, heaviestSingleKg: null };
 
   it('offers a single, and nothing from more reps', () => {
-    expect(findPrOffer(toSets('0 × 5, 10 × 1'), nothingYet, 'bodyweight', null)).toEqual(
+    expect(findPrOffer(toSets('0 × 5, 10 × 1'), nothingYet, pullUp, null)).toEqual(
       first(tested(10), '10 × 1'),
     );
-    expect(findPrOffer(toSets('0 × 5'), nothingYet, 'bodyweight', null)).toBeNull();
+    expect(findPrOffer(toSets('0 × 5'), nothingYet, pullUp, null)).toBeNull();
   });
 });
 

@@ -25,6 +25,7 @@ const squat: LiftDetails = {
   id: 'back-squat',
   key: 'backSquat',
   equipment: 'barbell',
+  group: 'strength',
   isHidden: false,
   chosenBarKg: null,
   isLastOnList: false,
@@ -151,9 +152,10 @@ const screens = {
         row={{
           key: 'backSquat',
           equipment: 'barbell',
+          group: 'strength',
           draft: { weightText: '120', reps: 5, nudgeKg: 0 },
           error: null,
-          oneRepMax: calculateOneRepMax(120, 5, 'barbell', null),
+          oneRepMax: calculateOneRepMax(120, 5, squat, null),
         }}
         bodyweight={null}
         canSave
