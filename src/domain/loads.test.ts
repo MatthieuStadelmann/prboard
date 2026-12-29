@@ -61,11 +61,13 @@ describe('calculatePercentLoad', () => {
   // Requirements section 3: the % counts bodyweight + belt.
   it.each([
     [20, 80, 80, 0], // 80 of 100 kg: bodyweight is enough
-    [20, 80, 81, 1],
+    [20, 80, 81, 1.25], // 81 − 80
+    [50, 100, 80, 20], // 120 of 150 kg
+    [51, 100, 100, 51], // 51.25 would beat the 1RM
     [20, 80, 90, 10],
     [20, 80, 100, 20],
     [20, 80, 60, 0], // never below 0
-    [12, 97.5, 95, 6.5], // 104.025 − 97.5 = 6.525
+    [12, 80.5, 95, 7.5], // 87.875 − 80.5 = 7.375
     [0, 80, 95, 0],
   ])('pull-up +%p at %p kg × %p %% → %p', (oneRepMaxKg, bodyweightKg, percent, expected) => {
     expect(calculatePercentLoad({ oneRepMaxKg, bodyweightKg }, percent)).toBe(expected);

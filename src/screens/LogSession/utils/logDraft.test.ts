@@ -79,19 +79,6 @@ describe('changePercent', () => {
       { weightKg: 115, reps: 5, isAmrap: false },
     ]);
   });
-
-  it('counts bodyweight on pull-ups: 2 × 3 @ 90 % of +20 at 80 kg → +10', () => {
-    let draft = createLogDraft({
-      today: '2026-12-01',
-      percentBase: { oneRepMaxKg: 20, bodyweightKg: 80 },
-      equipment: 'bodyweight',
-      emptyBarKg: 20,
-      startsWithAmrap: false,
-    });
-    draft = changeSetCount(draft, 2);
-    draft = changePercent(draft, 90, { oneRepMaxKg: 20, bodyweightKg: 80 });
-    expect(weights(draft)).toEqual([10, 10]);
-  });
 });
 
 describe('changeSet', () => {
@@ -209,13 +196,34 @@ describe('pickPercentToSave', () => {
 
   it('saves no % in kg, even when the % stepper was used before switching', () => {
     const switched = switchMode(changePercent(newSquatLog(), 81, squat), 'kg');
-    expect(pickPercentToSave(switched, squat, 81)).toBeNull();
+    expect(pickPercentToSave(switched, squat, { percent: 81, sets: switched.sets })).toBeNull();
   });
 
-  it('no 1RM: a new log saves none, an edited one keeps what it had', () => {
-    const draft = newSquatLog();
-    expect(pickPercentToSave(draft, null, null)).toBeNull();
-    expect(pickPercentToSave(draft, null, 81)).toBe(81);
+  describe('without percentages (no 1RM, or a small pull-up one)', () => {
+    const set = { weightKg: 10, reps: 5, isAmrap: false };
+    const log: Log = {
+      id: 'log',
+      liftId: 'strictPullUp',
+      date: '2026-12-01',
+      percent: 90,
+      note: '',
+      sets: [set, set, set],
+    };
+    const opened = draftFromLog(log, null);
+
+    it('a new log saves none', () => {
+      expect(pickPercentToSave(newSquatLog(), null, null)).toBeNull();
+    });
+
+    it('an edited log keeps its %, also when one set is changed by hand', () => {
+      expect(pickPercentToSave(opened, null, log)).toBe(90);
+      const lastAt5 = changeSet(opened, 2, { ...set, weightKg: 5 });
+      expect(pickPercentToSave(lastAt5, null, log)).toBe(90);
+    });
+
+    it('an edited log loses its % when the kg box gives every set another weight', () => {
+      expect(pickPercentToSave(changeFillKg(opened, 15), null, log)).toBeNull();
+    });
   });
 });
 

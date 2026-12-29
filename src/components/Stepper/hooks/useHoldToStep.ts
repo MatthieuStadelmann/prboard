@@ -1,5 +1,6 @@
 import { useEffect, useRef } from 'react';
 import { playSelectionHaptic } from '@/utils/haptics';
+import { stepWithinBounds } from '../utils/stepWithinBounds';
 
 const REPEAT_EVERY_MS = 70;
 
@@ -32,8 +33,8 @@ export const useHoldToStep = ({
   useEffect(() => stopStepping, []);
 
   const stepBy = (delta: number) => {
-    const next = latest.current.value + delta;
-    if (next < min || next > max) return stopStepping();
+    const next = stepWithinBounds(latest.current.value, delta, { min, max });
+    if (next === latest.current.value) return stopStepping();
     latest.current.value = next;
     latest.current.onChange(next);
     playSelectionHaptic();

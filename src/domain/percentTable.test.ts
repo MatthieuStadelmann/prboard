@@ -5,7 +5,6 @@ import {
   buildPercentTable,
   findPercentBase,
   findTableBarKg,
-  isEveryRowBodyweight,
   mergeSameWeightRows,
   resolveBarKg,
 } from './percentTable';
@@ -22,8 +21,11 @@ describe('buildPercentTable', () => {
       { oneRepMaxKg: 155, barKg: 20 },
       [92.5, 100, 107.5, 115, 125, 132.5, 140, 147.5],
     ],
-    ['pull-up +20 at 80 kg', { oneRepMaxKg: 20, bodyweightKg: 80 }, [0, 0, 0, 0, 0, 5, 10, 15]],
-    ['pull-up +0 at 80 kg', { oneRepMaxKg: 0, bodyweightKg: 80 }, [0, 0, 0, 0, 0, 0, 0, 0]],
+    [
+      'pull-up +50 at 100 kg',
+      { oneRepMaxKg: 50, bodyweightKg: 100 },
+      [0, 0, 5, 12.5, 20, 27.5, 35, 42.5],
+    ],
   ])('rows 60 → 95 %%, %s', (_, base, expected) => {
     expect(buildPercentTable(base).map((row) => row.kg)).toEqual(expected);
   });
@@ -106,26 +108,25 @@ describe('findPercentBase', () => {
         bodyweightKg: 80,
       }),
     ).toEqual({ oneRepMaxKg: 18, barKg: 15 });
-    expect(findPercentBase({ ...pullUp, oneRepMaxKg: 20, bodyweightKg: 80 })).toEqual({
-      oneRepMaxKg: 20,
+    expect(findPercentBase({ ...pullUp, oneRepMaxKg: 50, bodyweightKg: 80 })).toEqual({
+      oneRepMaxKg: 50,
       bodyweightKg: 80,
     });
+  });
+
+  it.each([
+    [5, 80, false],
+    [20, 80, false], // 80 % is 80 kg, the lifter alone
+    [21, 80, true], // 80.8: one 1.25 plate
+    [25, 100, false], // 100: the lifter alone
+    [26, 100, true], // 100.8
+  ])('pull-up +%p at %p kg has percentages: %p', (oneRepMaxKg, bodyweightKg, expected) => {
+    expect(findPercentBase({ ...pullUp, oneRepMaxKg, bodyweightKg }) !== null).toBe(expected);
   });
 
   it('is null without a 1RM, and on pull-ups without a bodyweight', () => {
     expect(findPercentBase({ ...pullUp, oneRepMaxKg: null, bodyweightKg: 80 })).toBeNull();
     expect(findPercentBase({ ...pullUp, oneRepMaxKg: 20, bodyweightKg: null })).toBeNull();
-  });
-});
-
-describe('isEveryRowBodyweight', () => {
-  it.each<[string, PercentBase, boolean]>([
-    ['pull-up +0 at 80 kg', { oneRepMaxKg: 0, bodyweightKg: 80 }, true],
-    ['pull-up +4 at 80 kg (95 % is 79.8)', { oneRepMaxKg: 4, bodyweightKg: 80 }, true],
-    ['pull-up +5 at 80 kg (95 % is 80.75)', { oneRepMaxKg: 5, bodyweightKg: 80 }, false],
-    ['1RM 25 on the 20 kg bar (empty bars are not 0)', { oneRepMaxKg: 25, barKg: 20 }, false],
-  ])('%s → %s', (_, base, expected) => {
-    expect(isEveryRowBodyweight(buildPercentTable(base))).toBe(expected);
   });
 });
 
@@ -164,11 +165,9 @@ describe('mergeSameWeightRows', () => {
   });
 
   it('merges the pull-up rows bodyweight covers', () => {
-    expect(ranges({ oneRepMaxKg: 20, bodyweightKg: 80 })).toEqual([
-      [60, 80, 0],
-      [85, 85, 5],
-      [90, 90, 10],
-      [95, 95, 15],
+    expect(ranges({ oneRepMaxKg: 50, bodyweightKg: 100 }).slice(0, 2)).toEqual([
+      [60, 65, 0],
+      [70, 70, 5],
     ]);
   });
 });

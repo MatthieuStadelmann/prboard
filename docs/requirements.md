@@ -39,66 +39,58 @@ Run every feature through these before calling it specified:
 - Breakdown is per side, using the **fewest plates**. "Biggest plate first" is not enough: for 1.5 per side it takes 1.25 and gets stuck on 0.25; the answer is 1 + 0.5.
 - Ties (same number of plates): the **heaviest plates win**, compared from the top. 30 per side is 20 + 10, not 15 + 15; 45 per side is 20 + 20 + 5, not 20 + 15 + 10.
 - Only the % table shows plates. Logged weights (`112.5 × 3`) never get a breakdown, for now.
-- **Strict pull-ups are in v0.** Their weight, logged and as a 1RM, is **only what's added on the belt**; estimates and percentages count the bodyweight too (sections 2 and 3). `0` kg = bodyweight only (e.g. the AMRAP set). No bar, so no bar toggle and no per-side breakdown. Its % table rounds to 1.25 kg (91 % of +20 at 80 kg = +11 → `+11.25`), and a row that rounds to `0` reads **`0`**.
+- **Strict pull-ups are in v0.** Their weight, logged and as a 1RM, is **only what's added on the belt**; estimates and percentages count the bodyweight too (sections 2 and 3). `0` kg = bodyweight only (e.g. the AMRAP set). No bar, so no bar toggle and no per-side breakdown.
 - **Nothing on the belt is "0 kg", never the word "Bodyweight"** (decided 2026-12-27, replaces the word of 2026-12-14). The Set 1RM sheet said it three times ("use bodyweight", the big 1RM, "Save Bodyweight"), at number size it shouted, and it sounded like the app knew what you weigh. As a number it needs no exception: Lift detail, the Lifts list and the PR sheet show "0 kg" like any 1RM, a set reads "0 × 12".
-- **No "+" on pull-up weights** (decided 2026-12-14): the app shows a pull-up weight as plain kilos, `20 kg`, everywhere (Lifts list, % table, Log session, Sessions, PR sheet, chart). Where the screen doesn't already say so, a few words say it's on the belt: "Weight on the belt only." on the Set 1RM sheet, "on the belt" over the % table, "kg on belt" over the Log session weights. The Lifts list stays plain ("Strict Pull-Up 20 kg"): you typed that number, and "on the belt" on every visit is noise. This file still writes `+20` for a pull-up weight, to tell it from a barbell's; the app shows `20`.
-- **Pull-up weights move in quarter kilos** (decided 2026-12-03): people hang a single 1.25 on the belt, so `+1.25`, `+3.75`, `+16.25` can be typed, stepped to and logged. `+0.25` and `+0.75` can't (no plate makes them). Barbell lifts stay on 0.5 kg: the bar doubles every plate. The rule follows the equipment, not the lift: a later belt lift (dips) gets the same.
-- **Not built yet:** the two pull-up rules above (1.25 kg suggestions, quarter-kilo weights) ship together, after the barbell change. Until then pull-ups keep the 0.5 kg step everywhere.
+- **No "+" on pull-up weights** (decided 2026-12-14): the app shows a pull-up weight as plain kilos, `20 kg`, everywhere (Lifts list, % table, Log session, Sessions, PR sheet, chart). Where the screen doesn't already say so, a few words say it's on the belt: "Weight on the belt only." on the Set 1RM sheet, "kg on belt" over the table, "kg on belt" over the Log session weights. The Lifts list stays plain ("Strict Pull-Up 20 kg"): you typed that number, and "on the belt" on every visit is noise. This file still writes `+20` for a pull-up weight, to tell it from a barbell's; the app shows `20`.
+- **Pull-up weights move in quarter kilos** (decided 2026-12-03, built 2026-12-29): people hang a single 1.25 on the belt, so `+1.25`, `+3.75`, `+16.25` can be typed, stepped to and logged. `+0.25` and `+0.75` can't (no plate makes them). Barbell lifts stay on 0.5 kg: the bar doubles every plate. The rule follows the equipment, not the lift: a later belt lift (dips) gets the same.
+- **− and + on a pull-up set move by one 1.25 plate** (L1, 2026-12-29), to the next whole number of plates: from a typed 16 (a kettlebell), 16.25 or 15. Under one plate, − goes to 0. Anything between is typed. The estimate still rounds down to 0.5 kg (L2): finer would pretend to know more than it does.
 - Design gap: the canvas's `MinLiftDetail` uses 25s. Update it to these rules.
 
 **Cases**
 
-| Input                      | Expected                                               |
-| -------------------------- | ------------------------------------------------------ |
-| round `60`                 | `60`                                                   |
-| round `113.4`              | `113.5`                                                |
-| round `113.6`              | `113.5`                                                |
-| round `113.8`              | `114`                                                  |
-| round `113.25`             | `113` (half-step goes down)                            |
-| round `113.75`             | `113.5` (half-step goes down)                          |
-| round `100 * 0.65`         | `65` (float noise ignored)                             |
-| 139 × 100 %, bar 20        | `139` (140 would beat the 1RM)                         |
-| 116.5 × 100 %, bar 20      | `116.5` (117.5 would beat the 1RM)                     |
-| 21.5 × 100 %, bar 20       | `21` (21.5 can't be loaded)                            |
-| 140 × 81 %, bar 20         | `112.5` (113.4, nearest 2.5)                           |
-| 140 × 82 %, bar 20         | `115` (114.8)                                          |
-| 155 × 75 %, bar 20         | `115` (116.25 is a midpoint: down)                     |
-| 155 × 65 %, bar 20         | `100` (100.75), per side `[20, 20]`                    |
-| 27 × 80 %, bar 20          | `22.5` (21.6)                                          |
-| 25 × 60 %, bar 20          | `20` (15, raised to the bar)                           |
-| pull-up +20 at 80 kg, 91 % | `+11.25` (11; not built yet: `+11`)                    |
-| pull-up +20 at 80 kg, 95 % | `+15`                                                  |
-| pull-up +20 at 80 kg, 80 % | `0` (80 of 100 kg: bodyweight is enough)               |
-| never toggled, 1RM 18      | bar 15                                                 |
-| never toggled, 1RM 20      | bar 20                                                 |
-| user chose 20, 1RM 18      | bar 20 (choice wins)                                   |
-| user chose 15, 1RM 140     | bar 15 (choice wins)                                   |
-| pull-up 60 % of +0.5       | `0` (0.3 → 0; not built yet: `+0.5`)                   |
-| pull-up typed 1.25         | `+1.25` (one plate on the belt; not built yet: `+1`)   |
-| pull-up typed 0.75         | not kept: no plate makes it (not built yet: `+0.5`)    |
-| plates for 20, bar 20      | per side `[]` (empty bar)                              |
-| plates for 21, bar 20      | per side `[0.5]`                                       |
-| plates for 22.5, bar 20    | per side `[1.25]`                                      |
-| plates for 23, bar 20      | per side `[1, 0.5]` (biggest-first gets stuck)         |
-| plates for 24, bar 20      | per side `[1, 1]`                                      |
-| plates for 24.5, bar 20    | per side `[1.25, 1]`                                   |
-| plates for 30, bar 15      | per side `[5, 2.5]`                                    |
-| plates for 60, bar 20      | per side `[20]`                                        |
-| plates for 70, bar 20      | per side `[20, 5]` (tie with 15 + 10)                  |
-| plates for 80, bar 20      | per side `[20, 10]` (tie with 15 + 15)                 |
-| plates for 110, bar 20     | per side `[20, 20, 5]` (no 25s; tie with 20 + 15 + 10) |
-| plates for 113.5, bar 20   | per side `[20, 20, 5, 1.25, 0.5]`                      |
-| plates for 131, bar 20     | per side `[20, 20, 15, 0.5]`                           |
-| plates for 132.5, bar 20   | per side `[20, 20, 15, 1.25]`                          |
-| plates for 400, bar 20     | per side nine 20s + one 10 (the maximum)               |
-| plates for 20.5, bar 20    | error: can't be loaded                                 |
-| plates for 113.4, bar 20   | error: not a 0.5 kg step (round first)                 |
-| plates for 15, bar 20      | error: below the bar                                   |
-
-**Open questions** (pull-ups in quarter kilos, before building it)
-
-- **L1 · The pull-up set stepper.** It moves in 0.5 today. In quarters, +15 → +16.25 is five taps; in 1.25 steps it can't reach +16 (a kettlebell).
-- **L2 · The pull-up estimate.** Epley rounds down to 0.5 kg (section 2). Keep that for pull-ups, or round down to 0.25?
+| Input                    | Expected                                               |
+| ------------------------ | ------------------------------------------------------ |
+| round `60`               | `60`                                                   |
+| round `113.4`            | `113.5`                                                |
+| round `113.6`            | `113.5`                                                |
+| round `113.8`            | `114`                                                  |
+| round `113.25`           | `113` (half-step goes down)                            |
+| round `113.75`           | `113.5` (half-step goes down)                          |
+| round `100 * 0.65`       | `65` (float noise ignored)                             |
+| 139 × 100 %, bar 20      | `139` (140 would beat the 1RM)                         |
+| 116.5 × 100 %, bar 20    | `116.5` (117.5 would beat the 1RM)                     |
+| 21.5 × 100 %, bar 20     | `21` (21.5 can't be loaded)                            |
+| 140 × 81 %, bar 20       | `112.5` (113.4, nearest 2.5)                           |
+| 140 × 82 %, bar 20       | `115` (114.8)                                          |
+| 155 × 75 %, bar 20       | `115` (116.25 is a midpoint: down)                     |
+| 155 × 65 %, bar 20       | `100` (100.75), per side `[20, 20]`                    |
+| 27 × 80 %, bar 20        | `22.5` (21.6)                                          |
+| 25 × 60 %, bar 20        | `20` (15, raised to the bar)                           |
+| never toggled, 1RM 18    | bar 15                                                 |
+| never toggled, 1RM 20    | bar 20                                                 |
+| user chose 20, 1RM 18    | bar 20 (choice wins)                                   |
+| user chose 15, 1RM 140   | bar 15 (choice wins)                                   |
+| pull-up typed 1.25       | `+1.25` (one plate on the belt)                        |
+| pull-up typed 0.75       | "No plate makes that weight", not kept                 |
+| pull-up at 2, − / +      | `+1.25` / `+2.5`                                       |
+| plates for 20, bar 20    | per side `[]` (empty bar)                              |
+| plates for 21, bar 20    | per side `[0.5]`                                       |
+| plates for 22.5, bar 20  | per side `[1.25]`                                      |
+| plates for 23, bar 20    | per side `[1, 0.5]` (biggest-first gets stuck)         |
+| plates for 24, bar 20    | per side `[1, 1]`                                      |
+| plates for 24.5, bar 20  | per side `[1.25, 1]`                                   |
+| plates for 30, bar 15    | per side `[5, 2.5]`                                    |
+| plates for 60, bar 20    | per side `[20]`                                        |
+| plates for 70, bar 20    | per side `[20, 5]` (tie with 15 + 10)                  |
+| plates for 80, bar 20    | per side `[20, 10]` (tie with 15 + 15)                 |
+| plates for 110, bar 20   | per side `[20, 20, 5]` (no 25s; tie with 20 + 15 + 10) |
+| plates for 113.5, bar 20 | per side `[20, 20, 5, 1.25, 0.5]`                      |
+| plates for 131, bar 20   | per side `[20, 20, 15, 0.5]`                           |
+| plates for 132.5, bar 20 | per side `[20, 20, 15, 1.25]`                          |
+| plates for 400, bar 20   | per side nine 20s + one 10 (the maximum)               |
+| plates for 20.5, bar 20  | error: can't be loaded                                 |
+| plates for 113.4, bar 20 | error: not a 0.5 kg step (round first)                 |
+| plates for 15, bar 20    | error: below the bar                                   |
 
 ## 2. 1RM (`src/domain/oneRepMax.ts`)
 
@@ -149,21 +141,24 @@ Run every feature through these before calling it specified:
 
 - Rows 60, 65, … 95 % (8 rows), each with kg and plates per side.
 - Based on the **current** 1RM (the newest, tested or estimated). The header says which: "Tested 12 Nov" / "Estimated 29 Nov". No other styling for estimates.
-- Rows that land on the same weight are **merged into one row with a % range** (decided 2026-12-14, was "all shown"): a light 1RM on the 20 kg bar read "Empty bar" six times, now "60–85% 20 Empty bar". Pull-up rows merge the same way (+20 at 80 kg: "60–80% 0"). The loads only go up the table, so equal rows are always neighbours. VoiceOver reads "60 to 85%, 20 kg, empty bar".
-- **On pull-ups the % is of bodyweight + belt** (decided 2026-12-27; was the belt alone). 80 kg with a +20 1RM lifts 100: 80 % is 80, so nothing on the belt; 90 % is +10. Of the belt alone, "80 %" was +16, really 96 % of the max. Wendler, StrongFirst and most calculators count the total; the box doesn't say which it means. The app says it under the table: "Percentages count your bodyweight (80 kg) and the belt." Many rows are 0, which is right: lighter than that needs a band.
-- **No bodyweight yet: a card instead of the table**, "Add your bodyweight. Pull-up percentages count your bodyweight and the belt together.", with a button to the settings sheet. For 1RMs saved before the app asked, or a single logged without it. Log session then works in kg.
-- **When every row is 0, one card says it once**: "0 kg at every percentage. Your bodyweight is enough up to 95% of your 1RM." (+4 or less at 80 kg.) A table where only some rows are 0 is shown.
+- Rows that land on the same weight are **merged into one row with a % range** (decided 2026-12-14, was "all shown"): a light 1RM on the 20 kg bar read "Empty bar" six times, now "60–85% 20 Empty bar". The loads only go up the table, so equal rows are always neighbours. VoiceOver reads "60 to 85%, 20 kg, empty bar".
+- **Pull-ups have two tables, and the 1RM decides which** (decided 2026-12-29: with a small 1RM the % table read 0 kg on every row). In both the % is of **bodyweight + belt**, and a line under the table says so: "Percentages count your bodyweight (80 kg) and the belt."
+  - **80 % puts weight on the belt → the % table**, like a barbell lift, the load to the nearest 1.25 kg (one plate): +50 at 100 kg is 150 in all, 80 % is 120, so 20 on the belt. That's from a 1RM of about a quarter of the bodyweight. Log session has its % too.
+  - **80 % is 0 kg → the weights**: what you can hang on the belt, lightest first, each with how heavy it is, "2.5 97%". With +5 at 80 kg every % was 0, while 1.25, 2.5 and 3.75 were all there to lift. Steps of 1.25 up to a 1RM of 12.5, then 2.5, 5…, never more than 11 rows. The last row is the 1RM, the only one that says 100 %. Log session is in kg only, and an older log saved with a % reopens in kg.
+  - Tried and dropped: the weights for everyone. At +50 it jumped by 10 kg, and "80 %" was nowhere to read.
+- **No bodyweight yet: a card instead of the table**, "Add your bodyweight. Pull-up percentages count your bodyweight and the belt together.", with a button to the settings sheet. For 1RMs saved before the app asked, or a single logged without it.
 - Bar toggle is **remembered per lift**. A lift the user has never toggled defaults to the **15 kg bar when its 1RM is below 20**, else 20. Once the user toggles it, **their choice wins** for that lift, whatever the 1RM does later. Pull-ups have no toggle. The toggle lives in the lift settings sheet (section 7).
 
 **Cases**
 
-| Input                    | Expected rows 60 → 95 %                             |
-| ------------------------ | --------------------------------------------------- |
-| 1RM 25, bar 20           | 60–85%: 20 ("Empty bar"); 90–95%: 22.5              |
-| 1RM 25, bar 20, 95 % row | 22.5, per side `[1.25]` (23.75 is a midpoint: down) |
-| 1RM 155, bar 20          | 92.5, 100, 107.5, 115, 125, 132.5, 140, 147.5       |
-| pull-up +20 at 80 kg     | 60–80%: 0; 85%: +5; 90%: +10; 95%: +15              |
-| pull-up +4 at 80 kg      | no table: the "0 kg at every percentage" card       |
+| Input                    | Expected rows 60 → 95 %                                              |
+| ------------------------ | -------------------------------------------------------------------- |
+| 1RM 25, bar 20           | 60–85%: 20 ("Empty bar"); 90–95%: 22.5                               |
+| 1RM 25, bar 20, 95 % row | 22.5, per side `[1.25]` (23.75 is a midpoint: down)                  |
+| 1RM 155, bar 20          | 92.5, 100, 107.5, 115, 125, 132.5, 140, 147.5                        |
+| pull-up +20 at 80 kg     | 0: 80%; 2.5: 83%; 5: 85%; … 17.5: 98%; 20: 100%                      |
+| pull-up +5 at 80 kg      | 0: 94%; 1.25: 96%; 2.5: 97%; 3.75: 99%; 5: 100%                      |
+| pull-up +50 at 100 kg    | 60–65%: 0; 70%: 5; 75%: 12.5; 80%: 20; 85%: 27.5; 90%: 35; 95%: 42.5 |
 
 ## 4. Log session
 
@@ -171,7 +166,7 @@ Run every feature through these before calling it specified:
 
 - Logged after class, from memory: see the product principles in `CLAUDE.md`.
 - **The app stores what was done**: per set, weight and reps, **plus the % you picked** (decided 2026-12-03). The rest of the plan (% ranges, RPE targets, the 12-week cycle) lives on the box's website; the app uses it only to pre-fill weights, then forgets it.
-- **The saved % is the plan, the sets are what you did.** Changing a set never changes it, even when every set is changed by hand (3 × 5 @ 81 % of 140, all sets to 120 → still 81 %). A log with no 1RM (kg box) saves no %. Why: worked back from the first set, the % drifts: 112.5 of 140 reads 80 % though you picked 81 (two % give the same 2.5 kg suggestion), and every reopened log drifts once the 1RM changes.
+- **The saved % is the plan, the sets are what you did.** Changing a set never changes it, even when every set is changed by hand (3 × 5 @ 81 % of 140, all sets to 120 → still 81 %). A log with no 1RM (kg box) saves no %. An old % on a lift that has no percentages now (no 1RM, or a small pull-up one) stays until the kg box gives every set another weight. Why: worked back from the first set, the % drifts: 112.5 of 140 reads 80 % though you picked 81 (two % give the same 2.5 kg suggestion), and every reopened log drifts once the 1RM changes.
   - Reopening shows the saved %. **A log with no saved % is a kg log and reopens in kg** (decided 2026-12-06). The earlier rule (work a % back from the first set for logs saved before the % was stored) is gone: no such log reached a phone, and it would show a kg log as "82 %".
   - Reopening a log whose lift has no 1RM any more (no stepper): saving keeps the % it had.
   - Changing only the % is a change: leaving asks "Discard this log?", and saving keeps the log's PR, like a note fix.
@@ -183,7 +178,7 @@ Run every feature through these before calling it specified:
   - Switching is a change: leaving asks "Discard this log?".
 - **One lift per log.** Opened from that lift's detail screen; a class with a main lift and pull-ups is two quick logs.
 - **Naming:** a **log** is one lift on one day with its sets. **Workout** is kept for a whole class (several lifts, the WOD) if that comes later: logs would then get an optional link to it. Screen wording ("Log session", "Sessions") is decided per screen in `strings.ts`.
-- **The kg box** (kg mode, and always for a lift with **no 1RM**): one weight typed on the number pad that fills every set; it starts at the bar (0 for pull-ups) for a lift with no 1RM. A first log of a lift with no 1RM can become its first 1RM (**P8**).
+- **The kg box** (kg mode, and always for a lift with **no 1RM** or a small pull-up 1RM, section 3): one weight typed on the number pad that fills every set; it starts at the bar (0 for pull-ups) for a lift with no 1RM. A first log of a lift with no 1RM can become its first 1RM (**P8**).
 - **A pull-up log asks for the bodyweight until it's known**, new or edited (2026-12-27), under the sets: "Your 1RM and percentages need your bodyweight". Optional: without it the log saves, and only a single can offer a 1RM. Edited too, because new sets are checked for a 1RM again (section 5): without a bodyweight an old estimate would go and nothing would replace it.
   - **The sets follow the box as you type**, so Save straight from the number pad saves what's shown. Only a real change refills: focusing the box and leaving it changes nothing, so hand-edited sets survive.
   - A text that isn't a weight yet ("1" on the way to "140") changes nothing. Leaving the box (or tapping Save) rounds it and checks it like any typed weight (section 2); a refused weight shows the error, the box (and the sets) go back to the weight it showed before typing, and Save stops so the user sees it. Not the 50 applied on the way to 500 (decided 2026-12-07: a typo shouldn't leave a weight nobody meant).
@@ -208,33 +203,32 @@ Run every feature through these before calling it specified:
   - **One switch, "Last set AMRAP"**, under the sets (decided 2026-12-12, canvas "PR Board — AMRAP"). Only the last set can be AMRAP: at the box it always is (2 × 5 then AMRAP; pull-ups weighted, then AMRAP bodyweight). On, the last set's name reads "AMRAP" instead of "Set 3". Tried and dropped: tapping a set's name (nothing says it can be tapped, under 44 pt) and a chip on every set ("AMRAP" on every row, and still under 44 pt). The marker is still stored per set (`isAmrap`), so another set can be marked later without a migration.
   - **The switch starts on when the lift's previous log ended on an AMRAP** (decided 2026-12-12). "Previous" is the latest in Sessions order (by date, then saved last), so a backdated log doesn't reset it. Zero taps during a cycle, and it follows the box's pattern by itself. The first log of a lift starts off. A wrong marker does little harm: a normal 5 at 85 % never warns. Adding or removing sets moves the marker to the new last set (3 sets → 4: set 4 is AMRAP). A reopened log shows what was saved.
 - **No felt RPE** per set in v0: "felt like a 9" goes in the note. Canvas option B (`MinLogSessionRpeFelt`) is parked for later.
-- **Every set is filled with the same weight.** Changing the **%** refills every set's weight, including ones edited by hand; reps stay as they are. Changing **one set** changes only that set (112.5 → 114 on set 1 leaves sets 2 and 3 at 112.5). Pull-ups "weighted, then AMRAP bodyweight": set the %, then put the last set to +0.
+- **Every set is filled with the same weight.** Changing the **%** refills every set's weight, including ones edited by hand; reps stay as they are. Changing **one set** changes only that set (112.5 → 114 on set 1 leaves sets 2 and 3 at 112.5). Pull-ups "weighted, then AMRAP bodyweight": set the % or the weight, then put the last set to 0.
 - Real board (week 10 of 12, CYML: choose your main lift):
   `Set 1: 5 reps (RPE 8, 81–83 % of 1RM) · Set 2: 5 reps · Set 3: AMRAP`. Targets mix RPE and a % range; the last set is often AMRAP.
 
 **Cases** (pre-fill)
 
-| 1RM                | Scheme                                                 | Bar  | Sets filled with                                                      |
-| ------------------ | ------------------------------------------------------ | ---- | --------------------------------------------------------------------- |
-| 140                | 3 × 5 @ 81 %                                           | 20   | 112.5, 112.5, 112.5 (113.4)                                           |
-| 140                | % changed 81 → 82                                      | 20   | 115, 115, 115 (114.8)                                                 |
-| 140                | % changed 82 → 83                                      | 20   | 115, 115, 115 (116.2: same bar)                                       |
-| 140                | set 1 changed to 114                                   | 20   | 114, 112.5, 112.5 (a logged weight keeps its 0.5 kg step)             |
-| 139                | 1 × 1 @ 100 %                                          | 20   | 139 (140 would beat the 1RM, section 1)                               |
-| 140                | 3 × 5 @ 81 %, reopened                                 | 20   | shows 81 % (worked back from 112.5 it would read 80)                  |
-| 145 (PR)           | the 81 % log, reopened                                 | 20   | still 81 %, sets unchanged                                            |
-| +20 pull-up, 80 kg | 2 × 3 @ 90 %                                           | none | +10, +10                                                              |
-| none               | kg box typed 140                                       | 20   | 140, 140, 140                                                         |
-| none               | kg box 100 focused, left                               | 20   | unchanged (hand edits kept)                                           |
-| none               | kg box typed 500, Save                                 | 20   | "Max 400 kg", not saved; box back to 20, as before typing             |
-| 110 (bench)        | kg 90, 3 × 3; set 2 typed 100; set 3 typed 105, reps 2 | 20   | 90 × 3, 100 × 3, 105 × 2; no % saved                                  |
-| 140                | 3 × 5 @ 81 %, switched to kg                           | 20   | 112.5 × 5 three times, unchanged; the box shows 112.5                 |
-| 140                | kg, set 2 typed 100, switched to "%"                   | 20   | unchanged until the % stepper is touched, which refills all           |
-| 140                | set 2 typed 500, Save                                  | 20   | "Max 400 kg" under set 2, back to its weight before typing; not saved |
-| 140                | % typed 81                                             | 20   | 112.5, 112.5, 112.5; the "8" on the way changes nothing               |
-| 140                | set 2 set to 100, sets typed 10                        | 20   | 10 sets, set 2 still 100                                              |
-| 140                | set 3 reps typed 99, Save                              | 20   | "1 to 30 reps" under set 3, back to 5; not saved                      |
-| 140                | a kg log (no saved %), reopened                        | 20   | opens in kg; the box shows the first set's weight                     |
+| 1RM         | Scheme                                                 | Bar | Sets filled with                                                      |
+| ----------- | ------------------------------------------------------ | --- | --------------------------------------------------------------------- |
+| 140         | 3 × 5 @ 81 %                                           | 20  | 112.5, 112.5, 112.5 (113.4)                                           |
+| 140         | % changed 81 → 82                                      | 20  | 115, 115, 115 (114.8)                                                 |
+| 140         | % changed 82 → 83                                      | 20  | 115, 115, 115 (116.2: same bar)                                       |
+| 140         | set 1 changed to 114                                   | 20  | 114, 112.5, 112.5 (a logged weight keeps its 0.5 kg step)             |
+| 139         | 1 × 1 @ 100 %                                          | 20  | 139 (140 would beat the 1RM, section 1)                               |
+| 140         | 3 × 5 @ 81 %, reopened                                 | 20  | shows 81 % (worked back from 112.5 it would read 80)                  |
+| 145 (PR)    | the 81 % log, reopened                                 | 20  | still 81 %, sets unchanged                                            |
+| none        | kg box typed 140                                       | 20  | 140, 140, 140                                                         |
+| none        | kg box 100 focused, left                               | 20  | unchanged (hand edits kept)                                           |
+| none        | kg box typed 500, Save                                 | 20  | "Max 400 kg", not saved; box back to 20, as before typing             |
+| 110 (bench) | kg 90, 3 × 3; set 2 typed 100; set 3 typed 105, reps 2 | 20  | 90 × 3, 100 × 3, 105 × 2; no % saved                                  |
+| 140         | 3 × 5 @ 81 %, switched to kg                           | 20  | 112.5 × 5 three times, unchanged; the box shows 112.5                 |
+| 140         | kg, set 2 typed 100, switched to "%"                   | 20  | unchanged until the % stepper is touched, which refills all           |
+| 140         | set 2 typed 500, Save                                  | 20  | "Max 400 kg" under set 2, back to its weight before typing; not saved |
+| 140         | % typed 81                                             | 20  | 112.5, 112.5, 112.5; the "8" on the way changes nothing               |
+| 140         | set 2 set to 100, sets typed 10                        | 20  | 10 sets, set 2 still 100                                              |
+| 140         | set 3 reps typed 99, Save                              | 20  | "1 to 30 reps" under set 3, back to 5; not saved                      |
+| 140         | a kg log (no saved %), reopened                        | 20  | opens in kg; the box shows the first set's weight                     |
 
 **Open questions**
 

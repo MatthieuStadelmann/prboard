@@ -44,7 +44,7 @@ export const useFillTestData = (lifts: LiftOverview[], reload: () => void) => {
             liftId: lift.id,
             date: daysBefore(today, session.daysAgo),
             note: session.note,
-            percent: session.percent,
+            percent: lift.equipment === 'barbell' ? session.percent : null,
             sets: buildTestSets(session.sets, oneRepMaxKg, lift.equipment),
           });
           if (prOffer) {

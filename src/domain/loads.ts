@@ -5,6 +5,9 @@ import { BarKg, isLoadable, MAX_LOAD_KG } from './plates';
 /** A suggested barbell load never asks for a plate smaller than a 1.25 per side. */
 export const SUGGESTED_BARBELL_STEP_KG = 2.5;
 
+/** On the belt that is one plate. */
+const SUGGESTED_BELT_STEP_KG = 1.25;
+
 /**
  * Rounds a weight to the nearest multiple of `stepKg`. An exact midpoint goes down
  * (116.25 → 115 on a 2.5 step, 113.25 → 113 on a 0.5 step): never heavier than the
@@ -55,7 +58,8 @@ export type PercentBase =
  * it), raised to the bar if below it; always safe to pass to `buildPlateBreakdown`.
  *
  * On pull-ups the % is of bodyweight + belt (section 3), and the load is what's left for
- * the belt: the nearest 0.5 kg, `0` when the bodyweight alone is enough.
+ * the belt: the nearest 1.25 kg, never above the 1RM, `0` when the bodyweight alone is
+ * enough.
  *
  * @param base - The current 1RM, 0 to `MAX_LOAD_KG`, and its bar or bodyweight.
  * @param percent - The percentage as a whole number, above 0 up to 100: `81`, not `0.81`.
@@ -79,7 +83,8 @@ export const calculatePercentLoad = (base: PercentBase, percent: number): number
   }
   if ('bodyweightKg' in base) {
     const totalKg = ((oneRepMaxKg + base.bodyweightKg) * percent) / 100;
-    return Math.max(roundToHalfKilo(totalKg - base.bodyweightKg), 0);
+    const beltKg = roundToStep(totalKg - base.bodyweightKg, SUGGESTED_BELT_STEP_KG);
+    return Math.max(Math.min(beltKg, oneRepMaxKg), 0);
   }
   const { barKg } = base;
   // Multiply first, divide last: 75 * 81 is exact, 75 * 0.81 is not.

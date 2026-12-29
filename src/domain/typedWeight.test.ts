@@ -10,6 +10,13 @@ describe('readTypedWeight', () => {
     ['500', 'barbell', { kind: 'aboveMax' }],
     ['10', 'barbell', { kind: 'belowLightestBar' }],
     ['0', 'bodyweight', { kind: 'weight', kg: 0 }],
+    ['1,25', 'bodyweight', { kind: 'weight', kg: 1.25 }],
+    ['3.75', 'bodyweight', { kind: 'weight', kg: 3.75 }],
+    ['16.3', 'bodyweight', { kind: 'weight', kg: 16.25 }],
+    ['0.5', 'bodyweight', { kind: 'weight', kg: 0.5 }],
+    ['0.75', 'bodyweight', { kind: 'noPlateMakesIt' }],
+    ['0.25', 'bodyweight', { kind: 'noPlateMakesIt' }],
+    ['3.75', 'barbell', { kind: 'belowLightestBar' }],
     ['140', 'barbell', { kind: 'weight', kg: 140 }],
     ['132,5', 'barbell', { kind: 'weight', kg: 132.5 }], // comma decimal
     [' 140 ', 'barbell', { kind: 'weight', kg: 140 }],
