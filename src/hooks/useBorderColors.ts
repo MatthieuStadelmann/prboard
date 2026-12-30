@@ -1,6 +1,5 @@
 import { type ColorValue, useColorScheme } from 'react-native';
-
-type LightDarkPair = { dynamic: { light: string; dark: string } };
+import type { LightDarkPair } from '@/lightDarkColor';
 
 /**
  * React Native 0.88 draws a `DynamicColorIOS` border in the phone's theme, not the one

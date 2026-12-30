@@ -1,10 +1,9 @@
 import type { ColorValue } from 'react-native';
+import type { LightDarkPair } from './lightDarkColor';
 import { colors } from './theme';
 
-type Pair = { dynamic: { light: string; dark: string } };
-
 const hexIn = (color: ColorValue, theme: 'light' | 'dark') =>
-  typeof color === 'string' ? color : (color as unknown as Pair).dynamic[theme];
+  typeof color === 'string' ? color : (color as unknown as LightDarkPair).dynamic[theme];
 
 const luminance = (hex: string) => {
   const [red, green, blue] = [1, 3, 5]
