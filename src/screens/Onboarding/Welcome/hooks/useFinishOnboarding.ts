@@ -1,6 +1,5 @@
 import { useState } from 'react';
 import { toCalendarDay } from '@/domain/dates';
-import { LIFTS } from '@/domain/lifts';
 import { useDatabase } from '@/db/useDatabase';
 import { useOnboardingStatus } from '@/onboardingStatus';
 import { setUpLifts } from '@/services/liftService';
@@ -19,11 +18,7 @@ export const useFinishOnboarding = () => {
   const finish = async () => {
     setIsSaving(true);
     try {
-      await setUpLifts(db, {
-        visibleKeys: LIFTS.filter((lift) => !lift.startsHidden).map((lift) => lift.key),
-        oneRepMaxes: [],
-        today: toCalendarDay(new Date()),
-      });
+      await setUpLifts(db, { oneRepMaxes: [], today: toCalendarDay(new Date()) });
       markOnboarded();
     } catch {
       showWriteFailure();

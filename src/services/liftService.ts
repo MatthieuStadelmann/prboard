@@ -43,7 +43,7 @@ export const hasSetUpLifts = async (db: Database): Promise<boolean> =>
  * hiding and adding only flip them), with any 1RMs given (none from onboarding; tests seed
  * some). One transaction: nothing is saved if anything fails.
  *
- * @param visibleKeys - The lifts to show, at least one.
+ * @param visibleKeys - The lifts to show, at least one; by default all but the `startsHidden` ones.
  * @param oneRepMaxes - The lifts that start with a 1RM; the others have none.
  * @param today - The phone's local date, '2026-11-29'.
  * @throws If `visibleKeys` is empty, or onboarding already ran (the lifts exist).
@@ -51,11 +51,11 @@ export const hasSetUpLifts = async (db: Database): Promise<boolean> =>
 export const setUpLifts = async (
   db: Database,
   {
-    visibleKeys,
+    visibleKeys = LIFTS.filter((lift) => !lift.startsHidden).map((lift) => lift.key),
     oneRepMaxes,
     today,
   }: {
-    visibleKeys: LiftKey[];
+    visibleKeys?: LiftKey[];
     oneRepMaxes: { key: LiftKey; oneRepMax: OneRepMax }[];
     today: string;
   },
