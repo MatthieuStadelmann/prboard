@@ -20,7 +20,8 @@ import { LiftsScreen } from '@/screens/Lifts/LiftsScreen';
 import { PrOfferScreen } from '@/screens/PrOffer/PrOfferScreen';
 import { SetOneRepMaxScreen } from '@/screens/SetOneRepMax/SetOneRepMaxScreen';
 import { WelcomeScreen } from '@/screens/Onboarding/Welcome/WelcomeScreen';
-import { getTheme } from '@/services/themeService';
+import { addMissingLifts } from '@/services/liftService';
+import { readTheme } from '@/services/themeService';
 import { buildFontFiles } from '@/fontFiles';
 import { colors } from '@/theme';
 import { applyTheme, HAS_DARK_THEME } from '@/utils/applyTheme';
@@ -86,16 +87,18 @@ const NAVIGATION_THEME = {
   colors: { ...DefaultTheme.colors, background: colors.paper as string },
 };
 
-const openDatabase = async (db: Database) => {
+const prepareFirstScreen = async (db: Database) => {
   await prepareDatabase(db);
-  applyTheme(await getTheme(db));
+  applyTheme(await readTheme(db));
+  await addMissingLifts(db);
 };
 
 // Bold Text is read first, because it decides which font files load (theme.ts). The
 // fonts load from the app's own files (a few milliseconds) before anything is drawn, so
 // text never flashes in the system font first. If they fail, the app still opens with
 // the system font. Then the database opens and migrates, the theme
-// is applied, and the onboarding status is read, before the first screen renders.
+// is applied, the lifts an update brought are added, and the onboarding status is read,
+// before the first screen renders.
 export const App = () => {
   const { isBoldTextEnabled } = useBoldTextSetting();
   if (isBoldTextEnabled === null) return null;
@@ -113,7 +116,7 @@ const AppWithFonts = ({ isBoldTextEnabled }: { isBoldTextEnabled: boolean }) => 
     <GestureHandlerRootView style={styles.root}>
       <SafeAreaProvider>
         <StatusBar style="auto" />
-        <SQLiteProvider databaseName={DATABASE_FILE} onInit={openDatabase}>
+        <SQLiteProvider databaseName={DATABASE_FILE} onInit={prepareFirstScreen}>
           <OnboardingStatusProvider>
             <Navigation theme={{ ...NAVIGATION_THEME, dark: isDark }} />
           </OnboardingStatusProvider>

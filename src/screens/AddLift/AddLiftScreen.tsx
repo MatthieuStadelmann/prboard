@@ -2,9 +2,10 @@ import { useNavigation } from '@react-navigation/native';
 import { ScrollView, StyleSheet, Text, useWindowDimensions, View } from 'react-native';
 import { Card } from '@/components/Card';
 import { ReadFailure } from '@/components/ReadFailure';
+import { Sheet } from '@/components/Sheet';
 import { LIFT_GROUPS } from '@/domain/lifts';
 import { strings } from '@/strings';
-import { colors, layout, space, textStyles } from '@/theme';
+import { colors, space, textStyles } from '@/theme';
 import { HiddenLiftChoice } from './HiddenLiftChoice';
 import { useHiddenLifts } from './hooks/useHiddenLifts';
 
@@ -36,7 +37,7 @@ export const AddLiftScreen = () => {
   return (
     // react-native-screens 4.31 stretches a ScrollView it finds directly in a form sheet over
     // the whole sheet. Fabric flattens this view unless it's kept with `collapsable`.
-    <View style={styles.sheet} collapsable={false} testID="add-lift-sheet">
+    <Sheet style={styles.sheet} collapsable={false} testID="add-lift-sheet">
       <Text style={textStyles.headerTitle} accessibilityRole="header">
         {strings.lifts.add.title}
       </Text>
@@ -63,19 +64,13 @@ export const AddLiftScreen = () => {
           ))}
         </View>
       </ScrollView>
-    </View>
+    </Sheet>
   );
 };
 
 const styles = StyleSheet.create({
   groups: { gap: space.l },
   group: { gap: space.s },
-  sheet: {
-    gap: space.l,
-    paddingTop: space.xxl,
-    paddingBottom: space.xxxl,
-    paddingHorizontal: layout.screenPadding,
-    backgroundColor: colors.sheet,
-  },
+  sheet: { gap: space.l },
   lifts: { backgroundColor: colors.control },
 });

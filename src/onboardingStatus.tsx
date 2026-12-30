@@ -1,7 +1,7 @@
 // Rules: docs/requirements.md, section 6 ("Onboarding is shown once").
 import { createContext, ReactNode, useContext, useEffect, useMemo, useState } from 'react';
 import { useDatabase } from '@/db/useDatabase';
-import { addMissingLifts, hasSetUpLifts } from '@/services/liftService';
+import { hasSetUpLifts } from '@/services/liftService';
 
 type OnboardingStatus = {
   isOnboarded: boolean;
@@ -14,8 +14,8 @@ type OnboardingStatus = {
 const OnboardingStatusContext = createContext<OnboardingStatus | null>(null);
 
 /**
- * Adds the lifts an update brought and reads whether onboarding already ran, once, at
- * start-up. Renders nothing until it knows (a few milliseconds), so the first screen is never the wrong one.
+ * Reads whether onboarding already ran, once, at start-up. Renders nothing until it knows
+ * (a few milliseconds), so the first screen is never the wrong one.
  */
 export const OnboardingStatusProvider = ({ children }: { children: ReactNode }) => {
   const db = useDatabase();
@@ -23,9 +23,7 @@ export const OnboardingStatusProvider = ({ children }: { children: ReactNode }) 
   const [loadError, setLoadError] = useState<unknown>(null);
 
   useEffect(() => {
-    addMissingLifts(db)
-      .then(() => hasSetUpLifts(db))
-      .then(setIsOnboarded, setLoadError);
+    hasSetUpLifts(db).then(setIsOnboarded, setLoadError);
   }, [db]);
 
   const status = useMemo(

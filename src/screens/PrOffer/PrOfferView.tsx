@@ -1,10 +1,11 @@
 import { StyleSheet, Text, useWindowDimensions, View } from 'react-native';
 import { LoadedBar } from '@/components/LoadedBar';
 import { PrimaryButton } from '@/components/PrimaryButton';
+import { Sheet } from '@/components/Sheet';
 import type { BarKg } from '@/domain/plates';
 import { formatKg } from '@/format';
 import { strings } from '@/strings';
-import { colors, layout, MAX_DISPLAY_FONT_SCALE, space, textStyles } from '@/theme';
+import { colors, MAX_DISPLAY_FONT_SCALE, space, textStyles } from '@/theme';
 import { hasRoomForLoadedBar } from './utils/prSheetLayout';
 
 /**
@@ -37,7 +38,7 @@ export const PrOfferView = ({
   const hasLoadedBar = hasRoomForLoadedBar(fontScale);
 
   return (
-    <View style={styles.sheet} testID="pr-offer">
+    <Sheet testID="pr-offer">
       <View style={styles.content}>
         <Text style={[textStyles.label, styles.eyebrow]} accessibilityRole="header">
           {eyebrow}
@@ -71,18 +72,12 @@ export const PrOfferView = ({
           />
         </View>
       </View>
-    </View>
+    </Sheet>
   );
 };
 
 const styles = StyleSheet.create({
-  sheet: { paddingTop: space.xxl, backgroundColor: colors.sheet },
-  content: {
-    gap: space.s,
-    paddingTop: space.s,
-    paddingBottom: space.xxxl,
-    paddingHorizontal: layout.screenPadding,
-  },
+  content: { gap: space.s, paddingTop: space.s },
   eyebrow: { color: colors.pr },
   load: { flexDirection: 'row', alignItems: 'baseline', gap: space.xs },
   kg: { ...textStyles.prNumber, flexShrink: 1 },

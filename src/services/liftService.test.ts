@@ -70,6 +70,17 @@ describe('setUpLifts', () => {
     expect(await getCurrentOneRepMax(db, await liftId('frontSquat'))).toBeNull(); // left empty
   });
 
+  it('hides only Push Press and Thruster when no lifts are named', async () => {
+    await setUpLifts(db, { oneRepMaxes: [], today: '2026-10-12' });
+
+    const lifts = await listLifts(db);
+    expect(lifts).toHaveLength(LIFTS.length);
+    expect(lifts.filter((lift) => lift.isHidden).map((lift) => lift.key)).toEqual([
+      'pushPress',
+      'thruster',
+    ]);
+  });
+
   it('refuses zero lifts, and saves nothing', async () => {
     await expect(
       setUpLifts(db, { visibleKeys: [], oneRepMaxes: [], today: '2026-10-12' }),

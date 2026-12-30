@@ -1,19 +1,21 @@
 import { StyleSheet, Text, View } from 'react-native';
 import { ReadFailure } from '@/components/ReadFailure';
 import { SettingRow } from '@/components/SettingRow';
+import { SettingsDivider } from '@/components/SettingsDivider';
+import { Sheet } from '@/components/Sheet';
 import { YesNoSetting } from '@/components/YesNoSetting';
 import { strings } from '@/strings';
-import { borderWidths, colors, layout, space, textStyles } from '@/theme';
+import { layout, space, textStyles } from '@/theme';
 import { HAS_DARK_THEME } from '@/utils/applyTheme';
 import { AppSettingsLink } from './AppSettingsLink';
 import { useOlympicLiftsSetting } from './hooks/useOlympicLiftsSetting';
-import { useTheme } from './hooks/useTheme';
+import { useThemeSetting } from './hooks/useThemeSetting';
 import { ThemeToggle } from './ThemeToggle';
 
 const copy = strings.appSettings;
 
 export const AppSettingsScreen = () => {
-  const { theme, pickTheme, hasFailed: hasThemeFailed, retry: retryTheme } = useTheme();
+  const { theme, pickTheme, hasFailed: hasThemeFailed, retry: retryTheme } = useThemeSetting();
   const {
     showsOlympicLifts,
     pickShowsOlympicLifts,
@@ -24,7 +26,7 @@ export const AppSettingsScreen = () => {
   if (hasOlympicLiftsFailed) return <ReadFailure onRetry={retryOlympicLifts} />;
   if (!theme || showsOlympicLifts === null) return null;
   return (
-    <View style={styles.sheet}>
+    <Sheet style={styles.sheet}>
       <Text style={styles.title} accessibilityRole="header">
         {copy.title}
       </Text>
@@ -44,7 +46,9 @@ export const AppSettingsScreen = () => {
           testID="olympic-lifts"
         />
       </View>
-      <View style={styles.rule} />
+      <View style={styles.setting}>
+        <SettingsDivider />
+      </View>
       <View>
         <AppSettingsLink
           label={copy.sendFeedback}
@@ -59,22 +63,12 @@ export const AppSettingsScreen = () => {
           testID="privacy-policy"
         />
       </View>
-    </View>
+    </Sheet>
   );
 };
 
 const styles = StyleSheet.create({
-  sheet: {
-    gap: space.m,
-    paddingTop: space.xxl,
-    paddingBottom: space.xxxl,
-    backgroundColor: colors.sheet,
-  },
+  sheet: { gap: space.m, paddingHorizontal: 0 },
   setting: { paddingHorizontal: layout.screenPadding },
   title: { ...textStyles.headerTitle, paddingHorizontal: layout.screenPadding },
-  rule: {
-    height: borderWidths.hairline,
-    marginHorizontal: layout.screenPadding,
-    backgroundColor: colors.rule,
-  },
 });

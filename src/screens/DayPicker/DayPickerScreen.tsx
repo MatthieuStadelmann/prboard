@@ -1,6 +1,7 @@
 import DateTimePicker from '@react-native-community/datetimepicker';
 import { StackActions, type StaticScreenProps, useNavigation } from '@react-navigation/native';
-import { StyleSheet, View } from 'react-native';
+import { StyleSheet } from 'react-native';
+import { Sheet } from '@/components/Sheet';
 import { fromCalendarDay, toCalendarDay } from '@/domain/dates';
 import { colors, space } from '@/theme';
 
@@ -14,7 +15,7 @@ export const DayPickerScreen = ({ route }: StaticScreenProps<{ day: string; toda
   const { day, today } = route.params;
   const navigation = useNavigation();
   return (
-    <View style={styles.sheet} testID="day-picker">
+    <Sheet style={styles.sheet} testID="day-picker">
       <DateTimePicker
         value={fromCalendarDay(day)}
         mode="date"
@@ -28,15 +29,10 @@ export const DayPickerScreen = ({ route }: StaticScreenProps<{ day: string; toda
           )
         }
       />
-    </View>
+    </Sheet>
   );
 };
 
 const styles = StyleSheet.create({
-  sheet: {
-    paddingTop: space.xxl,
-    paddingBottom: space.xxxl,
-    paddingHorizontal: space.m,
-    backgroundColor: colors.sheet,
-  },
+  sheet: { paddingHorizontal: space.m },
 });

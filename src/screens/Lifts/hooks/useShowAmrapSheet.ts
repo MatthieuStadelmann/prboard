@@ -1,6 +1,7 @@
 import { useNavigation } from '@react-navigation/native';
 import { Alert } from 'react-native';
 import { toCalendarDay } from '@/domain/dates';
+import { countsOnlySingles } from '@/domain/lifts';
 import { calculatePercentLoad } from '@/domain/loads';
 import { resolveBarKg } from '@/domain/percentTable';
 import { useDatabase } from '@/db/useDatabase';
@@ -29,7 +30,7 @@ export const useShowAmrapSheet = (lifts: LiftOverview[]) => {
     const lift = lifts.find(
       (candidate) =>
         candidate.equipment === 'barbell' &&
-        candidate.group !== 'olympic' &&
+        !countsOnlySingles(candidate) &&
         candidate.currentOneRepMax,
     );
     if (!lift?.currentOneRepMax) return Alert.alert(copy.noOneRepMax);

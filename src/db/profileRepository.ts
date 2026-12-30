@@ -1,6 +1,6 @@
 // The profile table: SQL only. The rules that use it live in src/services.
 import { randomUUID } from 'expo-crypto';
-import type { Theme } from '@/domain/theme';
+import type { ThemeChoice } from '@/domain/themeChoice';
 import type { Database } from './database';
 
 /** What the lifter weighs, or `null` if they never said. */
@@ -50,16 +50,16 @@ export const upsertShowsOlympicLifts = async (
   );
 };
 
-/** The theme picked, or `auto` if none was. */
-export const getTheme = async (db: Database): Promise<Theme> => {
-  const row = await db.getFirstAsync<{ theme: Theme }>(
+/** The theme picked, or `null` if nothing was saved yet. */
+export const getTheme = async (db: Database): Promise<ThemeChoice | null> => {
+  const row = await db.getFirstAsync<{ theme: ThemeChoice }>(
     'SELECT theme FROM profile WHERE deletedAt IS NULL',
     [],
   );
-  return row?.theme ?? 'auto';
+  return row?.theme ?? null;
 };
 
-export const upsertTheme = async (db: Database, theme: Theme, now: string): Promise<void> => {
+export const upsertTheme = async (db: Database, theme: ThemeChoice, now: string): Promise<void> => {
   await db.runAsync(
     `INSERT INTO profile (id, theme, createdAt, updatedAt) VALUES (?, ?, ?, ?)
      ON CONFLICT (isOnlyRow) DO UPDATE

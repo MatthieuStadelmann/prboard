@@ -4,6 +4,7 @@ import { Card } from '@/components/Card';
 import { Stepper } from '@/components/Stepper';
 import { TypedValueErrorMessage } from '@/components/TypedValueErrorMessage';
 import { WeightInput } from '@/components/WeightInput';
+import { countsOnlySingles } from '@/domain/lifts';
 import { EPLEY_MAX_REPS } from '@/domain/oneRepMax';
 import { lightestLoadKg, MAX_LOAD_KG } from '@/domain/plates';
 import { formatKg } from '@/format';
@@ -39,7 +40,7 @@ export const OneRepMaxField = ({
   onChangeReps: (reps: number) => void;
   onNudgeEstimate: (kg: number) => void;
 }) => {
-  const { draft, error, key, equipment, group, oneRepMax } = row;
+  const { draft, error, key, equipment, oneRepMax } = row;
   const isEstimate = !!oneRepMax && draft.reps > 1;
   const resultKg = oneRepMax?.kg ?? 0;
 
@@ -56,7 +57,7 @@ export const OneRepMaxField = ({
             onSettle={onSettleText}
           />
           <Text style={textStyles.label}>{strings.common.kg}</Text>
-          {group !== 'olympic' && (
+          {!countsOnlySingles(row) && (
             <>
               <Text style={styles.times}>{strings.common.times}</Text>
               <Stepper

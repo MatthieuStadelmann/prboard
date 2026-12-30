@@ -2,10 +2,9 @@ import { StyleSheet, Text, View } from 'react-native';
 import { Card } from '@/components/Card';
 import { LoadedBar } from '@/components/LoadedBar';
 import { OutlineButton } from '@/components/OutlineButton';
-import type { BeltTableRow } from '@/domain/beltTable';
-import type { LiftKind } from '@/domain/lifts';
-import type { PercentTableRow } from '@/domain/percentTable';
+import { countsOnlySingles, type LiftKind } from '@/domain/lifts';
 import type { BarKg } from '@/domain/plates';
+import type { WeightsTable } from '@/domain/weightsTable';
 import { formatLoadWithUnit } from '@/format';
 import { strings } from '@/strings';
 import { space, textStyles } from '@/theme';
@@ -21,8 +20,7 @@ const copy = strings.liftDetail;
 export const WeightsTab = ({
   oneRepMaxKg,
   barKg,
-  percentRows,
-  beltRows,
+  table,
   bodyweightKg,
   lift,
   onSetOneRepMax,
@@ -33,10 +31,7 @@ export const WeightsTab = ({
   oneRepMaxKg: number | null;
   /** `null` for pull-ups, which have no bar. */
   barKg: BarKg | null;
-  /** `null` when there are no percentages: see `findPercentBase`. */
-  percentRows: PercentTableRow[] | null;
-  /** A small pull-up 1RM only, instead of `percentRows`. */
-  beltRows: BeltTableRow[] | null;
+  table: WeightsTable;
   /** What the pull-ups' percentages count; `null` = not known. */
   bodyweightKg: number | null;
   lift: LiftKind;
@@ -48,17 +43,22 @@ export const WeightsTab = ({
   <View style={styles.tab}>
     {oneRepMaxKg !== null && barKg !== null && <LoadedBar totalKg={oneRepMaxKg} barKg={barKg} />}
 
-    {percentRows || beltRows ? (
+    {(table.kind === 'percentTable' || table.kind === 'beltTable') && (
       <View style={styles.table}>
-        {percentRows && <PercentTable rows={percentRows} equipment={lift.equipment} />}
-        {beltRows && <BeltTable rows={beltRows} />}
+        {table.kind === 'percentTable' ? (
+          <PercentTable rows={table.rows} equipment={lift.equipment} />
+        ) : (
+          <BeltTable rows={table.rows} />
+        )}
         {lift.equipment === 'bodyweight' && bodyweightKg !== null && (
           <Text style={textStyles.footnote} testID="counts-bodyweight">
             {copy.countsBodyweight(formatLoadWithUnit(bodyweightKg))}
           </Text>
         )}
       </View>
-    ) : oneRepMaxKg !== null ? (
+    )}
+
+    {table.kind === 'needsBodyweight' && (
       <Card style={styles.emptyCard} testID="needs-bodyweight">
         <Text style={textStyles.strong}>{copy.needsBodyweight.title}</Text>
         <Text style={textStyles.body}>{copy.needsBodyweight.body}</Text>
@@ -70,11 +70,13 @@ export const WeightsTab = ({
           />
         </View>
       </Card>
-    ) : (
+    )}
+
+    {table.kind === 'needsOneRepMax' && (
       <Card style={styles.emptyCard} testID="no-one-rep-max">
         <Text style={textStyles.strong}>{copy.noOneRepMax.title}</Text>
         <Text style={textStyles.body}>
-          {lift.group === 'olympic' ? copy.noOneRepMax.bodyOlympic : copy.noOneRepMax.body}
+          {countsOnlySingles(lift) ? copy.noOneRepMax.bodyOlympic : copy.noOneRepMax.body}
         </Text>
         {/* Both ways to a 1RM, under the sentence that names them (section 6). */}
         <View style={styles.emptyActions}>

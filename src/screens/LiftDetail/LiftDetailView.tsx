@@ -3,8 +3,8 @@ import { BackButton } from '@/components/BackButton';
 import { MoreIcon } from '@/components/icons';
 import { PrimaryButton } from '@/components/PrimaryButton';
 import { RoundIconButton } from '@/components/RoundIconButton';
-import { buildBeltTable } from '@/domain/beltTable';
-import { buildPercentTable, findPercentBase, findTableBarKg } from '@/domain/percentTable';
+import { findTableBarKg } from '@/domain/percentTable';
+import { chooseWeightsTable } from '@/domain/weightsTable';
 import { formatKg, formatLoadWithUnit, formatOneRepMaxSource } from '@/format';
 import type { LiftDetails } from '@/services/liftService';
 import type { LogSummary } from '@/services/logService';
@@ -58,16 +58,6 @@ export const LiftDetailView = ({
   const { currentOneRepMax: oneRepMax, equipment, key } = lift;
   const barKg = findTableBarKg(oneRepMax?.kg ?? null, equipment, lift.chosenBarKg);
   const oneRepMaxKg = oneRepMax?.kg ?? null;
-  const percentBase = findPercentBase({
-    oneRepMaxKg,
-    equipment,
-    chosenBarKg: lift.chosenBarKg,
-    bodyweightKg: lift.bodyweightKg,
-  });
-  const beltRows =
-    equipment === 'bodyweight' && !percentBase && oneRepMaxKg !== null && lift.bodyweightKg !== null
-      ? buildBeltTable({ oneRepMaxKg, bodyweightKg: lift.bodyweightKg })
-      : null;
   // "Back Squat 140 kg" in the top bar once the title has scrolled away.
   const compactLoad = oneRepMax && ` ${formatLoadWithUnit(oneRepMax.kg)}`;
   const { scrollRef, onScroll, onTabsLayout, compactTitleOpacity, scrollToTop } = useCompactTitle();
@@ -159,8 +149,7 @@ export const LiftDetailView = ({
           <WeightsTab
             oneRepMaxKg={oneRepMaxKg}
             barKg={barKg}
-            percentRows={percentBase && buildPercentTable(percentBase)}
-            beltRows={beltRows}
+            table={chooseWeightsTable({ ...lift, oneRepMaxKg })}
             bodyweightKg={lift.bodyweightKg}
             lift={lift}
             onSetOneRepMax={onSetOneRepMax}
