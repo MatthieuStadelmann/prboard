@@ -1,11 +1,12 @@
 import type { StaticScreenProps } from '@react-navigation/native';
-import { StyleSheet, Text, View } from 'react-native';
+import { StyleSheet, Text } from 'react-native';
 import { ReadFailure } from '@/components/ReadFailure';
 import { SettingRow } from '@/components/SettingRow';
+import { SettingsDivider } from '@/components/SettingsDivider';
 import { Sheet } from '@/components/Sheet';
 import { YesNoSetting } from '@/components/YesNoSetting';
 import { strings } from '@/strings';
-import { borderWidths, colors, space, textStyles } from '@/theme';
+import { space, textStyles } from '@/theme';
 import { BarToggle } from './BarToggle';
 import { BodyweightSetting } from './BodyweightSetting';
 import { useLiftSettings } from './hooks/useLiftSettings';
@@ -50,7 +51,7 @@ export const LiftSettingsScreen = ({
 
       {isPullUp && <BodyweightSetting savedKg={lift.bodyweightKg} onSave={changeBodyweight} />}
 
-      {(barKg !== null || isPullUp) && canHide && <View style={styles.rule} />}
+      {(barKg !== null || isPullUp) && canHide && <SettingsDivider />}
 
       {canHide && (
         <YesNoSetting
@@ -67,5 +68,4 @@ export const LiftSettingsScreen = ({
 
 const styles = StyleSheet.create({
   sheet: { gap: space.xl },
-  rule: { height: borderWidths.hairline, backgroundColor: colors.rule },
 });

@@ -1,10 +1,11 @@
 import { StyleSheet, Text, View } from 'react-native';
 import { ReadFailure } from '@/components/ReadFailure';
 import { SettingRow } from '@/components/SettingRow';
+import { SettingsDivider } from '@/components/SettingsDivider';
 import { Sheet } from '@/components/Sheet';
 import { YesNoSetting } from '@/components/YesNoSetting';
 import { strings } from '@/strings';
-import { borderWidths, colors, layout, space, textStyles } from '@/theme';
+import { layout, space, textStyles } from '@/theme';
 import { HAS_DARK_THEME } from '@/utils/applyTheme';
 import { AppSettingsLink } from './AppSettingsLink';
 import { useOlympicLiftsSetting } from './hooks/useOlympicLiftsSetting';
@@ -45,7 +46,9 @@ export const AppSettingsScreen = () => {
           testID="olympic-lifts"
         />
       </View>
-      <View style={styles.rule} />
+      <View style={styles.setting}>
+        <SettingsDivider />
+      </View>
       <View>
         <AppSettingsLink
           label={copy.sendFeedback}
@@ -68,9 +71,4 @@ const styles = StyleSheet.create({
   sheet: { gap: space.m, paddingHorizontal: 0 },
   setting: { paddingHorizontal: layout.screenPadding },
   title: { ...textStyles.headerTitle, paddingHorizontal: layout.screenPadding },
-  rule: {
-    height: borderWidths.hairline,
-    marginHorizontal: layout.screenPadding,
-    backgroundColor: colors.rule,
-  },
 });
