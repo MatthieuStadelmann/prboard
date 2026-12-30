@@ -21,7 +21,7 @@ import { PrOfferScreen } from '@/screens/PrOffer/PrOfferScreen';
 import { SetOneRepMaxScreen } from '@/screens/SetOneRepMax/SetOneRepMaxScreen';
 import { WelcomeScreen } from '@/screens/Onboarding/Welcome/WelcomeScreen';
 import { addMissingLifts } from '@/services/liftService';
-import { getTheme } from '@/services/themeService';
+import { readTheme } from '@/services/themeService';
 import { buildFontFiles } from '@/fontFiles';
 import { colors } from '@/theme';
 import { applyTheme, HAS_DARK_THEME } from '@/utils/applyTheme';
@@ -89,7 +89,7 @@ const NAVIGATION_THEME = {
 
 const prepareFirstScreen = async (db: Database) => {
   await prepareDatabase(db);
-  applyTheme(await getTheme(db));
+  applyTheme(await readTheme(db));
   await addMissingLifts(db);
 };
 

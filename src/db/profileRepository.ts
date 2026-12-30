@@ -50,13 +50,13 @@ export const upsertShowsOlympicLifts = async (
   );
 };
 
-/** The theme picked, or `auto` if none was. */
-export const getTheme = async (db: Database): Promise<ThemeChoice> => {
+/** The theme picked, or `null` if nothing was saved yet. */
+export const getTheme = async (db: Database): Promise<ThemeChoice | null> => {
   const row = await db.getFirstAsync<{ theme: ThemeChoice }>(
     'SELECT theme FROM profile WHERE deletedAt IS NULL',
     [],
   );
-  return row?.theme ?? 'auto';
+  return row?.theme ?? null;
 };
 
 export const upsertTheme = async (db: Database, theme: ThemeChoice, now: string): Promise<void> => {
