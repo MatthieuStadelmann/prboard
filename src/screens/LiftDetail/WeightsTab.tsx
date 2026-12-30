@@ -2,7 +2,7 @@ import { StyleSheet, Text, View } from 'react-native';
 import { Card } from '@/components/Card';
 import { LoadedBar } from '@/components/LoadedBar';
 import { OutlineButton } from '@/components/OutlineButton';
-import type { LiftKind } from '@/domain/lifts';
+import { countsOnlySingles, type LiftKind } from '@/domain/lifts';
 import type { BarKg } from '@/domain/plates';
 import type { WeightsTable } from '@/domain/weightsTable';
 import { formatLoadWithUnit } from '@/format';
@@ -76,7 +76,7 @@ export const WeightsTab = ({
       <Card style={styles.emptyCard} testID="no-one-rep-max">
         <Text style={textStyles.strong}>{copy.noOneRepMax.title}</Text>
         <Text style={textStyles.body}>
-          {lift.group === 'olympic' ? copy.noOneRepMax.bodyOlympic : copy.noOneRepMax.body}
+          {countsOnlySingles(lift) ? copy.noOneRepMax.bodyOlympic : copy.noOneRepMax.body}
         </Text>
         {/* Both ways to a 1RM, under the sentence that names them (section 6). */}
         <View style={styles.emptyActions}>

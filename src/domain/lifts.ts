@@ -10,6 +10,9 @@ export type LiftGroup = (typeof LIFT_GROUPS)[number];
 
 export type LiftKind = { equipment: Equipment; group: LiftGroup };
 
+/** Whether only a single gives this lift a 1RM, so longer sets never estimate one (section 2). */
+export const countsOnlySingles = ({ group }: LiftKind): boolean => group === 'olympic';
+
 /** The Lifts list's tabs, in the order they show. */
 export const LIFT_GROUPS = ['strength', 'olympic'] as const;
 

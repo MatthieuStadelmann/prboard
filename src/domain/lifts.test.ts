@@ -1,7 +1,16 @@
 import { strings } from '@/strings';
-import { LiftGroup, LiftKey, LIFTS, sortByName } from './lifts';
+import { countsOnlySingles, LiftGroup, LiftKey, LIFTS, sortByName } from './lifts';
+import { barbell, olympic, pullUp } from './testing/liftKinds';
 
 const ENGLISH_NAMES = strings.lifts.names;
+
+describe('countsOnlySingles', () => {
+  it('holds for the Olympic lifts, not for the Strength ones', () => {
+    expect(countsOnlySingles(olympic)).toBe(true);
+    expect(countsOnlySingles(barbell)).toBe(false);
+    expect(countsOnlySingles(pullUp)).toBe(false);
+  });
+});
 
 describe('sortByName', () => {
   // Requirements section 7: alphabetical by the name shown, for now.

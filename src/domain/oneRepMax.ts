@@ -1,5 +1,5 @@
 // Rules: docs/requirements.md, section 2.
-import type { Equipment, LiftKind } from './lifts';
+import { countsOnlySingles, type Equipment, type LiftKind } from './lifts';
 import { roundDownToHalfKilo } from './numbers';
 import { lightestLoadKg, MAX_LOAD_KG } from './plates';
 
@@ -95,12 +95,12 @@ const assertCountableSet = (weightKg: number, reps: number, equipment: Equipment
 const readCountedSet = (
   weightKg: number,
   reps: number,
-  { equipment, group }: LiftKind,
+  lift: LiftKind,
   bodyweightKg: number | null,
 ): OneRepMax | null => {
   if (reps === 1) return { kg: weightKg, source: 'tested' };
-  if (group === 'olympic') return null;
-  const bodyKg = equipment === 'barbell' ? 0 : bodyweightKg;
+  if (countsOnlySingles(lift)) return null;
+  const bodyKg = lift.equipment === 'barbell' ? 0 : bodyweightKg;
   if (bodyKg === null) return null;
   // Epley rearranged: 1 + reps / 30 is (30 + reps) / 30. Multiplying first keeps the
   // maths exact (101 × 35 = 3535); only the last step divides.

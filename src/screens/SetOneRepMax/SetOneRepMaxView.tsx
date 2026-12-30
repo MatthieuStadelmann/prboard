@@ -1,5 +1,6 @@
 import { Keyboard, Pressable, StyleSheet, Text, View } from 'react-native';
 import { PrimaryButton } from '@/components/PrimaryButton';
+import { countsOnlySingles } from '@/domain/lifts';
 import { EPLEY_MAX_REPS } from '@/domain/oneRepMax';
 import { formatLoadWithUnit } from '@/format';
 import type { TypedBodyweightField } from '@/hooks/useTypedBodyweight';
@@ -47,7 +48,7 @@ export const SetOneRepMaxView = ({
         {liftName}
       </Text>
       <Text style={textStyles.bodySmall}>
-        {row.group === 'olympic' ? copy.leadOlympic : copy.lead(EPLEY_MAX_REPS)}
+        {countsOnlySingles(row) ? copy.leadOlympic : copy.lead(EPLEY_MAX_REPS)}
       </Text>
     </View>
     <OneRepMaxField
