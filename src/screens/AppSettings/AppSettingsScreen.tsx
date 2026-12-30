@@ -7,13 +7,13 @@ import { borderWidths, colors, layout, space, textStyles } from '@/theme';
 import { HAS_DARK_THEME } from '@/utils/applyTheme';
 import { AppSettingsLink } from './AppSettingsLink';
 import { useOlympicLiftsSetting } from './hooks/useOlympicLiftsSetting';
-import { useTheme } from './hooks/useTheme';
+import { useThemeSetting } from './hooks/useThemeSetting';
 import { ThemeToggle } from './ThemeToggle';
 
 const copy = strings.appSettings;
 
 export const AppSettingsScreen = () => {
-  const { theme, pickTheme, hasFailed: hasThemeFailed, retry: retryTheme } = useTheme();
+  const { theme, pickTheme, hasFailed: hasThemeFailed, retry: retryTheme } = useThemeSetting();
   const {
     showsOlympicLifts,
     pickShowsOlympicLifts,
