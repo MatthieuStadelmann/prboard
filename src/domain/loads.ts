@@ -1,12 +1,10 @@
 // Rules: docs/requirements.md, sections 1 and 3.
+import { BELT_STEP_KG } from './beltTable';
 import { removeFloatNoise } from './numbers';
 import { BarKg, isLoadable, MAX_LOAD_KG } from './plates';
 
 /** A suggested barbell load never asks for a plate smaller than a 1.25 per side. */
 export const SUGGESTED_BARBELL_STEP_KG = 2.5;
-
-/** On the belt that is one plate. */
-const SUGGESTED_BELT_STEP_KG = 1.25;
 
 /**
  * Rounds a weight to the nearest multiple of `stepKg`. An exact midpoint goes down
@@ -83,7 +81,7 @@ export const calculatePercentLoad = (base: PercentBase, percent: number): number
   }
   if ('bodyweightKg' in base) {
     const totalKg = ((oneRepMaxKg + base.bodyweightKg) * percent) / 100;
-    const beltKg = roundToStep(totalKg - base.bodyweightKg, SUGGESTED_BELT_STEP_KG);
+    const beltKg = roundToStep(totalKg - base.bodyweightKg, BELT_STEP_KG);
     return Math.max(Math.min(beltKg, oneRepMaxKg), 0);
   }
   const { barKg } = base;
