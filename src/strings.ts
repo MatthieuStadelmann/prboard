@@ -23,7 +23,6 @@ export const strings = {
     loadedBar: {
       /** Names the bar: it's picked in the lift settings sheet, off this screen. */
       perSide: (barKg: number) => `Per side · ${barKg} kg bar`,
-      onBelt: 'kg on belt',
       /** When the plates can't make the load: the bar is still named. */
       barOnly: (barKg: number) => `${barKg} kg bar`,
       label: (load: string, barKg: number, plates: string) =>
@@ -190,7 +189,6 @@ export const strings = {
     },
     noSessions: 'No sessions yet',
   },
-  /** The sheet behind Lift detail's "…" (section 7). */
   appSettings: {
     title: 'Settings',
     theme: 'Theme',
@@ -203,6 +201,7 @@ export const strings = {
     privacyPolicy: 'Privacy policy',
     privacyPolicyPage: 'prboard.app/privacy',
   },
+  /** The sheet behind Lift detail's "…" (section 7). */
   liftSettings: {
     barWeight: 'Bar weight',
     bar20: '20 kg',
