@@ -1,12 +1,13 @@
 import { StyleSheet, Text, View } from 'react-native';
 import { Card } from '@/components/Card';
 import { PrimaryButton } from '@/components/PrimaryButton';
+import { Sheet } from '@/components/Sheet';
 import { Stepper } from '@/components/Stepper';
 import { AMRAP_ESTIMATE_STEP_KG, type AmrapOffer } from '@/domain/amrap';
 import { MAX_LOAD_KG } from '@/domain/plates';
 import { formatKg, formatLoadWithUnit, formatSet } from '@/format';
 import { strings } from '@/strings';
-import { colors, layout, space, textStyles } from '@/theme';
+import { colors, space, textStyles } from '@/theme';
 
 const copy = strings.amrapOffer;
 
@@ -36,7 +37,7 @@ export const AmrapOfferView = ({
 }) => {
   const load = formatLoadWithUnit(kg);
   return (
-    <View style={styles.sheet} testID="amrap-offer">
+    <Sheet style={styles.sheet} testID="amrap-offer">
       <View style={styles.heading}>
         <Text style={textStyles.label}>{copy.eyebrow(liftName, formatSet(offer.set))}</Text>
         <Text style={textStyles.headerTitle} accessibilityRole="header">
@@ -71,18 +72,12 @@ export const AmrapOfferView = ({
         testID="amrap-offer-save"
         onPress={onSave}
       />
-    </View>
+    </Sheet>
   );
 };
 
 const styles = StyleSheet.create({
-  sheet: {
-    gap: space.l,
-    paddingTop: space.xxl,
-    paddingBottom: space.xxxl,
-    paddingHorizontal: layout.screenPadding,
-    backgroundColor: colors.sheet,
-  },
+  sheet: { gap: space.l },
   heading: { gap: space.s },
   estimate: { gap: space.s, paddingVertical: space.m, backgroundColor: colors.control },
   stepper: { alignItems: 'stretch' },

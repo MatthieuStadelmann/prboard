@@ -1,11 +1,12 @@
-import { Keyboard, Pressable, StyleSheet, Text, View } from 'react-native';
+import { StyleSheet, Text, View } from 'react-native';
 import { PrimaryButton } from '@/components/PrimaryButton';
+import { Sheet } from '@/components/Sheet';
 import { countsOnlySingles } from '@/domain/lifts';
 import { EPLEY_MAX_REPS } from '@/domain/oneRepMax';
 import { formatLoadWithUnit } from '@/format';
 import type { TypedBodyweightField } from '@/hooks/useTypedBodyweight';
 import { strings } from '@/strings';
-import { colors, layout, space, textStyles } from '@/theme';
+import { space, textStyles } from '@/theme';
 import { OneRepMaxField } from './OneRepMaxField';
 import type { OneRepMaxDraftEntry } from './OneRepMaxField/hooks/useOneRepMaxDrafts';
 
@@ -38,7 +39,7 @@ export const SetOneRepMaxView = ({
   onNudgeEstimate: (kg: number) => void;
   onSave: () => void;
 }) => (
-  <Pressable style={styles.sheet} onPress={Keyboard.dismiss} accessible={false}>
+  <Sheet style={styles.sheet} closesKeyboard>
     <View style={styles.heading}>
       <Text
         style={textStyles.headerTitle}
@@ -66,16 +67,10 @@ export const SetOneRepMaxView = ({
       testID="save-one-rep-max"
       onPress={onSave}
     />
-  </Pressable>
+  </Sheet>
 );
 
 const styles = StyleSheet.create({
-  sheet: {
-    gap: space.m,
-    paddingTop: space.xxl,
-    paddingBottom: space.xxxl,
-    paddingHorizontal: layout.screenPadding,
-    backgroundColor: colors.sheet,
-  },
+  sheet: { gap: space.m },
   heading: { gap: space.s },
 });

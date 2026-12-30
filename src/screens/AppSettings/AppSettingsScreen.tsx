@@ -1,6 +1,7 @@
 import { StyleSheet, Text, View } from 'react-native';
 import { ReadFailure } from '@/components/ReadFailure';
 import { SettingRow } from '@/components/SettingRow';
+import { Sheet } from '@/components/Sheet';
 import { YesNoSetting } from '@/components/YesNoSetting';
 import { strings } from '@/strings';
 import { borderWidths, colors, layout, space, textStyles } from '@/theme';
@@ -24,7 +25,7 @@ export const AppSettingsScreen = () => {
   if (hasOlympicLiftsFailed) return <ReadFailure onRetry={retryOlympicLifts} />;
   if (!theme || showsOlympicLifts === null) return null;
   return (
-    <View style={styles.sheet}>
+    <Sheet style={styles.sheet}>
       <Text style={styles.title} accessibilityRole="header">
         {copy.title}
       </Text>
@@ -59,17 +60,12 @@ export const AppSettingsScreen = () => {
           testID="privacy-policy"
         />
       </View>
-    </View>
+    </Sheet>
   );
 };
 
 const styles = StyleSheet.create({
-  sheet: {
-    gap: space.m,
-    paddingTop: space.xxl,
-    paddingBottom: space.xxxl,
-    backgroundColor: colors.sheet,
-  },
+  sheet: { gap: space.m, paddingHorizontal: 0 },
   setting: { paddingHorizontal: layout.screenPadding },
   title: { ...textStyles.headerTitle, paddingHorizontal: layout.screenPadding },
   rule: {

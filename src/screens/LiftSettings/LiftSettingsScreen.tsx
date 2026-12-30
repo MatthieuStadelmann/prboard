@@ -1,10 +1,11 @@
 import type { StaticScreenProps } from '@react-navigation/native';
-import { Keyboard, Pressable, StyleSheet, Text, View } from 'react-native';
+import { StyleSheet, Text, View } from 'react-native';
 import { ReadFailure } from '@/components/ReadFailure';
 import { SettingRow } from '@/components/SettingRow';
+import { Sheet } from '@/components/Sheet';
 import { YesNoSetting } from '@/components/YesNoSetting';
 import { strings } from '@/strings';
-import { borderWidths, colors, layout, space, textStyles } from '@/theme';
+import { borderWidths, colors, space, textStyles } from '@/theme';
 import { BarToggle } from './BarToggle';
 import { BodyweightSetting } from './BodyweightSetting';
 import { useLiftSettings } from './hooks/useLiftSettings';
@@ -36,12 +37,7 @@ export const LiftSettingsScreen = ({
   const isPullUp = lift.equipment === 'bodyweight';
 
   return (
-    <Pressable
-      style={styles.sheet}
-      onPress={Keyboard.dismiss}
-      accessible={false}
-      testID="lift-settings-sheet"
-    >
+    <Sheet style={styles.sheet} closesKeyboard testID="lift-settings-sheet">
       <Text style={textStyles.headerTitle} accessibilityRole="header">
         {strings.lifts.names[lift.key]}
       </Text>
@@ -65,17 +61,11 @@ export const LiftSettingsScreen = ({
           testID="show-lift"
         />
       )}
-    </Pressable>
+    </Sheet>
   );
 };
 
 const styles = StyleSheet.create({
-  sheet: {
-    gap: space.xl,
-    paddingTop: space.xxl,
-    paddingBottom: space.xxxl,
-    paddingHorizontal: layout.screenPadding,
-    backgroundColor: colors.sheet,
-  },
+  sheet: { gap: space.xl },
   rule: { height: borderWidths.hairline, backgroundColor: colors.rule },
 });
