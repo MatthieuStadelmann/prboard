@@ -75,6 +75,24 @@ export const strings = {
       cleanAndJerk: 'Clean & Jerk',
       jerk: 'Jerk',
     } satisfies Record<LiftKey, string>,
+    /** Under the figure on Lift detail's Movement tab (section 7). */
+    movements: {
+      backSquat: 'Squat with the bar on your upper back.',
+      frontSquat: 'Squat with the bar on the front of your shoulders.',
+      strictPress: 'Press the bar overhead with straight legs.',
+      benchPress: 'Lower the bar to your chest and press it back up.',
+      deadlift: 'Lift the bar from the floor to your hips.',
+      strictPullUp: 'Pull from a full hang until your chin is over the bar.',
+      pushPress: 'Dip your knees and drive the bar overhead. Your feet stay put.',
+      thruster: 'A front squat and a press in one move.',
+      overheadSquat: 'Squat with the bar held overhead.',
+      snatch: 'Floor to overhead in one move. You catch the bar in a full squat.',
+      powerSnatch: 'Floor to overhead in one move. You catch the bar above parallel.',
+      clean: 'Floor to shoulders. You catch the bar in a full squat.',
+      powerClean: 'Floor to shoulders. You catch the bar above parallel.',
+      cleanAndJerk: 'Floor to shoulders, stand up, then overhead.',
+      jerk: 'Shoulders to overhead. You catch the bar in a split.',
+    } satisfies Record<LiftKey, string>,
     /** The Lifts list's tabs, and the headings in Add lift. */
     groups: { strength: 'Strength', olympic: 'Olympic' } satisfies Record<LiftGroup, string>,
     list: {
@@ -186,7 +204,10 @@ export const strings = {
       sessions: 'Sessions',
       /** VoiceOver: "Sessions, 11 logged". */
       sessionsLabel: (count: number) => `Sessions, ${count} logged`,
+      movement: 'Movement',
     },
+    /** VoiceOver, on the moving figure. */
+    movement: { play: 'Play the movement', pause: 'Pause the movement' },
     noSessions: 'No sessions yet',
   },
   appSettings: {

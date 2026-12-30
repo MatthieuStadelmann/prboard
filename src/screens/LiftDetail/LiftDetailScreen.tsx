@@ -1,4 +1,4 @@
-import { StaticScreenProps, useNavigation, useRoute } from '@react-navigation/native';
+import { StaticScreenProps, useIsFocused, useNavigation, useRoute } from '@react-navigation/native';
 import { StyleSheet } from 'react-native';
 import { SafeAreaView } from 'react-native-safe-area-context';
 import { ReadFailure } from '@/components/ReadFailure';
@@ -22,6 +22,7 @@ export const LiftDetailScreen = ({
   const { liftId, savedLogId, chosenBarKg } = route.params;
   const navigation = useNavigation();
   const { key: routeKey } = useRoute();
+  const isOnScreen = useIsFocused();
   const { lift: readLift, months, logCount, hasFailed, retry } = useLiftDetailReads(liftId);
   // The 1RM may go back with the log that set it, so the lift is read again too.
   const { confirmDelete } = useDeleteLog({ onDeleted: retry });
@@ -39,6 +40,7 @@ export const LiftDetailScreen = ({
         months={months}
         logCount={logCount}
         tab={tab}
+        isOnScreen={isOnScreen}
         highlightedLogId={highlightedLogId}
         onPickTab={pickTab}
         onBack={() => navigation.goBack()}

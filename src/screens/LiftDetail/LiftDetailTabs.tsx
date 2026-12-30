@@ -23,6 +23,7 @@ export const LiftDetailTabs = ({
         accessibilityLabel: copy.sessionsLabel(logCount),
         testID: 'tab-sessions',
       },
+      { value: 'movement', label: copy.movement, testID: 'tab-movement' },
     ]}
     value={tab}
     onPick={onPick}
