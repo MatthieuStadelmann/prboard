@@ -2,7 +2,7 @@
 name: readme-sync
 description: Keep the site's and the README's phone images, and the README's text, in step with
   the app and the website. Use after
-  any change to a screen the README shows (Lift detail, PR sheet, Log session, Set 1RM
+  any change to a screen the README shows (the Lifts list, Lift detail, Log session, PR sheet
   and the components they use), to src/theme.ts, src/strings.ts, src/components/, to the
   site's look (site/public/styles.css) or to the landing page's copy
   (site/src/pages/index.astro), before committing.
@@ -23,7 +23,7 @@ change that moved them.
 Run it when the branch changes any of these:
 
 - the views the site renders (`site/src/appScreens/appScreens.tsx` lists them: `LiftDetailView`,
-  `PrOfferView`, `LogSessionView`, `SetOneRepMaxView`), or a component, string or format
+  `PrOfferView`, `LogSessionView`, `LiftsView`), or a component, string or format
   helper they use;
 - `src/theme.ts` (colours, fonts, spacing);
 - `site/public/styles.css` (the hero image shows the site itself);
@@ -50,7 +50,7 @@ Skip it for changes no screen shows (services, repositories, other screens, test
    ```
 
    It rewrites two WebPs per screen on `/app-screens/`, light and dark, in `site/public/screens/`
-   (`liftDetail`, `lifts`, `movement`, `prSheet`, `logSession`, `setOneRepMax`), then `docs/readme/hero.png`
+   (`liftDetail`, `lifts`, `logSession`, `prSheet`), then `docs/readme/hero.png`
    from the landing page with those new images in it. The preview still serves the old
    WebPs until the next `site:build`.
 

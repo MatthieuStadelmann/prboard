@@ -1,25 +1,19 @@
 import type { ReactNode } from 'react';
 import { StyleSheet, View } from 'react-native';
-import type { SharedValue } from 'react-native-reanimated';
 import { type LiftKey, LIFTS, sortByName } from '@/domain/lifts';
-import { MOVEMENTS } from '@/domain/movements';
-import { calculateOneRepMax } from '@/domain/oneRepMax';
 import { formatKg, formatLoadWithUnit } from '@/format';
 import { lightDarkColor } from '@/lightDarkColor';
 import { LiftDetailView } from '@/screens/LiftDetail/LiftDetailView';
-import { MovementView } from '@/screens/LiftDetail/MovementView';
 import { LiftsView } from '@/screens/Lifts/LiftsView';
 import { LogSessionView } from '@/screens/LogSession/LogSessionView';
 import { PrOfferView } from '@/screens/PrOffer/PrOfferView';
-import { SetOneRepMaxView } from '@/screens/SetOneRepMax/SetOneRepMaxView';
-import type { LiftDetailTab } from '@/screens/LiftDetail/types';
 import type { LiftDetails, LiftOverview } from '@/services/liftService';
 import { strings } from '@/strings';
 import { colors } from '@/theme';
 import { renderNative } from './renderNative';
 
-// The app's screens as the site shows them: a Back Squat with a tested 150 kg 1RM, its place
-// on the Lifts list, and how a Clean goes. Every number comes from the app's own maths, every
+// The app's screens as the site shows them: a Back Squat with a tested 150 kg 1RM, and its
+// place on the Lifts list. Every number comes from the app's own maths, every
 // word from its strings.
 
 const noop = () => {};
@@ -66,16 +60,13 @@ const strengthLifts: LiftOverview[] = sortByName(
 );
 const liftsOnTheBoard = LIFTS.filter((lift) => !lift.startsHidden).length;
 
-const renderLiftDetail = (
-  lift: LiftDetails,
-  { tab, movementTab = null }: { tab: LiftDetailTab; movementTab?: ReactNode },
-) => (
+const squatDetail = (
   <LiftDetailView
-    lift={lift}
+    lift={squat}
     months={[]}
     logCount={0}
-    tab={tab}
-    movementTab={movementTab}
+    tab="weights"
+    movementTab={null}
     highlightedLogId={null}
     onPickTab={noop}
     onBack={noop}
@@ -87,12 +78,6 @@ const renderLiftDetail = (
   />
 );
 
-const squatDetail = renderLiftDetail(squat, { tab: 'weights' });
-
-const cleanInCatch = {
-  get: () => MOVEMENTS.clean.stillAtSeconds,
-} as SharedValue<number>;
-
 /** A full screen, inside an iPhone's safe areas (59 pt top, 34 bottom). */
 const Screen = ({ children }: { children: ReactNode }) => (
   <View style={styles.screen}>
@@ -100,7 +85,7 @@ const Screen = ({ children }: { children: ReactNode }) => (
   </View>
 );
 
-/** A bottom sheet over Lift detail, as the app presents Set 1RM and the PR sheet. */
+/** A bottom sheet over Lift detail, as the app presents the PR sheet. */
 const SheetOverLiftDetail = ({ children }: { children: ReactNode }) => (
   <View style={styles.screen}>
     <View style={styles.safeArea}>{squatDetail}</View>
@@ -113,6 +98,7 @@ const SheetOverLiftDetail = ({ children }: { children: ReactNode }) => (
 );
 
 const TODAY = '2026-12-16';
+
 const loggedSets = [
   { weightKg: 112.5, reps: 3, isAmrap: false },
   { weightKg: 112.5, reps: 3, isAmrap: false },
@@ -140,35 +126,6 @@ const screens = {
         devLinks={null}
       />
     </Screen>
-  ),
-  movement: (
-    <Screen>
-      {renderLiftDetail(buildLift('clean', 105), {
-        tab: 'movement',
-        movementTab: (
-          <MovementView
-            movement={MOVEMENTS.clean}
-            seconds={cleanInCatch}
-            isPlaying
-            isRunning={false}
-            onTogglePlaying={noop}
-          />
-        ),
-      })}
-    </Screen>
-  ),
-  prSheet: (
-    <SheetOverLiftDetail>
-      <PrOfferView
-        kg={157.5}
-        eyebrow={strings.prOffer.newOneRepMax.eyebrow}
-        body={strings.prOffer.newOneRepMax.body(formatLoadWithUnit(ONE_REP_MAX_KG))}
-        cta={strings.prOffer.newOneRepMax.cta}
-        barKg={20}
-        isSaving={false}
-        onAccept={noop}
-      />
-    </SheetOverLiftDetail>
   ),
   logSession: (
     <Screen>
@@ -217,25 +174,16 @@ const screens = {
       />
     </Screen>
   ),
-  setOneRepMax: (
+  prSheet: (
     <SheetOverLiftDetail>
-      <SetOneRepMaxView
-        liftName={strings.lifts.names.backSquat}
-        row={{
-          key: 'backSquat',
-          equipment: 'barbell',
-          group: 'strength',
-          draft: { weightText: '120', reps: 5, nudgeKg: 0 },
-          error: null,
-          oneRepMax: calculateOneRepMax(120, 5, squat, null),
-        }}
-        bodyweight={null}
-        canSave
-        onChangeText={noop}
-        onSettleText={noop}
-        onChangeReps={noop}
-        onNudgeEstimate={noop}
-        onSave={noop}
+      <PrOfferView
+        kg={157.5}
+        eyebrow={strings.prOffer.newOneRepMax.eyebrow}
+        body={strings.prOffer.newOneRepMax.body(formatLoadWithUnit(ONE_REP_MAX_KG))}
+        cta={strings.prOffer.newOneRepMax.cta}
+        barKg={20}
+        isSaving={false}
+        onAccept={noop}
       />
     </SheetOverLiftDetail>
   ),

@@ -19,38 +19,32 @@ const heroScreenLabel =
 const features: {
   title: string;
   lead: string;
+  highlights: string[];
   screen: AppScreenName;
   screenLabel: string;
+  isSheet?: boolean;
 }[] = [
   {
     title: 'Pick your lifts.',
-    lead: 'There are 15, from back squat to snatch. Hide the ones you skip.',
+    lead: '15 strength and Olympic lifts. Hide the ones you skip.',
+    highlights: ['1RM calculator', '20 or 15 kg bar', 'Weighted pull-ups', 'Animated movements'],
     screen: 'lifts',
     screenLabel: 'PR Board: the list of strength lifts, each with its 1RM.',
   },
   {
-    title: 'See how a lift goes.',
-    lead: 'Clean or power clean? A moving figure shows you each one.',
-    screen: 'movement',
-    screenLabel: 'PR Board: a figure at the bottom of a clean, the bar on its shoulders.',
-  },
-  {
-    title: 'Add your 1RM.',
-    lead: 'Not sure? Enter a heavy set of up to 8 reps to get an estimate.',
-    screen: 'setOneRepMax',
-    screenLabel: 'PR Board: 120 kg for 5 reps gives an estimated 1RM of 140 kg.',
-  },
-  {
     title: 'Log your session.',
-    lead: 'Pick your sets, reps and percentage to fill in the weights. Then change any set that went differently.',
+    lead: 'After class, pick your sets, reps and percentage. PR\u00a0Board fills in the weights.',
+    highlights: ['Weight and reps for each set', 'AMRAP on the last set', 'Notes on your sessions', 'All your past sessions'],
     screen: 'logSession',
     screenLabel: 'PR Board: logging 3 sets of 3 at 75%, 112.5 kg; the last set was 2 reps.',
   },
   {
     title: 'Never miss a PR.',
-    lead: 'PR Board tells you when you beat your 1RM or your best 2,\u00a03\u00a0or\u00a05\u00a0reps.',
+    lead: "Beat your 1RM and you'll know as soon as you save.",
+    highlights: ['1RM updated in one tap', 'PRs for 2, 3 and 5 reps too', 'PR badges on your sessions', 'A heads-up when your 1RM is too low'],
     screen: 'prSheet',
     screenLabel: 'PR Board: a new PR, a 157.5 kg back squat; the 1RM was 150 kg.',
+    isSheet: true,
   },
 ];
 
@@ -133,10 +127,6 @@ const jsonLd = {
     <link rel="preload" href="/fonts/ABCAreal-Medium.woff2" as="font" type="font/woff2" crossorigin />
     <link rel="stylesheet" href={stylesUrl} />
     <script is:inline src="/theme.js"></script>
-    <script is:inline>
-      document.documentElement.classList.add('reveal-ready');
-    </script>
-
     <script type="application/ld+json" set:html={JSON.stringify(jsonLd)} />
   </head>
   <body class="landing">
@@ -158,8 +148,11 @@ const jsonLd = {
           </p>
           <p class="hero-availability">Coming soon to iPhone and Android</p>
         </div>
-        <div class="feature-screen">
-          <PhoneImage screen="liftDetail" label={heroScreenLabel} isHero />
+        <div class="hero-screens">
+          <div class="hero-phone">
+            <PhoneImage screen="liftDetail" label={heroScreenLabel} isHero />
+          </div>
+          <div class="hero-percent-rows" aria-hidden="true"></div>
         </div>
       </section>
 
@@ -172,8 +165,19 @@ const jsonLd = {
                   {feature.title}
                 </h2>
                 <p class="feature-lead">{feature.lead}</p>
+                <ul class="feature-highlights" role="list">
+                  {feature.highlights.map((highlight) => (
+                    <li>
+                      <svg viewBox="0 0 24 24" aria-hidden="true">
+                        <circle cx="12" cy="12" r="12" />
+                        <path d="M7 12.5l3.5 3.5L17 9" />
+                      </svg>
+                      {highlight}
+                    </li>
+                  ))}
+                </ul>
               </div>
-              <div class="feature-screen">
+              <div class:list={['feature-screen', { 'shows-bottom': feature.isSheet }]}>
                 <PhoneImage screen={feature.screen} label={feature.screenLabel} />
               </div>
             </section>
@@ -217,20 +221,5 @@ const jsonLd = {
         <p class="site-footer-copyright">© 2026 Matthieu Stadelmann</p>
       </div>
     </footer>
-    <script>
-      const revealOnce = new IntersectionObserver(
-        (entries) => {
-          for (const entry of entries) {
-            if (!entry.isIntersecting) continue;
-            entry.target.classList.add('is-revealed');
-            revealOnce.unobserve(entry.target);
-          }
-        },
-        { rootMargin: '-48px' },
-      );
-      document
-        .querySelectorAll('.features .feature')
-        .forEach((feature) => revealOnce.observe(feature));
-    </script>
   </body>
 </html>
