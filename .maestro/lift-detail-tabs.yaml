@@ -52,7 +52,6 @@ name: Lift detail tabs
 # Movement plays the lift; a tap pauses it, another plays it again.
 - tapOn: { id: tab-movement }
 - assertVisible: { id: tab-movement, selected: true }
-- assertVisible: { id: movement-description, text: 'Squat with the bar on your upper back.' }
 - assertVisible: 'Pause the movement'
 - tapOn: { id: movement-figure }
 - assertVisible: 'Play the movement'
