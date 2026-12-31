@@ -4,7 +4,8 @@ import { borderWidths, colors, layout, space, textStyles } from '@/theme';
 
 /**
  * Underline tabs (section 7): Weights | Sessions on Lift detail, Strength | Olympic on the
- * Lifts list. Words, not the pill toggle, which is how the app picks a value. Tap only.
+ * Lifts list. Words, not the pill toggle, which is how the app picks a value. Tap only. With
+ * large text a tab that doesn't fit goes to the next line.
  */
 export const UnderlineTabs = <T extends string>({
   options,
@@ -58,7 +59,8 @@ export const UnderlineTabs = <T extends string>({
 const styles = StyleSheet.create({
   tabs: {
     flexDirection: 'row',
-    gap: space.xxl,
+    flexWrap: 'wrap',
+    columnGap: space.xxl,
     borderBottomWidth: borderWidths.hairline,
     backgroundColor: colors.paper,
   },
