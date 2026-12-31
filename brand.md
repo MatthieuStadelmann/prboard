@@ -20,7 +20,7 @@ White pages and light grey cards (Hybrid Heroes' grey since 2026-12-19), ink for
 | pr       | `#C8261B` | marker red: PR badge, PR sheet label (and the 25 kg plate). Nothing else.    |
 | error    | `#B42318` | error red: error text, the edge of a refused field, "Delete".                |
 
-**Dark theme** (iPhone, from 2026-12-29; canvas "PR Board — Dark theme", https://claude.ai/artifact/ENyNbwk6y5QzSf5tp72q1s): Hybrid Heroes' dark greys. The app icon, the site and the store stay light.
+**Dark theme** (iPhone, from 2026-12-29; canvas "PR Board — Dark theme", https://claude.ai/artifact/ENyNbwk6y5QzSf5tp72q1s): Hybrid Heroes' dark greys. The app icon and the store stay light. The site has it too (from 2026-12-31): a switch in the header as on hybridheroes.de, which starts from the system's theme and keeps the visitor's pick; its phones then show the app in dark.
 
 | Token    | Dark      | Use                                                                            |
 | -------- | --------- | ------------------------------------------------------------------------------ |

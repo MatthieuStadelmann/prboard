@@ -5,6 +5,7 @@ import { type LiftKey, LIFTS, sortByName } from '@/domain/lifts';
 import { MOVEMENTS } from '@/domain/movements';
 import { calculateOneRepMax } from '@/domain/oneRepMax';
 import { formatKg, formatLoadWithUnit } from '@/format';
+import { lightDarkColor } from '@/lightDarkColor';
 import { LiftDetailView } from '@/screens/LiftDetail/LiftDetailView';
 import { MovementView } from '@/screens/LiftDetail/MovementView';
 import { LiftsView } from '@/screens/Lifts/LiftsView';
@@ -26,7 +27,7 @@ const ONE_REP_MAX_KG = 150;
 const SCREEN = { width: 390, height: 844 };
 // iOS draws these, not the app: the dimmed screen behind a sheet, and the sheet's grabber.
 const IOS_SCRIM = 'rgba(0, 0, 0, 0.35)';
-const IOS_GRABBER = 'rgba(60, 60, 67, 0.3)';
+const IOS_GRABBER = lightDarkColor('rgba(60, 60, 67, 0.3)', 'rgba(235, 235, 245, 0.3)');
 
 const buildLift = (key: LiftKey, testedKg: number): LiftDetails => {
   const { equipment, group } = LIFTS.find((lift) => lift.key === key)!;
@@ -268,7 +269,7 @@ const styles = StyleSheet.create({
     paddingBottom: 34,
     borderTopLeftRadius: 24,
     borderTopRightRadius: 24,
-    backgroundColor: colors.paper,
+    backgroundColor: colors.sheet,
     overflow: 'hidden',
   },
   grabber: {

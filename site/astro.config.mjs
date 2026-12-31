@@ -12,6 +12,7 @@ export default defineConfig({
     resolve: {
       alias: [
         { find: /^react-native$/, replacement: 'react-native-web' },
+        { find: /^(@|\.)\/lightDarkColor$/, replacement: shim('lightDarkColor.ts') },
         { find: /^@\//, replacement: appSource },
         // Native modules with nothing to do on a web page.
         { find: /^react-native-svg$/, replacement: shim('reactNativeSvg.tsx') },

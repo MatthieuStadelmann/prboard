@@ -11,7 +11,7 @@ description: Keep the site's and the README's phone images, and the README's tex
 # README sync
 
 The website and the README show the app's screens as committed images:
-`site/public/screens/<screen>.webp`, one phone each, used by the landing page and the README
+`site/public/screens/<screen>.webp`, one phone each (`<screen>-dark.webp` for the site's dark theme), used by the landing page and the README
 alike. They're rendered from the hidden page `/app-screens/`, which renders the app's own
 screens when the site builds; `docs/readme/hero.png` is the landing page's hero. Nothing
 updates them by itself, and the README also repeats the site's copy as plain text. This
@@ -49,8 +49,8 @@ Skip it for changes no screen shows (services, repositories, other screens, test
    node scripts/render-screen-images.mjs http://localhost:4322
    ```
 
-   It rewrites one WebP per screen on `/app-screens/` in `site/public/screens/`
-   (`liftDetail`, `prSheet`, `logSession`, `setOneRepMax`), then `docs/readme/hero.png`
+   It rewrites two WebPs per screen on `/app-screens/`, light and dark, in `site/public/screens/`
+   (`liftDetail`, `lifts`, `movement`, `prSheet`, `logSession`, `setOneRepMax`), then `docs/readme/hero.png`
    from the landing page with those new images in it. The preview still serves the old
    WebPs until the next `site:build`.
 
