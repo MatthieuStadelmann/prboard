@@ -93,12 +93,12 @@ const styles = StyleSheet.create({
   texts: { flex: 1, gap: space.xxs },
   row: {
     flexDirection: 'row',
+    flexWrap: 'wrap',
     alignItems: 'center',
-    justifyContent: 'space-between',
-    gap: space.m,
+    columnGap: space.m,
   },
   name: { ...textStyles.strong, flexShrink: 1 },
-  trailing: { flexDirection: 'row', alignItems: 'center', gap: space.s },
+  trailing: { flexDirection: 'row', alignItems: 'center', gap: space.s, marginLeft: 'auto' },
   // The unit sits raised at the number's top, small, as on the brand sketch.
   oneRepMax: { flexDirection: 'row', alignItems: 'flex-start', gap: space.xxs },
   kg: textStyles.rowNumber,
