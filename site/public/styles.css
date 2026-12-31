@@ -21,6 +21,7 @@
   --text-ui: 1rem;
   --text-label: 0.875rem;
   --gutter: 36px;
+  --section-space: 64px;
   --page-width: 1200px;
   --header-height: 80px;
   color-scheme: light;
@@ -310,7 +311,7 @@ body.landing {
 }
 
 .feature {
-  padding: var(--gutter) 0;
+  padding: var(--section-space) 0;
   display: grid;
   grid-template-columns: repeat(2, minmax(0, 1fr));
   gap: 72px;
@@ -347,6 +348,10 @@ body.landing {
   align-items: flex-end;
 }
 
+.hero {
+  padding-top: var(--gutter);
+}
+
 .features .feature {
   align-items: start;
 }
@@ -361,42 +366,30 @@ body.landing {
 
 .hero-screens {
   --unit: 1cqw;
-  --offset: 0px;
   grid-column: 2;
   grid-row: 1;
   position: relative;
   container-type: inline-size;
-  aspect-ratio: 100 / 93;
+  aspect-ratio: 1;
 }
 
 .hero-phone,
-.hero-phone-behind,
 .hero-percent-rows {
   position: absolute;
+  left: 50%;
+  transform: translateX(-50%);
 }
 
 .hero-phone {
-  --phone-width: calc(44 * var(--unit));
+  --phone-width: calc(47 * var(--unit));
   top: 0;
-  left: calc(28 * var(--unit) + var(--offset));
-}
-
-.hero-phone-behind {
-  --phone-width: calc(37 * var(--unit));
-  top: calc(7.3 * var(--unit));
-  left: var(--offset);
-}
-
-.hero-phone-behind.on-right {
-  left: calc(63 * var(--unit) + var(--offset));
 }
 
 /* The 75, 80 and 85% rows of the phone in front, cut out of the same image and enlarged:
    832 px wide, the rows' card from x 66 to 766, the three rows from y 1055 to 1254. */
 .hero-percent-rows {
   --image-px: calc(var(--unit) * 52 / 700);
-  top: calc(53 * var(--unit));
-  left: calc(24 * var(--unit) + var(--offset));
+  top: calc(57.4 * var(--unit));
   box-sizing: content-box;
   width: calc(700 * var(--image-px));
   height: calc(199 * var(--image-px));
@@ -558,7 +551,7 @@ body.landing {
 
 .faq-section {
   scroll-margin-top: var(--header-height);
-  padding-top: 120px;
+  padding-top: var(--section-space);
   display: flex;
   flex-direction: column;
   gap: 40px;
@@ -647,6 +640,7 @@ body.landing {
 @media (max-width: 1000px) {
   :root {
     --gutter: 24px;
+    --section-space: 48px;
     --text-display: 2.25rem;
     --text-heading: 2.25rem;
     --text-lead: 1.125rem;
@@ -712,7 +706,6 @@ body.landing {
   .feature {
     grid-template-columns: minmax(0, 1fr);
     gap: 28px;
-    padding: 32px 0;
   }
 
   .feature-text,
@@ -733,17 +726,13 @@ body.landing {
   }
 
   .hero-screens {
-    --unit: 1.2cqw;
-    --offset: -10cqw;
+    --unit: 1.35cqw;
     grid-column: 1;
     grid-row: 2;
-    margin: 0 calc(-1 * var(--gutter));
-    aspect-ratio: 100 / 114;
-    overflow-x: clip;
+    aspect-ratio: 100 / 134;
   }
 
   .faq-section {
-    padding-top: 72px;
     gap: 24px;
   }
 

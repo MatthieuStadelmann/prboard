@@ -23,7 +23,7 @@ change that moved them.
 Run it when the branch changes any of these:
 
 - the views the site renders (`site/src/appScreens/appScreens.tsx` lists them: `LiftDetailView`,
-  `PrOfferView`, `LogSessionView`, `LiftsView`, `MovementView`), or a component, string or format
+  `PrOfferView`, `LogSessionView`, `LiftsView`), or a component, string or format
   helper they use;
 - `src/theme.ts` (colours, fonts, spacing);
 - `site/public/styles.css` (the hero image shows the site itself);
@@ -50,7 +50,7 @@ Skip it for changes no screen shows (services, repositories, other screens, test
    ```
 
    It rewrites two WebPs per screen on `/app-screens/`, light and dark, in `site/public/screens/`
-   (`liftDetail`, `lifts`, `logSession`, `movement`, `prSheet`), then `docs/readme/hero.png`
+   (`liftDetail`, `lifts`, `logSession`, `prSheet`), then `docs/readme/hero.png`
    from the landing page with those new images in it. The preview still serves the old
    WebPs until the next `site:build`.
 

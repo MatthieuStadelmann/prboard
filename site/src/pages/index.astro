@@ -15,10 +15,6 @@ const description =
   'Every percentage of your 1RM with the plates to load per side, and a workout log that spots your PRs. Free. No account, no ads, no tracking.';
 const heroScreenLabel =
   'PR Board: the percentage table for a 150 kg back squat, with the plates per side.';
-const logSessionScreenLabel =
-  'PR Board: logging 3 sets of 3 at 75%, 112.5 kg; the last set was 2 reps.';
-const movementScreenLabel =
-  'PR Board: a figure at the bottom of a clean, the bar on its shoulders.';
 
 const features: {
   title: string;
@@ -42,14 +38,27 @@ const features: {
     screenLabel: 'PR Board: the list of strength lifts, each with its 1RM.',
   },
   {
-    title: 'Never miss a PR.',
-    lead: 'Log your session after class. PR Board tells you when you beat your best.',
+    title: 'Log your session.',
+    lead: 'Pick your sets, reps and percentage after class. PR Board fills in the weights.',
     highlights: [
-      'Weights filled in from your percentage',
-      'PRs for 1, 2, 3 and 5 reps',
+      'Percentages or kilos',
+      'Change any set',
       'AMRAP sets',
       'Notes on your sessions',
       'All your past sessions',
+    ],
+    screen: 'logSession',
+    screenLabel: 'PR Board: logging 3 sets of 3 at 75%, 112.5 kg; the last set was 2 reps.',
+  },
+  {
+    title: 'Never miss a PR.',
+    lead: 'PR Board tells you when you beat your best.',
+    highlights: [
+      'PRs for 1, 2, 3 and 5 reps',
+      'Your old best next to the new one',
+      'The plates for your new weight',
+      'Your 1RM updated in one tap',
+      'PRs marked on your past sessions',
     ],
     screen: 'prSheet',
     screenLabel: 'PR Board: a new PR, a 157.5 kg back squat; the 1RM was 150 kg.',
@@ -162,12 +171,6 @@ const jsonLd = {
           <p class="hero-availability">Coming soon to iPhone and Android</p>
         </div>
         <div class="hero-screens">
-          <div class="hero-phone-behind">
-            <PhoneImage screen="logSession" label={logSessionScreenLabel} />
-          </div>
-          <div class="hero-phone-behind on-right">
-            <PhoneImage screen="movement" label={movementScreenLabel} />
-          </div>
           <div class="hero-phone">
             <PhoneImage screen="liftDetail" label={heroScreenLabel} isHero />
           </div>
