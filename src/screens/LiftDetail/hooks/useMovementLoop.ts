@@ -25,5 +25,5 @@ export const useMovementLoop = (
     frames.setActive(isRunning);
   }, [frames, isRunning]);
 
-  return { seconds, isPlaying, togglePlaying: () => setIsPlaying((was) => !was) };
+  return { seconds, isPlaying, isRunning, togglePlaying: () => setIsPlaying((was) => !was) };
 };
