@@ -186,8 +186,8 @@ export const textStyles = {
   prNumber: { fontFamily: fonts.bold, fontSize: 88, letterSpacing: -3.5, color: colors.ink },
   /** About 0.4 of the PR number, like the lift detail's 18 / 44. */
   prNumberUnit: { fontFamily: fonts.mono, fontSize: 32, color: colors.ink },
-  /** "PR Board" on the Welcome screen. */
-  brandName: { fontFamily: fonts.medium, fontSize: 56, letterSpacing: -2.5, color: colors.ink },
+  /** "PR Board" on the Welcome screen, sized to the screen's width by `fitBrandName`. */
+  brandName: { fontFamily: fonts.medium, color: colors.ink },
   /** The Welcome screen's promise under the name. */
   tagline: {
     fontFamily: fonts.medium,

@@ -340,7 +340,7 @@ export const strings = {
   },
   onboarding: {
     welcome: {
-      title: 'PR Board',
+      title: 'PR\nBoard',
       tagline: 'Your strength log, built for the box.',
       footnote: 'Free. No account, no ads, no tracking.',
       cta: 'Get started',
