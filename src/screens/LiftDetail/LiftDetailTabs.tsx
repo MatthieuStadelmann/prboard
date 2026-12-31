@@ -19,10 +19,13 @@ export const LiftDetailTabs = ({
       {
         value: 'sessions',
         label: copy.sessions,
-        count: logCount,
-        accessibilityLabel: copy.sessionsLabel(logCount),
+        ...(logCount > 0 && {
+          count: logCount,
+          accessibilityLabel: copy.sessionsLabel(logCount),
+        }),
         testID: 'tab-sessions',
       },
+      { value: 'movement', label: copy.movement, testID: 'tab-movement' },
     ]}
     value={tab}
     onPick={onPick}

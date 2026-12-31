@@ -29,6 +29,9 @@ const LILAC_LOOK: PlateLook = { fill: '#D497FE', number: BLACK };
 const findPlateLook = (plate: number): PlateLook =>
   BUMPER_LOOKS[plate] ?? (plate === 1.25 ? LILAC_LOOK : IRON_LOOK);
 
+/** A plate's own colour, for a plate drawn from the side. */
+export const plateFill = (plate: number) => findPlateLook(plate).fill;
+
 /** True for the bumpers (5 kg and up), false for the metal change plates. */
 export const isBumper = (plate: number) => plate in BUMPER_LOOKS;
 

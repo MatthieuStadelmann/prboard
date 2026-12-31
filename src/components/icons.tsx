@@ -105,3 +105,11 @@ export const ExclamationCircleIcon = (props: IconProps) => (
     paths={['M12 3a9 9 0 1 0 0 18a9 9 0 1 0 0-18z', 'M12 7.5v5.5', 'M12 16.5v.01']}
   />
 );
+
+export const PlayIcon = (props: IconProps) => (
+  <Icon strokeWidth={2} {...props} paths={['M8 5l11 7-11 7z']} />
+);
+
+export const PauseIcon = (props: IconProps) => (
+  <Icon strokeWidth={2} {...props} paths={['M9 5v14', 'M15 5v14']} />
+);

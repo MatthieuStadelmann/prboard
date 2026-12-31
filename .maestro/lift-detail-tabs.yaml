@@ -1,6 +1,6 @@
 # Requirements section 7 (Lift detail tabs): opens on Weights, the tabs are there with
 # no logs, a save lands on Sessions, Sessions holds every log under a month header with
-# the year, a row opens the log, deleting from Sessions stays on Sessions.
+# the year, a row opens the log, deleting from Sessions stays on Sessions, Movement plays and pauses.
 appId: app.prboard
 name: Lift detail tabs
 ---
@@ -48,3 +48,13 @@ name: Lift detail tabs
 - tapOn: { id: lift-row-backSquat }
 - assertVisible: { id: tab-weights, selected: true }
 - assertVisible: { id: percent-row-60-kg }
+
+# Movement plays the lift; a tap pauses it, another plays it again.
+- tapOn: { id: tab-movement }
+- assertVisible: { id: tab-movement, selected: true }
+- assertVisible: 'Pause the movement'
+- tapOn: { id: movement-figure }
+- assertVisible: 'Play the movement'
+- tapOn: { id: movement-figure }
+- assertVisible: 'Pause the movement'
+- assertVisible: { id: log-session }

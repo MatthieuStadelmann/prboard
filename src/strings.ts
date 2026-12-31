@@ -186,7 +186,10 @@ export const strings = {
       sessions: 'Sessions',
       /** VoiceOver: "Sessions, 11 logged". */
       sessionsLabel: (count: number) => `Sessions, ${count} logged`,
+      movement: 'Movement',
     },
+    /** VoiceOver, on the moving figure. */
+    movement: { play: 'Play the movement', pause: 'Pause the movement' },
     noSessions: 'No sessions yet',
   },
   appSettings: {

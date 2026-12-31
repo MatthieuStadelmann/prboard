@@ -12,6 +12,7 @@ import { strings } from '@/strings';
 import { colors, layout, MAX_DISPLAY_FONT_SCALE, space, textStyles } from '@/theme';
 import { useCompactTitle } from './hooks/useCompactTitle';
 import { LiftDetailTabs } from './LiftDetailTabs';
+import { MovementTab } from './MovementTab';
 import { SessionsTab } from './SessionsTab';
 import type { LiftDetailTab } from './types';
 import type { MonthOfLogs } from './utils/groupLogsByMonth';
@@ -23,7 +24,7 @@ const copy = strings.liftDetail;
 /**
  * Lift detail as drawn (sections 3, 7): the 1RM, then underline tabs that pin when
  * scrolled: Weights (the 1RM on the bar, the % table with plates) and Sessions (every
- * log under month headers). Props in, callbacks out: the app's screen and the website
+ * log under month headers) and Movement (how the lift goes). Props in, callbacks out: the app's screen and the website
  * both render it.
  */
 export const LiftDetailView = ({
@@ -31,6 +32,7 @@ export const LiftDetailView = ({
   months,
   logCount,
   tab,
+  isOnScreen,
   highlightedLogId,
   onPickTab,
   onBack,
@@ -44,6 +46,8 @@ export const LiftDetailView = ({
   months: MonthOfLogs<LogSummary>[];
   logCount: number;
   tab: LiftDetailTab;
+  /** False under another screen: the movement stops. */
+  isOnScreen: boolean;
   /** The log just saved: its row on Sessions is highlighted once. */
   highlightedLogId: string | null;
   onPickTab: (tab: LiftDetailTab) => void;
@@ -145,7 +149,7 @@ export const LiftDetailView = ({
           />
         </View>
 
-        {tab === 'weights' ? (
+        {tab === 'weights' && (
           <WeightsTab
             oneRepMaxKg={oneRepMaxKg}
             barKg={barKg}
@@ -156,7 +160,8 @@ export const LiftDetailView = ({
             onAddBodyweight={onOpenSettings}
             onLogSession={onLogSession}
           />
-        ) : (
+        )}
+        {tab === 'sessions' && (
           <SessionsTab
             months={months}
             highlightedLogId={highlightedLogId}
@@ -164,9 +169,10 @@ export const LiftDetailView = ({
             onDeleteLog={onDeleteLog}
           />
         )}
+        {tab === 'movement' && <MovementTab liftKey={key} isOnScreen={isOnScreen} />}
       </Animated.ScrollView>
-      {/* Without a 1RM, Weights has Log session in its empty card; Sessions always has it here. */}
-      {(oneRepMax || tab === 'sessions') && (
+      {/* Without a 1RM, Weights has Log session in its empty card; the other tabs always have it here. */}
+      {(oneRepMax || tab !== 'weights') && (
         <View style={styles.footer}>
           <PrimaryButton label={copy.logSession} testID="log-session" onPress={onLogSession} />
         </View>
