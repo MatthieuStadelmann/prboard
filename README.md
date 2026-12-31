@@ -7,10 +7,22 @@
 <table>
   <tr>
     <td align="center" width="33%" valign="top">
+      <img src="site/public/screens/lifts.webp" width="220" alt="The list of strength lifts, each with its 1RM." /><br />
+      <b>Pick your lifts.</b><br />
+      There are 15, from back squat to snatch. Hide the ones you skip.
+    </td>
+    <td align="center" width="33%" valign="top">
+      <img src="site/public/screens/movement.webp" width="220" alt="A figure at the bottom of a clean, the bar on its shoulders." /><br />
+      <b>See how a lift goes.</b><br />
+      Clean or power clean? A moving figure shows you each one.
+    </td>
+    <td align="center" width="33%" valign="top">
       <img src="site/public/screens/setOneRepMax.webp" width="220" alt="120 kg for 5 reps gives an estimated 1RM of 140 kg." /><br />
       <b>Add your 1RM.</b><br />
       Not sure? Enter a heavy set of up to 8 reps to get an estimate.
     </td>
+  </tr>
+  <tr>
     <td align="center" width="33%" valign="top">
       <img src="site/public/screens/logSession.webp" width="220" alt="Logging 3 sets of 3 at 75%, 112.5 kg; the last set was 2 reps." /><br />
       <b>Log your session.</b><br />
@@ -28,7 +40,7 @@
 
 **Where is my data?** On your phone. PR Board works offline and needs no account.
 
-**How is my 1RM estimated?** From the weight and reps you enter, using the [Epley formula](https://en.wikipedia.org/wiki/One-repetition_maximum#Estimating_1RM).
+**How is my 1RM estimated?** From the weight and reps you enter, using the [Epley formula](https://en.wikipedia.org/wiki/One-repetition_maximum#Estimating_1RM). Olympic lifts take a heavy single instead.
 
 **What counts as a PR?** Your heaviest weight for 1, 2, 3 or 5 reps.
 
