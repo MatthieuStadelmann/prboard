@@ -1,4 +1,4 @@
-import { useMemo } from 'react';
+import { memo, useMemo } from 'react';
 import Svg, { Circle, Path } from 'react-native-svg';
 import type { Movement } from '@/domain/movements';
 import { buildTimeline, findPose, type Pose } from '@/domain/pose';
@@ -45,7 +45,7 @@ const frameLifter = ({ bar, head, hip, elbow, frontLeg, backLeg }: Pose, isPullU
 };
 
 /** The lift at its clearest moment, small and still. No rack: it can't be read at this size. */
-export const LiftStill = ({ movement, size }: { movement: Movement; size: number }) => {
+export const LiftStill = memo(({ movement, size }: { movement: Movement; size: number }) => {
   const isPullUp = movement.station === 'pullUpBar';
   const { pose, viewBox } = useMemo(() => {
     const found = findPose(buildTimeline(movement), movement.stillAtSeconds);
@@ -59,4 +59,6 @@ export const LiftStill = ({ movement, size }: { movement: Movement; size: number
       <LifterDrawing pose={pose} Limb={StillLimb} Disc={StillDisc} isPullUp={isPullUp} />
     </Svg>
   );
-};
+});
+
+LiftStill.displayName = 'LiftStill';

@@ -1,4 +1,4 @@
-import { StyleSheet, Text, View } from 'react-native';
+import { StyleSheet, Text, useWindowDimensions, View } from 'react-native';
 import { ChevronRightIcon } from '@/components/icons';
 import { LiftStill } from '@/components/LiftFigure';
 import { MOVEMENTS } from '@/domain/movements';
@@ -7,14 +7,15 @@ import { type RowFrame, useLongPressFrame } from '@/hooks/useLongPressFrame';
 import { useScaledIconSize } from '@/hooks/useScaledIconSize';
 import type { LiftOverview } from '@/services/liftService';
 import { strings } from '@/strings';
-import { colors, space, textStyles } from '@/theme';
+import { colors, space, STACKED_LAYOUT_FONT_SCALE, textStyles } from '@/theme';
 import { LiftsListCard } from './LiftsListCard';
 
 const FIGURE_SIZE = 48;
 
 /**
- * One lift, on its own grey card: a small figure doing it, when it was last lifted ("Last 17 Dec") above its name,
- * and the 1RM (section 7). No plates, no record: the list is the way to the lift. The
+ * One lift, on its own grey card: a small figure doing it, when it was last lifted ("Last
+ * 17 Dec") above its name, and the 1RM (section 7). With large text the name needs the
+ * figure's room. No plates, no record: the list is the way to the lift. The
  * chevron says the row opens the lift (iOS convention); a lift without a 1RM prompts to
  * set one (section 2) instead of showing a grey dash that reads as disabled. A long-press
  * opens its menu, and VoiceOver gets "Hide" as an action (section 7). Without handlers
@@ -38,6 +39,8 @@ export const LiftSummary = ({
 }) => {
   const { currentOneRepMax: oneRepMax, key, lastLiftedOn } = lift;
   const { iconSize } = useScaledIconSize(18);
+  const { fontScale } = useWindowDimensions();
+  const hasRoomForFigure = fontScale <= STACKED_LAYOUT_FONT_SCALE;
   const { rowRef, openMenu } = useLongPressFrame(onLongPress);
   return (
     <LiftsListCard
@@ -53,7 +56,7 @@ export const LiftSummary = ({
       }}
       style={styles.card}
     >
-      <LiftStill movement={MOVEMENTS[key]} size={FIGURE_SIZE} />
+      {hasRoomForFigure && <LiftStill movement={MOVEMENTS[key]} size={FIGURE_SIZE} />}
       <View style={styles.texts}>
         {/* Above the name and the 1RM, like "Tested 12 Nov" on Lift detail. Never logged (a
           1RM from onboarding or Change isn't lifting): no line. */}
