@@ -3,7 +3,6 @@ import { StyleSheet, View } from 'react-native';
 import type { SharedValue } from 'react-native-reanimated';
 import { type LiftKey, LIFTS, sortByName } from '@/domain/lifts';
 import { MOVEMENTS } from '@/domain/movements';
-import { calculateOneRepMax } from '@/domain/oneRepMax';
 import { formatKg, formatLoadWithUnit } from '@/format';
 import { lightDarkColor } from '@/lightDarkColor';
 import { LiftDetailView } from '@/screens/LiftDetail/LiftDetailView';
@@ -11,7 +10,6 @@ import { MovementView } from '@/screens/LiftDetail/MovementView';
 import { LiftsView } from '@/screens/Lifts/LiftsView';
 import { LogSessionView } from '@/screens/LogSession/LogSessionView';
 import { PrOfferView } from '@/screens/PrOffer/PrOfferView';
-import { SetOneRepMaxView } from '@/screens/SetOneRepMax/SetOneRepMaxView';
 import type { LiftDetailTab } from '@/screens/LiftDetail/types';
 import type { LiftDetails, LiftOverview } from '@/services/liftService';
 import { strings } from '@/strings';
@@ -100,7 +98,7 @@ const Screen = ({ children }: { children: ReactNode }) => (
   </View>
 );
 
-/** A bottom sheet over Lift detail, as the app presents Set 1RM and the PR sheet. */
+/** A bottom sheet over Lift detail, as the app presents the PR sheet. */
 const SheetOverLiftDetail = ({ children }: { children: ReactNode }) => (
   <View style={styles.screen}>
     <View style={styles.safeArea}>{squatDetail}</View>
@@ -113,6 +111,7 @@ const SheetOverLiftDetail = ({ children }: { children: ReactNode }) => (
 );
 
 const TODAY = '2026-12-16';
+
 const loggedSets = [
   { weightKg: 112.5, reps: 3, isAmrap: false },
   { weightKg: 112.5, reps: 3, isAmrap: false },
@@ -216,28 +215,6 @@ const screens = {
         onDelete={noop}
       />
     </Screen>
-  ),
-  setOneRepMax: (
-    <SheetOverLiftDetail>
-      <SetOneRepMaxView
-        liftName={strings.lifts.names.backSquat}
-        row={{
-          key: 'backSquat',
-          equipment: 'barbell',
-          group: 'strength',
-          draft: { weightText: '120', reps: 5, nudgeKg: 0 },
-          error: null,
-          oneRepMax: calculateOneRepMax(120, 5, squat, null),
-        }}
-        bodyweight={null}
-        canSave
-        onChangeText={noop}
-        onSettleText={noop}
-        onChangeReps={noop}
-        onNudgeEstimate={noop}
-        onSave={noop}
-      />
-    </SheetOverLiftDetail>
   ),
 };
 
