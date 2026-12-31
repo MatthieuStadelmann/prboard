@@ -1,3 +1,4 @@
+import type { ReactNode } from 'react';
 import { Animated, Pressable, StyleSheet, Text, View } from 'react-native';
 import { BackButton } from '@/components/BackButton';
 import { MoreIcon } from '@/components/icons';
@@ -12,7 +13,6 @@ import { strings } from '@/strings';
 import { colors, layout, MAX_DISPLAY_FONT_SCALE, space, textStyles } from '@/theme';
 import { useCompactTitle } from './hooks/useCompactTitle';
 import { LiftDetailTabs } from './LiftDetailTabs';
-import { MovementTab } from './MovementTab';
 import { SessionsTab } from './SessionsTab';
 import type { LiftDetailTab } from './types';
 import type { MonthOfLogs } from './utils/groupLogsByMonth';
@@ -32,7 +32,7 @@ export const LiftDetailView = ({
   months,
   logCount,
   tab,
-  isOnScreen,
+  movementTab,
   highlightedLogId,
   onPickTab,
   onBack,
@@ -46,8 +46,8 @@ export const LiftDetailView = ({
   months: MonthOfLogs<LogSummary>[];
   logCount: number;
   tab: LiftDetailTab;
-  /** False under another screen: the movement stops. */
-  isOnScreen: boolean;
+  /** Passed in: it follows the navigation, which the website doesn't have. */
+  movementTab: ReactNode;
   /** The log just saved: its row on Sessions is highlighted once. */
   highlightedLogId: string | null;
   onPickTab: (tab: LiftDetailTab) => void;
@@ -169,7 +169,7 @@ export const LiftDetailView = ({
             onDeleteLog={onDeleteLog}
           />
         )}
-        {tab === 'movement' && <MovementTab liftKey={key} isOnScreen={isOnScreen} />}
+        {tab === 'movement' && movementTab}
       </Animated.ScrollView>
       {/* Without a 1RM, Weights has Log session in its empty card; the other tabs always have it here. */}
       {(oneRepMax || tab !== 'weights') && (

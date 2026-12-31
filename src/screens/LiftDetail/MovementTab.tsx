@@ -13,9 +13,9 @@ const copy = strings.liftDetail.movement;
 const FIGURE_HEIGHT = 300;
 
 /** How the lift goes (section 7): a figure doing it on a loop, a tap to pause. */
-export const MovementTab = ({ liftKey, isOnScreen }: { liftKey: LiftKey; isOnScreen: boolean }) => {
+export const MovementTab = ({ liftKey }: { liftKey: LiftKey }) => {
   const movement = MOVEMENTS[liftKey];
-  const { seconds, isPlaying, isRunning, togglePlaying } = useMovementLoop(movement, isOnScreen);
+  const { seconds, isPlaying, isRunning, togglePlaying } = useMovementLoop(movement);
   const { iconSize } = useScaledIconSize(20);
   const PlayingIcon = isPlaying ? PauseIcon : PlayIcon;
   return (
