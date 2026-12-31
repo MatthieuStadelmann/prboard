@@ -3,10 +3,12 @@
    Without them, Arial and Fragment Mono stand in. */
 :root {
   --ink: #1a1915;
-  --white: #ffffff;
+  --paper: #ffffff;
   --card: #edeeef;
   --surface: #e2e4e5;
-  --muted-on-ink: #a6a59e;
+  --footer: #1a1915;
+  --on-footer: #ffffff;
+  --muted-on-footer: #a6a59e;
   --sans: 'ABC Areal', 'ABC Areal Fallback', Arial, Helvetica, sans-serif;
   --mono: 'ABC Areal Semi Mono', 'ABC Areal Semi Mono Fallback', 'Fragment Mono', monospace;
   --radius: 24px;
@@ -22,6 +24,22 @@
   --page-width: 1200px;
   --header-height: 80px;
   color-scheme: light;
+}
+
+:root[data-theme='dark'] {
+  --ink: #edeeef;
+  --paper: #111212;
+  --card: #1d1f20;
+  --surface: #35383a;
+  --footer: #1d1f20;
+  --on-footer: #edeeef;
+  --muted-on-footer: #8c9296;
+  color-scheme: dark;
+}
+
+:root[data-theme='dark'] .light-only,
+:root:not([data-theme='dark']) .dark-only {
+  display: none;
 }
 
 @font-face {
@@ -110,7 +128,7 @@
 body {
   margin: 0;
   padding: 2rem 1rem 4rem;
-  background: var(--white);
+  background: var(--paper);
   color: var(--ink);
   font-family: var(--sans);
   font-size: var(--text-ui);
@@ -213,8 +231,8 @@ body.landing {
   top: 0;
   z-index: 10;
   height: var(--header-height);
-  background: var(--white);
-  box-shadow: 0 0 0 100vmax var(--white);
+  background: var(--paper);
+  box-shadow: 0 0 0 100vmax var(--paper);
   clip-path: inset(-100vmax -100vmax 0 -100vmax);
   display: flex;
   align-items: center;
@@ -241,6 +259,54 @@ body.landing {
   align-items: center;
   min-height: 44px;
   text-decoration: none;
+}
+
+.site-nav {
+  margin-left: auto;
+}
+
+.theme-switch {
+  flex-shrink: 0;
+  position: relative;
+  width: 56px;
+  height: 32px;
+  padding: 0;
+  border: 0;
+  border-radius: 999px;
+  background: var(--card);
+  cursor: pointer;
+}
+
+.theme-switch::before {
+  content: '';
+  position: absolute;
+  inset: -6px;
+}
+
+.theme-switch::after {
+  content: '';
+  position: absolute;
+  top: 4px;
+  left: 4px;
+  width: 24px;
+  height: 24px;
+  border-radius: 999px;
+  background: var(--ink);
+}
+
+.theme-switch[aria-checked='true']::after {
+  transform: translateX(24px);
+}
+
+.theme-switch:focus-visible {
+  outline: 2px solid var(--ink);
+  outline-offset: 3px;
+}
+
+@media (prefers-reduced-motion: no-preference) {
+  .theme-switch::after {
+    transition: transform 0.2s cubic-bezier(0.23, 1, 0.32, 1);
+  }
 }
 
 .feature {
@@ -359,7 +425,7 @@ body.landing {
   height: 844px;
   border: 13px solid #000;
   border-radius: 65px;
-  background: var(--white);
+  background: #000;
   overflow: hidden;
   box-sizing: content-box;
 }
@@ -428,8 +494,8 @@ body.landing {
 .site-footer {
   margin: 120px calc(-1 * var(--gutter)) 0;
   padding: 40px var(--gutter) 28px;
-  background: var(--ink);
-  color: var(--white);
+  background: var(--footer);
+  color: var(--on-footer);
 }
 
 .site-footer-grid {
@@ -441,7 +507,7 @@ body.landing {
 }
 
 .site-footer a {
-  color: var(--white);
+  color: var(--on-footer);
   text-decoration: none;
 }
 
@@ -451,7 +517,7 @@ body.landing {
 }
 
 .site-footer a:focus-visible {
-  outline-color: var(--white);
+  outline-color: var(--on-footer);
 }
 
 .site-footer-name {
@@ -477,7 +543,7 @@ body.landing {
   margin: 0;
   align-self: end;
   text-align: right;
-  color: var(--muted-on-ink);
+  color: var(--muted-on-footer);
   font-family: var(--mono);
   font-size: var(--text-label);
 }

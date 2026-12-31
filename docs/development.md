@@ -46,6 +46,6 @@ The Areal files must be in `assets/fonts/` on the machine you run it from: they 
 
 ## Screen images (site and README)
 
-The phones on prboard.app and in the README are images: `site/public/screens/<screen>.webp`, rendered from the hidden page `/app-screens/` (`site/src/pages/app-screens.astro`, the app's own screens at full size). `docs/readme/hero.png` is the landing page's hero. After a change to the site or to a screen it shows, run the site (`npm run site:build && npm run site:preview`), then `node scripts/render-screen-images.mjs` (macOS, Chrome), and commit the images.
+The phones on prboard.app and in the README are images: `site/public/screens/<screen>.webp` and `<screen>-dark.webp` for the site's dark theme, rendered from the hidden page `/app-screens/` (`site/src/pages/app-screens.astro`, the app's own screens at full size). `docs/readme/hero.png` is the landing page's hero. After a change to the site or to a screen it shows, run the site (`npm run site:build && npm run site:preview`), then `node scripts/render-screen-images.mjs` (macOS, Chrome), and commit the images.
 
 Claude does this with the `readme-sync` skill (`.claude/skills/readme-sync/`), which also copies the site's text over.

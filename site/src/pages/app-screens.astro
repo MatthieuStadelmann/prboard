@@ -15,6 +15,10 @@ const screenNames = Object.keys(html) as AppScreenName[];
     <link rel="stylesheet" href="/styles.css" />
     <Fragment set:html={css} />
     <style is:global>
+      :root {
+        color-scheme: light dark;
+      }
+
       body.app-screens {
         margin: 0;
         padding: 0;

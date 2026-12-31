@@ -129,9 +129,13 @@ try {
     deviceScaleFactor: 2,
     mobile: false,
   });
-  await send('Emulation.setEmulatedMedia', {
-    features: [{ name: 'prefers-reduced-motion', value: 'reduce' }],
-  });
+  const showTheme = (theme) =>
+    send('Emulation.setEmulatedMedia', {
+      features: [
+        { name: 'prefers-reduced-motion', value: 'reduce' },
+        { name: 'prefers-color-scheme', value: theme },
+      ],
+    });
   await send('Page.enable');
 
   await open(screensUrl);
@@ -140,9 +144,18 @@ try {
     `[...document.querySelectorAll('[data-screen]')].map((screen) => screen.dataset.screen)`,
   );
   if (screenNames.length === 0) throw new Error(`No screens on ${screensUrl}`);
-  for (const name of screenNames) {
-    const phone = await boundsOf(`[data-screen="${name}"] .app-phone`, { marginX: 0, marginY: 0 });
-    await capture(`${screensDir}${name}.webp`, phone, 'webp');
+  for (const [theme, suffix] of [
+    ['dark', '-dark'],
+    ['light', ''],
+  ]) {
+    await showTheme(theme);
+    for (const name of screenNames) {
+      const phone = await boundsOf(`[data-screen="${name}"] .app-phone`, {
+        marginX: 0,
+        marginY: 0,
+      });
+      await capture(`${screensDir}${name}${suffix}.webp`, phone, 'webp');
+    }
   }
   await send('Emulation.setDefaultBackgroundColorOverride');
 

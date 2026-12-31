@@ -1,0 +1,33 @@
+---
+import type { AppScreenName } from '../appScreens/appScreens';
+
+interface Props {
+  screen: AppScreenName;
+  label: string;
+  isHero?: boolean;
+}
+
+const { screen, label, isHero = false } = Astro.props;
+const loading = isHero
+  ? ({ fetchpriority: 'high', decoding: 'sync' } as const)
+  : ({ fetchpriority: 'low' } as const);
+---
+
+<img
+  class="app-phone-image light-only"
+  src={`/screens/${screen}.webp`}
+  alt={label}
+  width={416}
+  height={870}
+  loading="eager"
+  {...loading}
+/>
+<img
+  class="app-phone-image dark-only"
+  src={`/screens/${screen}-dark.webp`}
+  alt={label}
+  width={416}
+  height={870}
+  loading="eager"
+  {...loading}
+/>
