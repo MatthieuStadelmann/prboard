@@ -127,10 +127,6 @@ const jsonLd = {
     <link rel="preload" href="/fonts/ABCAreal-Medium.woff2" as="font" type="font/woff2" crossorigin />
     <link rel="stylesheet" href={stylesUrl} />
     <script is:inline src="/theme.js"></script>
-    <script is:inline>
-      document.documentElement.classList.add('reveal-ready');
-    </script>
-
     <script type="application/ld+json" set:html={JSON.stringify(jsonLd)} />
   </head>
   <body class="landing">
@@ -225,20 +221,5 @@ const jsonLd = {
         <p class="site-footer-copyright">© 2026 Matthieu Stadelmann</p>
       </div>
     </footer>
-    <script>
-      const revealOnce = new IntersectionObserver(
-        (entries) => {
-          for (const entry of entries) {
-            if (!entry.isIntersecting) continue;
-            entry.target.classList.add('is-revealed');
-            revealOnce.unobserve(entry.target);
-          }
-        },
-        { rootMargin: '-48px' },
-      );
-      document
-        .querySelectorAll('.features .feature')
-        .forEach((feature) => revealOnce.observe(feature));
-    </script>
   </body>
 </html>

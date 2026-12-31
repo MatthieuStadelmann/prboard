@@ -204,20 +204,6 @@ body.landing {
   }
 }
 
-@media (prefers-reduced-motion: no-preference) {
-  .reveal-ready .features .feature {
-    transition:
-      opacity 0.8s ease-out 0.1s,
-      transform 0.7s ease-out 0.1s;
-  }
-
-  .reveal-ready .features .feature:not(.is-revealed) {
-    opacity: 0.4;
-    transform: translateY(40px);
-    will-change: opacity, transform;
-  }
-}
-
 .site-header,
 .feature,
 .faq-section,
