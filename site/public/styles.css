@@ -691,7 +691,7 @@ body.landing {
 
   .feature {
     grid-template-columns: minmax(0, 1fr);
-    gap: 28px;
+    gap: 32px;
   }
 
   .feature-text,
@@ -704,18 +704,30 @@ body.landing {
   .features .feature:nth-child(odd) .feature-screen {
     grid-column: 1 / -1;
     grid-row: 2;
-    aspect-ratio: 4 / 5;
+    aspect-ratio: auto;
+    height: min(100vw - 2 * var(--gutter), 400px);
   }
 
   .feature-screen {
-    --phone-width: 66cqw;
+    --phone-width: min(60cqw, 240px);
+    padding-top: 32px;
+  }
+
+  .feature-screen.shows-bottom {
+    padding: 0 0 32px;
   }
 
   .hero-screens {
-    --unit: 1.35cqw;
+    --unit: 3.9px;
     grid-column: 1;
     grid-row: 2;
-    aspect-ratio: 100 / 134;
+    aspect-ratio: auto;
+    height: calc(99 * var(--unit));
+  }
+
+  .hero-percent-rows {
+    --image-px: calc(var(--unit) * 60 / 700);
+    top: calc(56 * var(--unit));
   }
 
   .faq-section {
