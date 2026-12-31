@@ -1,16 +1,21 @@
-import { StyleSheet, Text, View } from 'react-native';
+import { StyleSheet, Text, useWindowDimensions, View } from 'react-native';
 import { ChevronRightIcon } from '@/components/icons';
+import { LiftStill } from '@/components/LiftFigure';
+import { MOVEMENTS } from '@/domain/movements';
 import { formatKg, formatPastDay } from '@/format';
 import { type RowFrame, useLongPressFrame } from '@/hooks/useLongPressFrame';
 import { useScaledIconSize } from '@/hooks/useScaledIconSize';
 import type { LiftOverview } from '@/services/liftService';
 import { strings } from '@/strings';
-import { colors, space, textStyles } from '@/theme';
+import { colors, space, STACKED_LAYOUT_FONT_SCALE, textStyles } from '@/theme';
 import { LiftsListCard } from './LiftsListCard';
 
+const FIGURE_SIZE = 48;
+
 /**
- * One lift, on its own grey card: when it was last lifted ("Last 17 Dec") above its name,
- * and the 1RM (section 7). No plates, no record: the list is the way to the lift. The
+ * One lift, on its own grey card: a small figure doing it, when it was last lifted ("Last
+ * 17 Dec") above its name, and the 1RM (section 7). With large text the name needs the
+ * figure's room. No plates, no record: the list is the way to the lift. The
  * chevron says the row opens the lift (iOS convention); a lift without a 1RM prompts to
  * set one (section 2) instead of showing a grey dash that reads as disabled. A long-press
  * opens its menu, and VoiceOver gets "Hide" as an action (section 7). Without handlers
@@ -34,6 +39,8 @@ export const LiftSummary = ({
 }) => {
   const { currentOneRepMax: oneRepMax, key, lastLiftedOn } = lift;
   const { iconSize } = useScaledIconSize(18);
+  const { fontScale } = useWindowDimensions();
+  const hasRoomForFigure = fontScale <= STACKED_LAYOUT_FONT_SCALE;
   const { rowRef, openMenu } = useLongPressFrame(onLongPress);
   return (
     <LiftsListCard
@@ -49,29 +56,32 @@ export const LiftSummary = ({
       }}
       style={styles.card}
     >
-      {/* Above the name and the 1RM, like "Tested 12 Nov" on Lift detail. Never logged (a
+      {hasRoomForFigure && <LiftStill movement={MOVEMENTS[key]} size={FIGURE_SIZE} />}
+      <View style={styles.texts}>
+        {/* Above the name and the 1RM, like "Tested 12 Nov" on Lift detail. Never logged (a
           1RM from onboarding or Change isn't lifting): no line. */}
-      {lastLiftedOn && (
-        <Text style={textStyles.label} testID={`lift-row-${key}-last-lifted`}>
-          {strings.lifts.list.lastLifted(formatPastDay(lastLiftedOn, today))}
-        </Text>
-      )}
-      <View style={styles.row}>
-        <Text style={styles.name}>{strings.lifts.names[key]}</Text>
-        <View style={styles.trailing}>
-          {oneRepMax ? (
-            <View style={styles.oneRepMax}>
-              <Text style={styles.kg} testID={`lift-row-${key}-kg`}>
-                {formatKg(oneRepMax.kg)}
+        {lastLiftedOn && (
+          <Text style={textStyles.label} testID={`lift-row-${key}-last-lifted`}>
+            {strings.lifts.list.lastLifted(formatPastDay(lastLiftedOn, today))}
+          </Text>
+        )}
+        <View style={styles.row}>
+          <Text style={styles.name}>{strings.lifts.names[key]}</Text>
+          <View style={styles.trailing}>
+            {oneRepMax ? (
+              <View style={styles.oneRepMax}>
+                <Text style={styles.kg} testID={`lift-row-${key}-kg`}>
+                  {formatKg(oneRepMax.kg)}
+                </Text>
+                <Text style={styles.unit}>{strings.common.kg}</Text>
+              </View>
+            ) : (
+              <Text style={styles.prompt} testID={`lift-row-${key}-set-one-rep-max`}>
+                {strings.lifts.list.setOneRepMax}
               </Text>
-              <Text style={styles.unit}>{strings.common.kg}</Text>
-            </View>
-          ) : (
-            <Text style={styles.prompt} testID={`lift-row-${key}-set-one-rep-max`}>
-              {strings.lifts.list.setOneRepMax}
-            </Text>
-          )}
-          <ChevronRightIcon size={iconSize} color={colors.muted} />
+            )}
+            <ChevronRightIcon size={iconSize} color={colors.muted} />
+          </View>
         </View>
       </View>
     </LiftsListCard>
@@ -79,13 +89,8 @@ export const LiftSummary = ({
 };
 
 const styles = StyleSheet.create({
-  // The card is a row by default; here a column: the date line, then the name and 1RM.
-  card: {
-    flexDirection: 'column',
-    alignItems: 'stretch',
-    justifyContent: 'center',
-    gap: space.xxs,
-  },
+  card: { gap: space.m },
+  texts: { flex: 1, gap: space.xxs },
   row: {
     flexDirection: 'row',
     alignItems: 'center',
