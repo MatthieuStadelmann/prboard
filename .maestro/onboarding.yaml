@@ -28,6 +28,15 @@ name: Onboarding
 - tapOn: { id: set-one-rep-max }
 - tapOn: { id: set-weight-backSquat }
 - inputText: '132.7'
+# The simulator sometimes drops the first key ("32.7"): type it again.
+- repeat:
+    times: 4
+    while:
+      notVisible: { id: set-weight-backSquat, text: '132.7' }
+    commands:
+      - tapOn: { id: set-one-rep-max-title }
+      - tapOn: { id: set-weight-backSquat }
+      - inputText: '132.7'
 - tapOn: { id: set-one-rep-max-title }
 - assertVisible: { id: set-weight-backSquat, text: '132.5' }
 # Above 400 and below the 15 kg bar are refused, with the reason. "Save 1RM" tapped

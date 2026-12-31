@@ -1,4 +1,4 @@
-import type { ReactNode, SVGProps } from 'react';
+import type { ReactNode } from 'react';
 
 // react-native-svg on the website: the icons are plain <svg> and <path>, so the DOM's own
 // elements draw them. `color` feeds `currentColor`, as in the app.
@@ -22,8 +22,6 @@ const Svg = ({ color, testID, children, ...props }: SvgProps) => (
   </svg>
 );
 
-export const Path = (props: SVGProps<SVGPathElement>) => <path {...props} />;
-export const Circle = (props: SVGProps<SVGCircleElement>) => <circle {...props} />;
-export const G = (props: SVGProps<SVGGElement>) => <g {...props} />;
+export const Path = ({ d }: { d: string }) => <path d={d} />;
 
 export default Svg;

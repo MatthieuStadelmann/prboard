@@ -46,7 +46,7 @@ const liftDetail = (
     months={[]}
     logCount={0}
     tab="weights"
-    isOnScreen
+    movementTab={null}
     highlightedLogId={null}
     onPickTab={noop}
     onBack={noop}
