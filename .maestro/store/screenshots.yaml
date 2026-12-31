@@ -11,7 +11,7 @@ appId: app.prboard
 name: Store screenshots
 ---
 - runFlow: launch-release.yaml
-- takeScreenshot: 05-welcome
+- takeScreenshot: 06-welcome
 - tapOn: { id: welcome-start }
 - extendedWaitUntil:
     visible: { id: lifts-title }
@@ -73,3 +73,11 @@ name: Store screenshots
     visible: { id: lifts-title }
     timeout: 10000
 - takeScreenshot: 04-lifts
+
+# The figure moves: shoot again if it's caught between two positions.
+- tapOn: { id: lifts-tab-olympic }
+- runFlow: { file: set-one-rep-max.yaml, env: { LIFT: clean, KG: '105' } }
+- tapOn: { id: lift-row-clean }
+- tapOn: { id: tab-movement }
+- assertVisible: { id: movement-figure }
+- takeScreenshot: 05-movement
