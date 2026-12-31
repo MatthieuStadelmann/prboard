@@ -1,4 +1,4 @@
-import { StyleSheet, Text, useWindowDimensions, View } from 'react-native';
+import { ScrollView, StyleSheet, Text, useWindowDimensions, View } from 'react-native';
 import { SafeAreaView } from 'react-native-safe-area-context';
 import { PrimaryButton } from '@/components/PrimaryButton';
 import { strings } from '@/strings';
@@ -17,19 +17,21 @@ export const WelcomeScreen = () => {
   const { width } = useWindowDimensions();
   return (
     <SafeAreaView style={styles.screen}>
-      <Text
-        style={[textStyles.brandName, fitBrandName(width)]}
-        accessibilityRole="header"
-        allowFontScaling={false}
-        testID="welcome-title"
-      >
-        {copy.title}
-      </Text>
-      <View style={styles.footer}>
+      <ScrollView contentContainerStyle={styles.content} alwaysBounceVertical={false}>
+        <Text
+          style={[textStyles.brandName, fitBrandName(width)]}
+          accessibilityRole="header"
+          allowFontScaling={false}
+          testID="welcome-title"
+        >
+          {copy.title}
+        </Text>
         <View style={styles.promise}>
           <Text style={textStyles.tagline}>{copy.tagline}</Text>
           <Text style={textStyles.footnote}>{copy.footnote}</Text>
         </View>
+      </ScrollView>
+      <View style={styles.footer}>
         <PrimaryButton
           label={copy.cta}
           testID="welcome-start"
@@ -42,14 +44,17 @@ export const WelcomeScreen = () => {
 };
 
 const styles = StyleSheet.create({
-  screen: {
-    flex: 1,
+  screen: { flex: 1, backgroundColor: colors.paper },
+  content: {
+    flexGrow: 1,
     justifyContent: 'space-between',
-    paddingTop: space.s,
+    gap: space.xxl,
+    paddingHorizontal: layout.screenPadding,
+  },
+  promise: { gap: space.s },
+  footer: {
+    paddingTop: space.xxl,
     paddingBottom: space.xl,
     paddingHorizontal: layout.screenPadding,
-    backgroundColor: colors.paper,
   },
-  footer: { gap: space.xxl },
-  promise: { gap: space.s },
 });
