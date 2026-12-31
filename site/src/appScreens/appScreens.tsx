@@ -1,18 +1,25 @@
 import type { ReactNode } from 'react';
 import { StyleSheet, View } from 'react-native';
+import type { SharedValue } from 'react-native-reanimated';
+import { type LiftKey, LIFTS, sortByName } from '@/domain/lifts';
+import { MOVEMENTS } from '@/domain/movements';
 import { calculateOneRepMax } from '@/domain/oneRepMax';
 import { formatKg, formatLoadWithUnit } from '@/format';
 import { LiftDetailView } from '@/screens/LiftDetail/LiftDetailView';
+import { MovementView } from '@/screens/LiftDetail/MovementView';
+import { LiftsView } from '@/screens/Lifts/LiftsView';
 import { LogSessionView } from '@/screens/LogSession/LogSessionView';
 import { PrOfferView } from '@/screens/PrOffer/PrOfferView';
 import { SetOneRepMaxView } from '@/screens/SetOneRepMax/SetOneRepMaxView';
-import type { LiftDetails } from '@/services/liftService';
+import type { LiftDetailTab } from '@/screens/LiftDetail/types';
+import type { LiftDetails, LiftOverview } from '@/services/liftService';
 import { strings } from '@/strings';
 import { colors } from '@/theme';
 import { renderNative } from './renderNative';
 
-// The app's screens as the site shows them: a Back Squat with a tested 150 kg 1RM. Every
-// number comes from the app's own maths, every word from its strings.
+// The app's screens as the site shows them: a Back Squat with a tested 150 kg 1RM, its place
+// on the Lifts list, and how a Clean goes. Every number comes from the app's own maths, every
+// word from its strings.
 
 const noop = () => {};
 const ONE_REP_MAX_KG = 150;
@@ -21,32 +28,53 @@ const SCREEN = { width: 390, height: 844 };
 const IOS_SCRIM = 'rgba(0, 0, 0, 0.35)';
 const IOS_GRABBER = 'rgba(60, 60, 67, 0.3)';
 
-const squat: LiftDetails = {
-  id: 'back-squat',
-  key: 'backSquat',
-  equipment: 'barbell',
-  group: 'strength',
-  isHidden: false,
-  chosenBarKg: null,
-  isLastInGroup: false,
-  bodyweightKg: null,
-  currentOneRepMax: {
-    id: 'one-rep-max',
-    liftId: 'back-squat',
-    kg: ONE_REP_MAX_KG,
-    source: 'tested',
-    date: '2026-11-12',
-    logId: null,
-  },
+const buildLift = (key: LiftKey, testedKg: number): LiftDetails => {
+  const { equipment, group } = LIFTS.find((lift) => lift.key === key)!;
+  return {
+    id: key,
+    key,
+    equipment,
+    group,
+    isHidden: false,
+    chosenBarKg: null,
+    isLastInGroup: false,
+    bodyweightKg: null,
+    currentOneRepMax: {
+      id: `${key}-one-rep-max`,
+      liftId: key,
+      kg: testedKg,
+      source: 'tested',
+      date: '2026-11-12',
+      logId: null,
+    },
+  };
 };
 
-const liftDetail = (
+const squat = buildLift('backSquat', ONE_REP_MAX_KG);
+
+const strengthLifts: LiftOverview[] = sortByName(
+  [
+    { ...squat, lastLiftedOn: '2026-12-14' },
+    { ...buildLift('frontSquat', 125), lastLiftedOn: '2026-12-02' },
+    { ...buildLift('strictPress', 62.5), lastLiftedOn: '2026-12-09' },
+    { ...buildLift('benchPress', 100), lastLiftedOn: '2026-12-07' },
+    { ...buildLift('deadlift', 180), lastLiftedOn: '2026-12-11' },
+    { ...buildLift('strictPullUp', 25), lastLiftedOn: '2026-11-30' },
+  ],
+  (key) => strings.lifts.names[key],
+);
+const liftsOnTheBoard = LIFTS.filter((lift) => !lift.startsHidden).length;
+
+const renderLiftDetail = (
+  lift: LiftDetails,
+  { tab, movementTab = null }: { tab: LiftDetailTab; movementTab?: ReactNode },
+) => (
   <LiftDetailView
-    lift={squat}
+    lift={lift}
     months={[]}
     logCount={0}
-    tab="weights"
-    movementTab={null}
+    tab={tab}
+    movementTab={movementTab}
     highlightedLogId={null}
     onPickTab={noop}
     onBack={noop}
@@ -58,6 +86,12 @@ const liftDetail = (
   />
 );
 
+const squatDetail = renderLiftDetail(squat, { tab: 'weights' });
+
+const cleanInCatch = {
+  get: () => MOVEMENTS.clean.stillAtSeconds,
+} as SharedValue<number>;
+
 /** A full screen, inside an iPhone's safe areas (59 pt top, 34 bottom). */
 const Screen = ({ children }: { children: ReactNode }) => (
   <View style={styles.screen}>
@@ -68,7 +102,7 @@ const Screen = ({ children }: { children: ReactNode }) => (
 /** A bottom sheet over Lift detail, as the app presents Set 1RM and the PR sheet. */
 const SheetOverLiftDetail = ({ children }: { children: ReactNode }) => (
   <View style={styles.screen}>
-    <View style={styles.safeArea}>{liftDetail}</View>
+    <View style={styles.safeArea}>{squatDetail}</View>
     <View style={styles.scrim} />
     <View style={styles.sheet}>
       <View style={styles.grabber} />
@@ -85,7 +119,43 @@ const loggedSets = [
 ];
 
 const screens = {
-  liftDetail: <Screen>{liftDetail}</Screen>,
+  liftDetail: <Screen>{squatDetail}</Screen>,
+  lifts: (
+    <Screen>
+      <LiftsView
+        lifts={strengthLifts}
+        liftCount={liftsOnTheBoard}
+        today={TODAY}
+        group="strength"
+        hasTabs
+        canHide
+        canAddLift
+        onPickGroup={noop}
+        onOpenSettings={noop}
+        onOpenLift={noop}
+        onOpenMenu={noop}
+        onHideLift={noop}
+        onAddLift={noop}
+        devLinks={null}
+      />
+    </Screen>
+  ),
+  movement: (
+    <Screen>
+      {renderLiftDetail(buildLift('clean', 105), {
+        tab: 'movement',
+        movementTab: (
+          <MovementView
+            movement={MOVEMENTS.clean}
+            seconds={cleanInCatch}
+            isPlaying
+            isRunning={false}
+            onTogglePlaying={noop}
+          />
+        ),
+      })}
+    </Screen>
+  ),
   prSheet: (
     <SheetOverLiftDetail>
       <PrOfferView
